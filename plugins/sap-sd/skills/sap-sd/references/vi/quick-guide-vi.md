@@ -22,7 +22,7 @@
 - **VOFM**: Routine (logic định giá)
 
 ### Credit Management
-- **ECC**: FD32 (hạn mức tín dụng) + VKM1 (chặn đơn) + VKM3 (chặn giao hàng)
+- **ECC**: FD32 (hạn mức tín dụng) + VKM1 (chứng từ bị chặn) + VKM5 (chứng từ giao hàng)
 - **S/4 FSCM**: UKM_BP (credit segment) + kiểm tra rule-based
 - **FD33**: Xem hạn mức
 

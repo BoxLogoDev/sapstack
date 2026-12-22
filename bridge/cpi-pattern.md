@@ -112,6 +112,5 @@ CPI는 SAP의 **하이브리드 통합 플랫폼**으로, 클라우드/온프레
 - 관세청 UNI-PASS
 
 ## 관련 SAP Note
-- 2745851: CPI Cloud Integration 트러블슈팅
-- 2937551: BTP Connectivity Reverse Proxy
-- 3074575: CPI 보안 베스트프랙티스
+번호를 확인한 Note가 아직 없습니다. SAP for Me에서 Message Processing Log의 오류 문구로 검색하세요.
+- 컴포넌트: LOD-HCI-PI (Cloud Integration), BC-MID-SCC (Cloud Connector)

@@ -18,20 +18,20 @@ SPRO (IMG)
 │   │   └── Inspection Specification (검사명세)
 │   ├── Quality Planning (품질 계획)
 │   │   ├── Inspection Plan (검사계획)
-│   │   │   ├── QP01 — Routing-based Plan
-│   │   │   ├── QP02 — Material-based Plan
-│   │   │   └── QP03 — Material-Routing Combined
+│   │   │   ├── QP01 — Create Inspection Plan
+│   │   │   ├── QP02 — Change Inspection Plan
+│   │   │   └── QP03 — Display Inspection Plan
 │   │   ├── Sampling Procedure (샘플링 절차)
-│   │   │   ├── QDV1 — Attributes (정성적 - 합격/불합격)
-│   │   │   └── QDV2 — Variables (정량적 - 수치 측정)
+│   │   │   ├── QDV1 — Create Sampling Procedure
+│   │   │   └── QDV2 — Change Sampling Procedure
 │   │   └── Dynamic Modification (동적 수정 규칙)
 │   │       └── QDR1 — Switching between Normal/Tightened/Reduced
 │   ├── Quality Control (품질 관리)
 │   │   ├── Inspection Lot (검사로트 관리)
-│   │   │   ├── QA32 — Create Inspection Lot Manually
-│   │   │   └── QA33 — Create from GR/Production (자동)
+│   │   │   ├── QA01 — Create Inspection Lot Manually
+│   │   │   └── GR/Production Order — Automatic Creation (자동, 조회 QA33)
 │   │   ├── Results Recording (검사결과 기록)
-│   │   │   ├── QA32 → Inspection Points → Results Input
+│   │   │   ├── QE01 / QE51N → Results Input
 │   │   │   └── Mobile: Fiori App "Record Inspection Results"
 │   │   └── Usage Decision (사용결정)
 │   │       ├── UD → Accepted (합격, 재고로 이동)
@@ -40,8 +40,8 @@ SPRO (IMG)
 │   ├── Quality Notification (품질통보)
 │   │   ├── Notification Type (통보유형)
 │   │   │   ├── Q1 — Customer Complaint (고객클레임)
-│   │   │   ├── Q2 — Internal Defect (내부불량)
-│   │   │   └── Q3 — Supplier Issue (공급업체불량)
+│   │   │   ├── Q2 — Supplier Issue (공급업체불량)
+│   │   │   └── Q3 — Internal Defect (내부불량)
 │   │   ├── Defect Catalog (결함코드)
 │   │   └── Follow-up Actions (후속조치)
 │   │       ├── Stock Transfer (재고 이동)
@@ -57,51 +57,51 @@ SPRO (IMG)
 
 | 업무 | T-code | 설명 |
 |------|--------|------|
-| 검사계획 생성 | QP01 | Routing 기반 검사 (제조 공정용) |
-| 검사계획 생성 | QP02 | Material 기반 검사 (구매용) |
-| 검사로트 생성 | QA32 | 수동 생성 (특수 검사) |
-| 검사로트 자동 생성 | QA33 | GR(입고) / PP(생산확인) 연계 |
+| 검사계획 생성 | QP01 | 자재별 검사계획 (구매·완제품용, 공정검사는 Routing에 검사특성 지정) |
+| 검사계획 변경 | QP02 | 기존 검사계획 수정 |
+| 검사로트 생성 | QA01 | 수동 생성 (특수 검사) |
+| 검사로트 조회 | QA33 | GR(입고) / PP(생산오더)에서 자동 생성된 로트 조회 |
 | 샘플링 절차 정의 | QDV1, QDV2 | AQL 기반 샘플 크기 결정 |
-| 검사결과 입력 | QA33 | 합격/불합격 기록 |
-| 사용결정 | QA34 | 합격/불합격 판정 |
-| 품질통보 | QM01, IW21 | 클레임/불량 신고 |
-| 공급업체 평가 | QE04 | Vendor Performance Rating |
-| 검사 통계 | QM32 | Quality Report |
+| 검사결과 입력 | QE01, QE51N | 합격/불합격 기록 |
+| 사용결정 | QA11 | 합격/불합격 판정 |
+| 품질통보 | QM01 | 클레임/불량 신고 |
+| 공급업체 평가 | ME61 | Maintain Vendor Evaluation |
+| 검사 통계 | MCXA | QMIS Material Analysis |
 
 ## 검사 프로세스 플로우
 
 ```
 Incoming Inspection (수입검사):
-입고(GR, MM01)
-└─→ 자동 검사로트 생성 (QA33)
+입고(GR, MIGO)
+└─→ 자동 검사로트 생성 (조회: QA33)
     ├── Inspection Type: 01 (수입)
-    ├── Inspection Plan: QP02 (Material-based)
+    ├── Inspection Plan: QP01로 생성한 자재별 검사계획
     └─→ 검사 스톡(Q Stock) 생성
-└─→ 검사 실행: QA33
+└─→ 검사 실행: QE01 / QE51N
     ├── Sample 선택
     └─→ 검사 결과 기록 (합격/불합격)
-└─→ 사용결정: QA34
+└─→ 사용결정: QA11
     ├── Accepted: 재고(Unrestricted Stock) 전기
     ├── Rejected: 폐기(Scrap) / 반품(Return)
     └─→ 공급업체 평가 자동 반영
 
 In-Process Inspection (공정검사):
 생산 확인(PP, Confirmation)
-└─→ 자동 검사로트 생성 (QA33)
+└─→ 자동 검사로트 생성 (조회: QA33)
     ├── Inspection Type: 03 (공정)
-    ├── Inspection Plan: QP01 (Routing-based)
+    ├── Inspection Plan: Routing의 검사특성 (CA01/CA02)
     └─→ 생산오더 상태: 검사 대기 (INSPC)
 └─→ 검사 실행: 현장 QC 팀
-└─→ 사용결정: QA34
+└─→ 사용결정: QA11
     ├── Accepted: 생산 계속
     ├── Rejected: 스크랩 처리, 재작업 지시
     └─→ 생산오더 상태: 재작업 (REWK)
 
 Final Inspection (출하검사):
 완제품 검사
-└─→ 자동 검사로트 생성 (QA33)
+└─→ 자동 검사로트 생성 (조회: QA33)
 └─→ 검사 실행: 완성 검사팀
-└─→ 사용결정: QA34
+└─→ 사용결정: QA11
     ├── Accepted: 출하 (SD Packing)
     └─→ 판매오더에 연계
     └─→ 배송 전기 (Delivery)
@@ -124,9 +124,9 @@ Final Inspection (출하검사):
 | 구성 요소 | ECC 6.0 | S/4 HANA |
 |---------|---------|---------|
 | 검사로트 | QA32, QA33 | QA32, QA33 (동일) |
-| 샘플링 | QDV1/QDV2 | 동일 + AI 샘플링 제안 |
+| 샘플링 | QDV1 | 동일 + AI 샘플링 제안 |
 | 동적 수정 | QDR1 (수동) | QDR1 (자동) + ML 기반 |
-| 보고서 | QM32, QM33 | Fiori Analytics App |
+| 보고서 | MCXA, QM11 | Fiori Analytics App |
 | 모바일 | 제한적 | 완전 지원 (Fiori) |
 | Blockchain | N/A | 공급 체인 추적 가능 |
 
@@ -151,8 +151,8 @@ Final Inspection (출하검사):
 ## 필수 설정 체크리스트
 
 - [ ] Inspection Type 정의 (01, 03, 04)
-- [ ] Inspection Plan 생성 (QP01, QP02)
-- [ ] Sampling Procedure 설정 (QDV1, QDV2)
+- [ ] Inspection Plan 생성 (QP01)
+- [ ] Sampling Procedure 설정 (QDV1)
 - [ ] Dynamic Modification Rule (QDR1)
 - [ ] Defect Catalog (결함코드)
 - [ ] Stock Posting Rules (검사스톡 전기)
@@ -160,6 +160,6 @@ Final Inspection (출하검사):
 - [ ] Workflow Integration (통보 → 후속조치)
 
 ## 다음 단계
-- 검사유형 상세 구성 (QP01, QP02) — `inspection-type.md` 참조
+- 검사유형 상세 구성 — `inspection-type.md` 참조
 - 검사계획 및 샘플링 — `inspection-plan.md` 참조
 - 사용결정 규칙 — `usage-decision.md` 참조

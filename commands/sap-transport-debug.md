@@ -81,7 +81,7 @@ grep -i error <logfile>
   - tp 버전 mismatch
   - `NLS_LANG` 미설정 (Oracle)
 - **해결**:
-  - SAP Note **2452523** 확인
+  - SAP Note **1929350** 확인 (CONVT_CODEPAGE dump after Unicode conversion)
   - tp kernel upgrade
   - `NLS_LANG=KOREAN_KOREA.AL32UTF8` 설정
 
@@ -172,4 +172,4 @@ grep -i error <logfile>
 ## 참조
 - `plugins/sap-basis/skills/sap-basis/SKILL.md`
 - `plugins/sap-bc/skills/sap-bc/SKILL.md` — 한국 특화
-- `data/sap-notes.yaml` — 2452523, 2065380 등
+- `data/sap-notes.yaml` — 1929350 등

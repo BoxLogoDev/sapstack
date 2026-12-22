@@ -109,7 +109,7 @@ Common situations have a command. All 22 are listed in the [workflow guide](docs
 
 Each module has an English skill and quick guides in Korean, English, Chinese, Japanese, German and Vietnamese. There are 76 IMG guides for 16 modules. `sap-bc` covers Korean Basis topics such as network separation, e-tax invoices and K-SOX.
 
-Shared data is in [`data/`](data/): a T-code registry, 90 symptoms (Korean and English, about a quarter also in Japanese, Chinese, German and Vietnamese), 112 SAP Notes and KBAs, synonyms, a 24-step closing sequence and 3 industries. [`country/`](country/) covers 6 countries.
+Shared data is in [`data/`](data/): a T-code registry, 90 symptoms (Korean and English, about a quarter also in Japanese, Chinese, German and Vietnamese), 101 SAP Notes and KBAs, synonyms, a 24-step closing sequence and 3 industries. [`country/`](country/) covers 6 countries.
 
 ## Other tools
 

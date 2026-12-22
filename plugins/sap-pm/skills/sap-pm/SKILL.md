@@ -30,10 +30,10 @@ Before answering PM questions, collect:
 ### Equipment Creation (IE01)
 
 **Key T-codes & Menu Path**
-- IE01: Create Equipment (SPRO → Plant Maintenance → Master Data → Equipment → Create)
+- IE01: Create Equipment (Logistics → Plant Maintenance → Management of Technical Objects → Equipment → Create)
 - IE02: Change Equipment
 - IE03: Display Equipment
-- IE10: Create Fleet (for mass equipment with identical configuration)
+- IE10: Multiple Equipment Entry (several pieces of equipment with identical configuration)
 
 ### Critical Fields (EQUI Table)
 
@@ -80,7 +80,7 @@ Table KLAH (classification header) + KLASP (assignment):
 ### Functional Location Creation (IL01)
 
 **Key T-codes**
-- IL01: Create Functional Location (SPRO → Plant Maintenance → Master Data → Technical Objects → Functional Location)
+- IL01: Create Functional Location (Logistics → Plant Maintenance → Management of Technical Objects → Functional Location → Create)
 - IL02: Change Functional Location
 - IL03: Display Functional Location
 
@@ -135,9 +135,9 @@ Production Line A (ZFUNCLOC-PRODLINE-A)
 | IW21 | Create notification |
 | IW22 | Change notification |
 | IW23 | Display notification |
-| IW24 | List of notifications (selection) |
-| IW28 | Notification listing (reporting) |
-| IW29 | Notification analysis (OLAP) |
+| IW24 | Create malfunction report |
+| IW28 | Change notifications (list editing) |
+| IW29 | Display notifications (list) |
 
 ### Critical Fields (QMEL + QMIH Tables)
 
@@ -174,8 +174,8 @@ Production Line A (ZFUNCLOC-PRODLINE-A)
 
 ```
 IW21 (Create) → IW22 (Edit, assign to equipment/FL) 
-→ Create Maintenance Order (IW31) or Assign Existing (IW81)
-→ Complete Notification (IW21 → Status = COMPLETED)
+→ Create Maintenance Order (IW31, or IW34 from the notification) or Assign Existing Order (IW22 → order field)
+→ Complete Notification (IW22 → Complete, system status NOCO)
 → Archive / History Report (IW28, IW29)
 ```
 
@@ -204,7 +204,7 @@ CRTD (Created) → PLAN (Planning) → RELD (Released)
 
 **Key transitions:**
 - CRTD → RELD: IW32 (Change) → Release button (Authorization: PM.ORD.R)
-- RELD → TECO: CO11N (confirmation) or manual in IW32
+- RELD → TECO: IW32 → Complete (technically), after confirmations are entered in IW41
 - TECO → CLSD: Settlement (KO88) → automatic CLSD after successful posting
 
 ### Key T-codes
@@ -214,9 +214,9 @@ CRTD (Created) → PLAN (Planning) → RELD (Released)
 | IW31 | Create maintenance order |
 | IW32 | Change maintenance order |
 | IW33 | Display maintenance order |
-| IW38 | Maintenance order list (with statuses) |
-| IW39 | Maintenance order analysis (OLAP) |
-| COOIS | Production order info system (includes maintenance orders) |
+| IW38 | Change PM orders (list editing, with statuses) |
+| IW39 | Display PM orders (list) |
+| IW37N | Change orders and operations (list) |
 
 ### Critical Fields (AUFK + AFKO + AFIH Tables)
 
@@ -258,7 +258,7 @@ CRTD (Created) → PLAN (Planning) → RELD (Released)
 
 ### Maintenance Labor & Costs
 
-**Labor hours collection (CO11N confirmation)**
+**Labor hours collection (IW41 confirmation)**
 - Actual labor time entered at operation level
 - Overtime multipliers applied (customizable per order type)
 
@@ -289,8 +289,8 @@ CRTD (Created) → PLAN (Planning) → RELD (Released)
 | IP01 | Create maintenance plan |
 | IP02 | Change maintenance plan |
 | IP03 | Display maintenance plan |
-| IP10 | Call object scheduling (run planner) |
-| IP30 | Deadline monitoring |
+| IP10 | Schedule a single maintenance plan |
+| IP30 | Deadline monitoring (mass scheduling run) |
 
 ### Plan Types
 
@@ -328,9 +328,9 @@ Example: **Monthly production line maintenance (STRAT_PRODLINE_M)**
 
 | T-code | Description |
 |--------|-------------|
-| IA01 | Create task list (general) |
-| IA05 | Create task list (maintenance) |
-| IA06 | Maintain task list status |
+| IA01 | Create equipment task list |
+| IA05 | Create general task list |
+| IA06 | Change general task list |
 
 **Task list structure (PLKO + PLPO)**
 - Header: task list ID, description, equipment/FL applicable
@@ -350,17 +350,19 @@ Total: 2.75 hours
 
 ## 7. Maintenance Scheduling (IP10 / IP30)
 
-### IP10 — Call Object Scheduling
+### IP10 — Schedule a Single Maintenance Plan
 
-**Generates notifications/orders** based on maintenance plans
+**Generates notifications/orders** for one maintenance plan (start, manual call, cycle start)
 
-- Input: maintenance plans (IP01) + current equipment state
+- Input: maintenance plan (IP01) + latest counter readings
 - Output: QMEL (notifications) or AUFK (orders) for upcoming maintenance
-- Run frequency: typically nightly batch (transaction SM36)
+- Run frequency: on demand; the regular mass run is IP30
 
-### IP30 — Deadline Monitoring
+### IP30 — Deadline Monitoring (Mass Scheduling)
 
-**Tracks which equipment is overdue for maintenance**
+**Schedules all selected maintenance plans and creates the call objects that are due** — typically a periodic background job (SM36)
+
+To see which calls are due or overdue, use the scheduling overview (IP24 list / IP19 graphical):
 
 | Status | Meaning |
 |--------|---------|
@@ -368,7 +370,7 @@ Total: 2.75 hours
 | Yellow | Within lead time (e.g., due within 5 days) |
 | Red | Overdue |
 
-**Usage:**
+**Usage (IP24):**
 - Filter by: planning plant, work center, priority
 - Action: create maintenance orders (IW31) for overdue items
 
@@ -384,9 +386,9 @@ Total: 2.75 hours
 | Quantity | Material processed (e.g., tons in cement plant) | Units |
 
 **Recording counter reads:**
-- QM04: Single equipment counter read
-- QM05: Multiple counters (batch entry)
-- Readings feed into IP10 scheduling → if counter >= threshold, create notification
+- IK11: Create a single measurement document
+- IK34: Collective entry of measurement documents
+- Readings feed into plan scheduling (IP10/IP30) → if counter >= threshold, create notification
 
 ---
 
@@ -401,7 +403,7 @@ Total: 2.75 hours
 3. Assign to maintenance team (ARBPL — work center)
 4. Create order (IW31 with order type PM02)
 5. Release order (RELD status) → work begins
-6. Confirm completion (CO11N) → TECO
+6. Confirm work (IW41) → complete technically (IW32, TECO)
 7. Settle order (KO88) → cost posted
 
 ### Malfunction Start/End Time (QMEL / QMIH)
@@ -443,7 +445,7 @@ Example:
 
 **Repair time sourced:**
 - AUFK.FZEND - AUFK.FZDAT (actual hours spent on repair)
-- Includes: labor hours (CO11N) + external service time (if PO-based)
+- Includes: labor hours (IW41) + external service time (if PO-based)
 
 **SAP tracking:**
 - Table AUFK: all PM02 (breakdown) orders
@@ -457,12 +459,12 @@ Example:
 
 ### KPI Reporting (IW28/IW29)
 
-**IW28 — Notification Listing**
-- Standard SAP query: All notifications with filters (date range, equipment, status)
+**IW28 / IW29 — Notification Lists**
+- IW28 changes, IW29 displays: all notifications with filters (date range, equipment, status)
 - Output: Excel-friendly listing with damage code, priority, creation date, completion date
 
-**IW29 — Notification Analysis (OLAP)**
-- Multidimensional analysis: Equipment × Damage Code × Month
+**MCI5 / MCI7 / MCJB — PMIS Analyses**
+- MCI5 damage analysis, MCI7 breakdown analysis, MCJB MTTR/MTBR for equipment
 - Drilldown: which equipment/codes are failure-prone
 - Used to drive preventive maintenance plan decisions
 
@@ -482,7 +484,7 @@ Example:
 3. GI all old/faulty parts (MIGO 261)
 4. GR refurbished components (MIGO 101)
 5. Update equipment master with new serial numbers if components replaced (IE02)
-6. Confirmation (CO11N) → record actual hours + components replaced
+6. Confirmation (IW41) → record actual hours + components replaced
 7. Settlement (KO88) → post refurb cost to internal order or asset
 
 ### Serial Number Management (SERGE / EQUI-SERGE)
@@ -527,7 +529,7 @@ Example: **Motor Refurbishment Event**
 **Key T-codes:**
 - KO88: Settle individual order
 - KO8G: Settle multiple orders (batch)
-- KO8K: Maintain settlement rule (assignment of order type → receiver type)
+- IW32 → Settlement Rule: maintain the settlement rule in the order (allowed receivers come from the settlement profile, OKO7)
 
 ### Settlement Rule Setup (SPRO → Controlling → Orders → Settled Costs)
 
@@ -561,7 +563,7 @@ Example budget structure:
 
 **Tracking:**
 - AUFK-KOSTL → cost center commitment
-- Monthly report (S_ALR_87013612 — Cost Center Actual vs. Budget) → compares maintenance spend vs. plan
+- Monthly report (S_ALR_87013611 — Cost Centers: Actual/Plan/Variance) → compares maintenance spend vs. plan
 
 ---
 
@@ -574,7 +576,7 @@ Example budget structure:
 | **Maintenance order status** | JEST (complex, multi-object) | JEST same but MBC (Maintenance Business Config) replaces IMG |
 | **Fiori apps** | Limited (IW21, IW31 desktop) | **My Maintenance Notifications** (fiori), **My Work Orders** (fiori), **Equipment Health Dashboard** (Analytics) |
 | **Mobile maintenance** | Mobile client (add-on) | **SAP Asset Manager** (native iOS/Android) — real-time counter reads, photo capture |
-| **Preventive maintenance** | IP10 (batch scheduler) | IP10N (HANA-optimized) + **Predictive Maintenance (SAP Data Intelligence, PAI)** integration |
+| **Preventive maintenance** | IP10 (single plan) / IP30 (mass run) | IP10/IP30 same + **Predictive Maintenance (SAP Data Intelligence, PAI)** integration |
 | **Reporting** | IW28, IW29 (ALV) | IW28/IW29 same, BUT **Analytics Cloud (SAC)** dashboards + Predictive MTBF modeling |
 | **GR/IR for spare parts** | Standard MIGO 101/261 | Same, but embedded eWM (optional storage location barcode scanning) |
 | **External services** | PO-based services in order | Same, but integrated procurement (SAP Fieldglass if on Cloud) |
@@ -593,18 +595,18 @@ Example budget structure:
 - Maintenance team: 24시간 교대근무 (Day / Evening / Night shifts)
 - Notification 입력: 실시간 (각 라인의 작업자 → QMS 담당자 → PM팀에 자동 통보)
 - 야간 고장 처리: 긴급 외주(Emergency Vendor) 연동 (AUFK.AUART = ER01)
-- 근무 시간 외 작업: CO11N 확인 시 "야간작업" 활동코드로 구분
+- 근무 시간 외 작업: IW41 확인 시 "야간작업" 활동코드로 구분
 
 **안전관리와 PM 법적 연계 (산업안전보건법 제23조)**
 - 설비점검 이력: **무조건 5년 보관** (SAP Archive에 IW28 스냅샷)
 - 부정기 점검 기록: QMEL-AUFK 링크 완전성 검증 필수 (감시원 감사 대비)
 - 위험설비 (크레인, 보일러, 압력용기): 고용노동부 특별감시 → PM과 QM 완전 통합
-  - 고장코드 SCHAD = "PRESSURE_RELIEF_FAIL" 발생 시 자동으로 QM 검사 오더(QM10) 생성
+  - 고장코드 SCHAD = "PRESSURE_RELIEF_FAIL" 발생 시 QM 검사 로트(QA01) 생성 (자동화하려면 별도 개발 필요)
   - AUFK → QAIN (inspection) → 외부검사기관 위탁 처리
 
 **MES ↔ SAP PM 실시간 연동**
 - MES → 설비 상태 센서 데이터 → SAP Equipment counter 갱신
-- Trigger: Counter >= Preventive Maintenance Threshold → IP10 자동 IP30 Yellow 상태 전환
+- Trigger: Counter >= Preventive Maintenance Threshold → IP30 실행 시 호출 대상으로 스케줄링
 - Example: Motor operating hours 10,000 threshold → MES 전송 → SAP 자동 "점검 예정" notification
 
 **외주 보전 관리 (Contract Maintenance with Vendors)**
@@ -616,7 +618,7 @@ Example budget structure:
 - 고빈도 부품: 오일, 필터, 그리스, 밀폐제 등
 - PM 예방점검 task list → 필요 부품 자동 생성 (AUFK → PR → PO auto-release)
 - Example: IP01 "Monthly bearing maintenance" → Task List에 "10kg Lubricant XYZ" 지정
-- → IP10 실행 시 자동으로 PR 생성 → 구매 부서 자동 승인 (workflow) → PO release
+- → IP30 실행으로 오더가 생성되면 자동으로 PR 생성 → 구매 부서 자동 승인 (workflow) → PO release
 
 **설비 감가상각과의 연계 (Asset Management Integration)**
 - Equipment EQUI-MATNR → Asset Master (AA) 자동 링크 (S/4: AA → FIAA table)
@@ -638,23 +640,23 @@ Follow sapstack Universal Rules:
 1. Wrong damage/cause codes → notifications clustered by operator error
 2. Operator misuse (overloading) → URSACHE = USER_ERROR
 3. Design defect or component batch issue → QMSM-SERGE links to defective serial lot
-4. Preventive maintenance never executed → check IP30 deadline monitoring
+4. Preventive maintenance never executed → check scheduling overview (IP24)
 
 **Check:**
 ```
 IE03 → MOTOR-001 → Equipment History tab (EQUZ)
-IW24 → Filter EQUNR=MOTOR-001, date range 4 months
+IW29 → Filter EQUNR=MOTOR-001, date range 4 months
   → Count notifications (QMNUM)
   → Examine QMIH-URSACHE field (root cause codes)
-IW28 → Report "Failure Frequency by Equipment & Cause"
+MCI5 → Damage analysis by equipment
   → Identify if URSACHE concentrated (indicates pattern)
-IP30 → Search MOTOR-001
-  → Check if any preventive tasks overdue (RED status)
+IP24 → Search MOTOR-001
+  → Check if any preventive calls are overdue
 ```
 
 **Fix (if preventive maintenance overdue):**
-1. IP01 → Find assigned maintenance plan for MOTOR-001
-2. IP10 → Force run "Deadline monitoring for plant ZPLANT"
+1. IP16 → Find assigned maintenance plan for MOTOR-001 (list display)
+2. IP30 → Run deadline monitoring for the plans of plant ZPLANT (single plan: IP10)
 3. Create overdue notifications for missed deadlines
 4. Assign maintenance orders (IW31) + release (RELD)
 5. Schedule work teams
@@ -663,11 +665,11 @@ IP30 → Search MOTOR-001
 1. Create RFC ticket with equipment vendor
 2. Escalate to engineering (via AUFK internal order for redesign project)
 3. Flag equipment in IE02 with equipment status "Restricted" (IFLOTA flag)
-4. Increase spare parts stock (MM41) until replacement arrives
+4. Increase safety stock of spare parts (MM02) until replacement arrives
 
 **Prevention:**
 - Establish PM02 order type cost tracking → identify underbudgeted equipment
-- Monthly review: IW29 MTBF by equipment class → correlate with age/design
+- Monthly review: MCJB MTTR/MTBR by equipment → correlate with age/design
 - Upgrade task lists (IA05) → add inspection interval reduction for high-MTBF items
 - Training: operator notification accuracy (damage codes) via HR learning module
 
@@ -682,4 +684,4 @@ IP30 → Search MOTOR-001
 - `references/ko/SKILL-ko.md` — Korean field language guide for PM terms
 - SAP Help: SAP PM module documentation (https://help.sap.com/docs/SAP_S4HANA_CLOUD/plant_maintenance)
 - Configuration: SPRO → Plant Maintenance (all customization)
-- Table documentation: EQUI, IFLO, QMEL, AUFK, IP01 (F1 in SAP GUI)
+- Table documentation: EQUI, IFLO, QMEL, AUFK, MPLA/MPOS (F1 in SAP GUI)

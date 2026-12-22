@@ -109,7 +109,7 @@ F110 Payment 단계에서 DME 파일 미생성 — 은행 전용 포맷
 - 인증서 갱신 alert
 
 ## 📖 SAP Note
-- 2065380 — STMS related (예시)
+- `data/sap-notes.yaml`에서 "payment"로 검색
 ```
 
 ## 팁

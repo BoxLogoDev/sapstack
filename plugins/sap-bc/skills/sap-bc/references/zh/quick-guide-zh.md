@@ -15,7 +15,7 @@
 ### 1. 字符集 dump (CONVT_CODEPAGE)
 - 症状: `CONVT_CODEPAGE` ABAP dump
 - 原因: Unicode 转换失败 (遗留 non-Unicode)
-- 解决: SNOTE 2452523 系列, `NLS_LANG=*.AL32UTF8`
+- 解决: SAP Note 1929350, `NLS_LANG=*.AL32UTF8`
 
 ### 2. STMS import 错误 8 (中文短文本)
 - 原因: 中文对象名导致 tp 解析器异常

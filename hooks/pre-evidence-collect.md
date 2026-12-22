@@ -163,7 +163,7 @@ classify_evidence() {
         return
     fi
     
-    if grep -Ei 'PA01|HR|인사|급여|휴가|직원' "$file" > /dev/null 2>&1; then
+    if grep -Ei 'PA20|PA30|HR|인사|급여|휴가|직원' "$file" > /dev/null 2>&1; then
         echo "HR"
         return
     fi

@@ -13,7 +13,7 @@
 ### 1. 한글 덤프 (CONVT_CODEPAGE)
 - 증상: `CONVT_CODEPAGE` ABAP dump
 - 원인: Unicode 변환 실패 (레거시 non-Unicode 시스템)
-- 해결: SNOTE 2452523 계열 적용, `NLS_LANG=KOREAN_KOREA.AL32UTF8`
+- 해결: SAP Note 1929350 확인, `NLS_LANG=KOREAN_KOREA.AL32UTF8`
 
 ### 2. STMS Import 에러 8 (한글 Short Text)
 - 원인: 한글 오브젝트 이름이 tp 파서 오작동

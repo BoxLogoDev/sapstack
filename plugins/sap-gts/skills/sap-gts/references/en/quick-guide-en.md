@@ -35,7 +35,7 @@
 
 ## 📋 T-codes
 - `/SAPSLL/*` namespace
-- e.g. `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/COMPLR3`, `/SAPSLL/PRODUCT_R3`
+- e.g. `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ Cautions
 - CA certificate (STRUST) registration mandatory

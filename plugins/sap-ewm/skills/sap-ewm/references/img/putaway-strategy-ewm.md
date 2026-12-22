@@ -3,22 +3,26 @@
 ## SPRO 경로
 
 ```
-SPRO → SCM Extended Warehouse Management → Goods Receipt Process → Strategies → Putaway Strategies
-또는 T-code: /SCWM/STRAT 또는 /SCWM/SLOC (Strategy Maintenance)
+SPRO → SCM Extended Warehouse Management → Extended Warehouse Management
+  → Goods Receipt Process → Strategies
+     ├── Storage Type Search (저장타입 탐색 순서)
+     └── Putaway Rules (저장타입별 빈 결정 규칙)
 ```
 
 ## 필수 선행 구성
 
-- [ ] Storage Type (저장타입) 정의 — T-code: /SCWM/STDEF
-- [ ] Storage Location (저장위치) 정의 — T-code: /SCWM/LOCL
-- [ ] Bin (빈, 위치) 정의 — T-code: /SCWM/DEFAB
+- [ ] Storage Type (저장타입) 정의 — SPRO → Master Data → Define Storage Type
+- [ ] Storage Section (저장섹션) 정의 — SPRO → Master Data → Define Storage Section
+- [ ] Bin (빈, 위치) 정의 — T-code: /SCWM/LS01
 
 ## 구성 단계
+
+아래 전략 이름, 빈 번호, 우선순위 값은 설계 예시입니다. 실제 설정은 저장타입의 Putaway Rule과 탐색 순서로 합니다.
 
 ### 1단계: 고정 위치 적치 (Fixed Bin Strategy)
 
 ```
-T-code: /SCWM/STRAT → Strategy Type: Fixed Bin Allocation
+SPRO → Strategies → Putaway Rules: 고정 빈용 저장타입 설정
 ```
 
 #### 용도 및 특징
@@ -37,7 +41,7 @@ T-code: /SCWM/STRAT → Strategy Type: Fixed Bin Allocation
 - 폭발물/의약품 (규제 물품)
 
 설정:
-T-code: /SCWM/LOCL → Material Master
+창고 제품 마스터에서 제품별 고정 빈 지정
   └─ Assigned Fixed Bin: BIN_A_001
   └─ Valid From: 2024-01-01
   └─ Quantity Limit: 500 units (적치 제한)
@@ -54,7 +58,7 @@ Medication "Aspirin 500mg"
 #### Fixed Bin 설정 방법
 
 ```
-T-code: /SCWM/STRAT → Create Fixed Bin Mapping
+제품별 고정 빈 지정 (EWM 마스터 데이터)
 
 Material Assignment:
 ├─ Material: ASPRIN500
@@ -74,7 +78,7 @@ Material Assignment:
 ### 2단계: 자동 빈 선택 (Next Empty Bin)
 
 ```
-T-code: /SCWM/STRAT → Strategy Type: Next Empty Bin
+SPRO → Strategies → Putaway Rules: Empty Bin
 ```
 
 #### 용도 및 특징
@@ -96,8 +100,8 @@ T-code: /SCWM/STRAT → Strategy Type: Next Empty Bin
 - 표준 상품 (제약 없음)
 
 설정:
-T-code: /SCWM/STRAT → Create Strategy
-  ├─ Strategy Type: NEXT_EMPTY_BIN
+SPRO에서 저장타입별 Putaway Rule 지정
+  ├─ Putaway Rule: Empty Bin
   ├─ Priority:
   │  1. Nearest Distance (가장 가까운 거리)
   │  2. Largest Capacity (가장 큰 용량)
@@ -143,7 +147,7 @@ Storage Location: 01-B-01 (표준 창고)
 ### 3단계: 기존 재고 추가 (Addition to Existing Stock)
 
 ```
-T-code: /SCWM/STRAT → Strategy Type: Add to Existing
+SPRO → Strategies → Putaway Rules: Addition to Existing Stock
 ```
 
 #### 용도 및 특징
@@ -162,8 +166,8 @@ T-code: /SCWM/STRAT → Strategy Type: Add to Existing
 - 수량 추적 (Lot 별 분리)
 
 설정:
-T-code: /SCWM/STRAT → Create Strategy
-  ├─ Strategy Type: ADD_TO_EXISTING
+SPRO에서 저장타입별 Putaway Rule 지정
+  ├─ Putaway Rule: Addition to Existing Stock
   ├─ Matching Criteria:
   │  ├─ Material (필수)
   │  ├─ Lot Number (Batch)
@@ -211,16 +215,15 @@ BIN_C_001_001: 150/200
 ### 4단계: 슬롯팅 (Slotting - 최적 위치 자동 결정)
 
 ```
-T-code: /SCWM/STRAT → Strategy Type: Slotting
-또는 T-code: /SCWM/SLOT (Advanced Slotting)
+T-code: /SCWM/SLOT (Slot Products for Warehouse)
 ```
 
 #### 용도 및 특징
 
 ```
 프로세스:
-- AI/ML 기반 상품 위치 최적화
-- 입하 → 분석 → 최적 Bin 제시 (거리, 회전율 고려)
+- 제품 속성·수요 데이터 기반으로 적치 파라미터(저장타입, 섹션, 빈 타입) 결정
+- 슬로팅 실행 → 결과 검토 → 활성화 → 이후 적치에 반영
 - 장점: 인건비 최소화, 효율성 극대화
 - 단점: 설정 복잡, 데이터 필요
 
@@ -274,7 +277,7 @@ Slotting Strategy:
 ### 5단계: 동선 기반 적치 (Layout-Oriented Putaway)
 
 ```
-T-code: /SCWM/STRAT → Strategy Type: Layout-Based
+SPRO → Cross-Process Settings → Warehouse Task → Storage Control (Layout-Oriented)
 ```
 
 #### 용도 및 특징
@@ -332,16 +335,16 @@ Putaway Logic:
 ## 구성 검증
 
 ```
-T-code: /SCWM/INIT → Putaway Strategy Testing
-- 특정 Material 선택 → "Suggest Putaway" 버튼
-- 제시된 Bin이 예상과 일치하는지 확인
+T-code: /SCWM/TODLV_I (Putaway for Inbound Delivery)
+- 테스트 납품으로 적치 Warehouse Task 생성
+- 제시된 Bin이 예상과 일치하는지 확인 (로그에서 빈 결정 과정 확인)
 
-T-code: /SCWM/MONI (Warehouse Monitoring)
+T-code: /SCWM/MON (Warehouse Management Monitor)
 - Putaway 완료 현황
 - Bin Utilization Rate (용량 활용률)
 - Average Putaway Time
 
-T-code: /SCWM/LOCL → Bin Contents
+T-code: /SCWM/LS03 (Display Storage Bin)
 - 각 Bin의 현황 확인
 - 혼재된 상품 확인
 - 비상 상황 검증
@@ -358,8 +361,8 @@ Pilot Test:
 
 1. **Fixed Bin 오버라이드 문제**
    - 예: Fixed Bin 용량 초과 입하 (200 units 공간에 250 units)
-   - 결과: 고급 설정에서 "Override Allow"하면 Bin 초과
-   - 해결: Putaway Strategy에서 Fallback Bin 정의
+   - 결과: 빈 결정 실패 또는 용량 점검이 꺼져 있으면 Bin 초과
+   - 해결: Storage Type Search Sequence에 대체 저장타입 추가
 
 2. **FIFO와 Slotting 충돌**
    - 예: Add-to-Existing (FIFO) + Slotting (거리 최적) 동시 적용

@@ -35,7 +35,7 @@
 
 ## 📋 T-code
 - Namespace `/SAPSLL/*`
-- Ví dụ: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/COMPLR3`, `/SAPSLL/PRODUCT_R3`
+- Ví dụ: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ Lưu ý
 - Đăng ký chứng thư CA (STRUST) bắt buộc

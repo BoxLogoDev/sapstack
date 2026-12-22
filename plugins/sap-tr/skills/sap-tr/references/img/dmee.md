@@ -21,7 +21,7 @@ SPRO → Financial Accounting → Treasury
 
 **용도**:
 ```
-SAP 지급 배치 (F110S)
+SAP 지급 배치 (F110)
     ↓
 DMEE 엔진
     ↓
@@ -146,7 +146,7 @@ T000300000005000000000KRW999999
 
 ---
 
-## F110 → F110S → DMEE 플로우
+## F110 제안 → 지급 실행 → DMEE 플로우
 
 ### Step 1: 지급 제안 (F110)
 
@@ -184,10 +184,10 @@ V-004 | INV-2404 | 50M | 15 | None | Selected
 V-005 | INV-2405 | 100M | 30 | 3% | Selected
 ```
 
-### Step 2: 지급 실행 (F110S)
+### Step 2: 지급 실행 (F110)
 
 ```
-T-code: F110S 실행
+T-code: F110 실행 → Payment Run (예약 실행은 F110S)
 
 Payment Proposal: 0000000001
 회사코드: 1000
@@ -205,7 +205,7 @@ Payment Proposal: 0000000001
   Total Amount: 500,000,000 KRW
 ```
 
-**생성된 Pay-Documents** (F110S 결과):
+**생성된 Pay-Documents** (F110 지급 실행 결과):
 
 ```
 Pay-Doc 1: V-001, 100M KRW → Account 1001
@@ -218,7 +218,7 @@ Pay-Doc 5: (수수료 기타) → Account 1001
 ### Step 3: 지급 파일 생성 (DMEE)
 
 ```
-T-code: F110C 또는 F110 → "Generate File"
+T-code: F110 → Printout / data medium (파일 관리·다운로드는 FDTA)
 
 Payment Run: 0000000001
 DMEE Variant: KR-BANKA-DOMESTIC (은행 A)
@@ -334,8 +334,8 @@ T-code: DMEE (International Variant: INT-CT)
 
 | 항목 | ECC | S/4 |
 |------|-----|-----|
-| **DMEE** | 포맷 정의 | 사전정의 변형 확대 |
-| **파일 생성** | F110C (별도) | F110S 통합 |
+| **DMEE** | DMEE | DMEEX로 전환 (DMEE 대체) |
+| **파일 생성** | F110 / FBPM | F110 / FBPM (동일) |
 | **자동 전송** | 수동 | SFTP 자동 |
 | **한글 지원** | EUC-KR | EUC-KR + UTF-8 |
 | **국제 표준** | SWIFT MT103 | ISO 20022 추가 |
@@ -358,7 +358,7 @@ T-code: DMEE (International Variant: INT-CT)
 ### 월중
 ```
 1. 지급 예정 모니터링
-   - F.13: 만기 채무 확인
+   - FBL1N: 만기 채무 확인
    
 2. 거래처 계좌 검증
    - XK02: 계좌번호 정확성
@@ -368,11 +368,11 @@ T-code: DMEE (International Variant: INT-CT)
 ```
 1. F110: 지급 제안
 2. 검증: 금액/거래처 확인
-3. F110S: 지급 실행
-4. DMEE: 파일 생성
+3. F110: 지급 실행
+4. F110 출력 / FDTA: 파일 생성·다운로드
 5. SFTP: 자동 전송 (또는 수동)
 6. 은행 확인: 거래 처리 여부 확인
-7. FF.2: 은행 조정
+7. FF_5 → FEBAN: 은행 조정
 ```
 
 ---
@@ -383,11 +383,12 @@ T-code: DMEE (International Variant: INT-CT)
 |--------|------|---------|
 | **DMEE** | DMEE 변형 정의 | 초기 설정 |
 | **FBZP** | 지급 프로그램 설정 | 초기 설정 |
-| **F110** | 지급 제안 | 월말 |
-| **F110S** | 지급 실행 + 파일 생성 | 월말 |
-| **F110C** | 지급 파일 생성 (ECC) | 월말 (ECC) |
+| **F110** | 지급 제안 + 지급 실행 + 파일 생성 | 월말 |
+| **F110S** | 지급 실행 예약 (자동 스케줄) | 정기 배치 |
+| **FBPM** | 지급 매체 프로그램 (PMW) | 월말 |
+| **FDTA** | 지급 파일 관리·다운로드 | 월말 |
 | **XK02** | 거래처 계좌 | 검증 |
-| **FF.2** | 은행 조정 | 월말 |
+| **FEBAN** | 은행명세서 후처리·조정 | 월말 |
 
 ## 체크리스트
 
@@ -397,4 +398,4 @@ T-code: DMEE (International Variant: INT-CT)
 - [ ] 거래처 마스터: XK02 계좌정보 입력
 - [ ] 테스트: 샘플 지급 배치 → 파일 생성 검증
 - [ ] 은행 제출: 생성 파일 형식 은행 검증
-- [ ] 월말 프로세스: F110 → F110S → SFTP → FF.2
+- [ ] 월말 프로세스: F110 → FDTA → SFTP → FF_5 → FEBAN

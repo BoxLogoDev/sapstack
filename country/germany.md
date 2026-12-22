@@ -21,7 +21,7 @@
 ### 1.1 회계연도 설정
 ```
 SAP 메뉴 → 재무 관리 (FI) → 기본 데이터 → 회기 설정
-T코드: OKP1 (회기 생성) → 회계연도 정의
+T코드: OB29 (회계연도 변형 정의), OB37 (회사코드에 할당)
 ```
 
 **독일 표준**:
@@ -48,8 +48,8 @@ VAT 신고 (Umsatzsteuererklärung): 월간 또는 분기별
 
 **SAP 구성**:
 ```
-T코드: OBD1 (평가 방법)
-T코드: OBALLOC (충당금 설정)
+T코드: OB59 (외화 평가 방법)
+T코드: OADB (감가상각 영역 — HGB/IFRS 구분)
 ```
 
 ---
@@ -75,7 +75,7 @@ T코드: FTXP (세금 코드 정의)
   - 세금 코드 4: VAT 0% (영세율, 수출)
   - 세금 코드 5: 면세 (금융거래)
 
-T코드: OBCL (세금 계산 절차)
+T코드: OBQ3 (세금 계산 절차 정의), OBBG (국가에 절차 할당)
 ```
 
 ### 2.3 VAT 신고 (Umsatzsteuererklärung)
@@ -86,7 +86,7 @@ T코드: OBCL (세금 계산 절차)
 
 **신고 방법**:
 ```
-1. SAP에서 VAT 보고서 생성 (T코드: VOFI)
+1. SAP에서 VAT 보고서 생성 (T코드: S_ALR_87012357)
 2. 독일 세무청(Finanzbehörde) 제출
    - 온라인: ELSTER 시스템 (Elektronische Steuererklärung)
    - 서명: 세무 컨설턴트 또는 법인 서명
@@ -98,16 +98,16 @@ T코드: OBCL (세금 계산 절차)
 
 **SAP 보고서**:
 ```
-T코드: VOFI (부가세 신고 보조)
+T코드: S_ALR_87012357 (부가세 사전신고, Advance Return for Tax on Sales/Purchases)
 또는
-T코드: FB51 (VAT 조회)
+T코드: FBL3N (부가세 G/L 계정 개별항목 조회)
 ```
 
 **역 청구 (Reverse Charge)**:
 - EU 내 사업자 간 거래: 매수자(구매처)가 VAT 납부
 - SAP 설정: T코드: FTXP → 역 청구 코드 (예: RV)
 
-**SAP Note**: **2245808** (German VAT Reporting)
+**SAP Note**: SAP for Me에서 컴포넌트 `XX-CSC-DE`, 키워드 "ELSTER", "Umsatzsteuer"로 검색
 
 ---
 
@@ -132,7 +132,7 @@ T코드: FB51 (VAT 조회)
 
 **1. 거래 기록 보호**:
 ```
-T코드: ZLOG (변경 로그)
+T코드: FB04 (전표 변경 내역 조회)
   - 모든 거래: 생성일시 + 작업자 ID + 변경내용 기록
   - 수정/삭제: 원본 유지 + 변경 이력 표시
 
@@ -163,7 +163,7 @@ SAP 표준:
 
 **4. 세무청 데이터 접근 (TAO - Tax Audit Office)**:
 ```
-T코드: AUCRT (감사 추적 설정)
+T코드: FTW0 (세무 데이터 보관·보고), FTW1A (데이터 추출)
   - 세무청의 Data Access Tool (DAT) 요청 대응
   - 거래 데이터 제출 형식: XML 또는 CSV
   - 응답 기한: 30일 이내
@@ -172,7 +172,7 @@ SAP BW 또는 AO (Analytics Cloud)
   → 거래 데이터 추출 + 익명화 처리
 ```
 
-**SAP Note**: **2903362** (SAP & GoBD Compliance)
+**SAP Note**: SAP for Me에서 키워드 "GoBD", "GDPdU", "Data Retention Tool"로 검색
 
 ---
 
@@ -187,7 +187,7 @@ SAP BW 또는 AO (Analytics Cloud)
 ### 4.2 SAP 전자 서명 설정
 
 ```
-T코드: PU02 (전자 서명 인증서)
+T코드: STRUST (인증서 관리)
   - 인증서: German Federal Authority (BSI) 인증 필수
   - 알고리즘: RSA 2048-bit 이상
 
@@ -196,7 +196,7 @@ SAP 기본:
   → 타임스탐프: 신뢰할 수 있는 TSA (Time Stamping Authority) 사용
 ```
 
-**SAP Note**: **3001462** (eIDAS Signatures in SAP)
+**SAP Note**: SAP for Me에서 키워드 "eIDAS", "digital signature SSF"로 검색
 
 ---
 
@@ -253,7 +253,7 @@ T코드: FBZP (파일 변형)
   - 수취인: IBAN + 이름 (영문 또는 독일어)
 ```
 
-**SAP Note**: **2291816** (SEPA & ISO 20022 in SAP)
+**SAP Note**: SAP for Me에서 컴포넌트 `FI-AP-AP-PT`, 키워드 "SEPA", "pain.001"로 검색
 
 ---
 
@@ -270,11 +270,11 @@ T코드: FBZP (파일 변형)
 
 ```
 1. SAP에서 월별 거래 데이터 추출
-   T코드: FB51 (일반장부)
-   T코드: FB52 (채권/채무 장부)
+   T코드: FBL3N (G/L 계정 개별항목)
+   T코드: FBL5N / FBL1N (채권/채무 개별항목)
 
 2. DATEV 형식으로 변환
-   T코드: AULDB (DATEV 내보내기)
+   도구: 프로젝트에서 도입한 DATEV 인터페이스 프로그램
    - 파일명: EXTF_MMYYYY.txt (예: EXTF_042026.txt)
    - 형식: DATEV Format Standard (고정 길이)
 
@@ -290,7 +290,7 @@ T코드: FBZP (파일 변형)
 ...
 ```
 
-**SAP Note**: **2341844** (DATEV Integration)
+**SAP Note**: SAP for Me에서 컴포넌트 `XX-CSC-DE`, 키워드 "DATEV"로 검색
 
 ---
 
@@ -319,7 +319,7 @@ SAP GRC (Governance, Risk, Compliance)
 
 **2. 데이터 암호화**:
 ```
-T코드: SM06 (암호화 설정)
+T코드: STRUST (TLS 인증서 설정)
   - 전송: TLS/SSL (최소 TLS 1.2)
   - 저장: AES-256 암호화 (민감한 필드)
   - 백업: 암호화된 미디어 저장
@@ -329,7 +329,7 @@ SAP Transparent Data Encryption (TDE) 권장
 
 **3. 데이터 삭제 요청 (Right to Erasure)**:
 ```
-T코드: BAPI_EMPLOYEE_GETDATETIME (퇴직자 정보)
+T코드: SARA (데이터 아카이빙), ILM_DESTRUCTION (데이터 폐기)
   - 퇴직자 급여 정보: 2년 보관 후 삭제
   - 고객 정보: 계약 종료 후 1년 보관 후 삭제
   - 삭제 로그: 감시 추적으로 기록
@@ -339,13 +339,13 @@ Module: SAP HR → Archiving
 
 **4. 감시 추적 (Audit Log)**:
 ```
-T코드: ZLOG (변경 로그)
+T코드: SRALMANAGER (읽기 접근 로그 설정), SRALMONITOR (로그 조회)
   - 누가, 언제, 어떤 개인정보를 열람했는가 기록
   - 세무청 요청 시 제출 가능해야 함
   - 보관: 최소 3년
 ```
 
-**SAP Note**: **2988889** (SAP & GDPR Compliance)
+**SAP Note**: SAP for Me에서 키워드 "GDPR", "SAP ILM blocking deletion"으로 검색
 
 ---
 
@@ -368,30 +368,30 @@ T코드: SPRO → IMG → Human Resources → Payroll → [국가 DE]
 
 **필수 설정 항목**:
 
-1. **회사별 보험 설정** (T코드: PE03)
+1. **회사별 보험 설정** (SPRO → Payroll: Germany → 사회보험)
    - 사회보험 기여율
    - 세금 공제 설정
 
-2. **급여 규칙** (T코드: PE04)
+2. **급여 규칙** (T코드: PE02 계산 규칙, PU30 임금유형)
    - 기본급 (Grundgehalt)
    - 상여금 (Bonus)
    - 휴가 수당
 
-3. **세금 공제** (T코드: PE05)
+3. **세금 공제** (SPRO → Payroll: Germany → 세금)
    - 기본 공제 (Grundfreibetrag) ~ €11,600/년
    - 자녀 공제 (Kinderfreibetrag)
    - 교육비 공제
 
-4. **연금 보험료** (T코드: PE06)
+4. **연금 보험료** (SPRO → Payroll: Germany → 사회보험)
    - 법정 노령 보험 (Rentenversicherung)
    - 임의 추가 보험
 
 **급여 처리 프로세스**:
 ```
-1. 근태 입력 (T코드: PSAB)
+1. 근태 입력 (T코드: PA61)
    - 결근, 연차, 병가, 육아 휴직
 
-2. 급여 계산 (T코드: HRPC)
+2. 급여 계산 (T코드: PC00_M01_CALC)
    - 기본급 + 수당 - 공제
 
 3. 사회보험료 계산 (자동)
@@ -402,7 +402,7 @@ T코드: SPRO → IMG → Human Resources → Payroll → [국가 DE]
    - 연대세 (Solidaritätszuschlag, 일부만)
    - 교회세 (Kirchensteuer, 선택)
 
-5. 급여 지급 (T코드: HR_PAY_REGISTER)
+5. 급여 지급 (T코드: PC00_M01_CDTA — 급여 이체 준비 프로그램)
    - SEPA 이체
 
 6. 사회보험료 납부 (T코드: F110)
@@ -419,8 +419,8 @@ T코드: SPRO → IMG → Human Resources → Payroll → [국가 DE]
 
 **SAP 설정**:
 ```
-T코드: VTYPE (휴가 유형)
-T코드: PT63 (연차 발생 규칙)
+T코드: SPRO → Time Management → Absences (휴가 유형)
+T코드: PT_QTA00 (휴가 할당량 생성)
 ```
 
 ---
@@ -438,9 +438,8 @@ T코드: PT63 (연차 발생 규칙)
 
 **SAP 보고서**:
 ```
-T코드: FB01 (회계 보고)
-T코드: F.05 (손익계산서)
-T코드: F.02 (재정상태)
+T코드: F.01 (재무제표 — 손익계산서·재무상태표)
+T코드: F.08 (G/L 계정 잔액)
 ```
 
 ### 9.2 VAT 신고 (Umsatzsteuererklärung)
@@ -458,7 +457,7 @@ T코드: F.02 (재정상태)
 ## 10. SAP 체크리스트 (월/분기/연)
 
 ### 월별 (매월 15일)
-- [ ] 급여 처리 완료 (T코드: HRPC)
+- [ ] 급여 처리 완료 (T코드: PC00_M01_CALC)
 - [ ] 사회보험료 지급 (매월 28일까지)
 - [ ] VAT 월간 신고 준비 (월간 신고 선택 시)
 - [ ] 미수금/미지급금 대사
@@ -470,7 +469,7 @@ T코드: F.02 (재정상태)
 
 ### 연간 (12월 20일 ~ 2월 28일)
 - [ ] 회계 폐쇄 (결산)
-  - T코드: FS00
+  - T코드: OB52 (기간 마감), AJAB (자산 연도 마감)
   - 고정자산 감가상각 완료
   - 미결 거래 정리
 - [ ] 세무 신고 준비 (Steuererklärung)
@@ -488,16 +487,17 @@ T코드: F.02 (재정상태)
 
 ## 11. 주요 SAP Note
 
-| SAP Note | 제목 | 해당 분야 |
-|----------|------|---------|
-| **4201** | CVI Activation Guide | CVI 활성화 |
-| **2245808** | German VAT Reporting | VAT 신고 |
-| **2903362** | SAP & GoBD | 디지털 세무 기록 |
-| **3001462** | eIDAS Signatures | 전자 서명 |
-| **2291816** | SEPA & ISO 20022 | SEPA 표준 |
-| **2341844** | DATEV Integration | 세무사 연계 |
-| **2988889** | SAP & GDPR | DSGVO 준수 |
-| **1640638** | HCM Payroll DE | 급여·사회보험 |
+공개 출처로 번호와 제목을 확인한 독일 전용 Note는 아직 없다. SAP for Me에서 아래 키워드로 검색한다.
+
+| 해당 분야 | 컴포넌트 | 검색 키워드 |
+|---------|---------|----------|
+| 독일 로컬라이제이션 | XX-CSC-DE | Germany localization |
+| VAT 신고 | XX-CSC-DE | ELSTER, Umsatzsteuer |
+| 디지털 세무 기록 | - | GoBD, GDPdU |
+| SEPA 표준 | FI-AP-AP-PT | SEPA, pain.001 |
+| 세무사 연계 | XX-CSC-DE | DATEV |
+| DSGVO 준수 | - | GDPR, SAP ILM |
+| 급여·사회보험 | PY-DE | payroll Germany |
 
 ---
 
@@ -513,7 +513,7 @@ A: 아니오. DATEV는 세무사를 통해 이용하는 옵션일 뿐. SAP 자�
 A: 네. 2024년부터 많은 독일 은행이 pain.001.008만 수용. 현재 pain.001.003을 사용 중이면 업그레이드 필수.
 
 **Q4. GoBD 감시 추적을 위해 추가 비용이 드나?**
-A: SAP 표준 기능(ZLOG, 변경 로그)은 포함. 고급 감시(ArchiveLink, DMS)는 추가 라이선스 필요. WORM 저장소(외장 디스크/클라우드)는 별도 구축 필요.
+A: SAP 표준 기능(변경 문서, FB04 조회)은 포함. 고급 감시(ArchiveLink, DMS)는 추가 라이선스 필요. WORM 저장소(외장 디스크/클라우드)는 별도 구축 필요.
 
 **Q5. 원격 근무자 급여(세금 소재)는 어떻게 처리하나?**
 A: 근무지(근로자의 거주지)에 따라 세금 공제 달라짐. 예: 독일-오스트리아 원격 근무 → 독일 세금 적용. SAP에서 위치별 세금 규칙 설정 필수.

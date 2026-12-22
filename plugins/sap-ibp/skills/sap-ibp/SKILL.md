@@ -135,8 +135,8 @@ Common integration issues:
 
 ## 9. SAP Notes & References
 
-- SAP Note 2724649 — IBP Master Data Integration Concept
-- SAP Note 3010175 — IBP Cloud Integration Content
+- SAP Note 2436131 — IBP: Common post processing jobs errors in CI-DS
+- Other SAP Notes: search SAP for Me for "IBP master data integration" or "IBP Cloud Integration content"
 - SAP Help: IBP Configuration Guide (Cloud)
 - IBP Best Practices on SAP Best Practices Explorer
 

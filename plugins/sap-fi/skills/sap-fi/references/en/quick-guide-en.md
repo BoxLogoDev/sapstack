@@ -23,16 +23,16 @@
   - Payment method missing (LFB1-ZWELS)
   - House bank not determined → **FBZP**
   - DME not generated → **DMEE** tree per payment method
-- Withholding tax (extended) — **WTAD** + SPRO assignment
+- Withholding tax (extended) — assign withholding tax types to the company code in SPRO
 
 ### AR — Accounts Receivable
 - **FD32** (ECC) / **UKM_BP** (S/4 FSCM): credit management
 - **F150** dunning → **FBMP** dunning procedure
-- **VKM1 / VKM3**: release credit-blocked orders / deliveries
+- **VKM1** (blocked list) → release in **VKM3** (orders) / **VKM5** (deliveries)
 - Down payment: **F-37** (request), **F-29** (post), **F-39** (clear)
 
 ### GL — General Ledger
-- Field status conflict — three sources: **OBC4** (doc type) + **OB14** (posting key) + **FS00** (account)
+- Field status conflict — three sources: **OBC4** (field status group, assigned to the account in **FS00**) + **OB41** (posting key) + **OBD4** (account group)
 - Foreign currency valuation — **FAGL_FC_VAL** (always Test Run first)
 - Automatic clearing — **F.13** (Test Run first)
 - Balance carry forward — **F.16** (ECC) / **FAGLGVTR** (New G/L)
@@ -75,7 +75,7 @@
 | Closing | F.05, F.13, F.16, FAGL_FC_VAL, FAGLGVTR |
 | Period | OB52 |
 | Config | FBZP, FBMP, FTXP, OMR6, OBYC |
-| Recon | F.50 |
+| Recon | F.03 (ECC) / FAGLF03 (New G/L) |
 
 ## ECC vs S/4HANA Highlights
 

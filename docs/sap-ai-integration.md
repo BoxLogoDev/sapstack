@@ -40,7 +40,7 @@ sapstack(Knowledge Hub + Evidence Loop)은 **외부 AI 컨설턴트**로 깊이 
 ### 1-3. Joule의 대표 기능
 
 1. **자연어 질의** — "이번 달 매출은?" → 실시간 쿼리 + 응답
-2. **트랜잭션 자동화** — "이 인보이스를 FB03으로 수정해줘" → 자동 실행 (권한 검증 후)
+2. **트랜잭션 자동화** — "이 인보이스를 FB02로 수정해줘" → 자동 실행 (권한 검증 후)
 3. **데이터 분석** — "예산 대비 실제 지출의 차이 분석" → 대시보드 생성
 4. **프로세스 추천** — "월마감 준비할 사항?" → 체크리스트 제시
 5. **코드 생성** (S/4HANA Cloud 한정) — "BADI를 구현해줘" → ABAP 코드 생성
@@ -136,7 +136,7 @@ Turn 2: 가설 제시 + MM에서 가격 인상 여부 확인 요청
 Turn 3: 운영자 피드백 (MM02에서 표준원가 30% 인상함)
 Turn 4: 원인 확인 (MM 원가 변경이 CO 마진에 반영되어 마진율 악화)
   ↓
-[Action] OKTZ로 원가 재평가 또는 가격 정책 수정
+[Action] CK11N/CK24로 원가 재평가 또는 가격 정책 수정
 ```
 
 **사용자 경험**: 의사결정 품질 향상 (추측 → 분석)
@@ -159,7 +159,7 @@ Turn 4: 발견: 벤더 XK001의 지급방법이 공란
 "이 벤더의 지급방법을 T(금융기관 이체)로 설정해줘"
   ↓
 [Joule 자동 실행]
-Joule이 XK01 트랜잭션을 대신 열고 설정 변경
+Joule이 XK02 트랜잭션을 대신 열고 설정 변경
   ↓
 다시 F110 실행 → 성공
 ```
@@ -209,7 +209,7 @@ Joule이 XK01 트랜잭션을 대신 열고 설정 변경
 1. SPRO 시작 → IMG 버튼
 2. IMG 경로: SAP Customizing: Financial Accounting > Accounts Receivable > Credit Management > Credit Limits and Creditworthiness > Define Credit Master Data
 3. 각 필드 설명 + S/4 변경사항 + ECC와의 차이
-4. 검증: VD05로 고객 크레딧 확인
+4. 검증: FD33(S/4HANA: UKM_BP)으로 고객 크레딧 확인
   ↓
 [Joule Assistant (미래)]
 "위 가이드를 자동으로 설정해줄까? 
@@ -366,9 +366,9 @@ T로 설정해줄래?" (Joule 자동화)
 [Response]
 {
   "root_cause": "벤더 XK001의 지급방법 미설정",
-  "fix_steps": ["XK01 오픈", "지급방법 T로 설정"],
+  "fix_steps": ["XK02 오픈", "지급방법 T로 설정"],
   "preventive": "자동 F110 사전 검증 활성화",
-  "sap_note_ref": "SAP Note 123456"
+  "sap_note_ref": null
 }
 ```
 

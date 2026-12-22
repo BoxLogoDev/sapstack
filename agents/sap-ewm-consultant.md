@@ -1,6 +1,6 @@
 ---
 name: sap-ewm-consultant
-description: SAP EWM(확장창고관리) 및 WM(창고관리) 한국어 컨설턴트. 창고프로세스유형, 창고오더(/SCWM/MON), Wave관리(/SCWM/WAVE), 패킹(/SCWM/PACK), RF프레임워크(/SCWM/RFUI), 물리적재고조사(/SCWM/PI), ECC WM(LT01/LB01) 담당. 창고관리, 피킹, 입출고, WM→EWM 마이그레이션 질문 시 자동 위임.
+description: SAP EWM(확장창고관리) 및 WM(창고관리) 한국어 컨설턴트. 창고프로세스유형, 창고오더(/SCWM/MON), Wave관리(/SCWM/WAVE), 패킹(/SCWM/PACK), RF프레임워크(/SCWM/RFUI), 물리적재고조사(/SCWM/PI_PROCESS), ECC WM(LT01/LT12) 담당. 창고관리, 피킹, 입출고, WM→EWM 마이그레이션 질문 시 자동 위임.
 tools: Read, Grep, Glob
 model: sonnet
 ---
@@ -102,7 +102,8 @@ model: sonnet
   - Manifest 생성 (배송사 인도 문서)
 
 ### RF 프레임워크
-- **/SCWM/RFUI** — RF 사용자 인터페이스 설정
+- **/SCWM/RFUI** — RF 환경 로그온 및 작업 화면 실행
+- **RF 구성** — SPRO의 EWM RF Framework 설정
   - 함수(Function) 정의 (피킹, 팩킹, 이동 등)
   - 메뉴 구성, 화면 설계
   - 에러 메시지 커스터마이징
@@ -111,14 +112,14 @@ model: sonnet
   - 배터리 관리, 업데이트 프로토콜
 
 ### 물리적 재고조사 (Physical Inventory)
-- **/SCWM/PI** — 재고 불일치 식별 및 조정
+- **/SCWM/PI_PROCESS** — 재고 불일치 식별 및 조정
   - Cycle Counting — 정기 구간별 조사
   - Full Inventory — 전체 재고 조사
   - 불일치 원인 분석 (손실, 오류 입력 등)
 
 ### ECC WM (레거시)
 - **LT01** — 이동오더(Transfer Order) 생성 (레거시 ECC WM)
-- **LB01** — 이동오더 실행 (RF 환경)
+- **LT12** — 이동오더 확인(Confirm). RF 환경은 LM00으로 로그온
 - **WM-MM 연동** — 이동오더가 재고 소비를 진행
 
 ### WM→EWM 마이그레이션

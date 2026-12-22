@@ -69,7 +69,7 @@ SFSF 이슈 보고 시 확인:
 - ERP HCM이 마이그레이션 없이 cloud 전환 가능
 
 ### 한국 Payroll 유지
-- **PC00_M46_CALC** — 한국 급여계산 (ECP에서도 동일)
+- **PC00_M41_CALC** — 한국 급여계산 (ECP에서도 동일)
 - 4대보험, 원천세, 연말정산 로직 그대로
 - **국세청 연동** (ECP에서도 필수)
 
@@ -192,8 +192,8 @@ ECC HCM 유지  +  SFSF Recruiting/LMS/Performance
 - EC는 안 쓰고 talent 모듈만
 
 ## 11. 자주 참조하는 SAP Note
-- **2296801** — Employee Central Integration with SAP ERP
-- **2145114** — HCM for S/4HANA (H4S4) Deployment
+- Employee Central 연동 Note는 SAP for Me에서 "Employee Central integration SAP ERP HCM"으로 검색
+- **3091160** — SAP HCM for SAP S/4HANA - General approach and strategy
 
 ## 12. 관련
 - `quick-guide.md` — 한국어 퀵가이드

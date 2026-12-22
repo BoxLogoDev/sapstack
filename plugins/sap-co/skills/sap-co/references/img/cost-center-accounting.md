@@ -9,7 +9,7 @@ SPRO → Controlling → Cost Center Accounting
 ## 필수 선행 구성
 
 - [ ] OKKP: 관리회계영역 정의 완료
-- [ ] OX06: 회사코드 할당 완료
+- [ ] OX19: 회사코드 할당 완료
 - [ ] OB29: 회계연도 변형 정의
 
 ## 원가센터 정의 (T-code: KS01)
@@ -38,7 +38,7 @@ SPRO → Controlling → Cost Center Accounting
 | Name | 센터명 | 생산부 | 간단명확 |
 | Cost Center Type | 유형 | S (Standard) | H(계층구조) 옵션 |
 | Controlling Area | 관리회계영역 | KOR | 필수 |
-| Company Code | 회사코드 | 1100 | OX06에서 할당된 것 |
+| Company Code | 회사코드 | 1100 | OX19에서 할당된 것 |
 | Responsible Person | 담당자 | 부장 김과장 | HR 링크 (선택) |
 | Plant | 공장 | 1001 | MM 연계 (선택) |
 | Cost Center Category | 분류 | 1 (생산) | 보고용 |
@@ -70,31 +70,30 @@ Children tab:
 
 ---
 
-## 원가요소 정의 (T-code: KA06 — ECC / FS00 — S/4)
+## 원가요소 정의 (T-code: KA01·KA06 — ECC / FS00 — S/4)
 
-### ECC: KA06 (원가요소 마스터)
+### ECC: KA01 (1차) / KA06 (2차) 원가요소 마스터
 
 **SPRO 경로**: `SPRO → Controlling → Cost Planning → Cost Elements → Create Cost Elements`
 
 ```
-T-code: KA06 실행
+T-code: KA01 실행
 
 Primary Costs (1차 원가):
-  원가요소: 501000
+  원가요소: 501000 (GL 계정과 같은 번호)
   설명: 직재료비
-  유형 (Element Category): 11 (1차 원가)
-  GL 계정: 501000
-  평가클래스: 3100
+  유형 (Element Category): 1 (1차 원가)
 ```
 
 **원가요소 유형 (Element Category)**:
 
 | 유형 | 코드 | 설명 | 예시 | GL 계정 |
 |------|------|------|------|--------|
-| Primary Cost | 11 | 1차 원가 | 자재비, 임금 | 501000~509999 |
-| Secondary Cost | 21 | 2차 원가 | 배분비, 할당비 | 621000~649999 |
-| Fixed Cost | 31 | 고정비 | 감가상각 | 521000~529999 |
-| Variable Cost | 41 | 변동비 | 용역비 | 511000~519999 |
+| Primary Costs | 1 | 1차 원가 (KA01) | 자재비, 임금 | 501000~509999 |
+| Internal Settlement | 21 | 내부 정산 (KA06) | 오더 정산 | 없음 (2차) |
+| Overhead Rates | 41 | 간접비율 (KA06) | 제조간접비 배부 | 없음 (2차) |
+| Assessment | 42 | 배부 (KA06) | 배분비 | 없음 (2차) |
+| Internal Activity Allocation | 43 | 활동 배부 (KA06) | 기계시간, 노무시간 | 없음 (2차) |
 
 ### S/4HANA: FS00 (GL 계정 — 원가요소 통합)
 
@@ -103,9 +102,8 @@ T-code: FS00 실행
 
 GL Account: 501000
 Account description: 직재료비
-Type: Expense (비용)
-Cost Element: 510000 (자동 생성)
-Cost Element Category: Variable
+G/L Account Type: Primary Costs or Revenue
+Cost Element Category: 1 (Controlling Area 데이터)
 ```
 
 ---
@@ -154,7 +152,7 @@ To Cost Center:
 **실행** (월말):
 
 ```
-T-code: KSU2 또는 배치 실행
+T-code: KSU5 또는 배치 실행
 Period: 202401 (2024년 1월)
 Controlling Area: KOR
 ```
@@ -229,10 +227,10 @@ To Cost Center:
     - 3001 (판매부): 20명
 ```
 
-**월별 입력** (T-code: KK02):
+**월별 입력** (T-code: KB31N):
 
 ```
-T-code: KK02 (통계 지표 입력)
+T-code: KB31N (통계 지표 입력)
 기간: 202401
 Cost Center: 1001
 Key Figure: 100 (HEADCOUNT)
@@ -241,7 +239,7 @@ Value: 50
 
 ---
 
-## 원가센터 보고 (T-code: KS03)
+## 원가센터 보고 (T-code: S_ALR_87013611)
 
 **SPRO 경로**: `SPRO → Controlling → Cost Center Accounting → Information System → Reports`
 
@@ -250,7 +248,7 @@ Value: 50
 **1. 실제 vs 예산 (Variance Analysis)**
 
 ```
-T-code: KS03
+T-code: S_ALR_87013611
 Cost Center: 1001 (생산부)
 Period: 202401
 View: Actual vs Budget
@@ -270,7 +268,7 @@ View: Actual vs Budget
 **2. 실제 vs 예정 (Actual vs Standard)**
 
 ```
-T-code: KS03
+T-code: S_ALR_87013611
 View: Actual vs Standard Cost
 
 목적:
@@ -299,7 +297,7 @@ View: Actual vs Standard Cost
 ### 월초 (1주)
 ```
 1. 예산 공고
-   - KS03 리포트 배포
+   - S_ALR_87013611 리포트 배포
    - 센터장 검토 및 피드백
 
 2. 배분 주기 확인
@@ -314,21 +312,21 @@ View: Actual vs Standard Cost
    - 원가센터별 누적 추적
 
 2. 중간 검증
-   - KS03 조회 (조기 경보)
+   - S_ALR_87013611 조회 (조기 경보)
    - 이상 거래 확인
 ```
 
 ### 월말 (4주)
 ```
 1. 배분 실행
-   - T-code: KSU2 (Assessment 배치 실행)
-   - T-code: KSV2 (Distribution 배치 실행)
+   - T-code: KSU5 (Assessment 배치 실행)
+   - T-code: KSV5 (Distribution 배치 실행)
    
 2. 원가 집계
    - 모든 센터 원가 최종 확정
    
 3. 성과 분석
-   - KS03 최종 리포트
+   - S_ALR_87013611 최종 리포트
    - 차이 분석 (Variance Analysis)
    - 센터별 KPI 평가
    
@@ -344,11 +342,11 @@ View: Actual vs Standard Cost
 | 항목 | ECC | S/4 |
 |------|-----|-----|
 | **원가센터** | KS01 (독립) | KS01 (동일) |
-| **원가요소** | KA06 (별도) | FS00 (GL 통합) |
-| **Assessment** | KSU1/KSU2 | KSU1/KSU2 (동일) |
-| **Distribution** | KSV1/KSV2 | KSV1/KSV2 (동일) |
+| **원가요소** | KA01/KA06 (별도) | FS00 (GL 통합) |
+| **Assessment** | KSU1/KSU5 | KSU1/KSU5 (동일) |
+| **Distribution** | KSV1/KSV5 | KSV1/KSV5 (동일) |
 | **실시간 보고** | 배치 후 조회 | ACDOCA 실시간 |
-| **통계 지표** | KK01/KK02 | KK01/KK02 (동일) |
+| **통계 지표** | KK01/KB31N | KK01/KB31N (동일) |
 
 ---
 
@@ -363,7 +361,7 @@ View: Actual vs Standard Cost
    - 불일치 시 원가 누락 또는 과다 계산
 
 3. **통계 지표 업데이트**
-   - 월별 KK02로 최신 지표 입력
+   - 월별 KB31N으로 최신 지표 입력
    - 연초 입력 후 실패 사례 다수 (월별 변동 반영 필수)
 
 4. **원가센터 코드 관리**
@@ -376,12 +374,12 @@ View: Actual vs Standard Cost
 5. **월말 마감 순서**
    ```
    1. 모든 거래 FI 전기 완료
-   2. KSU2 (Assessment) 실행
-   3. KSV2 (Distribution) 실행
-   4. KS03 리포트 생성
+   2. KSU5 (Assessment) 실행
+   3. KSV5 (Distribution) 실행
+   4. S_ALR_87013611 리포트 생성
    5. 차이 분석 및 조사
    6. 부서장 승인
-   7. 기간 잠금 (OB52)
+   7. 기간 잠금 (CO: OKP1, FI: OB52)
    ```
 
 ---
@@ -390,25 +388,26 @@ View: Actual vs Standard Cost
 
 | T-code | 기능 | 사용 시기 |
 |--------|------|---------|
-| **KS01** | 원가센터 생성/변경 | 초기 설정, 조직개편 시 |
+| **KS01** | 원가센터 생성 | 초기 설정, 조직개편 시 |
 | **KS02** | 원가센터 변경 | 필요시 |
-| **KS03** | 원가센터 보고 | 월말 분석 |
-| **KA06** | 원가요소 정의 (ECC) | 초기 설정 |
+| **KS03** | 원가센터 마스터 조회 | 필요시 |
+| **S_ALR_87013611** | 원가센터 보고 | 월말 분석 |
+| **KA01 / KA06** | 1차 / 2차 원가요소 생성 (ECC) | 초기 설정 |
 | **FS00** | GL 계정 (S/4) | 초기 설정 |
 | **KK01** | 통계 지표 정의 | 초기 설정 |
-| **KK02** | 통계 지표 입력 | 월초 또는 월말 |
+| **KB31N** | 통계 지표 입력 | 월초 또는 월말 |
 | **KSU1** | Assessment 주기 정의 | 초기 설정 |
-| **KSU2** | Assessment 주기 실행 | 월말 배치 |
+| **KSU5** | Assessment 주기 실행 | 월말 배치 |
 | **KSV1** | Distribution 주기 정의 | 초기 설정 |
-| **KSV2** | Distribution 주기 실행 | 월말 배치 |
+| **KSV5** | Distribution 주기 실행 | 월말 배치 |
 
 ## 체크리스트
 
 - [ ] KS01: 주요 원가센터 생성 (생산, 관리, 판매)
-- [ ] KA06/FS00: 원가요소 정의
+- [ ] KA01·KA06/FS00: 원가요소 정의
 - [ ] KK01: 통계 지표 정의 (HEADCOUNT, AREA 등)
 - [ ] KSU1: Assessment 주기 설정
 - [ ] KSV1: Distribution 주기 설정
-- [ ] KK02: 월별 통계 지표 입력 자동화
-- [ ] KS03: 월말 보고 프로세스 수립
+- [ ] KB31N: 월별 통계 지표 입력 자동화
+- [ ] S_ALR_87013611: 월말 보고 프로세스 수립
 - [ ] 테스트: 샘플 거래 생성 후 Assessment/Distribution 검증

@@ -11,15 +11,15 @@
 ## 체크리스트
 
 ### 미처리 Transfer Order 확인
-- [ ] **LT06 미처리 TO 조회** — T-code: LT06
+- [ ] **LT22 미처리 TO 조회** — T-code: LT22(저장유형별) / LT23(번호별)
   - 왜: 완성품 출고 지연 방지, 고객 인도 기한 준수
   - 빈도: 매일 08:00, 12:00, 16:00 (3회)
   - 세부:
     ```
-    LT06 필터:
-    - Status: '생성' 또는 '부분완료' (미완료)
-    - 저장유형: 전체 또는 특정 저장유형
-    - 우선순위: 1(높음) 필터링
+    LT22 조건:
+    - 미확인(Open) TO만 선택
+    - 저장유형: 특정 저장유형 (전체는 LT23)
+    - 생성일: 오래된 순으로 확인
     ```
   - 조치:
     ```
@@ -30,25 +30,25 @@
     ```
 
 ### 미확인 Transfer Order 처리
-- [ ] **LT06 미확인(Unconfirmed) TO** — T-code: LT06
+- [ ] **미확인(Unconfirmed) TO 확인 처리** — T-code: LT12
   - 왜: 재고 정확성, GR(Goods Receipt) 연계 확인
   - 빈도: 매일 17:00
   - 세부:
     ```
-    LT06 필터:
-    - Status: '미확인'(아직 MIGO나 MMBE로 확인 안 됨)
-    - 수령 시간: 어제 이상
+    LT22 / LT23 조건:
+    - 미확인 TO (아직 LT12나 RF로 확인 안 됨)
+    - 생성일: 어제 이전
     ```
   - 조치:
     ```
     각 TO별:
     - 물리적 확인: 물품이 도착 저장유형에 실제로 있는가?
-    - MIGO로 확인 처리 또는
-    - 이상 조사 후 LT05로 TO 취소
+    - LT12로 확인 처리 (품목 단위는 LT11) 또는
+    - 이상 조사 후 LT15로 TO 취소
     ```
 
 ### 빈 점유율(Bin Utilization) 분석
-- [ ] **LX04 / LX05 저장유형별 점유율** — T-code: LX04
+- [ ] **LX04 저장유형별 점유율** — T-code: LX04
   - 왜: 창고 공간 효율성, 보관 비용 최적화
   - 빈도: 주 1회(금요일 오후)
   - 세부:
@@ -66,20 +66,21 @@
     ```
 
 ### WM vs MM 재고 불일치
-- [ ] **MMBE vs WM 재고 대사** — T-code: MMBE + LX01
+- [ ] **IM vs WM 재고 대사** — T-code: LX23 (상세: MMBE + LX02)
   - 왜: 시스템 재고 vs 물리 재고 오염 방지
   - 빈도: 주 1회(수요일)
   - 세부:
     ```
     비교:
     - MM 모듈(MMBE): 시스템 기준 재고 (총수량)
-    - WM 모듈(LX01): 저장유형별 재고 합계
+    - WM 모듈(LX02): 저장유형별 재고 합계
+    - LX23: IM과 WM 재고를 한 번에 비교
     - 이상: 수량 차이 존재 → 원인 파악
     
     원인:
-    - TO 미확인: LT06에서 미확인 TO 정리
+    - TO 미확인: LT22에서 찾아 LT12로 정리
     - 이동 오류: 잘못된 저장유형으로 이동
-    - 분실: 물리적 손실 → MB1C 조정 이동
+    - 분실: 물리적 손실 → 실사(LI01N, LI11N) 후 LI20/LI21로 차이 정산
     ```
 
 ### S/4HANA 마이그레이션 준비 (WM → EWM)
@@ -114,10 +115,13 @@
 
 | T-Code | 영문명 | 용도 | 접근권 |
 |--------|--------|------|--------|
-| LT06 | Transfer Order List | TO 조회/확인 | WM-MOV |
-| LX04 | Bin Utilization | 빈 점유율 | WM-BAT |
-| LX01 | Stock Overview | 저장유형별 재고 | WM-BAT |
-| LT05 | Edit/Cancel TO | TO 편집/취소 | WM-MOV |
+| LT22 | Display TO by Storage Type | 저장유형별 TO 조회 | WM-MOV |
+| LT23 | Display TOs by Numbers | TO 목록 조회 | WM-MOV |
+| LT12 | Confirm Transfer Order | TO 확인 | WM-MOV |
+| LT15 | Cancel Transfer Order | TO 취소 | WM-MOV |
+| LX04 | Capacity Load Utilization | 빈 점유율 | WM-BAT |
+| LX02 | Stock List | 저장유형별 재고 | WM-BAT |
+| LX23 | Stock Comparison IM - WM | IM-WM 재고 대사 | WM-BAT |
 | MMBE | Stock Overview (MM) | MM 재고 조회 | MM-IM |
 
 ---
@@ -136,14 +140,14 @@
 ## 특수 상황 대응
 
 ### 긴급 출고 요청
-1. TO 우선순위 변경 (LT06)
+1. 납품 기준 피킹 TO 즉시 생성 (LT03)
 2. 물리적 위치 확인
 3. 빠른 피킹 수행
-4. MIGO 확인 (출고 처리)
+4. TO 확인(LT12) 후 출고 전기 (VL02N)
 
 ### TO 미확인 다량 발생
-- 원인: 시스템 오류 또는 GR(입고) 미처리
-- 조치: MIGO 일괄 확인 또는 LT05로 취소
+- 원인: RF 확인 누락, 작업 지연 또는 시스템 오류
+- 조치: LT12로 확인 처리 또는 LT15로 취소
 
 ---
 
@@ -151,8 +155,8 @@
 
 | 지표 | 목표 | 측정 방법 |
 |-----|------|----------|
-| TO 처리율 | 95% 이상 | LT06 완료/생성 비율 |
-| WM-MM 차이 | 0건 | MMBE vs LX01 대사 |
+| TO 처리율 | 95% 이상 | LT23 완료/생성 비율 |
+| WM-MM 차이 | 0건 | LX23 대사 |
 | 저장유형 점유율 | 70~85% | LX04 분석 |
 
 ---

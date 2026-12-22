@@ -9,20 +9,20 @@
 ```
 Sales and Distribution
 ├── Organization & Assignment
-│   ├── Org. Unit (OV01 ~ OV05)
+│   ├── Org. Unit (OVX5, OVXI, OVXB)
 │   │   ├── Sales Org
 │   │   ├── Distribution Channel
 │   │   └── Division
-│   ├── Sales Area Assignment (OVA8)
-│   └── Plant Assignment to Sales Org
+│   ├── Sales Area Assignment (OVXG)
+│   └── Plant Assignment to Sales Org (OVX6)
 ├── Basic Functions
-│   ├── Document Types (OV01)
+│   ├── Document Types (VOV8)
 │   │   ├── Quotation (AG)
 │   │   ├── Sales Order (TA)
 │   │   └── Contract (MV)
-│   ├── Number Range (OV04)
-│   └── Item Categories (OVP1, OV04)
-└── Partner Functions (OV02, OV03)
+│   ├── Number Range (VN01)
+│   └── Item Categories (VOV7, VOV4)
+└── Partner Functions (VOPA)
     ├── Sold-to Party (BP)
     ├── Ship-to Party (SH)
     └── Bill-to Party (BL)
@@ -68,7 +68,7 @@ Copy Control & Document Flow
 ├── Sales Order → Delivery (VTLA)
 ├── Delivery → Billing (VTFL)
 ├── Order → Billing (VTFA)
-├── Order → Picking (VTLF)
+├── Order → Order (VTAA)
 └── Item Category Determination (VOV4)
     ├── Sales Org + Item Category Group
     └─ Item Category Assignment
@@ -78,8 +78,8 @@ Copy Control & Document Flow
 ```
 Credit Management & Risk
 ├── ECC: FD32 (Classic Credit Management)
-├── S/4: UKM (SAP Credit Management)
-├── Credit Check (OVA8, OVA1)
+├── S/4: UKM_BP (SAP Credit Management)
+├── Credit Check (OVA8)
 │   ├── Static Check
 │   └── Dynamic Check
 ├── Risk Categories (OB01)
@@ -91,20 +91,20 @@ Credit Management & Risk
 ### 6단계: 배송 & 물류 (Delivery & Logistics)
 ```
 Delivery & Shipping
-├── Shipping Points (OVEK, OVXL)
-├── Loading Groups (V/17)
-├── Routes (VL10)
-├── Picking Strategy (VOL2)
+├── Shipping Points (OVXD, 플랜트 할당 OVXC)
+├── Loading Groups (SPRO: Logistics Execution → Shipping)
+├── Routes (0VTC)
+├── Picking 관련 항목 카테고리 (OVLP)
 └── GR/GI Posting
-    ├── Goods Issue (Movement Type 201)
+    ├── Goods Issue (Movement Type 601)
     └── Stock Reservation
 ```
 
 ### 7단계: 빌링 (Billing)
 ```
 Billing
-├── Billing Document Types (OV04)
-├── Billing Plan (V/39, V/40)
+├── Billing Document Types (VOFA)
+├── Billing Plan (OVBI)
 ├── Condition Type for Billing
 ├── Output Control (NACE)
 │   ├── Invoice Output (RD00 Print)
@@ -116,16 +116,16 @@ Billing
 
 | 순서 | 영역 | T-code | 단계 | 필요성 |
 |------|------|--------|------|--------|
-| 1 | 조직단위 정의 | OV01~05 | 기본 | 필수 |
-| 2 | 판매조직 할당 | OVA8 | 기본 | 필수 |
-| 3 | 문서유형 | OV01 | 기본 | 필수 |
-| 4 | 번호범위 | OV04 | 기본 | 필수 |
+| 1 | 조직단위 정의 | OVX5, OVXI, OVXB | 기본 | 필수 |
+| 2 | 판매조직 할당 | OVX3, OVXG, OVX6 | 기본 | 필수 |
+| 3 | 문서유형 | VOV8 | 기본 | 필수 |
+| 4 | 번호범위 | VN01 | 기본 | 필수 |
 | 5 | 가격절차 | V/08 | 필수 | 필수 |
 | 6 | 조건유형 | V/06 | 필수 | 필수 |
 | 7 | 계정결정 | VKOA | 필수 | 필수 |
 | 8 | 복사제어 | VTLA | 필수 | 필수 |
 | 9 | 여신관리 | OVA8, OB01 | 조건부 | 권장 |
-| 10 | 배송점 | OVEK | 조건부 | 필요시 |
+| 10 | 배송점 | OVXD, OVXC | 조건부 | 필요시 |
 
 ## ECC vs S/4HANA 주요 차이점
 
@@ -133,7 +133,7 @@ Billing
 |------|-----|-------------|
 | 가격절차 | V/08 (고정) | V/08 (동일, 확장 기능) |
 | 계정결정 | VKOA (회사코드 기반) | VKOA (회사코드 + 판매영역) |
-| 여신관리 | FD32 (독립) | UKM (BP 통합) |
+| 여신관리 | FD32 (독립) | UKM_BP (BP 통합) |
 | Revenue Recognition | MIRO 후 수동 | RAR(Revenue Accrual) 자동 |
 | 복사제어 | VTLA 수동 설정 | 자동 제안 기능 확장 |
 | Pricing Concurrency | 수동 | Pricing 최적화 (기계학습) |
@@ -142,13 +142,13 @@ Billing
 ## 검증 체크리스트
 
 ```
-[ ] 판매조직 정의 (OV01)
-[ ] 유통채널 정의 (OV02)
-[ ] 부서(Division) 정의 (OV03)
-[ ] 판매조직 할당 (OVA8) ← 필수!
-[ ] 문서유형 정의 (OV01) — TA(판매오더)
-[ ] 번호범위 정의 (OV04)
-[ ] 항목카테고리 정의 (OVP1)
+[ ] 판매조직 정의 (OVX5)
+[ ] 유통채널 정의 (OVXI)
+[ ] 제품군(Division) 정의 (OVXB)
+[ ] 판매조직 할당 (OVX3, OVXG, OVX6) ← 필수!
+[ ] 문서유형 정의 (VOV8) — TA(판매오더)
+[ ] 번호범위 정의 (VN01)
+[ ] 항목카테고리 정의 (VOV7)
 [ ] 가격절차 정의 (V/08)
 [ ] 조건유형 정의 (V/06) — PR00, K004, MWST 등
 [ ] 조건테이블 정의 (V/03, V/04)
@@ -160,11 +160,11 @@ Billing
 ## 주의사항
 
 ### 1. 판매조직 미할당 → 판매오더 생성 불가
-**문제**: OV01에서 판매조직 정의 후 OVA8에서 회사코드 할당 누락
+**문제**: OVX5에서 판매조직 정의 후 OVX3에서 회사코드 할당 누락
 ```
 결과: VA01에서 판매조직 선택 불가 → 오더 생성 실패
 ```
-**해결**: OVA8 → Company Code + Sales Org + Plant 할당 필수
+**해결**: OVX3(회사코드), OVXG(판매영역), OVX6(플랜트) 할당 필수
 
 ### 2. 계정결정 불완전 → GL 전기 실패
 **문제**: VKOA에서 매출계정(ERL)은 설정했으나 할인계정(ERS) 미설정
@@ -185,10 +185,10 @@ Billing
 ```
 결과: 채무초과 고객도 판매오더 생성 가능 → 외상 위험
 ```
-**해결**: OVA8 + OB01 → Credit Limit 설정 및 Auto-Block 활성화
+**해결**: OVAK에서 오더 유형에 자동 검사 지정, OVA8에서 검사 설정, 고객 한도는 FD32(ECC) / UKM_BP(S/4)
 
 ## 참고 자료
 
 - **SAP 공식**: IMG Overview - Sales and Distribution (SAP Help Portal)
-- **트레이닝**: SD 통합 워크숍, Pricing Procedure 시뮬레이션 (NWDI)
+- **트레이닝**: SD 통합 워크숍, VA01 가격 분석(Conditions 탭 → Analysis)
 - **베스트프랙티스**: 판매영역별 독립적 조건관리 + 계정결정 일원화

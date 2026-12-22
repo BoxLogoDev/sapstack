@@ -125,7 +125,7 @@
 ## 7. 한국 특화 주제
 
 ### 전자세금계산서 매입
-- **MIRO** 입력 시 승인번호 연계 필드 (J_1BNFE 구조)
+- **MIRO** 입력 시 승인번호 연계 (eDocument 또는 연동 솔루션의 추가 필드, 구성에 따라 다름)
 - 승인번호 불일치 → 포스팅 차단 가능
 - **CVI KR** 설정
 
@@ -151,8 +151,8 @@
 ```
 
 ## 9. 자주 참조하는 SAP Note
-- **2265093** — BP Migration (벤더 마스터 → BP)
-- **2214213** — FI/CO Conversion
+- **2265093** — S4TWL - Business Partner Approach (벤더 마스터 → BP)
+- **2332030** — Conversion of Financial Accounting to SAP S/4HANA
 
 ## 관련
 - `quick-guide.md`

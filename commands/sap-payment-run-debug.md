@@ -16,7 +16,7 @@ F110 지급실행 실패 시 파라미터부터 DME 생성까지 단계별 원�
 
 ### Step 1. Run 상태 확인
 1. **F110 → Status 탭**: Proposal / Payment / Printout 단계별 상태
-2. **S_P99_41000099**: Payment Run 로그
+2. **S_P99_41000099**: Payment List (지급 목록)
 3. 체크:
    - Proposal 미실행?
    - Proposal 실행했으나 "No items selected"?
@@ -57,7 +57,7 @@ F110 지급실행 실패 시 파라미터부터 DME 생성까지 단계별 원�
   - Account ID
   - Bank key (한국 은행 코드)
 - 체크:
-  - Bank account balance 적정한가 (FF.5 — Bank Statement)
+  - Bank account balance 적정한가 (FF7A — Cash Position, FF_6 — 은행명세서 조회)
   - Outgoing payments 계정 매핑
 
 ### Step 6. Payment Medium (DME)
@@ -70,10 +70,10 @@ F110 지급실행 실패 시 파라미터부터 DME 생성까지 단계별 원�
   - OBPM1/OBPM4 — Payment Medium Format 설정
 
 ### Step 7. 환율 / 통화
-- **OBA1**: 환율 유형
+- **OB08**: 환율 유형별 환율 유지
 - 체크:
   - KRW 외 통화 지급 시 환율 적용일
-  - FF_5 / F.05 환율 변환 검증
+  - 환차손익 계정 결정 (OBA1)
 
 ### Step 8. 한국 특화
 - **원천세 (Withholding Tax)**:

@@ -78,7 +78,7 @@ SPRO → Financial Accounting → Fixed Assets
 
 ---
 
-### 2. OAYZ — 자산 클래스 정의(Asset Classes)
+### 2. OAOA / OAYZ — 자산 클래스 정의(Asset Classes)
 
 **SPRO 경로**: `SPRO → Financial Accounting → Fixed Assets → Master Records → Maintain Asset Classes`
 
@@ -103,7 +103,7 @@ SPRO → Financial Accounting → Fixed Assets
 8000         | 건설중자산(CIP)  | 해당없음     | 180000
 ```
 
-**구성 단계** (T-code: OAYZ):
+**구성 단계** (클래스 정의: OAOA, 클래스별 감가상각 영역·키·내용연수: OAYZ):
 
 1. **자산클래스 생성**
    ```
@@ -135,13 +135,13 @@ SPRO → Financial Accounting → Fixed Assets
 |------|------|-----|------|
 | Asset Class | 클래스 코드 | 1000~9999 | 고유성 필수 |
 | Description | 설명 | 건물 | 관리 편의성 |
-| Depreciation Key | 감가상각키 | K001, K002 | AFAMS와 연계 |
+| Depreciation Key | 감가상각키 | K001, K002 | AFAMA와 연계 |
 | G/L Account | GL 계정 | 100000 | 취득가액 계정 |
 | Useful Life | 감가상각기간 | 20, 10, 5 | 연 단위 |
 
 ---
 
-### 3. AFAMS — 감가상각키 정의(Depreciation Keys)
+### 3. AFAMA — 감가상각키 정의(Depreciation Keys)
 
 **SPRO 경로**: `SPRO → Financial Accounting → Fixed Assets → Valuation → Depreciation → Depreciation Keys`
 
@@ -156,7 +156,7 @@ SPRO → Financial Accounting → Fixed Assets
 | 가속감가상각 | 30 | 구간별 다른 율 적용 | 세무 사유 |
 | 한번에(Immediate) | 40 | 소액자산 100% 즉시 | <500,000원 |
 
-**구성 단계** (T-code: AFAMS):
+**구성 단계** (T-code: AFAMA, 기간별 다른 율은 다단계 방법 AFAMS):
 
 1. **감가상각키 생성**
    ```
@@ -290,7 +290,7 @@ SPRO → Financial Accounting → Fixed Assets
 2024년 12월: 416,667 원
 2025년 1월: 416,667 원 (정상 월)
 
-자동 전기 (월말 배치 AFAMA 또는 AFJK 실행):
+자동 전기 (월말 배치 AFAB 실행):
 Debit 510000 (감가상각비) 416,667 원
 Credit 160000 (누적감가상각) 416,667 원
 ```
@@ -301,7 +301,7 @@ Credit 160000 (누적감가상각) 416,667 원
 
 **S/4 필수 설정** (ECC와의 주요 차이):
 
-1. **신자산회계 활성화** (T-code: S_BCE_68001658)
+1. **신자산회계 활성화** (T-code: SPRO → Asset Accounting의 활성화 단계)
    ```
    Activate New Asset Accounting: "X" (체크)
    ```
@@ -331,9 +331,9 @@ Credit 160000 (누적감가상각) 416,667 원
 
 ### 1. 감가상각 배치 실행
 
-**T-code: AFAMA 또는 AFJK**
+**T-code: AFAB**
 ```
-배치 선택: "AFAMA" (자산 감가상각 계산)
+배치 선택: AFAB (감가상각 전기, 테스트 실행 먼저)
 회사코드: 1000
 기간: 202401 (2024년 1월)
 실행
@@ -341,7 +341,7 @@ Credit 160000 (누적감가상각) 416,667 원
 
 ### 2. 감가상각 결과 검증
 
-**T-code: AFVV (Asset Depreciation History)**
+**T-code: S_ALR_87011963 (자산 잔액 리포트), 개별 자산은 AW01N**
 ```
 자산클래스: 1000
 기간: 202401
@@ -353,22 +353,22 @@ Credit 160000 (누적감가상각) 416,667 원
 
 ### 3. GL 계정 확인
 
-**T-code: FSE1 (GL 영역별 검색)**
+**T-code: FS10N (G/L 계정 잔액 조회)**
 ```
 GL 계정: 100000 (자산)
 기간: 202401
-잔액: 99,583,333 (감가상각 반영)
+잔액: 100,000,000 (취득가액. 감가상각은 누적감가상각 계정 160000에 416,667로 표시)
 ```
 
 ---
 
 ## 자산 폐기(Retirement)
 
-### T-code: ABGA 또는 AS04
+### T-code: ABAVN (폐기), ABAON (고객 없는 매각), F-92 (고객 있는 매각)
 
 **폐기 절차**:
 ```
-1. AS04 (자산 폐기) 실행
+1. ABAVN (자산 폐기) 실행
 2. 자산 선택
 3. 폐기 방법 선택:
    - 전체 폐기: 100%
@@ -390,13 +390,13 @@ Credit 450000 (자산폐기이익) [이익액] (있으면)
 ## 주의사항
 
 1. **감가상각 영역 일관성**
-   - OADB, OAYZ, AFAMS 세 T-code 연계 필수
+   - OADB, OAYZ, AFAMA 세 T-code 연계 필수
    - 하나 빠지면 감가상각 계산 실패
 
 2. **취득일 설정**
    - 월말 이전 취득 자산: 당월부터 감가상각
    - 월말 이후 취득 자산: 익월부터 감가상각
-   - AFAMA 실행 전 확인 필수
+   - AFAB 실행 전 확인 필수
 
 3. **저가자산 정책**
    - 500,000원 이상: 자산 처리 (AA 마스터)
@@ -414,12 +414,15 @@ Credit 450000 (자산폐기이익) [이익액] (있으면)
 | T-code | 기능 | 사용 시기 |
 |--------|------|---------|
 | **OADB** | 감가상각 영역 정의 | 초기 설정 |
-| **OAYZ** | 자산클래스 정의 | 초기 설정 |
-| **AFAMS** | 감가상각키 정의 | 초기 설정 |
+| **OAOA** | 자산클래스 정의 | 초기 설정 |
+| **OAYZ** | 자산클래스별 감가상각 영역 | 초기 설정 |
+| **AFAMA** | 감가상각키 정의 | 초기 설정 |
 | **AO90** | 자산 계정결정 | 초기 설정 |
 | **AS01** | 자산 생성 | 자산 취득 시 |
 | **AS02** | 자산 변경 | 자산 수정 시 |
-| **AS04** | 자산 폐기 | 자산 폐기 시 |
-| **AFAMA** | 감가상각 계산 | 월말 배치 |
-| **AFVV** | 감가상각 결과 | 검증 |
-| **FSE1** | GL 계정 조회 | 검증 |
+| **AS04** | 자산 변경 이력 조회 | 자산 수정 후 확인 |
+| **ABAVN** | 자산 폐기 | 자산 폐기 시 |
+| **AFAB** | 감가상각 전기 | 월말 배치 |
+| **S_ALR_87011963** | 자산 잔액 리포트 | 검증 |
+| **AW01N** | 자산 탐색기 (개별 자산) | 검증 |
+| **FS10N** | GL 계정 잔액 조회 | 검증 |

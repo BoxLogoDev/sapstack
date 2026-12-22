@@ -17,7 +17,7 @@
 ### Bestellanforderung (BANF)
 - **ME51N / ME52N / ME53N** — Anlegen / Ändern / Anzeigen
 - Kontierung: Kostenstelle (K), Auftrag (F), Anlage (A), Projekt (P)
-- Freigabestrategie: OMGS (Customizing), CL30 (Freigabegruppe/Strategie)
+- Freigabestrategie: SPRO-Freigabeverfahren (Gruppe, Code, Strategie); Klasse CL02 und Merkmale CT04; CL30 zur Suche nach Strategien
 
 ### Bestellung (PO)
 - **ME21N / ME22N / ME23N** — Anlegen / Ändern / Anzeigen

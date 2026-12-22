@@ -71,8 +71,8 @@
 **기간마감 준비 (Month-End -5 days, e.g., 25th for 30-day month)**
 
 - [ ] GR/IV 정산 (Reconciliation)
-  - T-code: F.13 (GR/IV clearing program)
-  - Select: material type, company code, period
+  - T-code: MB5S (GR/IR balance list), F.13 (automatic clearing)
+  - Select: company code, purchasing document, vendor
   - Result: Identify unmatched GR without IV
   - Action: Contact vendor or post accrual
 
@@ -114,8 +114,8 @@
     - Inventory adjustments (if applicable)
 
 - [ ] **Reporting & Review**
-  - Trial Balance (T-code: FS10)
-  - P&L statement (T-code: KKAX or Fiori Report)
+  - Trial Balance (T-code: S_ALR_87012277)
+  - P&L statement (T-code: S_ALR_87012284 or Fiori Report)
   - Balance Sheet
   - Cash Flow
   - Review with finance controller (sign-off)
@@ -280,7 +280,7 @@ Cloud PE에서 반드시 설정할 것:
    - Filter: Status = "Open", Date range = "last 60 days"
 
 2. Vendor 설정 확인:
-   - Fiori: Manage Vendor Master (FD02 equivalent)
+   - Fiori: Manage Vendor Master (XK02 equivalent)
    - Tab: Purchasing Data → Payment Terms
    - Check: "Payment Method" (ÜBW = bank transfer, SCHECK = check)
 

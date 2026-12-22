@@ -31,55 +31,53 @@ Vor SAP-EWM-Arbeit (Enhanced Warehouse Management) klären:
 | T-Code | Funktion |
 |--------|------|
 | **/SCWM/MON** | Integriertes Monitoring-Dashboard |
-| **/SCWM/ACT** | Aktivitätsanzeige |
-| **/SCWM/AREA** | Zone- & Bin-Status |
+| **/SCWM/LS03** | Lagerplatz anzeigen |
 
 ### Eingang
 | T-Code | Funktion |
 |--------|------|
-| **/SCWM/GOODS_IN** | Wareneingang |
-| **/SCWM/PUT_AWAY** | Einlagerungsanweisung |
-| **/SCWM/PUTAWAY_MON** | Einlagerungs-Monitoring |
+| **/SCWM/PRDI** | Anlieferung bearbeiten, Wareneingang buchen |
+| **/SCWM/TODLV_I** | Einlagerungs-Lageraufgaben anlegen |
+| **/SCWM/TO_CONF** | Lageraufgabe quittieren (Desktop) |
 
-Ablauf: MM PO → EWM → /SCWM/GOODS_IN Inbound Delivery → Scan + QC → /SCWM/PUT_AWAY Auto-Bin → RF-Bestätigung.
+Ablauf: MM PO → EWM → /SCWM/PRDI Inbound Delivery → Scan + QC → /SCWM/TODLV_I Auto-Bin → RF-Bestätigung.
 
 ### Ausgang
 | T-Code | Funktion |
 |--------|------|
 | **/SCWM/WAVE** | Wellenplanung & -ausführung |
-| **/SCWM/PICK** | Kommissionierung |
+| **/SCWM/TODLV_O** | Kommissionier-Lageraufgaben anlegen (ohne Welle) |
 | **/SCWM/PACK** | Packen & Label |
-| **/SCWM/SHIP** | Versandbestätigung |
+| **/SCWM/PRDO** | Auslieferungsauftrag, Warenausgang buchen |
 
-Ablauf: SD SO → EWM → /SCWM/WAVE Gruppierung → /SCWM/PICK (Barcode) → /SCWM/PACK Kartonvorschlag → /SCWM/SHIP Carrier-Liefernachweis.
+Ablauf: SD SO → EWM → /SCWM/WAVE Gruppierung → /SCWM/RFUI (Barcode) → /SCWM/PACK Kartonvorschlag → /SCWM/PRDO Warenausgang → Carrier-Liefernachweis.
 
 ### RF / Mobil
 | T-Code | Funktion |
 |--------|------|
 | **/SCWM/RFUI** | RF-Terminal Basis |
-| **/SCWM/RFUI_WAVE** | RF-Kommissionierung (Welle) |
-| **/SCWM/MOBILE** | Mobile App (Fiori) |
+| **/SCWM/RSRC** | Ressourcen pflegen (Benutzer, Stapler) für RF |
 
 ### Abrechnung / Schnittstelle
 | T-Code | Funktion |
 |--------|------|
-| **/SCWM/PI** | Physical Interface (Liefernachweis) |
-| **/SCWM/TM_INTERFACE** | Transport-Management-Anbindung |
-| **/SCWM/CONF** | Lieferbestätigung + FI-Buchung |
+| **/SCWM/PI_CREATE, /SCWM/PI_PROCESS** | Inventur (anlegen / bearbeiten) |
+| **/SCWM/TU** | Transporteinheit (Verladung, TM-Anbindung) |
+| **VLPOD** | Liefernachweis (ERP-Lieferung) |
 
 ## 🇩🇪 Deutsche Lokalisierung
 
 ### Online-Fulfillment-Center Tagesbetrieb
-- Vormittag (06-12): Eingangsfokus — /SCWM/GOODS_IN + /SCWM/PUT_AWAY (Ziel: Eingang→Bin < 2h)
-- Mittag (12-17): Picking-Fokus — /SCWM/WAVE in 3-4 Wellen, parallel /SCWM/PICK + /SCWM/PACK (300-500 Pos/h)
-- Abend (17-22): Carrier-Abholung — /SCWM/SHIP + /SCWM/PI (Liefernachweis-API → Kundentracking)
+- Vormittag (06-12): Eingangsfokus — /SCWM/PRDI + /SCWM/TODLV_I (Ziel: Eingang→Bin < 2h)
+- Mittag (12-17): Picking-Fokus — /SCWM/WAVE in 3-4 Wellen, parallel /SCWM/RFUI + /SCWM/PACK (300-500 Pos/h)
+- Abend (17-22): Carrier-Abholung — /SCWM/PRDO + VLPOD (Liefernachweis-API → Kundentracking)
 
 ### Automatisierungs-Integration
 - Sorter: /SCWM/PACK Sorter-Ausgangsanweisung
-- AS/RS: /SCWM/PUT_AWAY Auto-Bin-Zuweisung
+- AS/RS: /SCWM/TODLV_I Auto-Bin-Zuweisung
 
 ### Retourenzentrum
-- /SCWM/GOODS_IN (separater Retouren-Zone-Bin) → QC → Wiederausgabe oder Verschrottung
+- /SCWM/PRDI (separater Retouren-Zone-Bin) → QC → Wiederausgabe oder Verschrottung
 - Hohe E-Commerce-Retourenquote → dedizierte Verfolgung essenziell
 
 ### Adress-Datenschutz (DSGVO)
@@ -101,14 +99,14 @@ Referenzarchitektur: S/4HANA (Core) → RFC/OData → EWM (Decentralized) → AP
 | Symptom | Ursache | Diagnose | Fix |
 |---------|--------|----------|-----|
 | Picking-Verzögerung (Wellenstau) | Bin-Mangel/Item-Platzierung | /SCWM/MON | Put-away optimieren (FIFO) |
-| Liefernachweis nicht verknüpft | /SCWM/PI Fehler/Carrier-API | /SCWM/PI-Log | Carrier-API prüfen |
+| Liefernachweis nicht verknüpft | Warenausgang nicht gebucht/Carrier-API | /SCWM/PRDO, VLPOD | Carrier-API prüfen |
 | RF-Fehler (Ware nicht gefunden) | Scan-Daten-Mismatch | RF-Log | Barcode prüfen |
-| Bestandsdifferenz | unbestätigter WE/WA | /SCWM/MON | Cycle Count |
-| Performance-Degradation | Volumen > Kapazität | /SCWM/MON Perf-Tab | Wellengröße/Scaling |
+| Bestandsdifferenz | unbestätigter WE/WA | /SCWM/ERP_STOCKCHECK (EWM vs ERP) | offene WE/WA buchen, Cycle Count |
+| Performance-Degradation | Volumen > Kapazität | /SCWM/MON, ST03N | Wellengröße/Scaling |
 
 ## 📊 KPI
 - Eingangsdurchsatz (100-200/h)
-- Picking-Genauigkeit (/SCWM/PICK Fehler < 0,5%)
+- Picking-Genauigkeit (/SCWM/MON Fehler < 0,5%)
 - Lieferzeit (Auftrag → Liefernachweis < 30 Min)
 - Bestandsgenauigkeit (> 99,5%)
 - Systemverfügbarkeit (99,9% SLA)
@@ -118,22 +116,22 @@ Referenzarchitektur: S/4HANA (Core) → RFC/OData → EWM (Decentralized) → AP
 Inbound:
 ```
 MM PO → EWM Auto-Transfer
-/SCWM/GOODS_IN: Inbound Delivery registrieren
+/SCWM/PRDI: Inbound Delivery registrieren
 Scan + QC → bei Abweichung Retourenanweisung
-/SCWM/PUT_AWAY: Auto-Bin-Zuweisung → RF-Bestätigung
+/SCWM/TODLV_I: Auto-Bin-Zuweisung → RF-Bestätigung
 ```
 
 Outbound:
 ```
 SD SO → EWM Auto-Transfer
 /SCWM/WAVE: in 3-4 Wellen gruppieren
-/SCWM/PICK: Kommissionierung (Barcode) → RF-Scan-Bestätigung
-/SCWM/PACK Kartonvorschlag → /SCWM/SHIP Carrier-Liefernachweis
+/SCWM/RFUI: Kommissionierung (Barcode) → RF-Scan-Bestätigung
+/SCWM/PACK Kartonvorschlag → /SCWM/PRDO Warenausgang → Carrier-Liefernachweis
 ```
 
 RF-Arbeit:
 ```
-1. Login → Arbeitstyp wählen (GOODS_IN/PICK/PACK)
+1. Login → Arbeitstyp wählen (Eingang / Kommissionierung / Packen)
 2. Produkt-Barcode scannen oder Ort eingeben
 3. System vergleicht Sollmenge → bestätigen oder warnen
 4. Bestätigen: RF-Taste → sofortige Server-Aktualisierung
@@ -141,9 +139,9 @@ RF-Arbeit:
 
 Tagesbetrieb:
 ```
-06-12 Eingang: /SCWM/GOODS_IN + /SCWM/PUT_AWAY
-12-17 Picking: /SCWM/WAVE + /SCWM/PICK + /SCWM/PACK
-17-22 Versand: /SCWM/SHIP + /SCWM/PI Carrier-Abholung
+06-12 Eingang: /SCWM/PRDI + /SCWM/TODLV_I
+12-17 Picking: /SCWM/WAVE + /SCWM/RFUI + /SCWM/PACK
+17-22 Versand: /SCWM/PRDO + VLPOD Carrier-Abholung
 ```
 
 Referenzarchitektur:
@@ -155,7 +153,7 @@ S/4HANA (Core) → RFC/OData
 
 Retouren:
 ```
-Kundenretoure → /SCWM/GOODS_IN (Retouren-Zone-Bin)
+Kundenretoure → /SCWM/PRDI (Retouren-Zone-Bin)
 QC → gut: Wiederausgabe / Defekt: Verschrottung/Rücksendung
 In /SCWM/MON verfolgen; Adresse nach Frist löschen
 ```

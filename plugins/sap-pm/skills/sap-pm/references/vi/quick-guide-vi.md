@@ -25,7 +25,7 @@
 | IW21 | Tạo thông báo (báo hỏng) |
 | IW22 | Sửa thông báo |
 | IW28 | Danh sách thông báo |
-| IW29 | Phân tích thông báo |
+| IW29 | Hiển thị danh sách thông báo |
 
 ### Lệnh bảo trì (Maintenance Order)
 | T-code | Công dụng |
@@ -33,7 +33,7 @@
 | IW31 | Tạo lệnh (phát hành lệnh công việc) |
 | IW32 | Sửa lệnh |
 | IW38 | Danh sách lệnh |
-| IW39 | Phân tích lệnh |
+| IW39 | Hiển thị danh sách lệnh |
 
 ### Bảo trì phòng ngừa
 | T-code | Công dụng |
@@ -41,13 +41,13 @@
 | IP01 | Tạo kế hoạch bảo trì |
 | IP10 | Lập lịch kế hoạch bảo trì |
 | IP30 | Giám sát kỳ hạn |
-| IA01 | Tạo task list |
+| IA01 | Tạo task list cho thiết bị |
 
 ### Quyết toán / KPI
 | T-code | Công dụng |
 |--------|------|
 | KO88 | Quyết toán lệnh |
-| IW65 | Đọc counter |
+| IK11 | Tạo chứng từ đo (đọc counter) |
 
 ## Bản địa hóa Việt Nam
 

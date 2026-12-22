@@ -41,7 +41,8 @@
 
 ### RFC / Integration
 - **SM59**: RFC Destination
-- **SMQR/SMQS**: qRFC Monitor
+- **SMQ1/SMQ2**: qRFC Monitor (Outbound/Inbound)
+- **SMQR/SMQS**: đăng ký QIN/QOUT Scheduler
 - **BD54**: Logical System
 
 ## 🇻🇳 Bản địa hóa Việt Nam

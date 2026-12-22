@@ -118,7 +118,7 @@ SESSION_END (session-backup, sync-to-craft)
 
 **Period-End Guard** (기간마감 전):
 - `ob52-check.sh` — Verify posting period status (normal + special periods)
-- `gr-ir-check.sh` — Reconcile GR/IR clearing differences (via MKGT)
+- `gr-ir-check.sh` — Reconcile GR/IR clearing differences (MB5S, MR11)
 - `idoc-check.sh` — Monitor open IDocs (status 12/14/22/51/53)
 - `checklist.sh` — Generate month-end close checklist (Cash/Payables/Inventory/Assets/GL/Compliance)
 

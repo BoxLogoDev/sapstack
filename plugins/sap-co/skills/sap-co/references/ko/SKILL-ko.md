@@ -27,7 +27,7 @@ CO 이슈 보고 시 답변 전 수집:
 
 ### 실적
 - **KSB1**: 원가센터 실제 라인 아이템
-- **KSB5**: 원가센터 계획 라인 아이템
+- **KSBP**: 원가센터 계획 라인 아이템
 - **S_ALR_87013611**: 계획/실적 비교
 
 ### 배부 (Allocation)
@@ -53,11 +53,10 @@ CO 이슈 보고 시 답변 전 수집:
 ### 트랜잭션
 - **KE51/KE52/KE53**: 이익센터 생성/변경/조회
 - **KE5Z**: PCA 라인 아이템 리포트
-- **KE5X**: 이익센터 잔액
 
 ### 전표 분리 (Document Splitting — S/4)
 - S/4HANA 신원장은 문서 분리 활성화 시 이익센터 자동 분해
-- **GSP_DOC_SPLIT**: 분리 로그 조회
+- 분리 결과는 **FB03**에서 전표를 연 뒤 General Ledger View로 확인
 
 ---
 
@@ -101,8 +100,8 @@ CK11N → 시뮬레이션
 - Variance를 자재에 back-flush하여 Actual Price 계산
 
 ### Variance 분석
-- **KKS1**: 개별 Variance Calculation
-- **KKS2**: 선택적 Variance Calculation
+- **KKS1**: 일괄(Collective) Variance Calculation
+- **KKS2**: 개별(Individual) Variance Calculation
 - 변동 카테고리: Input Price, Input Quantity, Resource Usage, Output Price, Output Quantity, Mixed Price, Remaining, Scrap
 
 ---
@@ -121,7 +120,7 @@ CK11N → 시뮬레이션
 
 ### 트랜잭션
 - **KE30**: CO-PA 보고서 실행
-- **KEU5**: Top-down Distribution
+- **KE28**: Top-down Distribution
 - **KE24**: 라인 아이템 조회
 - **KEPM**: Planning
 
@@ -138,7 +137,7 @@ CK11N → 시뮬레이션
 | 3 | Variance 계산 | KKS1 / KKS5 | |
 | 4 | Order Settlement | KO88 / CO88 | 정산 |
 | 5 | Assessment/Distribution | KSU5 / KSV5 | 배부 |
-| 6 | CO-PA Top-down | KEU5 | (Costing-based) |
+| 6 | CO-PA Top-down | KE28 | (Costing-based) |
 | 7 | CO → FI 조정 | S/4는 자동 | ECC는 KALC |
 
 ---
@@ -151,7 +150,7 @@ CK11N → 시뮬레이션
 | Material Ledger | 선택 | **필수** |
 | CO-PA 기본 | Costing-based | **Account-based** |
 | CO-FI 실시간 조정 | KALC 수동 | **자동** |
-| Cost Element | OKB1 별도 마스터 | **G/L Account Type 속성** |
+| Cost Element | 별도 마스터 (KA01 / KA06) | **G/L Account Type 속성** |
 | Line Item Storage | COEP | **ACDOCA** |
 
 ---
@@ -164,8 +163,8 @@ CK11N → 시뮬레이션
 - **재료비 회계 기준**: 기준 원가 차이 분석이 월결산 핵심
 
 ## 자주 참조하는 SAP Note
-- **2214213** — FI/CO Conversion in S/4HANA
-- **2269324** — Simplification List
+- **2332030** — Conversion of Financial Accounting to SAP S/4HANA
+- **2269324** — Compatibility Scope Matrix for SAP S/4HANA
 
 ## 관련
 - `../period-end.md` — 기간 마감 상세

@@ -34,7 +34,7 @@ argument-hint: [회사코드] [회계연도/분기 (예 2026/Q1)]
 
 3개월 각각 월결산 완료 여부 확인:
 - **OB52**: 해당 월 기간 닫힘 상태
-- **S_ALR_87012301**: 미처리 전표 조회
+- **FBV3**: 임시 전표(미전기) 조회
 - **FBL3N**: 주요 계정 잔액 안정성
 
 미완료 발견 시 → `/sap-fi-closing`로 되돌아가기
@@ -53,13 +53,13 @@ argument-hint: [회사코드] [회계연도/분기 (예 2026/Q1)]
 - **S_ALR_87011963**: 자산 잔액 분기 대비 검증
 
 ### 3-3. GR/IR — 분기 Aging
-- **MB5S** (ECC) / GRIR Fiori (S/4)
+- **MB5S** / **F.19** (ECC) / GRIR Fiori (S/4)
 - 3개월 이상 노후 항목은 수동 처리 판단
 - **MR11** Test Run → 청산
 
 ### 3-4. Intercompany — 분기 조정
-- **F.19**: IC Recon (ECC)
-- **FBICR**: IC Recon Reports
+- **FBICS3** / **FBICR3**: 고객·벤더 IC 전표 선택 / 대사
+- **FBICR1** / **FBICR2**: G/L Open Item / G/L 계정 대사
 - 다수 회사코드 간 불일치 분석
 
 ---
@@ -77,15 +77,15 @@ argument-hint: [회사코드] [회계연도/분기 (예 2026/Q1)]
 
 ### 4-3. CO-PA
 - **KE30**: 분기 수익성 보고서
-- Top-down 배부 (`KEU5` — Costing-based only)
+- Top-down 배부 (`KE28` — Costing-based only)
 
 ---
 
 ## Phase 5 — K-IFRS 공시 준비
 
 ### 5-1. 재무상태표 & 손익계산서
-- **F.01**: Balance Sheet
-- **F.08**: P&L (or S_ALR_87012284)
+- **F.01** (or S_ALR_87012284): Balance Sheet & P&L
+- **F.08**: G/L 계정 잔액 대사
 - **Preview** 단계에서 분개 검증
 
 ### 5-2. 주석 공시 항목
@@ -95,7 +95,7 @@ argument-hint: [회사코드] [회계연도/분기 (예 2026/Q1)]
 - 법인세(IAS 12) — 이연법인세
 
 ### 5-3. 연결재무제표 (해당 시)
-- **CX2X**: EC-CS (ECC)
+- **CX20**: EC-CS Consolidation Monitor (ECC)
 - **S/4 Group Reporting**: 통합 reporting 환경
 - 회사 간 내부거래 제거
 
@@ -111,7 +111,7 @@ argument-hint: [회사코드] [회계연도/분기 (예 2026/Q1)]
 - [ ] SM21 시스템 로그 이상 여부
 
 ### 감사 흔적
-- **S_ALR_87012276**: Audit Trail Report
+- **S_ALR_87012287**: Document Journal (전표 저널)
 - CHANGEDOCUMENT 테이블 조회
 - 분개 승인 워크플로 이력
 

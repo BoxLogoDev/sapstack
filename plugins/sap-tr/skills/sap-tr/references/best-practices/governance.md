@@ -2,7 +2,7 @@
 
 ## 적용 범위
 - **ECC**: ✓  
-- **S/4 HANA**: ✓  
+- **S/4 HANA**: ✓ (FF7A·FF7B는 ECC용 — S/4HANA는 Fiori 현금 포지션·유동성 예측 앱 사용)  
 - **한국 특화**: ✓ (금감위 자금관리, 차입 한도)
 
 ---
@@ -12,7 +12,7 @@
 ### 🏦 은행 마스터 거버넌스
 
 #### 하우스뱅크 설정 정기 검토
-- [ ] **T-code FF_1 — House Bank Configuration**
+- [ ] **T-code FI12 — House Bank Configuration**
   - 시기: 연 2회 (상반기/하반기)
   - 검토 항목:
     - 기존 하우스뱅크 거래량/조건 평가
@@ -25,7 +25,7 @@
     - 담당 연락처
 
 #### 은행 마스터 데이터 오류 방지
-- [ ] **T-code SM30 → 은행 테이블 — Bank Master Validation**
+- [ ] **T-code FI03 / FI13 — Bank Master·House Bank Validation (변경은 FI02 / FI12)**
   - 월간 체크:
     - Account ID 중복 여부
     - 폐지된 계좌(예: 지점 통폐합) 정보 업데이트
@@ -34,12 +34,12 @@
   - 액션: 오류 항목 즉시 정정 또는 비활성화
 
 #### 은행 거래 권한 분리
-- [ ] **T-code SU01Z — Bank Account 접근 권한 관리**
+- [ ] **T-code PFCG, SU01 — Bank Account 접근 권한 관리**
   - 역할 정의:
-    - **입력**: 지급 청구서(F110) 작성 권한만
-    - **승인**: FF50(지급 승인) 권한
-    - **실행**: FTVD(자금 실행) 권한
-    - **감시**: FF_5(Reconciliation 조회) 권한만
+    - **입력**: F110 매개변수·제안 작성 권한만
+    - **승인**: BNK_APP(지급 승인, BCM 사용 시) 권한
+    - **실행**: F110 지급 실행 권한
+    - **감시**: FF_6(은행명세서 조회)·FBL3N 권한만
   - 주의: 같은 인원이 지급 생성+승인+실행을 하지 않도록 제어
   - 담당: 보안팀 / 인사팀
   - 검증빈도: 분기(3개월)
@@ -47,7 +47,7 @@
 ### 💰 지급 통제 (Payment Control)
 
 #### 지급 권한 분리 (Segregation of Duties)
-- [ ] **T-code SPRO → TR → Payments → Define Payment Program(F110 설정)**
+- [ ] **T-code FBZP — 지급 프로그램(F110) 설정 및 승인 정책**
   - 설정:
     - 지급 한도별 승인자 정의 (예: 500만원 이하 = 팀장, 초과 = CFO)
     - 지급 방식(수표, 계좌이체, 어음) 별 승인자
@@ -66,7 +66,7 @@
   - 문서: 월간 지급 현황 보고
 
 #### 부정 지급 방지
-- [ ] **T-code FF_5 + 수동 감시 — Fraud Prevention**
+- [ ] **T-code FBL1N + 수동 감시 — Fraud Prevention**
   - 감시 항목:
     - 비정상적 지급처 (신규 공급업체, 해외 송금)
     - 과다 지급 (청구액 대비 125% 이상)
@@ -78,7 +78,7 @@
 ### 🏦 은행 거래 감시
 
 #### 은행 수수료 모니터링
-- [ ] **T-code FF_5 — Bank Fee Monitoring**
+- [ ] **T-code FBL3N(은행 수수료 계정) — Bank Fee Monitoring**
   - 월간 은행 수수료 현황:
     - 계좌유지비
     - 이체/송금 수수료
@@ -90,7 +90,7 @@
   - 액션: 수수료 오류 시 은행에 이의 제기
 
 #### 외화 거래 모니터링
-- [ ] **T-code FCM5 — Foreign Exchange Transaction Monitor**
+- [ ] **T-code FBL3N(외화 계정), TRM 사용 시 FTR_00 — Foreign Exchange Transaction Monitor**
   - 월간 외화 거래 현황:
     - 거래 통화별 건수 및 금액
     - 환율 적용 적정성 (공시율 대비 ±3% 이내)
@@ -100,7 +100,7 @@
   - 문서: 외화 거래 리포트
 
 #### 차입금/예치금 연계 검증
-- [ ] **T-code FF_8 — Loan & Investment Verification**
+- [ ] **T-code FBL3N(차입금·예금 계정), TRM 사용 시 FTR_00 — Loan & Investment Verification**
   - 월간 확인:
     - 은행 거래 명세서 vs SAP 기록 대사
     - 이자 누적액 정확성
@@ -146,7 +146,7 @@
 ### 🔐 금융감독 컴플라이언스
 
 #### 차입금 공시 준비
-- [ ] **T-code FF_8 + 감시 — Loan Disclosure Preparation**
+- [ ] **T-code FBL3N(차입금 계정) + 감시 — Loan Disclosure Preparation**
   - 분기별 공시 준비:
     - 차입금 잔액 및 이자율 현황
     - 만기 현황 (1년 이내/초과)
@@ -167,7 +167,7 @@
 ### 🔍 정기 감시
 
 #### 월간 TR 거버넌스 체크
-- [ ] **T-code FF_5, FF_8, F110 — Monthly TR Governance Check**
+- [ ] **T-code FEBAN, FBL3N, F110 — Monthly TR Governance Check**
   - 점검 항목:
     - 은행 Reconciliation 완료 여부
     - 지급 한도별 승인 프로세스 준수
@@ -219,11 +219,11 @@
 
 | 시나리오 | 원인 | 예방 액션 | 심각도 |
 |---------|------|---------|--------|
-| 은행 Reconciliation 미완료 | 미매칭 항목 미처리 | 월간 FF_5 점검 | 🔴 Critical |
+| 은행 Reconciliation 미완료 | 미매칭 항목 미처리 | 월간 FEBAN 미처리 항목 점검 | 🔴 Critical |
 | 비정상 지급(부정) 실행 | 승인 프로세스 우회 | 월간 F110 표본감사 | 🔴 Critical |
 | 차입 한도 초과 | 자금 계획 오류 | 월간 FF7B 예측 | 🟠 High |
-| 환율 급변으로 손실 | 헤징 미실행 | 월간 FCM5 포지션 점검 | 🟠 High |
-| 은행 수수료 과다 부과 | 시스템 오류 또는 부정 | 월간 FF_5 수수료 검증 | 🟡 Medium |
+| 환율 급변으로 손실 | 헤징 미실행 | 월간 FAGL_FC_VAL(ECC: F.05) 테스트 실행으로 포지션 점검 | 🟠 High |
+| 은행 수수료 과다 부과 | 시스템 오류 또는 부정 | 월간 FBL3N 수수료 계정 검증 | 🟡 Medium |
 
 ---
 

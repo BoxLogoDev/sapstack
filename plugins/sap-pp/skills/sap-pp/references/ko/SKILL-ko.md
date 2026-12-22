@@ -13,7 +13,8 @@
 ### BOM (Bill of Materials)
 - **CS01/CS02/CS03**: 생성/변경/조회
 - **CS11**: BOM Level-by-level 탐색
-- **CS13**: Multi-level BOM Explosion
+- **CS12**: Multi-level BOM Explosion
+- **CS13**: Summarized BOM
 - 유효기간 관리 (Valid From)
 
 ### Routing (작업순서)
@@ -24,7 +25,7 @@
 ### Work Center
 - **CR01/CR02/CR03**: Work Center 생성/변경/조회
 - **CR05**: Work Center 리스트
-- **CR11**: Capacity 조회
+- **CR13**: Capacity 조회
 
 ## 3. MRP (Material Requirements Planning)
 
@@ -33,7 +34,7 @@
 - **MD02**: Single-Item, Multi-Level
 - **MD03**: Single-Item, Single-Level
 - **MD04**: Stock/Requirements List (핵심 조회)
-- **MD41/MD43**: Planning Evaluation
+- **MD41/MD43**: MPS Run (단일 품목 멀티 레벨 / 대화식)
 
 ### MRP Live (S/4HANA)
 - **MD01N**: MRP Live (HANA push-down)
@@ -41,12 +42,13 @@
 - 성능 대폭 향상 (대기업 MRP 시간 단축)
 
 ### 설정
-- **OMI8**: MRP Type 정의
-- **OMDU**: Planning Run Parameters
+- **OMDQ**: MRP Type 정의
+- **OMI8**: 플랜트 파라미터 개요
+- **OMDU**: MRP 활성화
 - **OPPQ**: Plant Parameters
 
 ### Low-Level Code
-- **OMIW**: Low Level Code 재계산
+- **DISCALC**: Low Level Code 재계산
 - BOM 변경 시 필수
 
 ### Planned Independent Requirement (PIR)
@@ -74,7 +76,7 @@ Planned Order (MRP) → CO01 Production Order Create → Release
 ### 트랜잭션
 - **CO01/CO02/CO03**: Production Order 생성/변경/조회
 - **CO11N**: Confirmation
-- **CO15**: Cancel Confirmation
+- **CO13**: Cancel Confirmation
 - **COOIS**: Order Info System
 - **COGI**: Automatic Goods Movement Errors
 

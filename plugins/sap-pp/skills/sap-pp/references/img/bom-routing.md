@@ -3,12 +3,11 @@
 ## SPRO 경로
 `SPRO → Production Planning and Control (PP) → Master Data → Bills of Materials & Routings`
 
-Primary T-codes: **CS01** (BOM 생성), **CA01** (라우팅 생성), **CA47** (Production Versions)
+Primary T-codes: **CS01** (BOM 생성), **CA01** (라우팅 생성), **C223** (Production Versions)
 
 ## 필수 선행 구성
 - [ ] 자재 마스터 (MM01)
 - [ ] Work Center (CR01)
-- [ ] Low-level Code (OMIW)
 
 ## 핵심 개념: BOM과 Routing의 역할
 
@@ -301,9 +300,9 @@ Sequence: 30 (마지막)
    └─ Finish: 배송 + 처리
 ```
 
-### 4단계: Production Versions (CA47) — Lot-Size-Dependent BOM/Routing
+### 4단계: Production Versions (C223) — Lot-Size-Dependent BOM/Routing
 
-T-code: **CA47** (Create Production Version)
+T-code: **C223** (Production Version: Mass Processing)
 
 복수의 BOM/Routing을 로트 크기별로 관리:
 
@@ -341,9 +340,9 @@ MRP/CO01 동작:
 └─ BOM #00001-A + Routing #00002-A 적용
 ```
 
-## Low-Level Code 재계산 (OMIW) — 필수!
+## Low-Level Code 점검 (DISCALC)
 
-T-code: **OMIW** (Recalculate Low-Level Codes)
+Low-Level Code는 BOM을 저장할 때 시스템이 자동으로 갱신합니다. 대량 이관 등으로 불일치가 의심될 때 **DISCALC** (Calculation of Low-Level Codes)로 재계산합니다.
 
 ```
 시나리오:
@@ -358,34 +357,31 @@ BOM 변경: TEST-RM-001이 TEST-PD-001의 부품에서 → TEST-RM-002의 부품
 변경 후:
 ├─ Level 0: TEST-PD-001 (최종제품)
 ├─ Level 1: TEST-RM-002
-├─ Level 2: TEST-RM-001 ← 레벨 상향 (자동 재계산 필요)
+├─ Level 2: TEST-RM-001 ← 레벨 상향 (BOM 저장 시 자동 갱신)
 └─ Level 3: (없음)
 
-OMIW 실행:
+DISCALC 실행:
 └─ System recalculates all low-level codes
    ├─ Before: TEST-RM-001 = Level 1
    ├─ After: TEST-RM-001 = Level 2 ✓
    └─ MRP 순서: TEST-RM-002 먼저 → TEST-RM-001 나중
 ```
 
-**OMIW 실행 방법:**
+**DISCALC 실행 방법:**
 
 ```
-T-code: OMIW
-├─ Plant: 1000
-├─ [Execute]
+T-code: DISCALC
+├─ [Execute] (업무 시간 외 실행 권장)
 │
-└─ Result:
-   ├─ Materials Updated: 3개
-   ├─ Low-level Codes Recalculated: OK ✓
-   └─ Log: (파일 저장 가능)
+└─ 확인:
+   └─ MARA-DISST (Low-Level Code) 값이 BOM 구조와 일치 ✓
 ```
 
 ## 구성 검증
 
-### 검증 1: CS01에서 BOM 확인
+### 검증 1: CS03에서 BOM 확인
 ```
-T-code: CS01 → Display Mode
+T-code: CS03 (Display BOM)
 ├─ Material: TEST-PD-001
 ├─ Plant: 1000
 ├─ BOM Type: M ✓
@@ -398,9 +394,9 @@ T-code: CS01 → Display Mode
    └─ Item 300: TEST-RM-003, Qty 10 ML ✓
 ```
 
-### 검증 2: CA01에서 Routing 확인
+### 검증 2: CA03에서 Routing 확인
 ```
-T-code: CA01 → Display Mode
+T-code: CA03 (Display Routing)
 ├─ Material: TEST-PD-001
 ├─ Plant: 1000
 │
@@ -416,15 +412,11 @@ T-code: CA01 → Display Mode
       └─ Lead Time: 5 days ✓
 ```
 
-### 검증 3: OMIW 재계산
+### 검증 3: Low-Level Code 확인
 ```
-T-code: OMIW
-├─ Plant: 1000
-├─ [Execute]
-│
+MARA-DISST 조회 (SE16N)
 └─ Result:
-   ├─ Low-level codes calculated ✓
-   └─ Log: (검토)
+   └─ BOM 구조와 비교
       ├─ TEST-PD-001: Level 0 ✓
       ├─ TEST-RM-001: Level 1 ✓
       ├─ TEST-RM-002: Level 1 ✓
@@ -468,13 +460,13 @@ T-code: CO01 (Create Production Order)
 ```
 **해결**: Component Scrap을 현실적으로 설정 (보통 2~10%)
 
-### 3. Low-level Code 미재계산 → MRP 순서 오류
-**문제**: BOM 변경 후 OMIW 미실행
+### 3. Low-level Code 불일치 → MRP 순서 오류
+**문제**: BOM 대량 이관 등으로 Low-level Code가 실제 BOM 구조와 맞지 않음
 ```
 결과: MD01 → TEST-RM-001이 TEST-RM-002보다 먼저 주문
       (사실은 역순이어야 함) → 일정 틀림
 ```
-**해결**: 매 BOM/Routing 변경 후 반드시 OMIW 실행
+**해결**: DISCALC로 재계산한 뒤 MRP 재실행
 
 ### 4. Control Key F(외주)를 CR01 Work Center가 아닌 자료로 설정
 **문제**: Op 30에서 Control Key = F, 하지만 WC-EXT-001이 외주 Work Center 아님
@@ -489,13 +481,13 @@ T-code: CO01 (Create Production Order)
 |------|-----|-------------|
 | BOM 저장 | MFHH(Header) + STPO(Item) | BILLOFMATERIAL(통합) |
 | Routing | PLKO(Header) + PLPO(Op) | ROUTING(통합) |
-| Production Version | CA47 | CA47 (강화) |
-| Low-level Code | OMIW 수동 | OMIW (동일, 선택적) |
+| Production Version | C223 | C223 (강화) |
+| Low-level Code | BOM 저장 시 자동 갱신 | 동일 |
 | BOM Variants | 수동 생성 | AI 자동 생성 (향후) |
 | 3D Visualization | 없음 | (Add-on 가능) |
 
 ## 참고 자료
 
 - **SAP 공식**: IMG → PP → Master Data → BOM & Routing
-- **T-codes**: CS01(BOM), CA01(Routing), CA47(Version), OMIW(Low-level)
+- **T-codes**: CS01(BOM), CA01(Routing), C223(Version), DISCALC(Low-level)
 - **심화**: CK11N(원가계산), CO01(생산오더)

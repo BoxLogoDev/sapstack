@@ -227,7 +227,7 @@ model: sonnet
    - 기간마감 자동화 (CLOSE 프로세스) 권장
 
 2. **원화 소수점 제로** — JPY와 함께 소수점 없는 통화
-   - Rounding rules 설정 필수 (OB22)
+   - Rounding rules 설정 필수 (통화별 반올림 단위, On-Premise에서는 OB90)
 
 3. **K-IFRS vs. GAAP 이중결산** — 한국 상장사 필수
    - Cloud PE parallel currency 활용

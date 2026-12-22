@@ -14,7 +14,7 @@ allowed-tools: Read, Grep
 
 ```
 Inquiry (VA11) → Quotation (VA21) → Sales Order (VA01)
-→ Outbound Delivery (VL01N) → Picking (LT0A / VL02N)
+→ Outbound Delivery (VL01N) → Picking (LT03 / VL02N)
 → Post Goods Issue / PGI (VL02N) → Billing (VF01)
 → FI Document created → Customer Payment
 ```
@@ -37,7 +37,7 @@ Inquiry (VA11) → Quotation (VA21) → Sales Order (VA01)
 **Credit check**
 - ECC: FD32 → credit limit per credit control area → exposure = open orders + deliveries + billing + FI
 - S/4HANA FSCM: UKM_BP → credit segment → scoring + limit → automatic rule-based check
-- Release blocked: VKM1 (orders) / VKM3 (deliveries) / VKM4 (deliveries without order)
+- Release blocked: VKM1 (blocked SD documents) / VKM3 (sales documents by number) / VKM5 (deliveries) / VKM4 (all SD documents)
 
 **Output (forms / messages)**
 - NACE → output type → condition records → access sequence
@@ -45,20 +45,20 @@ Inquiry (VA11) → Quotation (VA21) → Sales Order (VA01)
 
 **Incompletion log**
 - V.02 → list incomplete sales orders
-- Incompletion procedure: OVAU → mandatory fields per item category / schedule line category
+- Incompletion procedure: OVA2 → mandatory fields per item category / schedule line category
 
 ---
 
 ## 3. Delivery and Goods Issue
 
 **Delivery creation**
-- VL01N: manual delivery → or automatic from VF04 billing due list
+- VL01N: manual delivery → or collective from the delivery due list (VL10A)
 - Delivery split: copy control VTLA → split criteria (shipping point / route / delivery date)
 - Collective delivery: VL10A (from sales orders) / VL10B (from purchase orders)
 
 **Picking and Transfer Orders**
-- LT0A: create transfer order for warehouse picking
-- VL02N: confirm transfer order → update picked quantity
+- LT03: create transfer order for the delivery (WM warehouse picking)
+- LT12: confirm transfer order → update picked quantity (without WM: enter picked quantity in VL02N)
 
 **Post Goods Issue (PGI)**
 - VL02N → Post Goods Issue button
@@ -67,7 +67,7 @@ Inquiry (VA11) → Quotation (VA21) → Sales Order (VA01)
 
 **Batch determination**
 - VCH1 → batch search strategy → sort / selection criteria
-- CH1 → batch search strategy in delivery
+- VL02N → batch determination in the delivery item
 
 ---
 
@@ -120,9 +120,10 @@ Pricing Procedure
 | MWST | Output tax |
 
 **Rebate processing**
-- VB01: create rebate agreement → conditions → accrual rate
-- VB02: manual accrual update
-- VB07: rebate settlement (partial / final)
+- VBO1: create rebate agreement → conditions → accrual rate
+- VBO2: change rebate agreement (manual accruals, release for settlement)
+- VB(7: rebate settlement (partial / final)
+- S/4HANA: SD rebate agreements are replaced by Condition Contract Management (settlement management)
 - Rebate must be activated in customer master (billing tab) and sales org config
 
 ---
@@ -136,13 +137,13 @@ Pricing Procedure
 
 **S/4HANA FSCM Credit Management**
 - UKM_BP: credit master per customer → credit segment → scoring rules
-- UKM_MY_LIMIT: credit limit workflow and approval
+- UKM_MALUS_DSP: list of credit limit utilization
 - Rule-based: automatic scoring → automatic limit assignment
 - Event-driven: real-time exposure calculation from Universal Journal
 
 **Release workflow**
-- VKM1: list of blocked orders → select → release
-- VKM3: list of blocked deliveries → release
+- VKM1: list of blocked SD documents → select → release
+- VKM3 / VKM5: release by sales document number / for deliveries
 - Automatic re-check: after release, re-check at next critical step
 
 ---

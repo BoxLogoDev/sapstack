@@ -519,7 +519,7 @@ const DEMO_SESSION = {
             transport_required: false,
             reviewer_required: true,
             steps: [
-              { step_number: 1, description: 'XK02 실행', tcode: 'XK02', menu_path: 'Accounting → Financial accounting → Accounts payable → Master records → Change' },
+              { step_number: 1, description: 'XK02 실행', tcode: 'XK02', menu_path: 'Accounting → Financial accounting → Accounts payable → Master records → Maintain centrally → Change' },
               { step_number: 2, description: '벤더 100234 → 회사코드 1000 → Payment transactions → ZWELS="T" → Save' },
             ],
           },

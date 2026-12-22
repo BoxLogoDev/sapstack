@@ -86,7 +86,7 @@ allowed-tools: Read, Grep, Glob
 
 ## 7. SAP Notes & References
 
-- SAP Note 2906876 — SAC Live Connection Prerequisites
+- SAP Note 2589761 — Connecting to Live Data sources in SAP Analytics Cloud (Collective KBA)
 - SAC Help: https://help.sap.com/docs/SAP_ANALYTICS_CLOUD
 - SAC Best Practices Guide (Story design, Planning, Predictive)
 

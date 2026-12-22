@@ -36,7 +36,7 @@ T코드: SFW5 (Switch Framework 활성화)
 T코드: SPRO → IMG → Localization → [Country Code]
 ```
 
-SAP Note: **4201** (CVI Activation Guide)
+SAP Note: 국가마다 다르다. SAP for Me에서 컴포넌트 XX-CSC-<국가코드>(예: XX-CSC-KR)로 검색
 
 ---
 
@@ -95,7 +95,7 @@ cp country/templates/cvi-template.md country/newcountry.md
 3. **노동법** — 4대보험/사회보험, 급여 규칙
 4. **감시 기준** — 감사 추적, 자료 보관 기간, 전자 서명
 5. **SAP 구성** — SPRO 경로, 필수 설정, 주의사항
-6. **SAP Note** — 국가별 주요 SAP Note 5개
+6. **SAP Note** — 번호와 제목을 공개 출처에서 확인한 것만 적고, 없으면 검색 키워드와 컴포넌트를 적는다
 
 ### Step 3: 검증
 - [ ] 정부 공식 가이드 확인 (국세청·노무청·통계청 등)
@@ -128,7 +128,7 @@ cp country/templates/cvi-template.md country/newcountry.md
 
 ## 참고 자료
 
-- [SAP Localization Hub](https://launchpad.support.sap.com/#/notes/0002181062) (SAP Note 2181062)
+- SAP for Me → Notes 검색: 컴포넌트 `XX-CSC-<국가코드>` (로컬라이제이션)
 - [SAP FI Localization Guide](https://help.sap.com/docs/SAP_S4HANA_OP/25c4a0e5f8a24e5db90fffee9f2e7f09/440cf3c0f9db4f52a3a60b8db2f4f7a4.html)
 - [SAP HCM Payroll Localization](https://help.sap.com/docs/SAP_HCM)
 - 정부 공식 사이트 (각 country/*.md에서 참조)

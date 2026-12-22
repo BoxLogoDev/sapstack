@@ -46,7 +46,7 @@ SE09 / SE10 (create / display request in DEV)
 | RC=16 | Fatal error | Check STMS log → object conflicts |
 
 **Object locked by another request**
-→ SM12 → check table TRDIR or object name → identify locking request → coordinate with owner
+→ SE03 (Search for Objects in Requests/Tasks) or SE01 → identify locking request → coordinate with owner
 
 **Import conflict** (object already modified differently in target)
 → SPDD (dictionary objects) / SPAU (other objects) → manual adjustment required
@@ -233,7 +233,7 @@ Filter options: job name (wildcard *), user, status, date range
 | Transport | STMS (same) | STMS same + CTS+ for BTP |
 | Upgrade tool | SPAU/SPDD | SUM (Software Update Manager) |
 | System copy / refresh | R3trans / SAP tools | HANA backup restore |
-| Kernel update | SPAM | Same (SPAM) |
+| Kernel update | Kernel exchange at OS level (SAPCAR) or SUM | Same |
 
 **For RISE (Private Cloud)**:
 - Basis access is restricted — SAP manages OS / DB / kernel

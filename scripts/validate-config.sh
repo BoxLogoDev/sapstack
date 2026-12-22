@@ -150,9 +150,9 @@ if [[ "$CONFIG_FILE" == *".example.yaml" ]]; then
 else
   # 실제 config.yaml이면 gitignore 확인 안내
   if git check-ignore -q "$CONFIG_FILE" 2>/dev/null; then
-    echo "✅ $CONFIG_FILE은 gitignore 대상 (민감 정보 보호)"
+    echo "✅ ${CONFIG_FILE}은 gitignore 대상 (민감 정보 보호)"
   else
-    echo "⚠️  $CONFIG_FILE이 gitignore되지 않았습니다 — .gitignore에 추가 권장"
+    echo "⚠️  ${CONFIG_FILE}이 gitignore되지 않았습니다 — .gitignore에 추가 권장"
     WARNINGS=$((WARNINGS + 1))
   fi
 fi

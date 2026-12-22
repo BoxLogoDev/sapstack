@@ -10,8 +10,8 @@
 ## 📚 要点
 
 ### Cash Management
-- **FF7A**: 資金ポジション
-- **FF7B**: 流動性予測
+- **FF7A** (ECC): 資金ポジション
+- **FF7B** (ECC、S/4HANA は Fiori アプリ): 流動性予測
 - **FLQDB / FLQITEM**: Liquidity Item マスタ
 - 銀行明細アップロード: **FF_5**, **FEBAN**
 

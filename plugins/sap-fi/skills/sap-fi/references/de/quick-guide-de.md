@@ -23,16 +23,16 @@
   - Zahlweg fehlt (LFB1-ZWELS)
   - Hausbank nicht ermittelt → **FBZP**
   - DME-Datei nicht generiert → **DMEE** Baum pro Zahlweg
-- Quellensteuer (erweitert) — **WTAD** + SPRO-Zuweisung
+- Quellensteuer (erweitert) — Quellensteuertypen in SPRO dem Buchungskreis zuordnen
 
 ### AR — Debitorenbuchhaltung
 - **FD32** (ECC) / **UKM_BP** (S/4 FSCM): Kreditmanagement
 - **F150** Mahnung → **FBMP** Mahnverfahren
-- **VKM1 / VKM3**: Kreditgesperrte Aufträge / Lieferungen freigeben
+- **VKM1** (Liste gesperrter Belege) → Freigabe in **VKM3** (Aufträge) / **VKM5** (Lieferungen)
 - Anzahlung: **F-37** (Anforderung), **F-29** (Buchung), **F-39** (Ausgleich)
 
 ### GL — Hauptbuchhaltung
-- Feldstatuskonflikt — drei Quellen: **OBC4** (Belegart) + **OB14** (Buchungsschlüssel) + **FS00** (Sachkonto)
+- Feldstatuskonflikt — drei Quellen: **OBC4** (Feldstatusgruppe, dem Sachkonto in **FS00** zugeordnet) + **OB41** (Buchungsschlüssel) + **OBD4** (Kontengruppe)
 - Fremdwährungsbewertung — **FAGL_FC_VAL** (immer erst Testlauf)
 - Automatischer Ausgleich — **F.13** (Testlauf zuerst)
 - Saldovortrag — **F.16** (ECC) / **FAGLGVTR** (Neues HB)
@@ -75,7 +75,7 @@
 | Abschluss | F.05, F.13, F.16, FAGL_FC_VAL, FAGLGVTR |
 | Periode | OB52 |
 | Customizing | FBZP, FBMP, FTXP, OMR6, OBYC |
-| Abstimmung | F.50 |
+| Abstimmung | F.03 (ECC) / FAGLF03 (Neues HB) |
 
 ## ECC vs S/4HANA Highlights
 

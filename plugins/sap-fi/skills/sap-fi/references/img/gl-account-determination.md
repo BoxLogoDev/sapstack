@@ -15,7 +15,7 @@ SPRO → Financial Accounting (FI) → General Ledger Accounting (GL)
 
 ### 1. MM(Inventory Management) — OBYC
 
-**SPRO 경로**: `SPRO → Materials Management → Valuation and Account Assignment → Account Determination → Maintain Table OBVMC`
+**SPRO 경로**: `SPRO → Materials Management → Valuation and Account Assignment → Account Determination → Account Determination Without Wizard → Configure Automatic Postings`
 
 **목적**: 재고 거래(입고/출고/이동)의 GL 계정 자동 결정
 
@@ -30,8 +30,8 @@ SPRO → Financial Accounting (FI) → General Ledger Accounting (GL)
 |------|------|------|
 | Material Type | 자재유형 | ERLA(완제품), HALB(반제품), ROHB(원재료) |
 | Valuation Class | 평가클래스 | 3100, 3200, 3300 |
-| Account Modification | 거래유형 | BSX(입고), WA0(출고), UMB(이동) |
-| Offsetting Account | 상대계정 | 100000(현재고계정) |
+| Transaction Key | 거래 키 | BSX(재고 계정), GBB(재고 상대계정), UMB(재평가) |
+| Account Modification | GBB 세부 구분 | VBR(소비), VAX(매출원가) |
 
 **구성 단계**:
 
@@ -42,9 +42,9 @@ SPRO → Financial Accounting (FI) → General Ledger Accounting (GL)
    
 2. **계정 매핑 정의**
    ```
-   Material Type  | Val.Class | Acct.Mod | G/L Account
+   Material Type  | Val.Class | Trans.Key | G/L Account
    ERLA           | 3100      | BSX      | 130000 (상품)
-   ERLA           | 3100      | WA0      | 510000 (매출원가)
+   ERLA           | 3100      | GBB-VAX  | 510000 (매출원가)
    HALB           | 3200      | BSX      | 131000 (반제품)
    ROHB           | 3300      | BSX      | 132000 (원재료)
    ```
@@ -53,9 +53,9 @@ SPRO → Financial Accounting (FI) → General Ledger Accounting (GL)
    - 필드 ACDOCA-ACCT_TYPE 상태: Required (필수)
    - 필드 ACDOCA-PROFIT_CTR 상태: Optional
 
-**구성 검증** (T-code: MB1C):
+**구성 검증** (T-code: MIGO, ECC는 MB1C도 가능):
 ```
-자재입고 → MBST 리포트 → GL 계정 확인
+자재입고 → MB03 자재전표 조회 → 회계전표에서 GL 계정 확인
 - Expected: 130000 (상품계정)
 ```
 
@@ -101,14 +101,14 @@ SPRO → Financial Accounting (FI) → General Ledger Accounting (GL)
    1000     | 20      | 00       | R        | 400200 (수출매출)
    ```
 
-3. **거래처 계정연계 (OB45)**
-   - 거래처마스터 XK01/XD01 입력
-   - 필드: KTOKD (거래처타입) → 계정범위 결정
+3. **거래처 계정그룹 연계 (OBD2)**
+   - 고객마스터 XD01 입력
+   - 필드: KTOKD (고객 계정그룹) → 번호범위 결정
 
-**구성 검증** (T-code: VF02 — 송장):
+**구성 검증** (T-code: VF01/VF03 — 송장):
 ```
-VF02 → 배송 실행 → F-28 청구 생성 → FBL5N(거래처 항목) 확인
-- Expected: 400000 (매출 계정 차변)
+VF01 청구 생성 → VF03에서 회계전표 조회 → FBL5N(거래처 항목) 확인
+- Expected: 400000 (매출 계정 대변)
 ```
 
 **ECC vs S/4**:
@@ -117,23 +117,22 @@ VF02 → 배송 실행 → F-28 청구 생성 → FBL5N(거래처 항목) 확인
 
 ---
 
-### 3. 자산 계정결정 — OAY2
+### 3. 자산 계정결정 — AO90
 
 **SPRO 경로**: `SPRO → Financial Accounting → Fixed Assets → Valuation → Depreciation Areas → Account Determination for Fixed Assets`
 
 **목적**: 자산 취득/감가상각/폐기의 GL 계정 자동 결정
 
 **주요 T-codes**:
-- **OAY2**: 자산계정 결정 (acquisition, depreciation, disposal)
-- **AO90**: 자산 계정결정 테이블 유지
+- **AO90**: 자산계정 결정 (acquisition, depreciation, disposal)
 
 **필수 마스터**:
 - OADB: 감가상각 영역
-- 자산클래스 (Asset Class) — OAYZ
+- 자산클래스 (Asset Class) — OAOA
 
 **구성 단계**:
 
-1. **자산클래스별 계정 정의 (OAYZ)**
+1. **자산클래스별 계정 정의 (OAOA에서 계정결정 키 할당)**
    ```
    Asset Class | Description          | GL Account (취득)
    1000        | 건물                  | 100000
@@ -143,12 +142,12 @@ VF02 → 배송 실행 → F-28 청구 생성 → FBL5N(거래처 항목) 확인
    4000        | 컴퓨터/IT             | 130000
    ```
 
-2. **감가상각 영역별 계정 (OADB)**
+2. **감가상각 영역별 계정 (영역은 OADB, 계정은 AO90)**
    - 영역 01 (Book Depreciation): 계정 160000 (누적감가상각)
    - 영역 02 (Tax): 계정 160100 (세무감가상각)
    - 영역 15 (IFRS): 계정 160200 (IFRS 조정)
 
-3. **거래유형별 계정 (OAY2)**
+3. **거래유형별 계정 (AO90)**
    ```
    Asset Class | Dep. Area | Trx Type | GL Account
    1000        | 01        | 100      | 510000 (감가상각비)
@@ -156,27 +155,27 @@ VF02 → 배송 실행 → F-28 청구 생성 → FBL5N(거래처 항목) 확인
    1000        | 01        | 120      | 450000 (폐기이익)
    ```
 
-**구성 검증** (T-code: AS02 — 자산 변경):
+**구성 검증** (T-code: AFAB — 감가상각 전기):
 ```
-AS02 → 자산 추가 → 월말 기간종료 → AFVV 리포트 (감가상각 결과)
-- Expected: 160000 (누적감가상각) 차변, 510000 (감가상각비) 대변
+AS01 자산 생성 → 취득 전기 → AFAB 테스트 실행 → S_ALR_87011963 리포트 (자산 잔액)
+- Expected: 510000 (감가상각비) 차변, 160000 (누적감가상각) 대변
 ```
 
 ---
 
-### 4. 기타 자동 계정결정 — OBYX
+### 4. 기타 자동 계정결정 — 거래유형별 T-code
 
-**SPRO 경로**: `SPRO → Financial Accounting → General Ledger → Business Transactions → Maintain Table OBYX (기타)`
+**SPRO 경로**: `SPRO → Financial Accounting → General Ledger → Business Transactions`의 거래유형별 Define Accounts 단계 (공통 진입: FBKP)
 
 **용도별 T-codes**:
 
 | 거래유형 | T-code | 설정 위치 | GL 계정 |
 |---------|--------|---------|---------|
-| 환율손익 | OBA1/OBA2 | FI → GL → Valuation | 재무수익/비용 |
-| 현금할인 | OBD1/OBD3 | FI → AP/AR → 할인 | 할인/환입 |
-| 상각 | OBD4 | FI → AP → 기타 | 기타비용 |
-| 선급금 | OBD5 | FI → AP → 선급금 | 선급금 |
-| 채권 반제 (Contra) | OB63 | FI → GL → 반제 규칙 | 자동반제 계정 |
+| 환율손익 | OBA1 | FI → GL → Valuation | 재무수익/비용 |
+| 현금할인 | OBXI(제공)/OBXU(수취) | FI → AP/AR → 할인 | 할인/환입 |
+| 지급차이 | OBXL | FI → AP/AR → 지급차이 | 기타비용/수익 |
+| 선급금 | OBYR | FI → AP → 선급금 | 선급금 |
+| 자동반제 기준 | OB74 | FI → GL → 반제 규칙 | (계정이 아니라 반제 기준 필드) |
 
 ---
 
@@ -184,13 +183,13 @@ AS02 → 자산 추가 → 월말 기간종료 → AFVV 리포트 (감가상각 
 
 ### 검증 도구
 
-1. **T-code: CASA — 자동 계정결정 Simulator**
+1. **T-code: OBYC → Simulation — MM 자동 계정결정 시뮬레이션**
    ```
    거래유형 입력 → 결정될 계정 미리 확인
    - 목적: 프로덕션 적용 전 테스트
    ```
 
-2. **T-code: AOBJ — 자동 계정결정 체인 조회**
+2. **T-code: VF03 → 계정결정 분석 — SD 매출 계정결정 추적**
    ```
    계정결정 규칙 → 개별 단계 추적
    - 목적: 실패 원인 진단
@@ -228,7 +227,7 @@ AS02 → 자산 추가 → 월말 기간종료 → AFVV 리포트 (감가상각 
    - 누락되면 자산 취득 불가
 
 4. **S/4HANA 마이그레이션**
-   - 신총계정원장(New GL) 활성화 필수 (S_BCE_68001658)
+   - 신총계정원장(New GL)은 S/4HANA에서 항상 활성 (ECC의 활성화는 FAGL_ACTIVATION)
    - ACDOCA 테이블만 유효 (BSIS/BSAS 폐기)
 
 5. **테스트 거래 생성**
@@ -242,9 +241,9 @@ AS02 → 자산 추가 → 월말 기간종료 → AFVV 리포트 (감가상각 
 | T-code | 기능 | 용도 |
 |--------|------|------|
 | **SPRO** | IMG 메뉴 | 계정결정 규칙 설정 |
-| **CASA** | Simulator | 거래 전 계정 확인 |
-| **AOBJ** | 규칙 체인 | 오류 진단 |
+| **OBYC** | Simulation | 거래 전 계정 확인 (MM) |
+| **VF03** | 계정결정 분석 | 오류 진단 (SD) |
 | **OBC4** | 필드상태 | GL 계정 필드 제어 |
 | **MM02** | 자재마스터 | 평가클래스 입력 |
-| **XD01** | 거래처(고객) | 계정 범위 할당 |
+| **XD01** | 거래처(고객) | 계정그룹 할당 |
 | **SM37** | 배치 로그 | 야간 배치 오류 확인 |

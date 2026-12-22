@@ -53,5 +53,6 @@ applyTo: "**/*.abap"
 ## 성능 Quick Check
 
 SAP Note 참조:
-- **2161145** — S/4HANA SQL Optimization Guidelines
-- **2313884** — Custom Code Migration Tool (ATC)
+- **1662726** — FOR ALL ENTRIES on SAP HANA
+- **2000000** — FAQ: SAP HANA Performance Optimization
+- **2436688** — Recommended SAP Notes for S/4HANA custom code checks in ATC

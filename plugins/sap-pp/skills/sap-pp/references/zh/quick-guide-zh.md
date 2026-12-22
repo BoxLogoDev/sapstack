@@ -17,15 +17,15 @@
 
 ### MRP
 - **MD01**: MRP Run (全厂 — 一般不推荐)
-- **MD02**: MRP Run (单物料)
-- **MD03**: MRP Run (单物料多层)
-- **MD41/MD43**: Planning Evaluation
+- **MD02**: MRP Run (单物料多层)
+- **MD03**: MRP Run (单物料单层)
+- **MD41/MD43**: MPS Run (单项目多层 / 交互式)
 - S/4HANA: **MRP Live** (CDS + HANA push-down)
 
 ### Production Orders
 - **CO01/CO02**: 创建/修改生产订单
 - **CO11N**: 确认 (Confirmation)
-- **CO15**: 取消确认
+- **CO13**: 取消确认
 - **COGI**: 处理自动 GR 失败列表
 
 ### Repetitive Manufacturing
@@ -39,4 +39,4 @@
 
 ## ⚠️ 注意
 - 全厂 MRP (MD01) 仅 **运营时间外** 运行
-- BOM 变更后必须重算 Low-level code (**OMIW**)
+- BOM 变更时系统自动更新 Low-level code; 如有不一致, 用 **DISCALC** 重算

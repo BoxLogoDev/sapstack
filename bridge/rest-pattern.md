@@ -84,5 +84,4 @@ GET /API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrder
 ```
 
 ## 관련 SAP Note
-- 2330667: BTP REST API 인증 가이드
-- 2933095: S/4HANA Cloud API 활용
+번호를 확인한 Note가 아직 없습니다. SAP for Me에서 API 이름(예: `API_BUSINESS_PARTNER`)과 HTTP 오류 문구로 검색하세요.

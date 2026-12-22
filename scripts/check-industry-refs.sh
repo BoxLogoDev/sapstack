@@ -74,7 +74,7 @@ echo "════════════════════════�
 echo "📊 결과: ✅ $PASS 통과, ❌ $FAIL 실패"
 
 if [[ $FAIL -gt 0 && $STRICT -eq 1 ]]; then
-  echo "❌ --strict 모드: $FAIL개 실패로 종료"
+  echo "❌ --strict 모드: ${FAIL}개 실패로 종료"
   exit 1
 fi
 

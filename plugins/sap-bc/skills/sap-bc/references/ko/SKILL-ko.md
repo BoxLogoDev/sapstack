@@ -30,7 +30,7 @@
 - **증상**: `CONVT_CODEPAGE` ABAP dump
 - **원인**: Unicode 변환 실패, non-Unicode 잔재
 - **해결**:
-  - SAP Note 2452523 계열 적용
+  - SAP Note 1929350 확인 (CONVT_CODEPAGE dump after Unicode conversion)
   - `NLS_LANG=KOREAN_KOREA.AL32UTF8` (Oracle)
   - Kernel + SAPGUI 최신화
   - 문제 Z-프로그램의 `SE38 → Program Attributes → Unicode` 체크
@@ -78,7 +78,7 @@
 ### 2-6. K-SOX 권한 재인증
 - **분기별** PFCG 롤 리뷰 (감사 제출)
 - **SUIM** 활용 Report
-- **S_BCE_68001398** — 권한 추적
+- **S_BCE_68001398** — 복합 조건별 사용자 조회
 - SoD 매트릭스 관리 (FI/MM 주요)
 - 분기별 SoD 위반 리포트
 
@@ -103,7 +103,7 @@
 ### 2-10. Code Page
 - 한국은 Unicode (UTF-8/UTF-16) 표준
 - 비-Unicode ECC는 2020년 이후 거의 소멸
-- **SUMCT (Unicode Conversion Tool)** — 레거시 변환
+- **SPUMG (Unicode Conversion 준비)** — 레거시 변환
 - ECC → S/4 마이그레이션 시 Unicode 선행 필수
 
 ### 2-11. 한국 SaaS 연동
@@ -216,16 +216,13 @@
 
 ## 7. 자주 참조하는 SAP Note
 
-- **1814087** — Korean Unicode SAPGUI 한글 깨짐
-- **2452523** — Unicode Conversion Code Page Issues
-- **1728283** — NLS_LANG Oracle
-- **2065380** — STMS Import Error Analysis
-- **2844534** — Korea eTax Invoice (DRC)
-- **2645815** — Korea Withholding Tax
-- **2567451** — Korea Business Place Configuration
-- **2783093** — Korea Year-End Payroll Adjustment
-- **1794432** — Clean Core Authorization
-- **2256002** — PFCG Role Design
+- **2447563** — Basic check points for Garbled Characters issue in SAPGUI
+- **1929350** — CONVT_CODEPAGE dump after Unicode conversion
+- **2738889** — Request for activation of South Korea
+- **2780200** — No ETax Invoice Created for South Korea
+- **2253549** — The SAP Security Baseline Template
+
+한국 원천세·사업장·연말정산, STMS, PFCG 관련 Note는 SAP for Me에서 "Korea"와 업무 키워드, 또는 오류 메시지로 검색합니다.
 
 ## 8. 관련
 

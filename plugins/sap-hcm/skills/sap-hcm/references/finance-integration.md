@@ -12,7 +12,7 @@
 |---|---|---|
 | **PC00_M99_CIPE** | Posting Run 생성 (실 운영) | HCM → FI/CO |
 | **PCP0** | Posting Run 모니터링·삭제·재실행 | HCM |
-| **PC00_M99_DKON** | 포스팅 검토용 시뮬레이션 | HCM |
+| **PC00_M99_DKON** | 임금유형별 GL 계정 할당 조회 (포스팅 시뮬레이션은 CIPE의 simulation 실행) | HCM |
 | **FBL3N** | 포스팅 결과 GL 라인 아이템 확인 | FI |
 
 ### 1.2 표준 흐름
@@ -29,7 +29,7 @@
 **SPRO 경로**: `Personnel Management → Payroll → Reporting for Posting Payroll Results to Accounting → Activities in the AC System → Account Assignment`
 
 핵심 IMG 노드:
-- `OH02` — Symbolic Account 정의
+- `Define Symbolic Accounts` (V_T52EK) — Symbolic Account 정의
 - `Position Status of Posting Items` — Debit/Credit
 - `Account Determination` — Symbolic Account → GL Account
 
@@ -37,8 +37,8 @@
 
 - **K-Payroll** (한국 페이롤): `PC00_M41_CALC` (4대보험·연말정산 포함)
 - 4대보험 포스팅: 국민연금/건강보험/고용보험/산재보험 → 별도 Symbolic Account
-- 원천세는 **Withholding Tax (FI)** 와 연계 — `WT2_KR` 키 사용
-- 연말정산은 **PA70 + PE03 feature** 조합으로 일괄 처리
+- 원천세는 별도 Symbolic Account로 분리해 FI 예수금 계정에 전기
+- 연말정산은 **PC00_M41_YEA**로 실행 (공제 자료는 PA30 / PA70으로 입력)
 
 ## 2. 코스트 분배 (Cost Distribution to CO)
 
@@ -55,7 +55,6 @@
 
 1. IT0027 (있으면 우선) — 명시적 % 분배
 2. IT0001 (마스터 데이터 cost center)
-3. IT0315 (Default Cost Allocation) — 백업
 
 ### 2.3 검증 T-code
 
@@ -71,9 +70,9 @@
 
 ### 3.1 한국 법정 보고
 
-- **원천세 신고**: 페이롤 결과 → WT_AT (FI) → 전자세금계산서 시스템 연동
+- **원천세 신고**: 페이롤 결과 → FI 예수금 계정 → 홈택스 신고
 - **4대보험 신고서**: 페이롤 결과 → 사회보험 EDI (별도 인터페이스)
-- **연말정산**: PA70 일괄 입력 → 페이롤 → FI 정산 → 환급 처리
+- **연말정산**: PA70(Fast Entry) 일괄 입력 → PC00_M41_YEA → 급여 반영 → FI 전기 → 환급 처리
 
 ### 3.2 글로벌 법정 보고
 
@@ -101,7 +100,7 @@
 
 - KS03으로 cost center 유효기간 확인
 - IT0001의 cost center가 페이롤 기간 동안 유효한지
-- 비활성이면 IT0027 또는 IT0315 fallback 필요
+- 비활성이면 IT0001의 cost center를 바꾸거나 IT0027로 분배 필요
 
 ### "외환 환산 오류"
 

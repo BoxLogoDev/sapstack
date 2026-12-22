@@ -37,7 +37,7 @@
 - SolMan 또는 RZ20에 RFC 모니터링 등록
 - 주기적 health check 자동화
 
-**관련 SAP Note**: 1486707, 2240375
+**Note 검색**: SAP for Me에서 `CX_AI_SYSTEM_FAULT`로 검색 (컴포넌트 BC-ESI-WS-ABA)
 
 ---
 
@@ -63,7 +63,7 @@
 - IDoc 처리 실패 알림 자동화 (BD87 결과 → 운영자 통보)
 - ALEAUD 수신 시스템 모니터링
 
-**관련 SAP Note**: 88153, 1597937
+**Note 검색**: SAP for Me에서 `IDoc status 51`과 메시지 번호로 검색 (컴포넌트 BC-MID-ALE)
 
 ---
 
@@ -112,7 +112,7 @@
 - batch 크기 제한 (200 operations 이하 권장)
 - Continue-on-error 모드 검토
 
-**관련 SAP Note**: 2168224
+**Note 검색**: SAP for Me에서 `OData $batch`와 오류 메시지로 검색 (컴포넌트 OPU-GW)
 
 ---
 
@@ -138,4 +138,4 @@
 - iFlow별 alert subscription
 - 모니터링 대시보드 (BTP Cockpit)
 
-**관련 SAP Note**: 2745851
+**Note 검색**: SAP for Me에서 Message Processing Log의 오류 문구로 검색 (컴포넌트 LOD-HCI-PI)

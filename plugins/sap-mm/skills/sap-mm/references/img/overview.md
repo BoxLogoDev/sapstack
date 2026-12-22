@@ -13,11 +13,11 @@ Materials Management
 │   ├── Units of Measure
 │   └── Material Groups
 ├── Valuation & Account Assignment
-│   ├── Valuation Class Assignment (OMSL)
+│   ├── Valuation Class (OMSK)
 │   ├── Account Determination (OBYC)
 │   └── Price Control (V Method/S Method)
 └── Purchasing Organization
-    ├── Org. Assignment (OM00)
+    ├── Purchasing Organization (OX08), 할당 (OX01, OX17)
     ├── Purchasing Groups (OME4)
     └── Vendor Master
 ```
@@ -26,11 +26,11 @@ Materials Management
 ```
 Inventory Management
 ├── Movement Types (OMJJ)
-│   ├── Purchase Movement (101, 102, 121)
-│   ├── Sales Movement (201, 202, 261)
+│   ├── Purchase Movement (101, 102, 122)
+│   ├── Goods Issue (201, 202, 261, 601)
 │   ├── In-Plant Transfer (301, 303, 305)
 │   └── Special Movements (541, 543, 561)
-├── Tolerance Limits (OMR6, OMRM)
+├── Tolerance Limits (입고 OMC0, 송장 OMR6)
 ├── Goods Receipt/Issue (GR/GI) Slippage
 └── Reservation Handling
 ```
@@ -38,13 +38,14 @@ Inventory Management
 ### 3단계: 구매프로세스 (Procurement)
 ```
 Procurement
-├── Condition Technique (ME01~ME08)
-│   ├── Condition Types
-│   ├── Access Sequences
-│   └── Condition Tables
+├── Condition Technique
+│   ├── Condition Types (M/06)
+│   ├── Access Sequences (M/07)
+│   ├── Calculation Schemas (M/08)
+│   └── Condition Tables (M/03)
 ├── Purchase Order (PO) Processing
 │   ├── Document Types (NB, NB, ZB)
-│   ├── Release Strategy (CL20N)
+│   ├── Release Strategy (SPRO Release Procedure, 클래스 CL02, 특성 CT04)
 │   └── Approval Workflows
 └── Invoice Verification (MIRO)
     ├── GR/IR Clearing
@@ -59,14 +60,14 @@ Valuation & GL Integration
 │   ├── Purchase Price Variance (PRD)
 │   ├── Material Ledger (ML)
 │   └── Overhead Variances
-├── Period-End Closing (MMRV, MMBE)
+├── Period-End Closing (MMPV, MMRV)
 └── Costing Integration with CO
 ```
 
 ### 5단계: 특수기능 (Advanced Features)
 ```
 Advanced Features
-├── Batch Management (OMS1)
+├── Batch Management (OMCT)
 ├── Lot Management
 ├── Quality Management Integration
 ├── Returns Processing (Movement Type 651)
@@ -77,14 +78,14 @@ Advanced Features
 
 | 순서 | 영역 | T-code | 단계 |
 |------|------|--------|------|
-| 1 | 회사/플랜트 정의 | OM00 | 기본 |
-| 2 | 구매조직 할당 | OM00 | 기본 |
+| 1 | 회사/플랜트 정의 | OX02, OX10, OX18 | 기본 |
+| 2 | 구매조직 정의/할당 | OX08, OX01, OX17 | 기본 |
 | 3 | 이동유형 | OMJJ | 필수 |
-| 4 | 평가클래스 → 계정결정 | OMSL, OBYC | 필수 |
-| 5 | 허용한도 | OMR6, OMRM | 필수 |
+| 4 | 평가클래스 → 계정결정 | OMSK, OBYC | 필수 |
+| 5 | 허용한도 | OMR6, OMC0 | 필수 |
 | 6 | 구매그룹 | OME4 | 필수 |
-| 7 | 조건유형/테이블 | ME01~ME05 | 조건부 |
-| 8 | 배치관리 | OMS1 | 선택 |
+| 7 | 조건유형/테이블 | M/06, M/07, M/08, M/03 | 조건부 |
+| 8 | 배치관리 | OMCT | 선택 |
 
 ## ECC vs S/4HANA 주요 차이점
 
@@ -100,13 +101,13 @@ Advanced Features
 ## 검증 체크리스트
 
 ```
-[ ] 회사코드/플랜트 할당 (OM00)
-[ ] 구매조직 생성 (OM00) 
+[ ] 회사코드/플랜트 할당 (OX18)
+[ ] 구매조직 생성 (OX08) 
 [ ] 이동유형 정의 (OMJJ)
 [ ] 계정결정 매핑 (OBYC) ← 가장 중요
 [ ] 테스트 자재로 GR/IV 트랜잭션 실행 (MB01, MIGO)
 [ ] 전기 검증 (FB03)
-[ ] MMBE로 잔량/가격 확인
+[ ] MMBE로 잔량, MM03 Accounting 1 뷰로 가격 확인
 ```
 
 ## 주의사항
@@ -117,11 +118,11 @@ Advanced Features
 
 ### 2. 계정결정 매핑 불일치
 - **문제**: Valuation Class가 OBYC 테이블에 없음 → 자동전기 불가
-- **해결**: OMSL에서 자재 → 평가클래스 할당 후, OBYC에서 매핑 확인
+- **해결**: OMSK에서 평가클래스와 자재유형 연결 확인, MM02에서 자재에 평가클래스 할당 후 OBYC에서 매핑 확인
 
 ### 3. 허용한도 설정 누락
-- **문제**: MIRO에서 송장금액과 PO 금액 차이 → 허용한도 검증 실패 → 블로킹
-- **해결**: OMR6 (가격%) + OMRM (수량) 설정, 필요시 허용그룹 적용
+- **문제**: MIRO에서 송장금액과 PO 금액 차이 → 허용한도 초과 → 지급 차단
+- **해결**: OMR6에서 가격(키 PP)과 수량(키 DQ, DW) 한도 설정. 차단된 송장은 MRBR에서 해제
 
 ### 4. GR/IR Clearing 지연
 - **문제**: Goods Receipt 후 Invoice Verification 없으면 GR/IR 계정에 미정산 잔액 발생

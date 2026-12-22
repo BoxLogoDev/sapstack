@@ -56,8 +56,8 @@
 |------|------|------|
 | TIME_LIMIT_EXCEEDED | 실행 시간 초과 | 쿼리 최적화, 파라미터 조정 |
 | MEMORY_NO_MORE_PAGING | 메모리 부족 | 처리 분할, em/initial_size_MB 증가 |
-| DBIF_RSQL_SQL_ERROR | DB SQL 오류 | Note 2327584, HANA plan cache |
-| CONVT_CODEPAGE | Unicode 변환 | Note 2452523, 한글 이슈 |
+| DBIF_RSQL_SQL_ERROR | DB SQL 오류 | SAP Note 2399990 (HANA 환경 덤프 분석), HANA plan cache |
+| CONVT_CODEPAGE | Unicode 변환 | SAP Note 1929350 (Unicode 변환 후 덤프), 한글 이슈 |
 | OBJECTS_OBJREF_NOT_ASSIGNED | Null pointer | IS BOUND 체크 |
 
 ---
@@ -134,9 +134,9 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 ## 6. Security / Authorization
 
 ### User Management
-- **SU01/SU02/SU03**: 개별 사용자
+- **SU01**: 개별 사용자
 - **SU10**: 대량 사용자
-- **SU01D**: 권한 비교
+- **SU01D**: 사용자 조회
 - User Type: Dialog / System / Service / Reference / Communication
 
 ### Role Management (PFCG)
@@ -149,7 +149,7 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 - **SU53**: 마지막 권한 실패 추적
 - **ST01**: Authorization Trace
 - **SUIM**: User Information System
-- **S_BCE_68001398**: 권한 추적 리포트
+- **S_BCE_68001398**: 복합 조건별 사용자 조회 리포트
 
 ### 주요 Authorization Objects
 - **S_TCODE**: T-code 실행
@@ -236,7 +236,7 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 - **SPAM**: Support Package Manager (SPs)
 - **SAINT**: Add-On Installation Tool
 - Queue 구성 → Check → Apply
-- 실패 시 STPAM 복구
+- 실패 시 SPAM의 Import Log를 확인하고 원인 제거 후 Queue 재실행
 
 ### SNOTE
 - **SNOTE**: Note Assistant
@@ -260,8 +260,8 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 - Custom (Z-)
 
 ### Solution Manager 연계
-- **RZ21**: CCMS Agents
-- **SOLMAN_DIAG**: Diagnostics
+- **RZ21**: CCMS Monitoring Architecture 설정
+- **Diagnostics**: Diagnostics Agent 기반 근본 원인 분석
 - **Focused Insights**: 대시보드
 
 ---
@@ -297,11 +297,10 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 - **공인인증서** — STRUST 한국 CA 등록
 
 ## 14. 자주 참조하는 SAP Note
-- **2065380** — STMS Import Error Analysis
-- **2070597** — Kernel Upgrade (SUM/SAPInst)
-- **2256002** — PFCG Authorization Design
-- **1982490** — HANA Performance Troubleshooting
-- **1785535** — ST22 Dump Analysis
+- **2000000** — FAQ: SAP HANA Performance Optimization
+- **2399990** — How-To: Analyzing ABAP Short Dumps in SAP HANA Environments
+- **1929350** — CONVT_CODEPAGE dump after Unicode conversion
+- STMS·Kernel·PFCG 관련 Note는 SAP for Me에서 컴포넌트(BC-CTS, BC-CST, BC-SEC-AUT)와 오류 메시지로 검색
 
 ## 15. 관련
 - `quick-guide.md`

@@ -11,7 +11,7 @@ SPRO → Plant Maintenance → Maintenance Orders
 └── Cost Assignment
     ├── Cost Centers (원가센터)
     ├── Internal Orders (내부오더)
-    └── Settlement Rules (KO88)
+    └── Settlement Profile (OKO7)
 ```
 
 ## 필수 선행 구성
@@ -19,13 +19,13 @@ SPRO → Plant Maintenance → Maintenance Orders
 - [ ] Cost Centers 정의 (FI)
 - [ ] Internal Order Types 정의 (CO)
 - [ ] Number Ranges 준비 (예: PM-000001, PM-999999)
-- [ ] Status Profiles 생성 (BS01, BS02 등)
+- [ ] Status Profiles 생성 (예: ZPM_STD, ZPM_FAST — T-code: BS02)
 
 ## 구성 단계
 
 ### 1단계: 표준 오더유형 정의 (Order Types)
 
-**T-code: OMJ5** (Create Order Type) 또는 SPRO에서 직접
+**T-code: OIOA** (Plant Maintenance Order Types) 또는 SPRO에서 직접
 
 #### 1-1. PM01 — 예방보전 (Preventive Maintenance)
 
@@ -35,12 +35,12 @@ SPRO → Plant Maintenance → Maintenance Orders
 | Description | `예방보전 오더` | 한국어 가능 |
 | Order Category | `30` | PM 오더 기본값 |
 | Number Range | `PM01` | 예: PM01-000001 |
-| Status Profile | `BS01` | 표준 보전오더 상태 |
+| Status Profile | `ZPM_STD` | 표준 보전오더 상태 |
 | Completion Profile | `COMP01` | 반자동 결산 |
 | Settlement Profile | `SETTLE01` | Cost Center 할당 |
 | Costing Sheet | `1` | 표준 원가 계산 |
 
-**T-code: OMJ5 상세 설정**:
+**T-code: OIOA 상세 설정**:
 ```
 Costing Data:
 ├── Costing Variant = 1 (Standard)
@@ -58,7 +58,7 @@ Costing Data:
 | Description | `고장보전 오더` | 예방보전과 구분 |
 | Order Category | `30` | PM |
 | Number Range | `PM02` | PM02-000001 |
-| Status Profile | `BS02` | 신속 결산 (TECO 자동) |
+| Status Profile | `ZPM_FAST` | 신속 결산 (TECO 자동) |
 | Completion Profile | `COMP02` | **자동 결산** |
 | Priority | `1` (Urgent) | 작업 우선순위 |
 | Settlement Profile | `SETTLE02` | 빠른 비용 반영 |
@@ -75,7 +75,7 @@ Costing Data:
 | Description | `장비 점검 오더` | 시각/음향 검사 |
 | Order Category | `30` | PM |
 | Number Range | `PM03` | PM03-000001 |
-| Status Profile | `BS01` | 표준 |
+| Status Profile | `ZPM_STD` | 표준 |
 | Completion Profile | `COMP03` | 수동 결산 (검사 결과 기록 필요) |
 | Settlement Profile | `SETTLE01` | |
 
@@ -91,14 +91,14 @@ Costing Data:
 | Description | `개보수 오더` | 자본 지출(CapEx) |
 | Order Category | `30` | PM |
 | Number Range | `PM04` | PM04-000001 |
-| Status Profile | `BS03` | 장기 프로젝트용 |
-| Completion Profile | `COMP04` | Fixed Asset 자동 생성 |
+| Status Profile | `ZPM_LONG` | 장기 프로젝트용 |
+| Completion Profile | `COMP04` | 건설중자산(AuC)/고정자산으로 정산 |
 | WBS Link | **필수** | 작업분해도 연계 |
 | Settlement Profile | `SETTLE04` | Asset → Finance 연계 |
 
 **특징**:
-- Asset 생성 기능 (T-code: AS01 자동 연계)
-- FI 고정자산 계정에 자동 기입
+- 고정자산은 AS01로 먼저 생성하고, 오더 정산 규칙의 수신자로 지정
+- 정산(KO88) 시 FI 고정자산 계정에 기입
 
 #### 1-5. PM09 — 통보 연계 (Notification-based)
 
@@ -108,7 +108,7 @@ Costing Data:
 | Description | `통보 기반 오더` | 예: 고장 통보 M1 |
 | Order Category | `30` | PM |
 | Number Range | `PM09` | PM09-000001 |
-| Status Profile | `BS02` | 신속 처리 |
+| Status Profile | `ZPM_FAST` | 신속 처리 |
 | Completion Profile | `COMP02` | 자동 결산 |
 
 **연계 규칙** (다음 섹션):
@@ -117,7 +117,7 @@ Costing Data:
 
 ### 2단계: 번호범위 정의 (Number Ranges)
 
-**T-code: IMG_ORDERTYPE_001** 또는 **SNRO**
+**T-code: OION** (오더 번호범위)
 
 ```
 Order Type   | From      | To        | External Numbering
@@ -128,11 +128,11 @@ PM04         | PM04-00001| PM04-99999| Disabled
 PM09         | PM09-00001| PM09-99999| Disabled
 ```
 
-**설정 확인**:
+**설정 확인** (KO/PP/PM 오더는 번호범위 오브젝트를 공유):
 ```
-T-code: SNRO
-→ Number Range Object = ORDERID
-→ Range Name = PM01, PM02, PM03, PM04, PM09
+T-code: OION
+→ Number Range Object = AUFTRAG
+→ 번호범위 그룹에 PM01, PM02, PM03, PM04, PM09 할당
 → Current Number = PM01-00001 (처음)
 ```
 
@@ -142,9 +142,9 @@ T-code: SNRO
 
 ### 3단계: 상태 프로파일 (Status Profile)
 
-**T-code: OMS9** (Create Status Profile) 또는 **OMJ4**
+**T-code: BS02** (Maintain Status Profile)
 
-#### BS01 — 표준 보전오더 상태 (예방보전, 점검용)
+#### ZPM_STD — 표준 보전오더 상태 (예방보전, 점검용)
 
 ```
 Status Sequence:
@@ -175,7 +175,7 @@ BUS01 = 예방보전 표준
 └── UMS4: "완료 대기" (완료 후 확인 대기)
 ```
 
-#### BS02 — 신속 보전오더 상태 (고장보전용)
+#### ZPM_FAST — 신속 보전오더 상태 (고장보전용)
 
 ```
 Status Sequence (간소화):
@@ -194,7 +194,7 @@ Status Sequence (간소화):
 
 ### 4단계: 결산 프로파일 (Completion Profile)
 
-**T-code: OPS1** 또는 **SPRO > Plant Maintenance**
+**T-code: OKO7** (Settlement Profile) 또는 **SPRO > Plant Maintenance**
 
 #### COMP01 — 반자동 결산 (예방보전)
 
@@ -229,7 +229,7 @@ Settlement Parameters:
 
 ### 5단계: 원가 할당 규칙 (Cost Assignment Rules)
 
-**T-code: KO88** (Settlement Rule) 또는 **SPRO**
+**T-code: IW32** (오더의 Settlement Rule), 정산 프로파일은 **OKO7**
 
 #### PM01 예방보전 오더 원가 할당
 
@@ -258,7 +258,7 @@ Example Table:
 ```
 SPRO > Plant Maintenance > Maintenance Orders 
 → Cost Assignment 
-→ Edit Settlement Rules for PM01 (T-code: KO88)
+→ Settlement Profile (T-code: OKO7), 정산 실행은 KO88
 ```
 
 #### PM02 고장보전 오더 원가 할당
@@ -305,7 +305,7 @@ PM09 (통보 연계) → 통보의 우선순위 상속
    - Priority: 3 (기본값)
    - Status: CRTD (Created)
 
-**T-code: IW32** (List Maintenance Orders)
+**T-code: IW39** (Display PM Orders)
 
 ```
 Search Criteria:
@@ -315,15 +315,15 @@ Search Criteria:
    └─→ Cost Center별 비용 소계 확인
 ```
 
-**T-code: KOA1** (Orders → Costs Report)
+**T-code: KOB1** (Orders: Actual Line Items)
 
 ```
-Report: PM Order Costs
-├── Order Type = PM01
+Report: PM Order Costs (오더 번호는 IW39 결과에서 선택)
+├── Order = PM01 유형 오더
 ├── Date Range = 지난 3개월
 └── Display: 
    └─→ Cost Element별 비용 분석
-   └─→ Equipment별 총 유지비 추출
+   └─→ Equipment별 총 유지비는 MCI8 (Cost Analysis)로 확인
 ```
 
 ## 주의사항
@@ -334,8 +334,8 @@ Report: PM Order Costs
 
 **오류 시 해결**:
 ```
-T-code: SNRO
-→ Number Range Object = ORDERID
+T-code: OION
+→ Number Range Object = AUFTRAG
 → Blocked Number Range 재설정 불가
 → 새로운 Range 추가 (예: PM01_V2)
 ```
@@ -346,8 +346,8 @@ T-code: SNRO
 
 **순환 방지**:
 ```
-OMJ4에서 Status Transition 설정 시
-"Back Status" 옵션 비활성화
+BS02에서 User Status 설정 시 Lowest/Highest No.로
+이전 상태로 돌아가는 전이를 제한
 ```
 
 ### 3. 자동 결산 시기 실수
@@ -356,7 +356,7 @@ OMJ4에서 Status Transition 설정 시
 
 **설정**:
 ```
-Completion Profile (OPS1)
+Settlement Profile (OKO7) + 오더 정산(KO88)
 → Settlement When Status = TECO (필수)
 → NOT "COMPLETE" (오류)
 ```
@@ -386,7 +386,7 @@ Cost Center 계층:
 ❌ **하지 말 것**: PM09를 정의했으나 통보유형과 미연계
 ✅ **권장**: 
 ```
-SPRO > PM > Notifications → Define Notification Type (QM01)
+SPRO > PM > Notifications → Define Notification Type
 → "Create Order" = ✅ (체크)
 → Order Type = PM09 (선택)
 ```
@@ -394,8 +394,8 @@ SPRO > PM > Notifications → Define Notification Type (QM01)
 ## S/4 HANA 신기능
 
 ### 1. 실시간 원가 (Real-time Costing)
-- ECC: 월 말 결산 배치 작업
-- S/4: TECO 시점에 즉시 반영 (T-code: CKML_COST_VIEW)
+- ECC: 월 말 결산 배치 작업 (CO와 FI 테이블 분리)
+- S/4: 비용 전기가 ACDOCA에 즉시 반영, 오더 정산(KO88/KO8G)은 그대로 필요
 
 ### 2. Fiori 앱 지원
 - SAP Fiori "Maintenance Order" (모바일 오더 생성)
@@ -403,9 +403,9 @@ SPRO > PM > Notifications → Define Notification Type (QM01)
 
 ### 3. 자동 문제 코드 제안
 - ML 기반: Equipment 이력 분석 → 자동 Problem Code 제안
-- T-code: /N/SCWM/ANALYTICS (분석 대시보드)
+- T-code: MCI0 (Plant Maintenance Information System)
 
 ## 다음 단계
-- 예방보전 계획 및 스케줄링 (IP11, IA01) — `preventive-maintenance.md` 참조
+- 예방보전 계획 및 스케줄링 (IP11, IP42) — `preventive-maintenance.md` 참조
 - 통보 카탈로그 구성 (IW21 ~ IW22) — `notification-catalog.md` 참조
 - 고장 패턴 분석 및 근본 원인 제거 (RCA — Root Cause Analysis)

@@ -31,55 +31,53 @@ Before SAP EWM (Enhanced Warehouse Management) work, confirm:
 | T-code | Function |
 |--------|------|
 | **/SCWM/MON** | Integrated monitoring dashboard |
-| **/SCWM/ACT** | Activity display |
-| **/SCWM/AREA** | Zone & bin status |
+| **/SCWM/LS03** | Display storage bin |
 
 ### Inbound
 | T-code | Function |
 |--------|------|
-| **/SCWM/GOODS_IN** | Goods receipt |
-| **/SCWM/PUT_AWAY** | Put-away work instruction |
-| **/SCWM/PUTAWAY_MON** | Put-away monitoring |
+| **/SCWM/PRDI** | Maintain inbound delivery, post goods receipt |
+| **/SCWM/TODLV_I** | Create putaway warehouse tasks |
+| **/SCWM/TO_CONF** | Confirm warehouse task (desktop) |
 
-Flow: MM PO → EWM → /SCWM/GOODS_IN inbound delivery → scan + QC → /SCWM/PUT_AWAY auto-bin → RF confirm.
+Flow: MM PO → EWM → /SCWM/PRDI inbound delivery → scan + QC → /SCWM/TODLV_I auto-bin → RF confirm.
 
 ### Outbound
 | T-code | Function |
 |--------|------|
 | **/SCWM/WAVE** | Wave planning & execution |
-| **/SCWM/PICK** | Picking |
+| **/SCWM/TODLV_O** | Create picking warehouse tasks (without wave) |
 | **/SCWM/PACK** | Packing & label |
-| **/SCWM/SHIP** | Shipment confirmation |
+| **/SCWM/PRDO** | Outbound delivery order, post goods issue |
 
-Flow: SD SO → EWM → /SCWM/WAVE grouping → /SCWM/PICK (barcode) → /SCWM/PACK box suggestion → /SCWM/SHIP carrier proof-of-delivery.
+Flow: SD SO → EWM → /SCWM/WAVE grouping → /SCWM/RFUI (barcode) → /SCWM/PACK box suggestion → /SCWM/PRDO goods issue → carrier proof-of-delivery.
 
 ### RF / Mobile
 | T-code | Function |
 |--------|------|
 | **/SCWM/RFUI** | RF terminal basic |
-| **/SCWM/RFUI_WAVE** | RF picking (wave) |
-| **/SCWM/MOBILE** | Mobile app (Fiori) |
+| **/SCWM/RSRC** | Maintain resources (users, forklifts) for RF |
 
 ### Settlement / Interface
 | T-code | Function |
 |--------|------|
-| **/SCWM/PI** | Physical interface (proof of delivery) |
-| **/SCWM/TM_INTERFACE** | Transport Management link |
-| **/SCWM/CONF** | Delivery confirmation + FI posting |
+| **/SCWM/PI_CREATE, /SCWM/PI_PROCESS** | Physical inventory (create / process) |
+| **/SCWM/TU** | Transportation unit (loading, TM link) |
+| **VLPOD** | Proof of delivery (ERP delivery) |
 
 ## 🌍 Locale Considerations
 
 ### Online fulfillment-center daily ops
-- Morning (06-12): inbound focus — /SCWM/GOODS_IN + /SCWM/PUT_AWAY (target: receipt→bin < 2h)
-- Midday (12-17): picking focus — /SCWM/WAVE split into 3-4 waves, parallel /SCWM/PICK + /SCWM/PACK (300-500 lines/h)
-- Evening (17-22): carrier pickup — /SCWM/SHIP + /SCWM/PI (proof-of-delivery API → customer tracking)
+- Morning (06-12): inbound focus — /SCWM/PRDI + /SCWM/TODLV_I (target: receipt→bin < 2h)
+- Midday (12-17): picking focus — /SCWM/WAVE split into 3-4 waves, parallel /SCWM/RFUI + /SCWM/PACK (300-500 lines/h)
+- Evening (17-22): carrier pickup — /SCWM/PRDO + VLPOD (proof-of-delivery API → customer tracking)
 
 ### Automation integration
 - Sorter: /SCWM/PACK sorter-exit instruction
-- AS/RS: /SCWM/PUT_AWAY auto-bin allocation
+- AS/RS: /SCWM/TODLV_I auto-bin allocation
 
 ### Returns center
-- /SCWM/GOODS_IN (separate return-zone bin) → QC → re-issue or scrap
+- /SCWM/PRDI (separate return-zone bin) → QC → re-issue or scrap
 - High e-commerce return rate → dedicated tracking essential
 
 ### Address privacy
@@ -101,15 +99,15 @@ Reference arch: S/4HANA (Core) → RFC/OData → EWM (Decentralized) → API/EDI
 | Symptom | Cause | Diagnose | Fix |
 |---------|------|----------|-----|
 | Picking delay (wave backlog) | bin shortage / item placement | /SCWM/MON | optimize put-away (FIFO) |
-| Proof-of-delivery not linked | /SCWM/PI fail / carrier API | /SCWM/PI log | check carrier API |
+| Proof-of-delivery not linked | goods issue not posted / carrier API | /SCWM/PRDO, VLPOD | check carrier API |
 | RF error (goods not found) | scan data mismatch | RF log | recheck barcode |
-| Stock mismatch | unconfirmed GR/GI | /SCWM/MON | cycle count |
-| Performance degradation | volume > capacity | /SCWM/MON perf tab | adjust wave size / scale |
+| Stock mismatch | unconfirmed GR/GI | /SCWM/ERP_STOCKCHECK (EWM vs ERP) | post open GR/GI, cycle count |
+| Performance degradation | volume > capacity | /SCWM/MON, ST03N | adjust wave size / scale |
 
 ## 📊 KPI
 
 - Inbound throughput (100-200/h)
-- Picking accuracy (/SCWM/PICK error < 0.5%)
+- Picking accuracy (/SCWM/MON error < 0.5%)
 - Delivery time (order → proof-of-delivery < 30 min)
 - Stock accuracy (> 99.5%)
 - System availability (99.9% SLA)
@@ -119,22 +117,22 @@ Reference arch: S/4HANA (Core) → RFC/OData → EWM (Decentralized) → API/EDI
 Inbound:
 ```
 MM PO → EWM auto-transfer
-/SCWM/GOODS_IN: register inbound delivery
+/SCWM/PRDI: register inbound delivery
 scan + QC → return instruction if abnormal
-/SCWM/PUT_AWAY: auto bin allocation → RF confirm
+/SCWM/TODLV_I: auto bin allocation → RF confirm
 ```
 
 Outbound:
 ```
 SD SO → EWM auto-transfer
 /SCWM/WAVE: group orders into 3-4 waves
-/SCWM/PICK: pick (barcode) → RF scan confirm
-/SCWM/PACK box suggest → /SCWM/SHIP carrier PoD
+/SCWM/RFUI: pick (barcode) → RF scan confirm
+/SCWM/PACK box suggest → /SCWM/PRDO goods issue → carrier PoD
 ```
 
 RF work:
 ```
-1. Login → select work type (GOODS_IN/PICK/PACK)
+1. Login → select work type (inbound / picking / packing)
 2. Scan product barcode or enter location
 3. System compares expected qty → confirm or warn
 4. Confirm: RF button → instant server update
@@ -142,9 +140,9 @@ RF work:
 
 Daily ops:
 ```
-06-12 Inbound: /SCWM/GOODS_IN + /SCWM/PUT_AWAY
-12-17 Picking: /SCWM/WAVE + /SCWM/PICK + /SCWM/PACK
-17-22 Shipping: /SCWM/SHIP + /SCWM/PI carrier pickup
+06-12 Inbound: /SCWM/PRDI + /SCWM/TODLV_I
+12-17 Picking: /SCWM/WAVE + /SCWM/RFUI + /SCWM/PACK
+17-22 Shipping: /SCWM/PRDO + VLPOD carrier pickup
 ```
 
 Reference architecture:
@@ -156,7 +154,7 @@ S/4HANA (Core) → RFC/OData
 
 Returns:
 ```
-Customer return → /SCWM/GOODS_IN (return-zone bin)
+Customer return → /SCWM/PRDI (return-zone bin)
 QC → good: re-issue / defect: scrap or return
 Track in /SCWM/MON; purge address after retention
 ```

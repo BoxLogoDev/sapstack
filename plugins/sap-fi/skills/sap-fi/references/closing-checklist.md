@@ -8,8 +8,8 @@
 | 2 | Allow previous period posting (emergency) | MMRV | MM Team | ✓ | ✓ |
 | 3 | Review AP aging report | S_ALR_87012085 | AP Team | ✓ | ✓ |
 | 4 | Review AR aging report | S_ALR_87012078 | AR Team | ✓ | ✓ |
-| 5 | Check parked documents (AP) | FBV0 / MIR7 | AP Team | ✓ | ✓ |
-| 6 | Check parked documents (AR) | FBV0 | AR Team | ✓ | ✓ |
+| 5 | Check parked documents (AP) | FBV3 / MIR6 | AP Team | ✓ | ✓ |
+| 6 | Check parked documents (AR) | FBV3 | AR Team | ✓ | ✓ |
 
 ## Day 3–5: Clearing and Reconciliation
 
@@ -28,7 +28,7 @@
 |------|----------|--------|-------------|-----|---------|
 | 13 | Foreign currency valuation — simulate | F.05 / FAGL_FC_VAL | GL Team | F.05 | FAGL_FC_VAL |
 | 14 | Foreign currency valuation — post | F.05 / FAGL_FC_VAL | GL Team | F.05 | FAGL_FC_VAL |
-| 15 | Intercompany reconciliation | F.19 / FBICR | GL Team | ✓ | ✓ |
+| 15 | Intercompany reconciliation | FBICR1 / FBICR3 | GL Team | ✓ | ✓ |
 | 16 | Post accruals / deferrals | FBS1 | GL Team | ✓ | ✓ |
 | 17 | Verify accrual reversal settings | FBS1 → reversal date | GL Team | ✓ | ✓ |
 

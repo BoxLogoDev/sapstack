@@ -10,7 +10,7 @@ SPRO → Personnel Management → Payroll → Basic Settings → Payroll Area
 
 - [ ] 인사 영역 (Personnel Area) 정의 — T-code: SPRO
 - [ ] 회사 코드 (Company Code) 설정 — T-code: OX02
-- [ ] 급여 정산 규칙 (Payroll Area) 기본 구성 — T-code: PA03
+- [ ] 급여 제어 레코드 (Payroll Control Record) 생성 — T-code: PA03
 
 ## 구성 단계
 
@@ -22,8 +22,8 @@ T-code: SPRO → Payroll Area
 - 급여 영역명: Payroll Korea HQ
 - 회사 코드: 0001
 - 통화: KRW (Korean Won)
-- 급여 국가: 10 (Republic of Korea)
-- 급여 국가/지역: 10_1000
+- 급여 국가: 41 (Republic of Korea)
+- 급여 국가/지역: 41_1000
 ```
 
 #### Payroll Area 속성
@@ -38,9 +38,9 @@ T-code: SPRO → Payroll Area
   * Lock From: 1st of month
   * Lock Until: 5th of month (급여 실행 후)
 
-- Payroll Variant: Linked to Country Grouping 10
-  * Version: 99 (한국)
-  * Payroll Schema: PC00_M99_CALC
+- Payroll Variant: Linked to Country Grouping 41
+  * Country Grouping: 41 (한국)
+  * Payroll Driver: PC00_M41_CALC
   * Payroll Class: RP
 ```
 
@@ -69,17 +69,17 @@ ECC 방식:
 
 S/4HANA 방식:
 - Auto-Release: Yes (자동 릴리즈)
-- Background Job: RPAYIDR00 (백그라운드)
+- Background Job: 급여 드라이버를 SM36으로 예약
 ```
 
 #### 급여 실행 프로세스
 
 ```
 단계 1: Test Run
-- T-code: PC00_M99_CALC (또는 PAYROLL_CTRL)
+- T-code: PC00_M41_CALC_SIMU
 - Selection: Payroll Area KR01, Period 202401
 - Run Type: Test
-- 결과: 급여 조회 (PA100), 공제액 검증
+- 결과: 급여 조회 (PC_PAYRESULT), 공제액 검증
 
 단계 2: Production Run
 - 테스트 결과 검증 후 Actual Run 실행
@@ -87,9 +87,9 @@ S/4HANA 방식:
 - Payroll Result 저장
 
 단계 3: Post-Processing
-- Payroll Journal (PA91): 급여 명세서 생성
-- Payroll Register (PA93): 급여대장
-- Data Transfer to Finance (PA97): GL에 전기
+- Remuneration Statement (PC00_M41_CEDT): 급여 명세서 생성
+- Payroll Journal (PC00_M41_CLJN): 급여대장
+- Data Transfer to Finance (PC00_M99_CIPE): GL에 전기
 ```
 
 ### 3단계: 임금 유형 (Wage Type) 구성
@@ -193,8 +193,8 @@ T-code: SPRO → Payroll → Tax & Social Security Configuration
 ### 5단계: 급여 계산 스키마 (Payroll Schema)
 
 ```
-T-code: SPRO → Payroll Schema Maintenance
-Schema: PC00_M99_CALC (Korea, Merged)
+T-code: PE01 (Payroll Schema Maintenance)
+Schema: 한국 국가 스키마 (실행 T-code: PC00_M41_CALC)
 ```
 
 #### 계산 흐름
@@ -230,7 +230,7 @@ Step 4: 실수령액 계산
 
 ```
 T-code: SPRO → Payroll Results → Posting to Finance
-또는 T-code: PA97 (Payroll Journal)
+또는 T-code: PC00_M99_CIPE (Create Posting Run, 관리: PCP0)
 ```
 
 #### 급여 → GL 전기
@@ -261,7 +261,7 @@ Transaction Type: 자동 FI Document 생성
 ## 구성 검증
 
 ```
-T-code: PA100 - Payroll Results Display
+T-code: PC_PAYRESULT - Payroll Results Display
 - 선택: Employee (직원), Payroll Period (202401)
 - 검증 사항:
   1. Gross Salary = Basic (1000) + Allowance (1300)
@@ -269,18 +269,18 @@ T-code: PA100 - Payroll Results Display
   3. Net = Gross - Deduction
   4. Bank Transfer Amount = Net (집계)
 
-T-code: PA91 - Payroll Journal
+T-code: PC00_M41_CEDT - Remuneration Statement
 - 각 직원별 급여 명세서
 - Print: 개인 수령용 + 회사 기록용
 
-T-code: PA93 - Payroll Register
+T-code: PC00_M41_CLJN - Payroll Journal
 - 월간 급여 통계
   * Total Employees: 명
   * Total Gross: KRW
   * Total Tax: KRW
   * Total Pension: KRW
 
-T-code: FI02 - G/L Account Totals
+T-code: FS10N - G/L Account Balance
 - GL 6100 (급여비) 검증
 - 월간 급여 총액과 FI 기록이 일치하는지 확인
 ```
@@ -295,27 +295,27 @@ T-code: FI02 - G/L Account Totals
 
 2. **4대보험 Ceiling 미적용**
    - 예: 국민연금 상한(550만) 미적용 시 과다 공제
-   - 확인: PA03 → Wage Type 5200에서 Max Limit 설정
+   - 확인: PC_PAYRESULT에서 Wage Type 5200의 상한 적용 결과 확인
 
 3. **세금과 보험 납부 지연**
    - 급여 계산 → FI 전기 시간 간격으로 인한 오류
-   - 해결: PA03 Posting Rule에서 동시 처리 설정
+   - 해결: 급여 확정 직후 PC00_M99_CIPE를 실행하도록 마감 일정에 반영
 
 4. **Infotype 0008 대 0015 기간 불일치**
    - 예: 0008 (기본급) 2024-01-01~12-31, 0015 (수당) 2024-06-01~12-31
    - 결과: 1~5월 기본급만 계산, 수당 0
-   - 확인: PA60에서 모든 급여 Infotype 유효 기간 겹침 확인
+   - 확인: PA20에서 모든 급여 Infotype 유효 기간 겹침 확인
 
 ### ECC 특정 주의사항
 
-- 급여 롤백: PC00_M99_CB00 (Clear Payroll Run)로만 취소
+- 급여 롤백: PU01 (Delete Current Payroll Result)로 최근 결과 삭제 (FI 전기 전에만)
 - 월간 반복: PA03 Lock/Unlock → Test → Actual (수동 프로세스)
 - 공제 오류 시: Infotype 0014 수정 → 재계산 필요
 
 ### S/4HANA 특정 주의사항
 
 - Auto-Release: 자동화로 인한 롤백 제약 (테스트 철저히)
-- New Payroll Engine (PAY): 기존 PC00_M99와 병행 지원 (호환성 관리)
+- 급여 엔진: 기존 스키마·PCR·드라이버(PC00_M41_CALC) 그대로 사용
 - Real-Time Integration: HR → Finance 즉시 동기화 (Financial Close 영향)
 
 ---

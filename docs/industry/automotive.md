@@ -49,8 +49,8 @@
 
 - Discrete (1개씩 order) 대신 **Run Schedule** 기반 (line·shift 단위)
 - T-code: **MFBF** (Backflush) — 한 번에 다수 자동 confirm
-- **MF50**: Production Order Replan
-- **MF26**: Reversal
+- **MF50**: Planning Table (REM 계획표)
+- **MF41**: Backflush Reversal
 
 ## 5. JIT/JIS (Just-in-Time / Just-in-Sequence)
 
@@ -59,10 +59,10 @@
 - Tier1은 1-2시간 안에 sequence에 맞춰 납품
 
 ### 5.2 SAP 지원
-- **JITF**: JIT Forecast (예측)
+- **JITF**: Progress Confirmation (진행 확인)
 - **JITM**: JIT Monitor
-- **JIT01**: JIT Call (호출)
-- **JIT03**: JIT Sequence (순서)
+- **JIT1**: JIT Call Inbound (호출 수신)
+- **JIT0**: Sequenced JIT Call (순서 호출)
 
 ### 5.3 JIT 운영 리스크
 - 안전재고 0 — 운송 중단 시 line stop
@@ -70,7 +70,7 @@
 ## 6. Vehicle Management System (VMS)
 
 - 차량 마스터 (VIN 단위)
-- T-code: **VELO** (Vehicle), VELO01-VELO04
+- T-code: **VELO** (Vehicle Manager)
 - Dealer Network: SD 영업 조직 매핑
 
 ## 7. 한국 시나리오
@@ -117,9 +117,7 @@
 
 ## 10. 관련 SAP Note
 
-- 2389716 — Variant Configuration Best Practices
-- 2701145 — VMS Configuration in S/4
-- 2401012 — JIT/JIS Integration with OEMs
+- 이 저장소에 등록된 Note 없음. SAP for Me에서 `S4TWL JIT Inbound`, `Vehicle Management`, `Variant Configuration`으로 검색
 
 ## 11. 연관 sapstack 모듈
 

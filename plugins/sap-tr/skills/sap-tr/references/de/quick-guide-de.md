@@ -10,8 +10,8 @@
 ## 📚 Essentials
 
 ### Cash Management
-- **FF7A**: Finanzstatus / Liquiditätsposition
-- **FF7B**: Liquiditätsvorschau
+- **FF7A** (ECC): Finanzstatus / Liquiditätsposition
+- **FF7B** (ECC; S/4HANA nutzt Fiori-Apps): Liquiditätsvorschau
 - **FLQDB / FLQITEM**: Liquidity-Item-Stammdaten
 - Kontoauszug-Upload: **FF_5**, **FEBAN**
 

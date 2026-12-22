@@ -184,8 +184,8 @@ Transport Domain:
       ├─ Description: "FI: New GL Account for IFRS 16"
       ├─ T-codes Modified:
       │   ├─ FS00 (G/L Master)
-      │   ├─ OKB1 (Controlling Area)
-      │   └─ FS06 (Document Header)
+      │   ├─ OKKP (Controlling Area)
+      │   └─ OBA7 (Document Type)
       └─ Request ID: DEVK900001
 
 2. Quality Check (DEV)
@@ -216,7 +216,7 @@ Transport Domain:
 6. Post-Implementation Verification
    └─ PRD Client 100에서 확인
       ├─ GL Account 조회 (FS10N)
-      ├─ Controlling 계산 재실행 (KOAK)
+      ├─ Controlling 배부 재실행 (KSU5 Test Run)
       └─ Result: PASS ✓
 ```
 
@@ -237,7 +237,7 @@ Transport Domain:
 
 PRD의 실제 데이터로 QAS를 주기적으로 갱신하여, QAS가 PRD 환경과 일치하도록 유지.
 
-### Refresh 절차 (T-code: KPIO)
+### Refresh 절차 (System Copy, SWPM)
 
 ```
 1. Preparation Phase (PRD)
@@ -260,9 +260,9 @@ PRD의 실제 데이터로 QAS를 주기적으로 갱신하여, QAS가 PRD 환�
    │   └─ Client 300: 삭제 또는 Refresh
    │
    ├─ Master Data Verification
-   │   ├─ T-code SM4: "Check logical systems"
-   │   ├─ T-code KPCO: "Verify CO configuration"
-   │   └─ T-code OBYA: "Check document types"
+   │   ├─ T-code BD54: "Check logical systems"
+   │   ├─ T-code OKKP: "Verify CO configuration"
+   │   └─ T-code OBA7: "Check document types"
    │
    ├─ Batch Job 정책
    │   ├─ PRD Batch Jobs: 모두 비활성화
@@ -457,7 +457,7 @@ Cloud (BTP)
       └─ Error Handling: Failed 거래 알림
 
 Process:
-1. PRD에서 Invoice 생성 (FBU1)
+1. PRD에서 Invoice 생성 (VF01)
 2. iFlow 자동 실행 → NHISs에 전자세금계산서 전송
 3. NHISs 응답 → SAP GL 자동 게시 (성공/실패)
 4. sapstack Monitoring: "Daily e-Invoice Sync Status"
@@ -574,9 +574,9 @@ Expected Outcome: 42일 → 27일 (35% 단축, 표준 10일으로 수렴)
 
 | 활동 | 담당 | T-code | 주기 |
 |------|------|--------|------|
-| Client Configuration 검증 | SysAdmin | SCC4, SM4 | 분기 1회 |
+| Client Configuration 검증 | SysAdmin | SCC4, BD54 | 분기 1회 |
 | Transport Queue 모니터링 | CoE Lead | STMS, SE10 | 주 1회 |
-| System Refresh (PRD→QAS) | DBA | KPIO, SARA | 월 1회 |
+| System Refresh (PRD→QAS) | DBA | SWPM, SCC3 | 월 1회 |
 | Batch Job 정책 검토 | Ops | SM36, SM37 | 월 1회 |
 | User Distribution 분석 | Security | SU01, SUIM | 분기 1회 |
 | DR/HA 테스트 | DBA | SAP Backup | 연 2회 |
@@ -587,7 +587,7 @@ Expected Outcome: 42일 → 27일 (35% 단축, 표준 10일으로 수렴)
 | 증상 | 진단 | 처방 |
 |------|------|------|
 | Transport 실패 | SE10 → Error Log | Customizing Objects 재검증 |
-| System Refresh 시간 초과 | KPIO Log | Database 크기 증가 확인 (DSPACE) |
+| System Refresh 시간 초과 | SWPM Log | Database 크기 증가 확인 (DB02) |
 | Batch Job 미실행 | SM37 → Job Log | Schedule 재설정 (SM36) 또는 Dependencies 확인 |
 | 사용자 권한 문제 | SUIM → SoD Violation | Role 재할당 (PFCG) |
 | Performance 저하 | ST03 → Response Time 분석 | Index 재생성 (DB02) 또는 Table Archive (SARA) |

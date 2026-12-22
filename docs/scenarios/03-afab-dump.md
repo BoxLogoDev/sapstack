@@ -39,7 +39,7 @@ AFAB Test Run 중 DBIF_RSQL_SQL_ERROR — 대상 자산 접근 실패
 2. **ST05** — AFAB 재실행 중 SQL trace (Test Run만)
 3. **SE16 → ANLA**: 문제 자산의 마스터
 4. **SE16 → ANLB**: Depreciation area 존재 여부
-5. **FAA_CMP_LEDGER**: Ledger 일관성 (S/4)
+5. **AW01N**: 평가영역(원장)별 값 비교 (S/4)
 
 ## 🛠 Fix
 ### Case A: HANA plan cache
@@ -55,9 +55,9 @@ ALTER SYSTEM CLEAR SQL PLAN CACHE
 4. Data 불일치면 **AFBN** (Depreciation area 추가) 또는 수동 조정
 
 ### Case C: Parallel Ledger 불일치
-1. FAA_CMP_LEDGER 리포트 실행
+1. AW01N에서 평가영역(원장)별 감가상각 값 비교
 2. 불일치 항목 확인
-3. 조정 가이드: SAP Note 2165213
+3. 조정 가이드: SAP Note 2270388
 
 ## 🛡 Prevention
 - 월결산 전 **sandbox test run** (PRD 영향 전에 조기 탐지)
@@ -65,10 +65,9 @@ ALTER SYSTEM CLEAR SQL PLAN CACHE
 - HANA statistics refresh 스케줄
 
 ## 📖 SAP Note
-- **1785535** — ST22 Dump Analysis Best Practices
-- **1835730** — DBIF_RSQL_SQL_ERROR HANA Specific
-- **2165213** — Asset Accounting S/4 New Implementation
-- **2327584** — DBIF_RSQL_SQL_ERROR Root Cause Analysis
+- **2399990** — How-To: Analyzing ABAP Short Dumps in SAP HANA Environments
+- **2270388** — S4TWL - Asset Accounting: Parallel Valuation and Journal Entry
+- **3332871** — Central KBA Depreciation calculation / How-to scenarios, standard behavior and guides
 ```
 
 ## 📚 배운 것

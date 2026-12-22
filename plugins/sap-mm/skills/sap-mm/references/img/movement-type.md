@@ -6,8 +6,8 @@
 T-code: **OMJJ**
 
 ## 필수 선행 구성
-- [ ] 회사코드 및 플랜트 정의 (OM00)
-- [ ] 평가클래스 정의 (OMSL)
+- [ ] 회사코드 및 플랜트 정의 (OX02, OX10)
+- [ ] 평가클래스 정의 (OMSK)
 - [ ] 계정결정 매트릭스 (OBYC) — 중요!
 
 ## 이동유형 분류체계
@@ -16,29 +16,30 @@ T-code: **OMJJ**
 | 이동유형 | 명칭 | 용도 | GR/IR 영향 |
 |---------|------|------|-----------|
 | 101 | PO Goods Receipt | 구매주문 입고 | 예 |
-| 102 | PO Goods Receipt w/o PO | 송장없이 입고 | 예 |
-| 121 | Returns from Customer | 고객반품 입수 | 예 |
+| 102 | Reversal of PO Goods Receipt | 구매주문 입고 취소 | 예 |
+| 122 | Return Delivery to Vendor | 공급업체 반품 | 예 |
 
 ### 출고 계열 (20x~26x)
 | 이동유형 | 명칭 | 용도 | 자동전기 |
 |---------|------|------|---------|
-| 201 | Goods Issue (판매오더용) | 판매오더 출고 | ERL(매출) |
-| 202 | Goods Issue (일반) | 자유출고 | GBB(자재소비) |
-| 261 | Return to Vendor | 공급자반품 | WRX |
+| 201 | Goods Issue for Cost Center | 코스트센터 출고 | GBB(자재소비) |
+| 202 | Reversal of 201 | 코스트센터 출고 취소 | GBB(자재소비) |
+| 261 | Goods Issue for Order | 생산오더 출고 | GBB(자재소비) |
 
 ### 이전 계열 (30x~39x)
 | 이동유형 | 명칭 | 용도 | 계정영향 |
 |---------|------|------|---------|
-| 301 | In-plant Transfer | 같은 플랜트 내 출고소→창고 | 아님 |
-| 303 | In-plant Transfer Reversal | 이전 취소 | 아님 |
-| 305 | In-plant Transfer (Plant-to-Plant) | 다른 플랜트로 이전 | 이동 양쪽 |
+| 301 | Transfer Plant to Plant (One-Step) | 플랜트 간 이전 (1단계) | 평가영역이 다르면 전기 |
+| 303 | Transfer Plant to Plant (Two-Step, Removal) | 플랜트 간 이전 출고 (2단계 중 1) | 평가영역이 다르면 전기 |
+| 305 | Transfer Plant to Plant (Two-Step, Placement) | 플랜트 간 이전 입고 (2단계 중 2) | 아님 |
 
 ### 특수 계열 (54x, 56x)
-| 이동유형 | 명칭 | 용도 | 용도코드(Mvt Type Catg) |
-|---------|------|------|----------------------|
-| 541 | Goods Issue for Subcontractor | 외주 수불 | F(Misc. Issue) |
-| 543 | Goods Receipt from Subcontractor | 외주 입고 | E(Misc. Receipt) |
-| 561 | Scrap/Waste | 스크랩 처리 | F(제거) |
+| 이동유형 | 명칭 | 용도 | 계정영향 |
+|---------|------|------|---------|
+| 541 | Transfer to Subcontracting Stock | 외주처 제공 재고로 이전 | 아님 |
+| 543 | Consumption from Subcontracting Stock | 외주 입고 시 제공 자재 소비 | GBB(자재소비) |
+| 551 | Scrapping | 스크랩 처리 | GBB(스크랩) |
+| 561 | Initial Entry of Stock | 기초재고 입력 | GBB(기초재고) |
 
 ## 구성 단계: OMJJ 상세설정
 
@@ -67,7 +68,7 @@ Movement Type: 101
 └─ Transaction Key 결정:
     ├─ 101 → BSX(재고) 
     ├─ 201 → GBB(자재소비)
-    └─ 121 → WRX(GR/IR)
+    └─ 122 → BSX, WRX(GR/IR)
 ```
 
 **ECC vs S/4:**
@@ -96,7 +97,7 @@ Goods Receipt Slippage (판매오더):
   ├─ 허용치: ±5% (설정값)
   └─ 초과 시: 경고 또는 블로킹
   
-Overdelivery Control (OMR6):
+Overdelivery Control (PO 품목의 과다입고 허용률, 입고 허용한도 OMC0):
   ├─ 3-way Match: PO/GR/IV 모두 일치
   └─ 불일치 시 MIRO 지연
 ```
@@ -128,7 +129,7 @@ Reversal MT: 102 (자동 생성)
   └─ GL Entry: 역전기
 ```
 
-**검증**: MB01 입고 후 MB02로 취소 → OMJJ의 역이동 설정 확인
+**검증**: MB01 입고 후 MBST로 취소 (S/4: MIGO 취소) → OMJJ의 역이동 설정 확인
 
 ## 구성 검증
 
@@ -149,7 +150,7 @@ T-code: MIGO (Goods Movement)
 ├─ Qty: 100 EA
 └─ Post ✓
    ├─ MM: MARC (Valuation) ← 자동 갱신
-   ├─ FI: MMBE (Stock Value) ← 자동 계산
+   ├─ FI: 재고 금액 (MM03 Accounting 1) ← 자동 계산
    └─ CO: COEP (Cost) ← 자동 할당
 ```
 
@@ -175,21 +176,21 @@ Movement Type: 101
 └─ Reversal: 102 (자동)
 ```
 
-### 패턴 2: 자유 입고 (LGMI - Logistics General Movement Intake)
+### 패턴 2: PO 없는 입고 (501)
 ```
-Movement Type: 581 (또는 맞춤형)
-├─ Category: E (Misc. Receipt)
+Movement Type: 501
+├─ 용도: PO 없는 입고 (자유사용재고)
 ├─ Debit/Credit Key: BSX (Inventory)
-└─ PO 선택사항 (없어도 됨)
+└─ PO 불필요
 ```
 
-### 패턴 3: 판매오더 출고 (201)
+### 패턴 3: 코스트센터 출고 (201)
 ```
 Movement Type: 201
-├─ Category: F (Misc. Issue)
+├─ 용도: 코스트센터 소비
 ├─ Debit/Credit Key: GBB (Material Consumption)
-├─ GL Account (차변): 504000 (COGS)
-└─ Cost Center: 자동 할당 (MARC)
+├─ GL Account (차변): 504000 (자재소비)
+└─ Cost Center: 출고 시 입력
 ```
 
 ## ECC vs S/4HANA 차이점
@@ -198,7 +199,7 @@ Movement Type: 201
 ```
 OMJJ → 이동유형 정의
  ├─ Movement Type Categories: 15개 고정
- ├─ OWPO (회계연동) 별도 테이블
+ ├─ 회계연동: OMWN (이동유형별 Account Grouping)
  └─ GR/IR: MIRO에서 수동 마칭
 ```
 
@@ -221,11 +222,11 @@ MIGO 실행 → 에러: "No account assignment"
 **해결**: OMJJ → 101 선택 → Debit/Credit Key = BSX 필수 입력
 
 ### 2. GR/IR Slippage 설정 과도
-**문제**: OMR6에서 허용율을 너무 높게 설정 (예: 50%) → 오류 송장도 통과
+**문제**: OMR6(송장 허용한도)에서 상한을 너무 높게 설정 (예: 50%) → 오류 송장도 통과
 ```
-MIRO → 송장금액이 PO의 50% 차이도 자동승인됨
+MIRO → 송장금액이 PO의 50% 차이도 차단 없이 전기됨
 ```
-**해결**: OMR6 → 최대 ±3% 권장, 특수건은 허용그룹으로 관리
+**해결**: OMR6 → 내부 기준에 맞게 상한 축소, 초과 건은 MRBR에서 검토 후 해제
 
 ### 3. 이동유형 번호 중복 정의
 **문제**: 101을 두 개 이상의 모듈에서 서로 다르게 정의 (MM vs WM)
@@ -244,5 +245,5 @@ MIRO → 송장금액이 PO의 50% 차이도 자동승인됨
 ## 참고 자료
 
 - **SAP 공식**: IMG → MM → Inventory Management → Movement Types
-- **T-code**: OMJJ(정의), MB01(자유입고), MB02(자유출고), MIGO(최신 UI)
-- **심화**: OWPO(회계연동), OBYC(계정결정), OMWB(시뮬레이션)
+- **T-code**: OMJJ(정의), MB01(구매오더 입고, ECC), MBST(자재문서 취소, ECC), MIGO(통합 화면)
+- **심화**: OMWN(Account Grouping), OBYC(계정결정), OMWB(시뮬레이션)

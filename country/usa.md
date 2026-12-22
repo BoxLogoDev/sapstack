@@ -59,5 +59,5 @@
 - 연방 통합법 부재
 
 ## 주요 SAP Notes
-- 14926: USA localization general
-- 2517488: 1099 reporting
+- 등록된 확인 번호 없음. SAP for Me에서 컴포넌트 `XX-CSC-US`와 키워드로 검색한다.
+- 키워드: "1099 reporting", "1099-NEC", "tax jurisdiction"

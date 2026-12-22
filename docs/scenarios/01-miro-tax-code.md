@@ -34,16 +34,16 @@ MIRO 포스팅 시 세금코드(MWSKZ)가 자동 결정되지 않아 차단됨
 
 ## 🧠 Root Cause (확률 순)
 1. **PO Item에 세금코드 미설정** — Vendor/Material 결정 규칙 미작동
-2. **회사코드에 Tax Procedure 미할당** (TAXKR 등)
+2. **회사코드 국가에 Tax Procedure 미할당** (TAXKR 등)
 3. **Info Record 세금 정보 누락** — 자동 제안 실패
-4. **전자세금계산서 연동 설정** — J_1BNFE 필수 필드 누락 (한국)
+4. **전자세금계산서 연동 설정** — EDOC_COCKPIT에서 필수 필드 누락 확인 (한국)
 
 ## ✅ Check (T-code + Table.Field)
 1. **ME23N** → 선택한 PO → Invoice 탭 → MWSKZ 필드 값
 2. **FTXP** → 해당 세금코드 존재 + 회사코드 할당 확인
-3. **OBBG** → 회사코드 → Tax Procedure 할당 (TAXKR for Korea)
+3. **OBBG** → 국가 → Tax Procedure 할당 (TAXKR for Korea)
 4. **ME13** → Info Record → Conditions → Tax 조건
-5. 테이블 레벨: EKPO.MWSKZ (PO item), LFB1.MINDK (vendor default tax)
+5. 테이블 레벨: EKPO.MWSKZ (PO item), EINE.MWSKZ (Info Record 세금코드)
 
 ## 🛠 Fix (단계별)
 ### Case A: PO 세금코드 누락
@@ -55,18 +55,17 @@ MIRO 포스팅 시 세금코드(MWSKZ)가 자동 결정되지 않아 차단됨
 2. 기본 세금코드 설정
 3. 향후 PO 자동 상속
 
-### Case C: 회사코드 Tax Procedure
-1. OBBG → 한국 회사코드 → TAXKR 할당 (SPRO: Financial Accounting → Tax on Sales/Purchases → Basic Settings → Assign Country to Calculation Procedure)
+### Case C: 국가 Tax Procedure
+1. OBBG → 국가 KR → TAXKR 할당 (SPRO: Financial Accounting → Tax on Sales/Purchases → Basic Settings → Assign Country to Calculation Procedure)
 2. Transport → QAS 테스트 → 운영 이동
 
 ## 🛡 Prevention
-- Vendor 마스터 생성 시 기본 세금코드 설정 (LFB1-MINDK)
+- Info Record 생성 시 기본 세금코드 설정 (EINE-MWSKZ)
 - Info Record 생성 시 세금 조건 필수 입력
 - K-SOX: MIRO 입력 담당자 교육 매뉴얼
 
 ## 📖 SAP Note (data/sap-notes.yaml)
-- **3092819** — Country Version Korea S/4HANA Localization Roadmap
-- **2645815** — Korea Withholding Tax Configuration Guide
+- 이 증상에 맞는 등록 Note 없음. SAP for Me에서 `MIRO tax code default`로 검색 (컴포넌트 MM-IV)
 ```
 
 ## 📚 배운 것

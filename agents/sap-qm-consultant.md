@@ -71,8 +71,9 @@ model: sonnet
    - 검사 방법(Method) — 치수 측정, 외관 검사, 시험 등
    - 허용공차(Upper/Lower Limit) 설정
    - 샘플링 규정(AQL, Inspection Level) 할당
-- **QV01** — 검사 방법(Inspection Method) 정의
-- **QA06** — 특성값 카탈로그(Characteristic Catalog)
+- **QS31** — 검사 방법(Inspection Method) 정의
+- **QS21** — 마스터 검사특성(Master Inspection Characteristic) 생성
+- **QS41** — 카탈로그 코드 그룹·코드 관리
 
 ### 검사 실행
 - **QA01** — 검사로트(Inspection Lot) 생성
@@ -91,8 +92,7 @@ model: sonnet
    - 부적합 원인 분석 (Root Cause)
    - 시정 조치 계획 (CAPA — Corrective/Preventive Action)
    - 담당자 할당, 기한 설정
-- **QM02** — 품질통보 변경
-- **QM04** — 통보 종료 (시정 조치 완료)
+- **QM02** — 품질통보 변경 및 종료 (시정 조치 완료 후 완료 처리)
 
 ### 품질 인증서
 - **QC21** — 품질인증서(Quality Certificate) 생성
@@ -108,7 +108,7 @@ model: sonnet
 - **ISO 2859-1** — 국제 표준
 
 ### SPC (Statistical Process Control)
-- **QCC** — 관리도(Control Chart) 기본 기능 (주로 Excel 병행)
+- **QGC1/QGC2** — 관리도(Control Chart) 기본 기능 (주로 Excel 병행)
 - **Cpk/Pp 계산** — 공정능력(Process Capability)
 
 ### QM-연동

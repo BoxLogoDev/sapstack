@@ -39,7 +39,7 @@ T-code: SPRO → Time Management → Work Schedules
 - Actual Work Time: 8시간
 
 ECC vs S/4:
-- ECC: 근무 일정을 T-code PTIM에서 수동 관리
+- ECC: 근무 일정을 T-code PT01에서 수동 관리
 - S/4: Fiori (Employee Time) 앱 통합
 ```
 
@@ -79,7 +79,7 @@ ECC vs S/4:
 #### 기간별 근무 일정 (Period Work Schedule)
 
 ```
-T-code: PTIM00 또는 PTIM40
+SPRO → Period Work Schedules 정의, T-code: PT01 (월별 근무 일정 생성)
 
 정의:
 - Period Schedule ID: PS_KOREA_2024
@@ -198,7 +198,7 @@ SAP Time Quota Type:
 #### 휴가 풀 관리
 
 ```
-T-code: PTIM51 - Time Quota Balance (시간 할당 잔액)
+T-code: PT50 - Quota Overview (시간 할당 잔액)
 - 직원 선택 → Quota Type (ANNUAL) → 잔액 조회
 - 표시:
   * Accrued: 발생량 (연 15일)
@@ -210,7 +210,7 @@ T-code: PTIM51 - Time Quota Balance (시간 할당 잔액)
 ### 4단계: 근태 모니터링 (Attendance Monitoring)
 
 ```
-T-code: PTIM 또는 PA60 (Time Data)
+T-code: PT60 (Time Evaluation) 또는 PA51 (Display Time Data)
 ```
 
 #### 근로시간 추적
@@ -231,7 +231,7 @@ T-code: PTIM 또는 PA60 (Time Data)
 - 월별 집계: 52시간 × 4.33주 (월평균) ≈ 225시간
 - 초과 시 경고 및 관리자 승인
 
-T-code: PA93 (Payroll Register) → Attendance Analysis
+T-code: PT_BAL00 (Cumulated Time Evaluation Results) → 초과근무 분석
   또는 Custom Report: ZHRM_OVERTIME_SUMMARY
 ```
 
@@ -274,15 +274,15 @@ T-code: SPRO → Time Management → CATS Configuration
 ## 구성 검증
 
 ```
-T-code: PA60 (Infotype Display)
-- 직원 선택 → Infotype 2001 (Time Data)
+T-code: PA51 (Display Time Data)
+- 직원 선택 → Infotype 2001 (Absences), 2002 (Attendances), 2011 (Time Events)
 - 출퇴근 시간, 근무시간 정확성 확인
 
-T-code: PTIM51 (Time Quota Balance)
+T-code: PT50 (Quota Overview)
 - 전체 직원의 연차 잔액 조회
 - 분기별 검증 (미사용 연차 > 20일이면 경고)
 
-T-code: PA93 (Payroll Register)
+T-code: PT_BAL00 (Cumulated Time Evaluation Results)
 - 월간 초과근무 시간 집계
 - 직원별 평균 초과근무 비율 분석
 
@@ -298,7 +298,7 @@ T-code: CAT2 (Time Sheet)
 1. **Period Work Schedule과 Daily Work Schedule 불일치**
    - 예: Period에서 금요일 공휴일로 설정했으나 Daily에서 근무일로 설정
    - 결과: 급여 계산 시 혼동
-   - 해결: PTIM40 (Period Editor)에서 Daily 참조일 사용
+   - 해결: SPRO의 Period Work Schedule에서 Daily 참조일 수정 후 PT01로 재생성
 
 2. **연차 발생 규칙 미적용**
    - 예: 신입 직원에게 첫해 15일 자동 발생 안 함
@@ -315,7 +315,7 @@ T-code: CAT2 (Time Sheet)
 
 ### ECC 특정 주의사항
 
-- PTIM → PA 동기화: 시간 데이터는 PA Infotype 2001로 저장 (수동 확인)
+- 근태 입력 → PA 저장: 휴가는 Infotype 2001, 근무는 2002에 저장 (수동 확인)
 - 근태 기록 수정 후 급여 재계산 필요
 
 ### S/4HANA 특정 주의사항

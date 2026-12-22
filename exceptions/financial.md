@@ -23,12 +23,12 @@ Text: Number range not maintained for document type XX, fiscal year YYYY
 
 **진단**:
 1. **T-code: FBN1** (전표 번호범위 정의)
-   - Path: SPRO → Financial Accounting → General Ledger → Document → Document Types → Number Range
-   - 조회: 회계연도 (GJAHR) → 전표유형 (BLART) → 번호범위 확인
+   - 조회: 회사코드 → 번호범위 번호, 회계연도(To Year), From/To 구간 확인
+   - 전표유형(BLART)에 어떤 번호범위 번호가 붙어 있는지는 **OBA7**(전표유형 정의)에서 확인
    
 2. **SE16N: NRIV 테이블** (전문가용)
-   - OBJECT = "BKPF" + 회사코드 체크디지트
-   - FISCYEAR, SUBOBJECT 필터로 확인
+   - OBJECT = "RF_BELEG", SUBOBJECT = 회사코드
+   - TOYEAR(회계연도), NRRANGENR(번호범위 번호) 필터로 확인
 
 **흔한 원인**:
 - [45%] 년도 말 마감 후 차년도 번호범위 사전 미생성
@@ -39,14 +39,13 @@ Text: Number range not maintained for document type XX, fiscal year YYYY
 **해결**:
 ```
 1. FBN1 진입
-2. "New Entries" 버튼 → 다음 입력:
-   - Number Range Group: 01 (또는 기존 그룹)
-   - Document Type: 해당 전표유형 (AA, AB, ...)
-   - Fiscal Year: 현재연도 + 차년도
+2. 회사코드 입력 → 구간(Interval) 변경 → 다음 입력:
+   - Number Range No.: 해당 전표유형에 지정된 번호 (OBA7에서 확인)
+   - To Year: 현재연도 + 차년도 (전년 구간 복사는 OBH2)
    - From Number: 100000000
    - To Number: 199999999
-3. Save → Transport 기록 (SE10)
-4. TMS를 통해 테스트/운영 계정 이관
+3. Save
+4. 번호범위는 저장해도 Transport에 자동 기록되지 않음 → 시스템별로 직접 등록하고 확인
 ```
 
 **예방**:
@@ -54,7 +53,7 @@ Text: Number range not maintained for document type XX, fiscal year YYYY
 - BC-CCM에 정기 모니터링: 번호범위 고갈률 추적
 - 분기 감사: NRIV에서 누락된 조합 확인
 
-**관련 Note**: 130253, 155499
+**Note 검색**: SAP for Me에서 `FBN1`, `RF_BELEG`로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 
@@ -63,7 +62,7 @@ Text: Number range not maintained for document type XX, fiscal year YYYY
 **발생 버전**: ECC 5.0+
 
 **발생 조건**:
-- OB52 또는 OB28에서 해당 기간을 마감한 후 전표 입력/수정/삭제 시도
+- OB52에서 해당 기간을 마감한 후 전표 입력/수정/삭제 시도
 - 법정 폐쇄(Legal Close)와 관리 폐쇄(Management Close) 미구분
 - 권한(F_BKPF_BUK) 없이 폐쇄 기간 진입
 
@@ -78,12 +77,12 @@ Message Type: E
    - Posting Period for Normal Postings: 마감 여부 확인
    - Special Periods: 추가 게시 기간(예: 결산용) 활성화 여부
 
-2. **OB28**: CMS(중앙 기간 폐쇄) 조회
-   - Central Month Closing: 그룹 차원 폐쇄 설정
+2. **OBBP**: 회사코드별 Posting Period Variant 배정 확인
+   - 같은 Variant를 쓰는 회사코드는 OB52에서 함께 열리고 닫힘
 
 **흔한 원인**:
 - [50%] 월 말 폐쇄 후 일상 거래(구매/판매) 전표 발생 → 월도 재개 필요
-- [30%] 특수 기간(추가 기간 5~8) 미활성화 → 결산 후 수정 불가
+- [30%] 특수 기간(13~16) 미활성화 → 결산 후 수정 불가
 - [20%] 권한 객체 부족: F_BKPF_BUK에서 해당 회사코드 미할당
 
 **해결**:
@@ -93,14 +92,13 @@ Message Type: E
   - 예: 04 → 05 (4월 폐쇄 해제)
 
 옵션 2) 특수 기간 활용 (결산 후 수정)
-  - OB52에서 특수 기간(5~8) 활성화
-  - 예: Special Period 5 = 4월 추가 기간
-  - 사용자에게: "Special Period 5" 기간 지정 후 전표 입력
+  - OB52에서 특수 기간(13~16) 활성화
+  - 예: Special Period 13 = 12월 마감 후 결산 조정용 (회계연도 변형이 12개월 + 특수 기간 4개일 때)
+  - 사용자에게: "Special Period 13" 기간 지정 후 전표 입력
 
 옵션 3) 권한 추가 (K-SOX 감시 대상)
-  - SU01: 해당 사용자 선택
-  - Role: SAP_FI_GLaccount_posting
-  - Authorization Object: F_BKPF_BUK → BUKRS 추가
+  - PFCG: 전기 담당 역할의 Authorization Object F_BKPF_BUK → BUKRS 추가
+  - SU01: 해당 사용자에게 역할 할당
 ```
 
 **예방**:
@@ -108,7 +106,7 @@ Message Type: E
 - 특수 기간 사전 계획: 회계팀에서 필요한 특수 기간 미리 예약
 - 권한 정책: 월 폐쇄 권한과 특수 기간 권한 역할별 분리
 
-**관련 Note**: 183519 (Posting Periods), 124379 (Central Month Closing)
+**Note 검색**: SAP for Me에서 `OB52`, `posting period closed`로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 
@@ -131,8 +129,8 @@ Message Type: E
 1. **T-code: FS00** (GL 계정 정의)
    - Chart of Accounts (COA) 선택 → 계정번호 입력 → 존재 확인
 
-2. **FSP0**: 회사코드별 GL 계정 할당 확인
-   - Company Code (BUKRS) → Chart of Accounts → 해당 계정 조회
+2. **FSS0**: 회사코드 레벨 GL 계정 데이터 확인
+   - 계정번호 + Company Code (BUKRS) → 회사코드 데이터 존재 여부 조회
 
 **흔은 원인**:
 - [40%] 사용자가 계정번호 오입력 (3자리 ↔ 6자리 혼동)
@@ -146,10 +144,10 @@ Message Type: E
    - Chart of Accounts 선택 (예: INT)
    - 계정 목록 조회: 예상 계정 검색
 
-2. FSP0: 회사별 할당 확인
+2. FSS0: 회사코드 데이터 확인
    - Company Code 선택 (예: 1000)
-   - 계정이 할당되어 있는지 확인
-   - 미할당 시 "Assign GL Accounts" 기능으로 일괄 할당
+   - 계정의 회사코드 데이터가 있는지 확인
+   - 없으면 FSS0 또는 FS00에서 회사코드 데이터 생성
 
 3. FB01 재입력
 ```
@@ -159,7 +157,7 @@ Message Type: E
 - FB01 입력 전 계정번호 validation: autocomplete 또는 드롭다운 활용
 - 분기 감사: FS00에서 "미사용 계정" 삭제 검토
 
-**관련 Note**: 120521 (General Ledger Account)
+**Note 검색**: SAP for Me에서 `FS00`, `G/L account master`로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 
@@ -191,14 +189,15 @@ Message Type: E
 **흔은 원인**:
 - [45%] RFC/IDoc 재전송: 전송 중 실패 후 재시도 시 미체크
 - [30%] 동시 입력: 두 사용자가 FB01 동시 저장
-- [15%] 수동 번호 지정 모드(FBN2)에서 수동 입력 시 번호 중복
+- [15%] 외부 번호 지정 번호범위(FBN1)에서 수동 입력 시 번호 중복
 - [10%] 야간 배치 스크립트 재실행
 
 **해결**:
 ```
-옵션 1) 중복 전표 삭제 (권한: F_BKPF_DEL)
-  - FB04: 전표 삭제 (DB-COMMIT 주의, Audit Trail 남김)
-  - 절차: 원본 전표번호 입력 → "Delete" → 확인
+옵션 1) 중복 전표 역분개 (전기된 전표는 삭제할 수 없음)
+  - FB08: 전표 역분개 (Audit Trail 남김)
+  - 절차: 중복 전표번호 + 회사코드 + 회계연도 → 역분개 사유 입력 → 저장
+  - FB04: 전표 변경 이력 조회 (조회 전용)
 
 옵션 2) 다른 번호로 재입력
   - FB01: 새 번호로 입력 (외부 번호 지정 모드가 아닐 경우)
@@ -215,7 +214,7 @@ Message Type: E
 - 배치 스크립트: 전표 생성 전 중복 check 로직 추가
 - 동시성 제어: DB 트랜잭션 레벨에서 unique constraint 확인
 
-**관련 Note**: 178643 (IDoc Posting)
+**Note 검색**: SAP for Me에서 `duplicate FI document IDoc`로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 
@@ -224,9 +223,9 @@ Message Type: E
 **발생 버전**: ECC 5.0+
 
 **발생 조건**:
-- FS00에서 GL 계정을 "Posting Lock" (Field: XSPKO) 설정한 후 전표 입력
-- 회사코드 레벨에서 "No Posting" 활성화 (FSP0)
-- 그룹 차원 계정 잠금 (FSPO)
+- FS00에서 GL 계정을 "Blocked for Posting" (Field: XSPEB) 설정한 후 전표 입력
+- 회사코드 레벨 전기 잠금 (FSS0)
+- 계정과목표 레벨 전기 잠금 (FSP0)
 
 **증상**:
 ```
@@ -236,10 +235,11 @@ Message Type: E
 
 **진단**:
 1. **FS00**: Posting Lock 확인
-   - GL Account → Control → Posting Lock field (XSPKO)
+   - GL Account → Block → Blocked for Posting (XSPEB)
 
-2. **FSP0**: 회사별 계정 금지 설정
-   - Company Code → GL Account → "No Posting" 체크
+2. **FSP0 / FSS0**: 잠금 레벨 구분
+   - FSP0: 계정과목표 레벨 (모든 회사코드에 적용)
+   - FSS0: 회사코드 레벨 (해당 회사코드만 적용)
 
 **흔은 원인**:
 - [50%] 결산용 계정의 일상 거래 입력 차단 → 설정 의도 맞음
@@ -250,17 +250,16 @@ Message Type: E
 ```
 1. FS00 진입 → Posting Lock 해제
    - Posting Lock 필드 언체크
-   - Save → Transport
+   - Save
 
-2. FSP0: 회사별 할당 재확인
-   - Company Code 선택 → "No Posting" 언체크
+2. FSP0 / FSS0: 두 레벨의 잠금이 모두 해제됐는지 재확인
 ```
 
 **예방**:
 - FS00에서 Posting Lock 설정 전 승인 프로세스 필수
 - 분기 감사: 잠금된 계정 목록 리뷰 (불필요한 잠금 제거)
 
-**관련 Note**: 120521
+**Note 검색**: SAP for Me에서 `G/L account blocked for posting`으로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 
@@ -281,8 +280,8 @@ Message Type: E
 ```
 
 **진단**:
-1. **OBD1**: 회사코드 정의
-2. **SKA1**: Chart of Accounts 정의
+1. **OBY6**: 회사코드 글로벌 파라미터
+2. **OB13**: 계정과목표(Chart of Accounts) 정의, **OB62**: 회사코드에 할당
 3. **SPRO**: Customizing IMG 검증
 
 **흔은 원인**:
@@ -293,7 +292,7 @@ Message Type: E
 - Customizing Checklist 참조
 - 모든 필수 T-code 순차 실행
 
-**관련 Note**: 108000
+**Note 검색**: 화면에 나온 메시지 ID와 번호로 SAP for Me에서 검색
 
 ---
 
@@ -314,8 +313,8 @@ Message Type: E
 
 **진단**:
 1. **KS01**: Cost Center 정의
-2. **KSH2**: Cost Center Hierarchy
-3. **OKZH**: 회계연도별 활성 Cost Center 확인
+2. **OKEON**: Cost Center 표준 계층(Standard Hierarchy)
+3. **KS03**: Cost Center 유효기간(Valid From/To) 확인
 
 **해결**:
 ```
@@ -332,7 +331,7 @@ Message Type: E
 - Cost Center List: 보급 또는 Autocomplete 제공
 - 년초 Cost Center 활성화: KS01에서 유효기간 설정
 
-**관련 Note**: 149654
+**Note 검색**: SAP for Me에서 `cost center does not exist`로 검색 (컴포넌트 CO-OM-CCA)
 
 ---
 
@@ -352,15 +351,15 @@ Message Type: E
 ```
 
 **진단**:
-1. **EC00**: 회사간 거래 설정
-2. **EC04**: CO/FI 매핑
-3. **FAGL_ASSIGNMENT**: Group Ledger 설정
+1. **OBYA**: 회사코드 간 거래용 상계 계정 설정
+2. **OX15 / OBY6**: 거래 파트너 회사(Company) 정의와 회사코드 할당
+3. **OKKP**: 관리회계 영역과 회사코드 할당
 
 **해결**:
-- EC00에서 회사 쌍(Company Pair) 정의
-- 거래 유형별 자동 상계 규칙 설정
+- OBYA에서 회사코드 쌍(Company Code Pair) 정의
+- 쌍마다 채권/채무 계정과 전기키 지정
 
-**관련 Note**: 135224
+**Note 검색**: SAP for Me에서 `cross-company code OBYA`로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 

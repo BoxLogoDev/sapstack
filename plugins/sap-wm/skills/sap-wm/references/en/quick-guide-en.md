@@ -11,8 +11,8 @@ Before SAP WM (Warehouse Management) work, confirm:
 - **S/4HANA**: WM is **deprecated** — forced transition to EWM
 
 ### 2. WM configuration mode
-- **Standard WM**: simple storage, small DC
-- **Lean WM**: advanced features, large DC
+- **Standard WM**: stock managed per storage bin (quants), putaway/picking strategies
+- **Lean WM**: no bin-level stock; transfer orders only as pick lists
 
 ### 3. Barcode/RF setup
 - RF terminal usage
@@ -29,34 +29,35 @@ Before SAP WM (Warehouse Management) work, confirm:
 ### Inbound
 | T-code | Function |
 |--------|------|
-| **LT01** | Goods Receipt |
-| **LT04** | GR status |
-| **LT03** | GR cancel/correct |
+| **MIGO** | Goods receipt posting (creates the transfer requirement, TR) |
+| **LT04** | Create putaway transfer order (TO) from TR |
+| **LT12** | Confirm TO |
+| **LT15** | Cancel TO |
 
-Flow: PO reference → qty input/scan → bin suggestion → confirm (instant stock update).
+Flow: MIGO with PO reference → TR → LT04 with bin suggestion → LT12 or RF confirm (bin stock updated).
 
 ### Storage
 | T-code | Function |
 |--------|------|
-| **LS01N** | Stock overview |
-| **LS01** | Stock by bin |
+| **LX02** | Stock list |
+| **LS24 / LS25** | Quants per material / per storage bin |
 
-LS01N: real-time stock per bin, damaged-stock tracking, slow-moving alert.
+LX02: current stock per bin, incl. stock category (QI, blocked). Slow movers: LX14 (movement frequency).
 
 ### Outbound
 | T-code | Function |
 |--------|------|
-| **LB01** | Picking list creation |
-| **LI01N** | Goods Issue |
-| **LI04** | GI status |
+| **LT03** | Create picking TO for delivery |
+| **VL02N** | Post goods issue |
+| **VL06G** | Deliveries due for goods issue |
 
-Flow: SO reference → LB01 picking instruction (barcode) → pick + scan confirm → LI01N final GI → FI stock decrement.
+Flow: delivery → LT03 picking TO (print with LT31) → pick + confirm TO (LT12 or RF) → VL02N goods issue → IM and FI stock decrement.
 
 ## 🌍 Locale Considerations
 
 ### Online DC daily operations
 - Daily volume: large fulfillment centers
-- Morning GR (LT01) + picking prep (LB01) → afternoon picking + GI (LI01N) → evening carrier pickup + close
+- Morning GR (MIGO) + picking prep (LT03) → afternoon picking + GI (VL02N) → evening carrier pickup + close
 
 ### Barcode/RF operations
 - Barcode label auto-print at GR → attach to bin
@@ -65,7 +66,7 @@ Flow: SO reference → LB01 picking instruction (barcode) → pick + scan confir
 
 ### Returns handling
 - Process: customer return → GR → quality inspection → re-issue or scrap
-- Separate return-zone bins, tracked in LS01N
+- Separate return-zone bins, tracked in LX02
 - High e-commerce return rate → efficient WM handling essential
 
 ## ⚠️ WM vs EWM & Transition
@@ -84,39 +85,39 @@ Transition: ECC+WM → S/4HANA+EWM recommended (6-12 month project, team retrain
 
 | Symptom | Cause | Diagnose | Fix |
 |---------|------|----------|-----|
-| GR delay | bin error/allocation | LT01 log | reconfigure storage strategy |
-| Missing GI | LI01N not confirmed | LI04 | bulk confirm |
+| GR delay | bin error/allocation | LB10 (open TRs) | check bin stock/blocks, correct putaway strategy in Customizing |
+| Missing GI | goods issue not posted | VL06G | confirm open picking TOs, then post collectively |
 | Barcode error | RF battery/network | terminal log | check WiFi, charge |
-| Stock mismatch | unconfirmed GR/GI | LS01N vs physical | cycle count |
+| Stock mismatch | unconfirmed TOs | LX23 (IM vs WM), LX02 vs physical | confirm TOs, cycle count (LX26) |
 
 ## 📊 KPI
 
-- GR throughput (LT01 daily count)
-- GI accuracy (LI01N error rate, target < 1%)
-- Stock accuracy (LS01N vs physical, target < 0.5%)
+- GR throughput (MIGO daily count)
+- GI accuracy (VL02N error rate, target < 1%)
+- Stock accuracy (LX02 vs physical, target < 0.5%)
 
 ## Process Flows (detail)
 
-Inbound (LT01):
+Inbound (MIGO → LT04 → LT12):
 ```
-1. Enter document (PO reference)
-2. Input/scan GR qty
-3. Bin auto-suggest or manual
-4. Confirm → instant stock master update
+1. MIGO: enter GR (PO reference)
+2. Input/scan GR qty → TR created
+3. LT04: bin auto-suggest or manual
+4. LT12: confirm TO → bin stock updated
 ```
 
-Outbound (LB01 → LI01N):
+Outbound (LT03 → LT12 → VL02N):
 ```
-1. SO reference or manual creation
-2. LB01: picking instruction (barcode)
-3. Warehouse: pick + barcode scan confirm
-4. LI01N: final GI → FI stock decrement
+1. Delivery created from SO
+2. LT03: picking TO (print or RF)
+3. Warehouse: pick + scan → confirm TO (LT12 or RF)
+4. VL02N: goods issue → IM and FI stock decrement
 ```
 
 Daily ops:
 ```
-Morning: GR (LT01) + picking prep (LB01)
-Afternoon: pick execution + GI (LI01N)
+Morning: GR (MIGO) + picking prep (LT03)
+Afternoon: pick execution + GI (VL02N)
 Evening: carrier pickup + close
 ```
 

@@ -3,22 +3,24 @@
 ## SPRO 경로
 
 ```
-SPRO → SCM Extended Warehouse Management → Outbound Processing → Wave Management
-또는 T-code: /SCWM/WAVE (Wave Template), /SCWM/PACK (Packing Spec)
+SPRO → SCM Extended Warehouse Management → Extended Warehouse Management
+  → Goods Issue Process → Wave Management
+실행: T-code /SCWM/WAVE (Maintain Waves), /SCWM/PACK (Packing - General)
 ```
 
 ## 필수 선행 구성
 
-- [ ] Outbound Process Type 설정 — T-code: /SCWM/MDEF
-- [ ] Storage Location & Bin 정의 — T-code: /SCWM/LOCL
-- [ ] Picking Strategy 설정 — T-code: /SCWM/STRAT
+- [ ] Outbound Process Type 설정 — SPRO → Define Warehouse Process Type
+- [ ] Storage Type & Bin 정의 — SPRO → Master Data, 빈은 T-code: /SCWM/LS01
+- [ ] Picking Strategy 설정 — SPRO → Goods Issue Process → Strategies
 
 ## 구성 단계
 
 ### 1단계: Wave Management (Wave 관리)
 
 ```
-T-code: /SCWM/WAVE — Wave Template Configuration
+Wave Template: EWM 마스터 데이터에서 관리 (SAP Easy Access의 EWM Wave Management 메뉴)
+Wave 생성·릴리스: T-code /SCWM/WAVE
 ```
 
 #### Wave 개념 및 목적
@@ -49,7 +51,7 @@ Wave 생성 규칙:
 #### Wave Template 설정
 
 ```
-T-code: /SCWM/WAVE → Create Wave Template
+Wave Template 설계 예 (항목 이름은 예시)
 
 Template Name: WAVE_KOREA_STANDARD
 Description: Standard Daily Wave (Korea)
@@ -162,7 +164,8 @@ Description: Standard Daily Wave (Korea)
 ### 2단계: Packing Specification (포장 규격)
 
 ```
-T-code: /SCWM/PACK — Packing Specification Configuration
+Packing Specification: EWM 마스터 데이터에서 관리 (SPRO에서 구조·번호범위 설정)
+포장 실행: T-code /SCWM/PACK
 ```
 
 #### 포장 자재 정의 (Packing Material Types)
@@ -265,7 +268,7 @@ HU 추적 (Tracking):
 #### Packing Process Specification
 
 ```
-T-code: /SCWM/PACK → Packing Process
+T-code: /SCWM/PACK (Work Center에서 포장 실행)
 
 Process: PACK_KOREA_STD (한국 표준 포장)
 
@@ -341,20 +344,19 @@ Step 6: Staging & Loading
 ## 구성 검증
 
 ```
-T-code: /SCWM/WAVE (Wave Monitoring)
-- Wave 생성 현황
-- 평균 Wave Processing Time
+T-code: /SCWM/WAVE (Maintain Waves)
+- Wave 생성·릴리스 현황
 - Exception 주문 (예: 미재고)
 
-T-code: /SCWM/PACK (Packing Quality Report)
-- 포장 품질 점수
-- 라벨 부착률
-- 불량품 발견율
+T-code: /SCWM/PACK (Packing - General)
+- HU 생성과 내용물 확인
+- 포장 자재 선택 확인
+- 라벨 출력 확인
 
-T-code: /SCWM/MONI (Outbound Monitor)
-- 일일 출고량
-- 배송사별 통계
-- 배송 딜레이 분석
+T-code: /SCWM/MON (Warehouse Management Monitor)
+- Outbound Delivery Order 진행 상태
+- 미확인 Warehouse Task
+- Wave별 진행 현황
 
 Pilot Test:
 1. 100 주문 Wave Release

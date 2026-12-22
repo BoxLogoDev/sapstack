@@ -72,7 +72,7 @@ if [[ "${1:-}" == "--check" ]]; then
     v=$(extract_version "$f")
     echo "  📄 $f → $v"
     if [[ "$v" != "$ref_version" ]]; then
-      mismatches="$mismatches❌ Mismatch: $f = $v (기준: $ref_version)"$'\n'
+      mismatches="${mismatches}❌ Mismatch: $f = $v (기준: $ref_version)"$'\n'
     fi
   done
   echo ""

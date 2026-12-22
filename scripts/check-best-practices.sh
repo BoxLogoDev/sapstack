@@ -33,7 +33,7 @@ echo "📁 공통 Best Practice (docs/best-practices/)"
 bp_common_dir="docs/best-practices"
 if [[ -d "$bp_common_dir" ]]; then
   common_count=$(find "$bp_common_dir" -name "*.md" -not -name "README.md" | wc -l)
-  echo "  ✅ $common_count개 공통 문서"
+  echo "  ✅ ${common_count}개 공통 문서"
 else
   echo "  ❌ docs/best-practices/ 디렉토리 없음"
 fi
@@ -87,7 +87,7 @@ echo "════════════════════════�
 echo "📊 결과: $TOTAL_MODULES 모듈 — ✅ $COMPLETE 완성, ⚠️ $PARTIAL 부분, ❌ $MISSING 누락"
 
 if [[ $MISSING -gt 0 && $STRICT -eq 1 ]]; then
-  echo "❌ --strict 모드: $MISSING개 모듈 BP 누락으로 종료"
+  echo "❌ --strict 모드: ${MISSING}개 모듈 BP 누락으로 종료"
   exit 1
 fi
 

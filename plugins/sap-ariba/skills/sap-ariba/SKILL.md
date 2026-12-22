@@ -112,7 +112,7 @@ Common integration issues:
 
 ## 8. SAP Notes & References
 
-- SAP Note 2745996 — Ariba CIG Connectivity
+- SAP Notes: search SAP for Me for "Ariba Cloud Integration Gateway connectivity"
 - Ariba Network: https://network.ariba.com
 - Ariba Help: https://help.sap.com/docs/ARIBA
 

@@ -133,13 +133,13 @@ SSC Users
 
 ```
 Purchase Requisition (PR)
-├─ Create:    PO Creation Analyst (권한: ME51)
-├─ Approve:   Finance Manager (권한: F.16)
+├─ Create:    PO Creation Analyst (권한: ME51N)
+├─ Approve:   Finance Manager (권한: ME54N)
 └─ Post:      General Accountant (권한: FI)
 
 Vendor Master Change
 ├─ Create:    Vendor Admin (권한: FK01)
-├─ Approve:   Procurement Manager (권한: F.16 + Change Approval)
+├─ Approve:   Procurement Manager (권한: FK08 변경 확인)
 └─ Post:      System (자동)
 ```
 
@@ -147,24 +147,24 @@ Vendor Master Change
 
 | 롤 | T-code 권한 | 회사코드 | 거래 유형 |
 |------|-----------|----------|---------|
-| AP_PROCESSOR | F-53 (Vendor Invoice) | CC 1000-1300 | Create + Post |
-| AP_APPROVER | F.16 (FI Approval) | CC 1000-1300 | Approve + Verify |
-| AR_PROCESSOR | F-27 (Customer Invoice) | CC 1000-1300 | Create + Post |
+| AP_PROCESSOR | FB60, F-43 (Vendor Invoice) | CC 1000-1300 | Create + Post |
+| AP_APPROVER | FBV0 (임시저장 전표 전기) | CC 1000-1300 | Approve + Verify |
+| AR_PROCESSOR | FB70 (Customer Invoice) | CC 1000-1300 | Create + Post |
 | GL_ACCOUNTANT | FB60, FB50 | CC 1000-1300 | Manual Entry |
-| SSC_MANAGER | FC00 (Period Close) | CC 1000-1300 | Monitor + Override |
-| COMPLIANCE | FSA5, FB05 (Audit) | All | Read-Only |
+| SSC_MANAGER | FCLOCO (Closing Cockpit) | CC 1000-1300 | Monitor + Override |
+| COMPLIANCE | FB03, FS10N, SUIM (Audit) | All | Read-Only |
 
 ### Cross-Company Code Authorization
 
-**OBYA 설정** (Document Type Authorization):
+**OBYA 설정** (회사코드 간 정산 계정):
 
 ```
-Document Type AB (Cross-Company-Code Posting)
+회사코드 쌍 1000 ↔ 1100
 └─ GL Account: 190000 (Due-to/Due-from)
    ├─ Debit Company Code: 1000
    └─ Credit Company Code: 1100
    
-T-code FBU1 (Cross-Company Clearing)
+IC 대사·반제 (FBICR3, F.13)
   → User SSCP_INT_001에게만 권한 부여
   → 월 2회 (5일, 20일) 실행 권한만 부여
 ```
@@ -212,18 +212,14 @@ SSC Accountant (중앙에서 1건 입력)
 
 ### OBYA 설정
 
-**T-code: OBYA** (Define Document Types)
+**T-code: OBYA** (회사코드 간 거래의 정산 계정 결정)
 
 ```
-Document Type: AB (Cross-Company Posting)
-├─ Number Range: 0700000000 ~ 0799999999
-├─ Posting Period: Auto (Open Period)
-├─ Test Mode: [OFF]
-├─ Batch Input: [ON]
-├─ Posting: [ON]
+회사코드 쌍: 1000 ↔ 1100
 ├─ Due-to Account:    190000 (CC 1000)
-├─ Due-from Account:  190100 (CC 1100)
-└─ Automatic Clearing: [Y]
+└─ Due-from Account:  190100 (CC 1100)
+
+전표 유형 AB의 회사코드 간 전기 허용은 OBA7에서 확인
 ```
 
 ### 회계 처리
@@ -259,16 +255,16 @@ Evidence Loop:
 1. FBL3N (CC 1000) → "Due-to 잔액 50만원 (예상: 0)"
 2. FBL3N (CC 1100) → "Due-from 잔액 45만원 (예상: 0)"
 3. FS10N → "CC 간 미소거 잔액 5만원 차이"
-4. FB05 (Document Log) → "Cross-Company Posting AB 12/15 기록"
+4. FBU3 (Cross-Company 전표 조회) → "Cross-Company Posting AB 12/15 기록"
 
 진단:
 "CC 1100의 Due-from 입력 중 환율 변동으로 5만원 차이 발생.
 예상 원인: 환율 조정 미실행 또는 부분 입력."
 
 추천:
-- OB94 (Exchange Rate Adjustment) 실행
+- FAGL_FC_VAL (외화평가, ECC는 F.05) 실행
 - FS10N로 재검증
-- 미소거 건은 FBU1 (Cross-Company Clearing)으로 정산
+- 미소거 건은 FBICR3로 대사한 뒤 F.13으로 반제
 ```
 
 ---
@@ -290,14 +286,14 @@ Evidence Loop:
 
 ### Solution Manager Service Desk 통합
 
-**T-code: SLWC** (Service Catalog)
+**Service Catalog** (Solution Manager ITSM, SM_CRM)
 
 ```
 Catalog: "Finance Services"
 ├─ Process: "Invoice Receipt"
 │   ├─ Child Task 1: Scan Document
 │   ├─ Child Task 2: Data Entry (T-code F-43)
-│   ├─ Child Task 3: Approval (T-code F.16)
+│   ├─ Child Task 3: Approval (T-code FBV0)
 │   └─ Child Task 4: Post (Automatic)
 │
 ├─ KPI: "% Invoices Processed On-Time"
@@ -397,7 +393,7 @@ Payment
    └─ GL Posted: AP ↓, Bank ↓
 
 Reconciliation (월 1회)
-└─ AP Accrual: FBL3N
+└─ AP Accrual: FBL1N
    └─ Expected: 0 (모든 거래 정산)
    └─ Variance: < 1% (허용 오차)
 ```
@@ -426,7 +422,7 @@ Evidence Loop:
 1. ME51N → "PR 승인 지연 (평균 4시간 → 지금 12시간)"
 2. MIGO → "GR 입력 지연 (평균 24시간 → 지금 48시간)"
 3. F-43 → "Invoice 미처리 (SLA 48시간, 73시간 경과)"
-4. FBL3N → "AP Aging: 30-60일 33건, 60-90일 8건"
+4. FBL1N → "AP Aging: 30-60일 33건, 60-90일 8건"
 5. SM21 → "Exception Notification 발송 불구 후속 동작 부재"
 
 진단:
@@ -452,7 +448,7 @@ Time & Attendance (PA30)
   │   └─ Leave: 공가 8시간
   │   └─ Bonus: 100만원 (특별상여)
   │
-  → Payroll Run (PT-01)
+  → Payroll Run (PC00_M41_CALC)
       └─ Month: 2024-04
       └─ Gross Salary: 3,000,000 KRW
       └─ Deductions:
@@ -462,7 +458,7 @@ Time & Attendance (PA30)
           └─ Union Fees: 10,000
       └─ Net Salary: 2,450,000 KRW
   
-  → GL Auto-Posting (FB60)
+  → GL Auto-Posting (PC00_M99_CIPE → PCP0)
       ├─ DR 3,000,000 | GL 400000 (급여비) | CC 1000
       ├─ DR    90,000 | GL 400010 (보건료) | CC 1000
       ├─ DR   150,000 | GL 400020 (연금) | CC 1000
@@ -475,10 +471,10 @@ Time & Attendance (PA30)
 
 ### GL Reconciliation (FI ↔ HR)
 
-**FL 설정** (FICA: Payroll to GL):
+**임금유형 → G/L 계정 설정** (Payroll to GL):
 
 ```
-T-code: FICA (Payroll → GL Posting Rules)
+SPRO: 급여 결과의 회계 전기 설정 (Payroll → GL Posting Rules)
 
 Wage Type: 1000 (Base Salary)
   └─ G/L Account: 400000 (Salary Expense)
@@ -514,19 +510,19 @@ Variance: 500 KRW (±0.003%, OK)
 
 ```
 Company Code 1000 (한국)
-  ├─ Payroll: PT-KR
+  ├─ Payroll: PC00_M41_CALC
   ├─ Wage Type: 기본급, 상여, 수당, 상여금
   ├─ Deduction: 소득세, 건강보험, 국민연금, 고용보험
   └─ GL Account: 4000xx (한국 회계규칙)
 
 Company Code 1100 (일본)
-  ├─ Payroll: PT-JP
+  ├─ Payroll: PC00_M22
   ├─ Wage Type: 기본給, ボーナス, 各種手当
   ├─ Deduction: 所得税, 厚生年金, 健康保険
   └─ GL Account: 4100xx (일본 회계규칙)
 
 Company Code 1200 (미국)
-  ├─ Payroll: PT-US
+  ├─ Payroll: PC00_M10_CALC
   ├─ Wage Type: Base, Bonus, Commission
   ├─ Deduction: Federal Tax, State Tax (NY/CA 다름), FICA
   └─ GL Account: 4200xx (GAAP 규칙)
@@ -547,7 +543,7 @@ Before SSC:
 After SSC:
 ├─ Vendor Onboarding: 통일된 5일 프로세스
 ├─ Invoice Processing: 표준화된 T-code (F-43 AB)
-└─ Reconciliation: 자동화 (FICA, OBYA)
+└─ Reconciliation: 자동화 (급여 전기, IC 대사)
 └─ Quality: 오류율 0.5% (97% 개선)
 ```
 
@@ -601,9 +597,9 @@ sapstack Role:
 | 매일 | Goods Receipt | Warehouse | MIGO |
 | 매주 (금) | Payment Run | AP Manager | F110 |
 | 매주 (월) | GL Reconciliation | GL Specialist | FS10N, FBL1N |
-| 월초 (1-5일) | Period Close | SSC Manager | FCMONITOR |
-| 월 2회 | IC Clearing | FI Specialist | FBU1 |
-| 월 1회 | Vendor Reconciliation | Vendor Admin | FK03, FBL3N |
+| 월초 (1-5일) | Period Close | SSC Manager | FCLOCO |
+| 월 2회 | IC Clearing | FI Specialist | FBICR3, F.13 |
+| 월 1회 | Vendor Reconciliation | Vendor Admin | FK03, FBL1N |
 | 월 1회 | SLA Review | SSC Director | Solution Manager |
 
 ### 분기별 활동
@@ -642,21 +638,21 @@ sapstack Role:
 
 sapstack이 탐지했어야 할 것:
 1. SUIM Report: "Conflicting Authorizations" → 
-   "User X: FK01 (Vendor Create) + F.16 (Approval)" → 위험 신호
-2. FBL3N → "Vendor VEN-4029는 지난 90일 Invoice만 1건 (비정상)"
+   "User X: FK01 (Vendor Create) + FBV0 (Approval)" → 위험 신호
+2. FBL1N → "Vendor VEN-4029는 지난 90일 Invoice만 1건 (비정상)"
 3. SM21 → "Document Type AB 변경 기록: User X가 거의 모든 Transaction"
 4. Exception Log → "Manual Post (FB50)가 비정상 시간대(야간)에만 발생"
 
 sapstack Recommendation:
 "권한 분리 미흡 3곳 발견:
-- User X: FK01 + F.16 (Vendor Create + Approval)
-- User Y: ME21 + MIGO (PO Create + GR)
+- User X: FK01 + FBV0 (Vendor Create + Approval)
+- User Y: ME21N + MIGO (PO Create + GR)
 - User Z: F-43 + F110 (Invoice + Payment)
 
 Immediate Action:
 1. 권한 재검토 (PFCG) → Least Privilege 재설정
 2. Quarterly SoD Audit 자동화
-3. Exception Monitoring (SK020) 강화"
+3. Exception Monitoring (SM20) 강화"
 ```
 
 ### 시나리오 2: "Period Close 지연"
@@ -667,27 +663,27 @@ Immediate Action:
 - Stakeholder: "SSC 도입이 오히려 느려졌다"
 
 근본원인 분석 (sapstack Evidence Loop):
-1. FCMONITOR → "월별 Open Period가 3주로 연장됨"
+1. FCLOCO → "월별 Open Period가 3주로 연장됨"
    (이유: CC 1100, 1200에서 IC Clearing 미완료)
 2. FBL3N → "CC 1100의 Due-from 미소거 150억 원"
 3. FS10N → "GL 190000 (IC Due-to) 분석:"
    - CC 1000: -50억 (정상)
    - CC 1100: +40억 (불일치!)
    - CC 1200: +20억 (불일치!)
-4. FM21 → "Cross-Company Clearing (FBU1) 미실행"
+4. FBICR3 → "IC 대사 미실행"
    (예상 실행: 매월 20일, 실제: 불규칙)
 
 sapstack Diagnosis:
 "IC 대사 미흡으로 인한 Period Close 8일 지연.
 예상원인:
-- FBU1 자동화 미흡 (수동 실행)
+- IC 대사(FBICR3) 자동화 미흡 (수동 실행)
 - 회사코드별 차이 누적 (Tolerance Level 기준 불명확)
-- 권한: CC 1100의 담당자가 FBU1 권한 부재
+- 권한: CC 1100의 담당자가 FBICR3 권한 부재
 
 Recommendation:
-1. FBU1 월 2회 스케줄링 자동화 (T-code OBYN)
+1. IC 대사 월 2회 배치 예약 (SM36)
 2. Cross-Company Clearing Tolerance: ±100만원 설정
-3. 권한: Regional Finance Manager에게 FBU1 권한 부여
+3. 권한: Regional Finance Manager에게 FBICR3 권한 부여
 4. Monitoring: Weekly IC Balance Check (sapstack Automated)"
 
 Expected Result: Period Close 18일 → 11일 (7일 단축)
@@ -705,7 +701,7 @@ SSC는 **프로세스 표준화**, **비용 절감**, **규정 준수**의 삼�
 
 1. **SoD Violation 조기 탐지** → SUIM + PFCG 자동 분석
 2. **IC Reconciliation 모니터링** → FBL3N + FS10N 지속 검증
-3. **Period Close 병목 식별** → FCMONITOR Timeline 분석
+3. **Period Close 병목 식별** → FCLOCO Timeline 분석
 4. **SLA 준수율 추적** → Service Desk 통합
 5. **감사 증거 수집** → Document Trail + Exception Log
 

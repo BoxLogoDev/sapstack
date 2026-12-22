@@ -17,7 +17,7 @@ allowed-tools: Read, Grep
 □ Scenario A — ECC HCM (classic on-premise, pre-S/4HANA)
 □ Scenario B — HCM Compatibility Pack on S/4HANA (2020 / 2021)
 □ Scenario C — HCM for S/4HANA / H4S4 (S/4HANA 2022+, BF H4S4_1 active)
-□ Payroll country? (country-specific PC00_M[XX] where XX = country code)
+□ Payroll country? (country-specific PC00_M[XX] where XX = country grouping / MOLGA, e.g. 01 DE, 10 US, 22 JP, 41 KR)
 □ SuccessFactors integrated? (hybrid or standalone HCM?)
 ```
 
@@ -80,8 +80,8 @@ Key T-codes:
 
 Key T-codes:
 - **PP01**: general object maintenance
-- **PPOCE**: org structure editor (hierarchical view)
-- **PPOME**: org management for managers (MSS)
+- **PPOCE**: create organization and staffing (new root org unit)
+- **PPOME**: change organization and staffing (hierarchical view; display only: PPOSE)
 
 ### Relationships
 
@@ -97,7 +97,7 @@ Key T-codes:
 | Issue | Fix |
 |-------|-----|
 | Position not showing in org chart | PP01 → check validity dates (start/end) and active flag |
-| Person not linked to position | RHINTE00 → consistency check; then PA30 IT0001 → fix position assignment |
+| Person not linked to position | OOPP → integration consistency check; then PA30 IT0001 → fix position assignment |
 | Structural auth not working | T77PR / T77UA → check structural authorization profile assignment |
 
 ---
@@ -108,24 +108,24 @@ Key T-codes:
 
 ```
 1. Release payroll    PA03 → status: "Released for payroll"
-2. Run payroll        PC00_M[XX]_CALC (XX = country code)
+2. Run payroll        PC00_M[XX]_CALC (XX = country grouping)
 3. Check log          Display log → identify error employees
 4. Corrections        PA03 → "Release for correction" → fix master data → re-run
 5. Exit payroll       PA03 → "Exited"
-6. Post to FI/CO      PC00_M[XX]_CIPE → SIMULATE first → then actual run
-7. Bank transfer      PC00_M[XX]_CDTA → generate DME file
+6. Post to FI/CO      PC00_M99_CIPE → SIMULATE first → then actual run
+7. Bank transfer      PC00_M[XX]_CDTA (US: PC00_M10_CDTC) → generate DME file
 ```
 
 ### Country-Specific Payroll T-codes (PC00_M[XX]_CALC)
 
-| Country Code | Country |
+| T-code | Country |
 |-------------|---------|
 | PC00_M01_CALC | Germany (DE) |
 | PC00_M10_CALC | USA |
 | PC00_M08_CALC | Great Britain |
-| PC00_M23_CALC | Japan |
-| PC00_M26_CALC | Korea |
-| PC00_M12_CALC | Australia |
+| PC00_M22_CALC_MNTH | Japan (monthly payroll) |
+| PC00_M41_CALC | Korea |
+| PC00_M13_CALC | Australia |
 
 ### Key Concepts
 
@@ -156,9 +156,9 @@ Key T-codes:
 ```
 Holiday Calendar (SCAL)
   → Factory Calendar (SCAL)
-    → Daily Work Schedule (PT01 view)
+    → Daily Work Schedule (V_T550A)
       → Period Work Schedule
-        → Work Schedule Rule
+        → Work Schedule Rule (monthly schedules generated with PT01)
           → IT0007 (Planned Working Time)
 ```
 
@@ -170,7 +170,7 @@ Holiday Calendar (SCAL)
 | SCAL | Factory / holiday calendar |
 | PT60 | Time evaluation (RPTIME00) |
 | PT_BPC10 | Time accounts / leave quotas |
-| RPTQTA00 | Quota generation run |
+| PT_QTA00 | Quota generation run (report RPTQTA00) |
 | CAT2 | CATS — cross-application time sheet |
 | PT50 | Quota overview for employee |
 
@@ -178,7 +178,7 @@ Holiday Calendar (SCAL)
 
 | Issue | Root Cause | Fix |
 |-------|-----------|-----|
-| Absence quota not generated | RPTQTA00 selection / IT0007 TM status ≠ 1 | Run RPTQTA00 with correct selection; check IT0007 TM status |
+| Absence quota not generated | PT_QTA00 selection / IT0007 TM status ≠ 1 | Run PT_QTA00 (RPTQTA00) with correct selection; check IT0007 TM status |
 | Time evaluation errors | Schema logic / master data gap | PT60 → log → identify error → check schema TM00/TM04 in PE01 |
 | Overtime not calculated | PCR threshold / daily-weekly limit | PE02 → time PCR → check overtime conditions |
 
@@ -189,9 +189,9 @@ Holiday Calendar (SCAL)
 ### Posting Flow
 
 ```
-PC00_Mxx_CIPE (simulation) → Preview FI document
-  → PC00_Mxx_CIPE (actual) → HCM cluster posting document
-    → PCRV / PUOC_xx → FI document in target company code
+PC00_M99_CIPE (simulation) → Check the posting log
+  → PC00_M99_CIPE (actual) → Posting run with HR posting documents
+    → PCP0 (check, release, post) → FI document in target company code
 ```
 
 ### Mapping Chain
@@ -211,7 +211,7 @@ Wage type → Symbolic account (V_T52EL) → G/L account (SPRO assignment)
 
 ### Before Recommending H4S4_1 Activation
 
-- Run impact assessment: **SAP Note 3091160** — check which functionalities are deprecated
+- Read **SAP Note 3091160** (SAP HCM for SAP S/4HANA - General approach and strategy), then run an impact assessment to check which functionalities are deprecated
 - Activation is IRREVERSIBLE — no rollback possible after activating H4S4_1 via SFW5
 - Some PA / TM / PY functionalities deprecated — must have replacement plan
 
@@ -226,7 +226,7 @@ Wage type → Symbolic account (V_T52EL) → G/L account (SPRO assignment)
 - Core payroll engine — schemas, PCRs, wage types unchanged
 - Infotype data model — PA30 still works
 - Time management configuration — work schedules, PT60 unchanged
-- FI/CO posting logic — PC00_Mxx_CIPE unchanged
+- FI/CO posting logic — PC00_M99_CIPE unchanged
 
 ---
 

@@ -141,7 +141,7 @@ $defs:
             description: "e.g. BKPF, MSEG, VBAK"
           fiori_app_id:
             type: string
-            description: "e.g. F0022 (Manage Journal Entries)"
+            description: "e.g. F0717 (Manage Journal Entries)"
           ticket_id:
             type: string
           url:

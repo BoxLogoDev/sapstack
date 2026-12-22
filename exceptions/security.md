@@ -37,7 +37,7 @@
 - 분기별 사용자 권한 재인증 (User Access Review)
 - SoD 매트릭스 활용
 
-**관련 SAP Note**: 320991
+**Note 검색**: SAP for Me에서 SU53에 나온 권한 객체명으로 검색 (컴포넌트 BC-SEC-AUT)
 
 ---
 
@@ -110,7 +110,7 @@
 - 야간/주말 critical T-code 사용 시 Slack/Teams 자동 알림
 - 분기 검토: SM20 패턴 분석
 
-**관련 SAP Note**: 539404 (Security Audit Log)
+**관련 SAP Note**: 539404 (FAQ: Answers to questions about the Security Audit Log)
 
 ---
 
@@ -123,7 +123,7 @@
 - 외부 감사인 요청 시점에 데이터 부재
 
 **진단**:
-- SM19로 보관 정책 확인
+- SM19로 감사 로그 설정 확인
 - 파일 시스템 (rsau/local/file) 디스크 사용량
 
 **해결**:

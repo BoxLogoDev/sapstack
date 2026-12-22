@@ -8,8 +8,8 @@
 ## 📚 핵심
 
 ### Cash Management
-- **FF7A**: 현금 포지션
-- **FF7B**: 유동성 예측
+- **FF7A** (ECC): 현금 포지션
+- **FF7B** (ECC, S/4HANA는 Fiori 앱): 유동성 예측
 - **FLQDB / FLQITEM**: Liquidity Item 마스터
 - Bank Statement Upload: **FF_5**, **FEBAN**
 

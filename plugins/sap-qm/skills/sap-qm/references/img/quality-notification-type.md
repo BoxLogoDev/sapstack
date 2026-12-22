@@ -5,8 +5,8 @@
 SPRO → Quality Management → Quality Notification
 ├── Define Notification Type (통보유형)
 │   ├── Q1 — Customer Complaint (고객클레임)
-│   ├── Q2 — Internal Defect (내부불량)
-│   └── Q3 — Supplier Issue (공급업체불량)
+│   ├── Q2 — Supplier Issue (공급업체불량)
+│   └── Q3 — Internal Defect (내부불량)
 ├── Catalog Definition (카탈로그)
 │   ├── Defect Code (결함코드)
 │   ├── Cause Code (원인코드)
@@ -26,9 +26,9 @@ SPRO → Quality Management → Quality Notification
 
 ## 구성 단계
 
-### 1단계: 품질통보유형 정의 (QM01)
+### 1단계: 품질통보유형 정의 (OQN0)
 
-**T-code: QM01** (Create Notification Type — Quality)
+**T-code: OQN0** (Maintain Notification Types) — 통보 생성은 QM01
 
 #### Q1 — 고객클레임 (Customer Complaint)
 
@@ -44,7 +44,7 @@ SPRO → Quality Management → Quality Notification
 **Q1 프로세스**:
 ```
 Customer Complaint (고객 불만)
-└─→ T-code: IW21 (Create Notification Q1)
+└─→ T-code: QM01 (Create Notification Q1)
     ├── Customer: ABC Co. (고객사)
     ├── Product: BEARING-25 (제품)
     ├── Issue: "베어링에서 소음 발생"
@@ -64,25 +64,25 @@ Customer Complaint (고객 불만)
 - 반응 시간 (Response Time) SLA: 24시간
 - Recall 가능성 평가 필요
 
-#### Q2 — 내부불량 (Internal Defect)
+#### Q3 — 내부불량 (Internal Defect)
 
 | 필드 | 입력 값 | 설명 |
 |------|--------|------|
-| Notification Type | `Q2` | 내부 불량 |
+| Notification Type | `Q3` | 내부 불량 |
 | Description | `내부 불량` | 생산/검사 발견 불량 |
 | Notification Category | Quality | QM |
 | Is a Complaint | ❌ (미체크) | 내부 이슈 |
 | Partner Determination | ❌ | 수동 배정 (생산팀, 품질팀) |
-| Catalog Profile | Q2-DEFECT | 결함 카탈로그 |
+| Catalog Profile | Q3-DEFECT | 결함 카탈로그 |
 
-**Q2 프로세스**:
+**Q3 프로세스**:
 ```
 QA 검사 중 불합격 발견 (Usage Decision = REJECTED)
-└─→ 자동 Q2 Notification 생성 (또는 수동)
+└─→ 자동 Q3 Notification 생성 (또는 수동)
     ├── Batch: 202401-BBB (생산 배치)
     ├── Defect: Dimension out of tolerance
     ├── Cause: Machine calibration drift
-    └─→ Q2-000001 자동 생성
+    └─→ Q3-000001 자동 생성
 └─→ Partner Determination: Production Manager + Quality Engineer
 └─→ RCA 진행:
     ├── 원인: Machine tool accuracy (-0.2mm)
@@ -97,28 +97,28 @@ QA 검사 중 불합격 발견 (Usage Decision = REJECTED)
 - Root Cause 파악 (공정 안정성 개선)
 - 정량적 분석 필요 (불량률, 원가 손실)
 
-#### Q3 — 공급업체불량 (Supplier Issue)
+#### Q2 — 공급업체불량 (Supplier Issue)
 
 | 필드 | 입력 값 | 설명 |
 |------|--------|------|
-| Notification Type | `Q3` | 공급업체 불량 |
+| Notification Type | `Q2` | 공급업체 불량 |
 | Description | `공급업체 불량 신고` | 입고 불량 |
 | Notification Category | Quality | QM |
 | Is a Complaint | ❌ | 공급 체인 이슈 |
 | Partner Determination | ✅ | 공급업체 자동 배정 |
-| Catalog Profile | Q3-DEFECT | 공급업체 결함 카탈로그 |
+| Catalog Profile | Q2-DEFECT | 공급업체 결함 카탈로그 |
 | Approval Required | ✅ | 구매담당자 승인 후 발송 |
 
-**Q3 프로세스**:
+**Q2 프로세스**:
 ```
 입고 검사 불합격 (Usage Decision = REJECTED)
-└─→ Q3 Notification 자동 생성 (QA34 UD 결정 후)
+└─→ Q2 Notification 자동 생성 (QA11 UD 결정 후)
     ├── Supplier: 공급사 A (공급업체)
     ├── Lot: LOT-20240101-500 (입고 로트)
     ├── Qty: 500 pcs
     ├── Defect: Bearing outer diameter OD = 24.88mm (Spec: 25.00±0.05)
     ├── Qty Defective: 50 pcs (10%)
-    └─→ Q3-000001 자동 생성
+    └─→ Q2-000001 자동 생성
 └─→ Approval: Purchasing Manager 검토 + 승인
 └─→ Partner Determination: Supplier Quality Manager에게 이메일
     ├── Subject: "Quality Issue — Lot LOT-20240101-500"
@@ -152,7 +152,7 @@ QA 검사 중 불합격 발견 (Usage Decision = REJECTED)
 | DURABILITY-SHORT | 수명 단축 | 보증 기간 내 고장 | 높음 |
 | INTERMITTENT | 간헐적 불량 | 가끔 작동 안 함 | 높음 |
 
-#### Q2 내부불량용 결함코드
+#### Q3 내부불량용 결함코드
 
 | 코드 | 결함명 | 설명 | 발생처 |
 |------|--------|------|--------|
@@ -163,7 +163,7 @@ QA 검사 중 불합격 발견 (Usage Decision = REJECTED)
 | OPERATION-SKILL | 작업 오류 | 작업자 실수 | 인적 오류 |
 | EQUIPMENT-ISSUE | 설비 오류 | 기계 정확도 부족 | 설비 미정비 |
 
-#### Q3 공급업체불량용 결함코드
+#### Q2 공급업체불량용 결함코드
 
 | 코드 | 결함명 | 설명 | 처리 방법 |
 |------|--------|------|---------|
@@ -178,8 +178,8 @@ QA 검사 중 불합격 발견 (Usage Decision = REJECTED)
 
 **원인코드 (Cause Code)**:
 - Q1: SUPPLIER-QUALITY, DESIGN-FLAW, OPERATOR-ERROR, STORAGE-DAMAGE
-- Q2: MACHINE-DRIFT, MATERIAL-BATCH, PROCEDURE-MISS, SKILL-GAP
-- Q3: SPC-POOR, RAW-MATERIAL, TRANSPORTATION, SUPPLIER-PROCESS
+- Q2: SPC-POOR, RAW-MATERIAL, TRANSPORTATION, SUPPLIER-PROCESS
+- Q3: MACHINE-DRIFT, MATERIAL-BATCH, PROCEDURE-MISS, SKILL-GAP
 
 **활동코드 (Activity Code)**:
 - INVESTIGATION (조사)
@@ -207,16 +207,16 @@ Condition: Notification Type = Q1
 │   └─→ RCA, technical analysis
 └─→ Auto-email to both + Escalate to VP if Priority=1 (Critical)
 
-Rule 2: Q2 (내부불량) 파트너 배정
+Rule 2: Q3 (내부불량) 파트너 배정
 
 Condition: Defect Code = DIM-ERROR or EQUIPMENT-ISSUE
 ├── Partner: Production Manager
 ├── Carbon Copy: Quality Manager, Maintenance
 └─→ Email: "Immediate Production Stop & Machine Recalibration Required"
 
-Rule 3: Q3 (공급업체불량) 파트너 배정
+Rule 3: Q2 (공급업체불량) 파트너 배정
 
-Condition: Notification Type = Q3 + Supplier = 공급사 A
+Condition: Notification Type = Q2 + Supplier = 공급사 A
 ├── Primary: Supplier Contact Person (Database에서 자동 조회)
 │   └─→ From: Purchasing Manager
 │   └─→ Subject: "Quality Issue Notification — Corrective Action Required"
@@ -224,20 +224,20 @@ Condition: Notification Type = Q3 + Supplier = 공급사 A
 └─→ Attach: Inspection Report + Measurement Data
 
 Example Flow:
-Q3-000001 Created (Supplier 공급사 A, Batch 500 pcs)
+Q2-000001 Created (Supplier 공급사 A, Batch 500 pcs)
 └─→ Status = NEW
 └─→ Purchasing Manager 검토 & 승인
 └─→ Status = APPROVED
 └─→ System 자동 발송:
     ├── Email To: 공급사 A Quality Manager
     ├── CC: Our Purchasing Manager, Quality Manager
-    ├── Subject: "공급사 A Notification Q3-000001: Quality Issue on Lot 500pcs"
+    ├── Subject: "공급사 A Notification Q2-000001: Quality Issue on Lot 500pcs"
     └─→ Request: "Please provide SCAR within 5 business days"
 ```
 
 ## 구성 검증
 
-**T-code: IW21** (Create Notification — Quality)
+**T-code: QM01** (Create Notification — Quality)
 
 ```
 테스트 1: Q1 고객클레임 생성
@@ -249,16 +249,16 @@ Q3-000001 Created (Supplier 공급사 A, Batch 500 pcs)
 ├── Email Notification: 두 담당자에게 발송 ✅
 └─→ Follow-up: RCA Task 자동 생성 ✅
 
-테스트 2: Q3 공급업체불량 + 자동 SCAR 요청
-├── Create Notification Q3
+테스트 2: Q2 공급업체불량 + 자동 SCAR 요청
+├── Create Notification Q2
 ├── Supplier: 공급사 A
 ├── Purchasing Manager 승인 필수 ✅
 ├── 승인 후 Email 자동 발송 ✅
-├── Q3 Notification과 자동 Credit Memo 연결 ✅
+├── Q2 Notification과 자동 Credit Memo 연결 ✅
 └─→ Supplier Response 추적 (Follow-up)
 
 테스트 3: 후속조치 자동화
-├── Q2 Internal Defect 생성
+├── Q3 Internal Defect 생성
 ├── RCA (Root Cause Analysis) Task 자동 생성 ✅
 ├── Corrective Action 입력 필드 제공 ✅
 ├── Follow-up Notification (재발 방지 여부) 일정 설정 ✅
@@ -271,13 +271,13 @@ Q3-000001 Created (Supplier 공급사 A, Batch 500 pcs)
 ❌ **하지 말 것**: Activity Code 없이 자유 텍스트만 입력
 ✅ **권장**: 표준 Activity Code 사용 → 데이터 분석 가능
 
-### 2. SCAR 추적 부재 (Q3)
-❌ **하지 말 것**: 공급업체에 Q3 발송 후 응답 추적 안 함
+### 2. SCAR 추적 부재 (Q2)
+❌ **하지 말 것**: 공급업체에 Q2 발송 후 응답 추적 안 함
 ✅ **권장**: 자동 Follow-up Reminder (3일, 7일)
 
 **설정**:
 ```
-Q3 Notification
+Q2 Notification
 └─→ Follow-up Task: "Supplier SCAR Response Due"
     ├── Due Date: +5 business days
     ├── Auto-reminder: +3 days (아직 미응답 시)
@@ -305,8 +305,8 @@ Q1 Notification
 
 ```
 Q1 (고객클레임): 7일 내 1차 응답
-Q2 (내부불량): 3일 내 RCA 완료
-Q3 (공급업체): 5일 내 SCAR 제출
+Q2 (공급업체): 5일 내 SCAR 제출
+Q3 (내부불량): 3일 내 RCA 완료
 ```
 
 ## S/4 HANA 신기능

@@ -78,42 +78,35 @@ SPRO → Financial Accounting → Financial Accounting Global Settings
 
 ---
 
-### 2. OBCL — 세금 절차 지정(Tax Procedure Assignment)
+### 2. OBBG — 세금 절차 지정(Tax Procedure Assignment)
 
-**SPRO 경로**: `SPRO → Financial Accounting → Financial Accounting Global Settings → Tax on Sales/Purchases → Assign Tax Procedure to Company Code`
+**SPRO 경로**: `SPRO → Financial Accounting → Financial Accounting Global Settings → Tax on Sales/Purchases → Basic Settings → Assign Country to Calculation Procedure`
 
-**목적**: 회사코드별로 적용할 세금 절차 결정
+**목적**: 국가별로 적용할 세금 절차 결정 (절차 정의는 OBQ3, 회사코드는 국가를 통해 절차를 받음)
 
 **구성 단계**:
 
 1. **세금 절차 선택**
    ```
-   회사코드: 1000
    국가: "KR" (한국)
-   세금 절차: "TSK" 또는 "KR" (한국식 부가가치세)
+   세금 절차: TAXKR (한국 부가가치세)
    ```
 
-2. **절차별 특성**
+2. **회사코드 적용 확인**
    ```
-   절차 코드 | 설명 | 세금 신고 기간 | 특징
-   TSK      | Standard Korea | 분기별 | 표준 부가세
-   KR_EXP   | Export VAT | 월별 | 수출 환급
-   KR_DRAW  | Drawback | 분기별 | 원재료비 환급
-   KR_SPECIAL| 특시 | 필요시 | 특별 신고
+   회사코드의 국가(OX02): KR → TAXKR 자동 적용
+   수출·환급 등은 절차가 아니라 세금코드(FTXP)로 구분
    ```
 
-3. **회사코드에 할당**
+3. **비과세 거래용 기본 세금코드 할당** (T-code: OBCL)
    ```
-   회사코드: 1000 → TSK (표준)
-   회사코드: 2000 → KR_EXP (수출)
-   회사코드: 3000 → KR_DRAW (특별)
+   회사코드: 1000 → 매입/매출 비과세 거래에 쓸 세금코드
    ```
 
-**구성 검증** (T-code: OBCL):
+**구성 검증** (T-code: OBBG):
 ```
-회사코드: 1000
-세금 절차: "TSK"
-확인: "O" (유효)
+국가: KR
+세금 절차: TAXKR
 ```
 
 ---
@@ -178,13 +171,13 @@ Credit 200000 (채무) — 110,000 원
 
 ## 원천세(Extended Withholding Tax, EWT) 설정
 
-### T-code: J1IJ — 원천세 코드 정의
+### SPRO — 원천세 코드 정의 (Extended Withholding Tax)
 
 **용도**: 정산금, 용역비, 로열티 등에 대한 자동 원천세 공제
 
 **구성 단계**:
 
-1. **원천세 유형 정의** (T-code: J1IJ)
+1. **원천세 유형·코드 정의** (SPRO → Withholding Tax → Extended Withholding Tax, 계정: OBWW)
    ```
    EWT Code | Description       | Rate  | Account
    001      | 정산금 원천세      | 3.3%  | 220000
@@ -214,9 +207,9 @@ Credit 200000 (채무) — 110,000 원
 
 ## 세금 신고(Tax Reporting)
 
-### T-code: J1IB — 세금 신고 리포트
+### T-code: RFKRSUM — 세금 신고 리포트
 
-**용도**: 분기별 부가가치세 신고
+**용도**: 분기별 부가가치세 신고 자료 (한국 VAT Summary Report)
 
 **신고 절차**:
 
@@ -239,8 +232,8 @@ Credit 200000 (채무) — 110,000 원
 
 3. **신고 파일 생성**
    ```
-   T-code: FTVD (또는 J1I5)
-   → Excel 형식 또는 정부 제출 포맷
+   T-code: S_ALR_87012384 (한국 매출/매입 세금 리포트)
+   → 신고 자료 대사 후 정부 제출 포맷으로 변환
    ```
 
 ---
@@ -252,7 +245,7 @@ Credit 200000 (채무) — 110,000 원
 | **세금코드** | FTXP (동일) | FTXP (동일) |
 | **세금 계정결정** | OB40 (별도) | OB40 (GL 통합) |
 | **세금 분류** | MWST / EUST | 동일 |
-| **신고 프로세스** | J1IB 수동 | DBTAX (자동) |
+| **신고 프로세스** | 국가별 리포트 (한국: RFKRSUM) | SAP Document and Reporting Compliance (제공 범위는 릴리스·국가별 확인) |
 | **원천세 추적** | 제한적 | ACDOCA에 자동 기록 |
 
 ---
@@ -272,7 +265,7 @@ Credit 200000 (채무) — 110,000 원
 3. **국가별 세금 코드**
    - 한국: 부가가치세(10%), 특례 (0%, 5% 등)
    - 해외: 각국 법인세/부가세 준용
-   - 글로벌 기업: OBCL에서 회사코드별 절차 구분
+   - 글로벌 기업: OBBG에서 국가별 절차 구분
 
 4. **세금 신고 기한**
    - 부가세: 분기별 (1월, 4월, 7월, 10월 25일)
@@ -290,22 +283,23 @@ Credit 200000 (채무) — 110,000 원
 | T-code | 기능 | 사용 시기 |
 |--------|------|---------|
 | **FTXP** | 세금코드 정의 | 초기 설정 |
-| **OBCL** | 세금 절차 할당 | 초기 설정 |
+| **OBBG** | 국가에 세금 절차 할당 | 초기 설정 |
+| **OBCL** | 비과세 거래용 세금코드 할당 | 초기 설정 |
 | **OB40** | 세금 계정결정 | 초기 설정 |
-| **J1IJ** | 원천세 코드 | 초기 설정 (필요시) |
-| **J1IB** | 세금 신고 | 분기말 |
-| **FTVD** | 세금 신고 준비 | 분기말 |
+| **OBWW** | 원천세 계정결정 | 초기 설정 (필요시) |
+| **RFKRSUM** | 한국 부가세 요약 리포트 | 분기말 |
+| **S_ALR_87012384** | 한국 매출/매입 세금 리포트 | 분기말 |
 | **FB03** | 전기 조회 (세금) | 일상 |
-| **SE11** | FTXP 테이블 | 데이터 검증 |
+| **SE16N** | 세금코드 테이블 (T007A) | 데이터 검증 |
 
 ---
 
 ## 체크리스트
 
 - [ ] FTXP: 세금코드 정의 (1K, 2K, 3K 등)
-- [ ] OBCL: 회사코드 → 세금절차 할당
+- [ ] OBBG: 국가 → 세금절차 할당
 - [ ] OB40: 세금코드 → GL 계정 할당
-- [ ] J1IJ: 원천세 설정 (필요시)
+- [ ] SPRO: 확장 원천세 설정 (필요시)
 - [ ] 거래처마스터 (XK01, XD01): 세금ID 기입
 - [ ] 자재마스터 (MM02): 세금코드 기본값 설정
 - [ ] 테스트 거래: 매출/매입 샘플 생성 → 세금 자동 계산 확인

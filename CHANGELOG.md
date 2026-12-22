@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`scripts/check-abap-snippets.mjs`**: 문서 안의 ABAP, CDS, BDEF 예제를 abaplint로 검사한다. CI에 추가.
 - **abaplint 시작 설정 3종**: `plugins/sap-abap/skills/sap-abap/references/abaplint/` (ECC 7.40, S/4HANA 2023, ABAP Cloud).
 - **CI**: 공식 플러그인 검증과 실제 설치, macOS bash 3.2 작업.
+- **`scripts/check-notes.sh`**: 출처가 없는 SAP Note와 등록되지 않은 번호를 막는다. CI에 추가.
+- **`data/tcodes-invalid.yaml`**: 이 저장소에 잘못 적혀 있던 T-code 204개. `check-tcodes.sh`가 저장소 전체에서 찾아 막는다.
 - **`docs/sap-dev.md`**: 개발 스택 가이드.
 
 ### Changed
@@ -34,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **SAP Note 전수 대조**: 112건 중 공개 자료로 확인한 57건만 남기고, 18건은 확인된 번호로 바꾸고, 37건은 지웠다. 새로 확인한 26건을 더해 101건이며 모두 `source` 링크가 있다. 문서의 미확인 번호도 지우거나 바꿨다. 지운 번호는 "없는 Note"가 아니라 "공개 자료로 확인하지 못한 번호"다.
+- **T-code 전수 대조**: 13만여 개가 실린 공개 T-code 사전과 비교해 없는 코드를 고치거나 지우고, 뜻이 틀린 설명을 바로잡았다. 예: 리베이트는 `VB01`이 아니라 `VBO1`, `VKM1`은 차단된 문서 목록, WM의 `LT03`은 납품용 이동오더 생성.
 - **마켓플레이스 설치 실패**: `marketplace.json`이 공식 형식과 달라 `claude plugin marketplace add`가 실패했다. 루트 `agents/`와 `commands/`는 어떤 플러그인에도 들어 있지 않았다.
 - **ABAP 지식 오류**: 7.58은 S/4HANA 2023이다. `MAKTX`는 `MAKT`에서 읽는다. 타임아웃 해법으로 적혀 있던 `CHECK sy-tabix MOD 100 = 0`은 데이터를 건너뛰므로 잘못된 예로 옮겼다. 확인되지 않은 Note 번호와 CDS 뷰 이름을 뺐다.
 - **실존 회사 이름을 단 출처 없는 사례와 수치 삭제**: 지어낸 것으로 보이는 API 주소와 T-code도 뺐다. 예시 데이터의 회사 이름은 `공급사 A` 같은 이름으로 바꿨다.
@@ -43,9 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 확인하지 못한 것
 
+- EWM(`/SCWM/`) T-code는 SAP 공식 전체 목록을 구하지 못해 공개된 메뉴 목록 하나에 기대고 있다.
+- SPRO 메뉴 경로, 테이블·BAPI·예외 클래스 이름은 이번 대조 범위가 아니다.
 - 실제 SAP 시스템에서 플레이북을 돌리거나 예제 ABAP을 활성화하지 않았다. 문법 검사만 했다.
 - 진단 정확도와 스킬 호출 품질은 측정하지 않았다.
-- `sap-abap`, `sap-s4-migration` 외 기존 모듈과 업종 문서의 SAP Note 번호, T-code는 전부 대조하지 않았다. 의심되는 번호가 남아 있다.
 
 ## [2.4.0] - 2026-06-18
 

@@ -6,8 +6,8 @@
 Primary T-codes: **VTLA** (SO→Delivery), **VTFL** (Delivery→Billing), **VTFA** (Order→Billing)
 
 ## 필수 선행 구성
-- [ ] 문서유형 정의 (OV01) — TA(판매오더), LF(배송오더), RV(송장)
-- [ ] 항목카테고리 정의 (OVP1, VOV4) — 100(표준), 110(용역) 등
+- [ ] 문서유형 정의 (VOV8, OVLK, VOFA) — TA(판매오더), LF(배송오더), RV(송장)
+- [ ] 항목카테고리 정의 (VOV7, VOV4) — 100(표준), 110(용역) 등
 - [ ] 계정결정 (VKOA)
 
 ## 핵심 개념: Copy Control이란
@@ -308,11 +308,11 @@ Step 2: 배송오더 생성 (VL01 또는 VL10)
 ├─ [Create] → Delivery #80001
 └─ (배송 프로세스 완료)
 
-Step 3: 상품인수(Goods Issue) 확인 (MIGO or MB01)
+Step 3: 상품인수(Goods Issue) 확인 (VL02N → Post Goods Issue)
 ├─ Delivery: #80001
-├─ Movement Type: 201 (판매오더 출고)
+├─ Movement Type: 601 (납품 출고)
 ├─ Quantity: 100 EA GI
-└─ [Post] → Stock 감소, GR/IR 정산
+└─ [Post] → Stock 감소, 매출원가 전기 (BSX/GBB)
 
 Step 4: 송장 생성 (VF01)
 ├─ Delivery: #80001 참조
@@ -325,7 +325,7 @@ Step 4: 송장 생성 (VF01)
 ├─ [Create] → Billing #9000001
 └─ (자동 FI 전기: AR + Revenue + Tax)
 
-Step 5: 결제 처리 (F110, F150)
+Step 5: 입금 처리 (F-28)
 ├─ Customer: C00001
 ├─ AR Balance: 119 EUR (미수금)
 ├─ Payment Received: 119 EUR
@@ -384,8 +384,8 @@ T-code: VOV4 → Display Mode
    ├─ Quantity: 100 EA (VTLA 복사) ✓
    └─ Status: "Not Yet Goods Issued"
 
-3. MIGO: 상품인수
-   ├─ Movement Type: 201 ✓
+3. VL02N: 상품출고 (Post Goods Issue)
+   ├─ Movement Type: 601 ✓
    ├─ Quantity: 100 EA GI ✓
    └─ Status: "Goods Issued"
 
@@ -446,4 +446,3 @@ T-code: VOV4 → Display Mode
 
 - **SAP 공식**: IMG → SD → Document Flow
 - **T-codes**: VTLA(SO→DLV), VTFL(DLV→Bill), VTFA(SO→Bill), VOV4(Item Cat)
-- **심화**: OVA9(판매 규칙), NWDI(배송 프로세스)

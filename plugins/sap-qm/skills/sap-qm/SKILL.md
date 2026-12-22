@@ -24,7 +24,7 @@ Before starting QM troubleshooting or configuration, collect:
 
 ---
 
-## 2. Quality Planning (QP01/QP02/QP03, QS21/QS31, QDV1)
+## 2. Quality Planning (QP01/QP02/QP03, QS21/QS61, QDV1)
 
 ### 2.1 Inspection Plan Structure (검사계획)
 
@@ -56,7 +56,7 @@ Inspection Plan Header (PLKO)
 
 **한국 현장 팁**: IATF 16949 대비 각 Operation마다 _검사기준(Specification)_ 명확히 입력 필수. LSL/Target/USL 3개 다 입력.
 
-### 2.2 Master Inspection Characteristics (MIC) — QS21/QS31
+### 2.2 Master Inspection Characteristics (MIC) — QS21/QS61
 
 **QS21 Transaction** (Create MIC):
 - MIC Code (QPMK-MERKM): 산도, 경도, 수분율, Tensile strength 등
@@ -64,7 +64,7 @@ Inspection Plan Header (PLKO)
 - Unit of measure (QPMK-MEINS): mg/L, HV, %, ppm
 - Valuation (QPMK-BWFL): A=Automatic, B=Manual, C=Reference sample
 
-**Specification Definition** (QS31 — Material에 대한 MIC 기준값):
+**Specification Definition** (QS61 — Material Specification, 자재별 MIC 기준값):
 - LSL (Lower Spec Limit): QPSP-LSL
 - Target (Nominal): QPSP-ZIELW
 - USL (Upper Spec Limit): QPSP-USL
@@ -149,8 +149,8 @@ Purchasing Info Record (ME11) 또는 Quality Info Record (QI01):
 MIGO (GR posting):
   자동 → Inspection Lot 생성 (QALS)
     ↓
-QA25 (Background job):
-  Daily/Hourly run → 대량 검사로트 생성
+QA07 (Recurring inspection only):
+  주기 검사(Type 09) 로트만 QA07 (job 계획: QA05)로 생성 — GR 로트는 job 불필요
 ```
 
 **Manual Creation** (QA01 T-code):
@@ -167,7 +167,7 @@ QA01 Screen:
 
 **Key Table**: QALS (Inspection Lot Header)
 
-### 3.2 Sample Definition (QPR1/QPR2)
+### 3.2 Physical Samples (QPR1/QPR2/QPR3)
 
 **Sample Determination** (샘플 결정):
 1. Inspection Plan → Sampling Procedure (QDV1) lookup
@@ -177,11 +177,11 @@ QA01 Screen:
    - Random: SAP random number generator
    - Every nth: e.g. 매 5번째 unit
 
-**Sample Recording** (QPR1 Transaction):
+**Physical Sample Recording** (QPR1 Transaction, 물리 샘플 관리 사용 시):
 ```
 QPR1:
-├─ Select Inspection Lot (QALS)
-├─ System proposes sample size & strategy
+├─ Select reference (Inspection Lot 등)
+├─ Physical sample type & quantity 입력
 ├─ Assign sample units (팔레트/박스 ID 또는 연번)
 └─ Print sample labels (for inspection lab)
 ```
@@ -204,11 +204,11 @@ QE01:
 └─ Save (QASR 테이블에 기록)
 ```
 
-**QE51N (Fiori App — Mobile inspection input)**:
-- 모바일 친화 UI
-- QR code 스캔 → sample 빠른 접근
-- 검사기기 API 직접 연동 (자동 수치 입력)
-- Offline mode 지원
+**QE51N (Results Recording Worklist — SAP GUI)**:
+- 여러 검사로트·특성을 worklist로 묶어 결과 입력
+- 작업장, 자재, 검사로트 등으로 selection
+- 모바일 입력이 필요하면 Fiori App "Record Inspection Results" 검토
+- 검사기기 연동은 별도 interface 필요
 
 **Result Evaluation** (자동):
 - Individual MIC result: Pass (수치가 LSL~USL 범위) / Fail (Out of spec)
@@ -331,7 +331,7 @@ MIGO posting: +98 to active stock, +2 to blocked stock
 
 **Key Field**: QAVE-MNGEA (Accepted qty), QAVE-MNGEB (Rejected qty)
 
-### 4.4 Automatic UD Processing (QA32)
+### 4.4 Automatic UD Processing (QA10/QA17)
 
 **Purpose**: 검사 완료되었으나 UD 수동 미생성 로트 자동 판정
 
@@ -346,9 +346,9 @@ Rule 설정:
 └─ Automatic update flag = X
 ```
 
-**QA32 실행**:
+**QA10 실행** (주기 job 계획은 QA17):
 ```
-QA32 Report:
+QA10 Report:
 ├─ Selection: Lot status 04 (Results recorded, UD pending)
 ├─ Execute → Background job
 └─ Result: UD records created for matching lots
@@ -369,14 +369,14 @@ QA32 Report:
 
 **Notification Types** (QMEL-QMART):
 - **Q1**: Customer Complaint (고객 클레임)
-- **Q2**: Internal QM (내부 품질 문제, 불합격 로트 등)
-- **Q3**: Vendor (공급사 품질 불량)
+- **Q2**: Vendor (공급사 품질 불량)
+- **Q3**: Internal QM (내부 품질 문제, 불합격 로트 등)
 - **L1**: General Complaint (총괄)
 
 **Typical Triggers**:
-- QA11 UD=R → Auto-create Q2
+- QA11 UD=R → Auto-create Q3
 - Customer call → Manual create Q1
-- Source inspection fail → Manual create Q3
+- Source inspection fail → Manual create Q2
 
 ### 5.2 8D Methodology → SAP Fields
 
@@ -449,11 +449,11 @@ QM Notification (Quality issue detected)
       ↓
 PM01 Maintenance notification created
       ↓
-PM order (IW32) generated
+PM order (IW31, 통보 기준은 IW34) generated
       ↓
 Maintenance execution, cost tracking
       ↓
-Feedback: Equipment repaired → QM closes Q2
+Feedback: Equipment repaired → QM closes Q3
 ```
 
 **한국 현장**: 생산 일정(PP) ↔ 설비 정비(PM) ↔ 품질 이슈(QM) 동시 조정 필요
@@ -519,13 +519,13 @@ Footer:
    └─ Save to DMS or Email to customer
    ```
 
-2. **Automatic (Delivery)**:
+2. **Delivery (QC20 or output)**:
    ```
    SD Delivery (Packing stage)
    ├─ Check certificate requirement (QC01 flag)
    ├─ Link to QM lot UD (if type 04 inspection)
-   ├─ Auto-trigger QC21 if UD=A
-   └─ Attach to output (NAST message)
+   ├─ Certificate for delivery (QC20) if UD=A
+   └─ 자동 발행은 output condition 설정 (NACE)
    ```
 
 **Key Tables**:
@@ -534,30 +534,30 @@ Footer:
 
 ### 6.3 Outbound Certificate at Delivery (배송 인증서)
 
-**Process Flow** (SD → QC21):
+**Process Flow** (SD → QC20):
 ```
 Sales Order (SO) → Delivery (Picking/Packing)
     ↓
 QM Lot (Type 04, GI Inspection) UD = "A" ?
     ↓ YES
-Execute QC21 automatically (Customizing)
+Certificate for delivery (output 또는 QC20 수동)
     ↓
 Generate CoA PDF → Archive + Email to customer
     ↓
-NAST (Message configuration) — Invoice와 함께 첨부
+Output message (Message configuration) — Packing note와 함께 첨부
     ↓
 Customer receives: Packing note + CoA + Invoice
 ```
 
-**NAST Configuration** (Output 설정):
+**Output Configuration** (NACE):
 ```
-NAST T-code:
-├─ Application: V3 (Sales & Shipping)
-├─ Message type: RD (Delivery note) or INVOICE
+NACE T-code:
+├─ Application: V2 (Shipping)
+├─ Message type: 성적서용 output type (QM 표준 또는 custom)
 ├─ Form: ZQC_COA (Certificate form)
 ├─ Trigger: 10 = Post goods issue
 ├─ Medium: 1=Print, 2=Email, 5=Archive
-└─ Output program: RLQC_QC21_OUTPUT (standard SAP report)
+└─ Processing program: output type의 processing routine에서 확인 (발행 기록은 NAST 테이블)
 ```
 
 **생산 관점**: 납품 직전 자동화로 수동 CoA 생성 일 감소
@@ -639,11 +639,11 @@ Quality score tracking (ME61):
 - **Quality hold**: Conditional UD (B) 대기 중
 - **Blocked stock**: Reject UD (R) → 폐기/반품 예정
 
-**Transaction MRB** (Return/Credit):
+**Return/Credit** (MIGO + MIRO):
 ```
-MRB (Goods return):
-├─ Select Inspection Lot (QALS)
-├─ Create Return PO
+Reject stock return:
+├─ Usage decision (QA11) → stock posting (return delivery 또는 blocked)
+├─ MIGO Return Delivery (이동유형 122)
 ├─ Vendor credit memo (MIRO posting)
 └─ Inventory: Reject qty → return to supplier
 ```
@@ -739,10 +739,10 @@ SAP batch determination:
 | 기능 | ECC 6.0 (SP최신) | S/4HANA 1909+ | S/4HANA Cloud | 주요 변경 |
 |------|---|---|---|---|
 | **QM Master T-codes** | QA01-QA13, QE01, QC01 | 동일 (GUI) | Fiori-only | Web-based UX |
-| **Inspection Planning** | QP01-QP03 (GUI) | QP01-QP03 + Fiori (F5370) | F5370 only | Mobile-first |
-| **Results Recording** | QE01, QE05N (부분 Fiori) | QE51N (Mobile-optimized) | QE51N PWA | Mobile 우선순위 |
-| **Automatic UD** | QA32 batch job | QA32 + Fiori (F5434) | F5434 Fiori | User-driven UI |
-| **SPC/Analytics** | Manual QCCP lookup | SAP Analytics Cloud link | Embedded BI | Predictive QM |
+| **Inspection Planning** | QP01-QP03 (GUI) | QP01-QP03 + Fiori 앱 | Fiori 앱 | Mobile-first |
+| **Results Recording** | QE01, QE11, QE51N (GUI) | QE51N (GUI) + Fiori "Record Inspection Results" | Fiori 앱 | Mobile 우선순위 |
+| **Automatic UD** | QA10 / QA17 batch job | QA10 / QA17 (동일) | Scheduled job | User-driven UI |
+| **SPC/Analytics** | QGC1/QGC2 control charts | SAP Analytics Cloud link | Embedded BI | Predictive QM |
 | **Document Management** | Attachment (QMMA file) | SAP Content Server, Embedded storage | Cloud storage | Digitization |
 | **Workflow** | SAP Workflow (WF-BATCH) | Fiori workflow tiles | Cloud workflow | User-friendly |
 | **Certificate (CoA)** | SMARTFORMS (ZQC_*) | Adobe Forms + SMARTFORMS | Adobe Forms Native | E-signature 지원 |
@@ -840,7 +840,7 @@ SPRO > SAP Customizing for Quality Management:
 Material Master (MM02):
 ├─ CCP flag = "X"
 ├─ Inspection plan (Type 03): Daily frequency
-├─ Automatic alert: Out-of-spec → QM01 Q2 auto-create
+├─ Automatic alert: Out-of-spec → QM01 Q3 auto-create
 
 SPRO > QM > Define Automatic Notification:
 └─ Trigger: QASR (Temperature > 30°C) → Create QM01
@@ -925,14 +925,14 @@ SPRO > SAP Customizing for Quality Management:
 ```
 
 **Step 3: System Activity Check**:
-- Background job (SM37): QA25 execution log
+- Background job (SM37): 주기 검사(QA07)·자동 UD(QA10) job log
 - Error log (SM21): System message 확인
 - Table data (QALS, QAVE): Expected 데이터 존재 여부
 
 ### Verification (재현 확인)
 - Test material로 end-to-end 시뮬레이션
 - Expected behavior vs actual behavior 비교
-- Transaction trace (SE39 debug mode)
+- Performance/SQL trace (SAT, ST05) 또는 /h debugging
 
 ### Fix (시정)
 1. **Customizing 변경** (Transport request 필요):
@@ -995,7 +995,7 @@ SPRO > SAP Customizing for Quality Management:
 - `PLPO`: Plan Operations
 - `QPMK`: Master Inspection Characteristics
 - `QPSP`: MIC Specification (LSL/USL)
-- `QDV1`: Sampling procedures
+- `QDSV`: Sampling procedures (T-code QDV1)
 - `EINA/EINE`: Purchasing Info Record (QI01)
 
 **Notification & Tracking**:
@@ -1015,20 +1015,20 @@ SPRO > SAP Customizing for Quality Management:
 | **QP01** | Create Inspection Plan | Material, Plant, Type | PLKO (Plan) |
 | **QA01** | Create Inspection Lot | Material, Qty, Supplier | QALS (Lot) |
 | **QE01** | Record Results | QALS, Characteristic, Value | QASR, QASV |
-| **QE51N** | Mobile results (Fiori) | Barcode/Material | QASR |
+| **QE51N** | Results recording worklist (GUI) | Material/Lot/Work center | QASR |
 | **QA11** | Create Usage Decision | QALS, Judgment (A/R/B/S) | QAVE (UD) |
-| **QA32** | Automatic UD Processing | Batch mode | Auto UD records |
+| **QA10** | Trigger Automatic UD | Batch mode | Auto UD records |
 | **QM01** | Create QM Notification | Defect, Cause, Supplier | QMEL (Notif) |
 | **QC01** | Define Certificate Profile | Form, Material | Certificate template |
-| **QC21** | Generate Certificate (CoA) | QALS or Delivery | PDF/Archive |
-| **ME61** | Vendor Evaluation | Supplier, Date range | Quality score trend |
+| **QC21** | Generate Certificate (CoA) | QALS (배송 기준은 QC20) | PDF/Archive |
+| **ME61** | Maintain Vendor Evaluation | Supplier, Purch. Org | Quality score |
 | **QI01** | Quality Info Record | Supplier, Material | EINE (QI record) |
 | **QDV1** | Sampling Procedure | AQL, Lot size | Sample size table |
 
 ### Further Learning Resources
 - **SAP QM Workshop**: IQMS-SAP 통합 심화 코스
 - **IATF 16949 Alignment**: 자동차 공급망 특화 교육
-- **Fiori QM Apps Training**: QE51N 모바일 검사 hands-on
+- **Fiori QM Apps Training**: "Record Inspection Results" 모바일 검사 hands-on
 - **GMP Compliance in SAP**: 제약 산업 GMP 맞춤 교육
 
 ---
@@ -1040,8 +1040,8 @@ SPRO > SAP Customizing for Quality Management:
 **확인 순서**:
 1. Material Master (MM02) → IQMC (QM Control Level) 필드 확인 (빈 값이면 검사 미트리거)
 2. Quality Info Record (QI03) → QZGTP (QM control type) 확인
-3. Background job QA25 실행 여부 (SM37 check, daily/hourly?)
-4. Note: GR 직후 약간의 지연 후 QA25 실행 → QALS 생성 (동기X)
+3. Inspection type 활성화 여부 (QA08로 일괄 확인) 및 검사계획 유효성 확인
+4. Note: Type 01 로트는 GR posting과 함께 생성됨 — QA07/QA05 job은 주기 검사 전용
 
 ### ❌ 검사 완료 후에도 GR blocked
 
@@ -1060,8 +1060,8 @@ Save → MIGO GR posting 자동 완료
 ### ❌ Vendor 평가 점수 안 올라감
 
 **확인**:
-- ME61 거의 실시간 업데이트되지만 계산 기준 재확인
-- EIVR (Evaluation record) 직접 조회: T-code SQVI → `SELECT * FROM EIVR`
+- ME61 점수 확인, 자동 기준은 ME63으로 재계산
+- 평가 목록 조회: ME65 (테이블 직접 조회는 SE16N)
 - SPRO > MM > Purchasing > Vendor Evaluation 가중치 재확인
 
 ### ❌ 인증서(CoA) 생성 안 됨
@@ -1075,7 +1075,7 @@ Save → MIGO GR posting 자동 완료
 ```
 QC21 → Manual run → Check SM37 job log
     ↓
-If error: SM39 (Form Routines debug) 또는 Adobe Form 재컴파일
+If error: SMARTFORMS / SFP에서 form 활성화 상태 확인
     ↓
 If success: Check DMS/Archive 저장 경로
 ```

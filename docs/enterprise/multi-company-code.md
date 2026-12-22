@@ -33,17 +33,17 @@
 ### 기본 마스터 데이터 구조
 
 ```
-Company (OI01)
+Company (OX15)
   ├─ Company Code 1000 (한국)
   │   ├─ Chart of Accounts (H1)
-  │   ├─ Fiscal Year Variant (V3)
+  │   ├─ Fiscal Year Variant (K4)
   │   ├─ Controlling Area (한국_CO)
   │   ├─ Sales Organization (한국_SO)
   │   └─ Plant (Plant 1100, 1200)
   │
   ├─ Company Code 1100 (일본)
   │   ├─ Chart of Accounts (H1)  ← 동일 CoA 권장
-  │   ├─ Fiscal Year Variant (V3)
+  │   ├─ Fiscal Year Variant (K4)
   │   ├─ Controlling Area (일본_CO)
   │   └─ Sales Organization (일본_SO)
   │
@@ -59,8 +59,8 @@ Company (OI01)
    - 비용: CoA당 I18N(번역), Master Data 유지보수 증가
 
 2. **Fiscal Year Variant**
-   - 대부분 V3 (Jan-Dec, 4개 월별 마감)
-   - 일본: 4월 회계연도 → V2 (Apr-Mar)
+   - 대부분 K4 (Jan-Dec, 특별기간 4개)
+   - 일본: 4월 회계연도 → V3 (Apr-Mar)
 
 3. **결산 통화**
    - Group Currency: KRW (한국 본사)
@@ -96,21 +96,21 @@ Step 3: 연결 결산 (Consolidated Closing)
 
 | 항목 | T-code | 체크 |
 |------|--------|------|
-| 이월 정산 | F.82 | 미결제 AP/AR 확인 |
-| 환차손익 | OB94 | 월말 환율 조정 |
-| 선급금 소거 | F.73 | 선급/미청구 매출 |
+| 이월 정산 | F.13, FBL1N, FBL5N | 미결제 AP/AR 확인 |
+| 환차손익 | F.05 / FAGL_FC_VAL | 월말 환율 조정 |
+| 선급금 소거 | F-54, F-39 | 선급금·선수금 반제 |
 | 유형자산 감가상각 | AFAB | 월별 정각 실행 |
-| 재고 평가 | MBSL | 표준원가 vs 실제원가 |
-| 충당금 | FB60 | 미수금충당금, 재고 평가충당금 |
-| 매출 인식 (ASC606) | VOFM | 수익 조정 |
+| 재고 평가 | CKMLCP | 표준원가 vs 실제원가 |
+| 충당금 | FB50 | 미수금충당금, 재고 평가충당금 |
+| 매출 인식 (ASC606) | VF44 (ECC) | 수익 조정, S/4HANA는 RAR |
 
 ### sapstack의 활용: FI 다중 회사코드 검증
 
 ```
 Evidence Loop:
 1. SM21 System Log 읽기 → 오류 회사코드 필터링
-2. FBL3N (Vendor Ledger) → 회사코드별 미결제 건수
-3. FBL1N (Customer Ledger) → 회사코드별 주의 대상
+2. FBL1N (Vendor Ledger) → 회사코드별 미결제 건수
+3. FBL5N (Customer Ledger) → 회사코드별 주의 대상
 4. FS10N (G/L Balance) → 회사코드별 변동성 높은 계정 추출
 5. FS10N (Balance Sheet) → 회사코드 간 이상 구조 탐지
 
@@ -143,10 +143,10 @@ Controlling Area (KOREA_CO)
 | 배부 주체 | 배부 대상 | 방법 | 기준 |
 |----------|----------|------|------|
 | Cost Center 총무팀 (1000) | 제조(1000, 1100, 1200) | 자동 | 인원수, 매출액 |
-| 공장(Plant 1100) 유틸리티 | 부서별 비용 배부 | Cycle (CO41) | 에너지 사용량 |
+| 공장(Plant 1100) 유틸리티 | 부서별 비용 배부 | Cycle (KSV5) | 에너지 사용량 |
 | 본사 관리비 | 사업부별 배부 | Periodic | 손익 기준 |
 
-**배부 키 설정 (OKD1)**
+**배부 순환 설정 (KSU1/KSV1)**
 
 ```
 Key = PERC (비율)
@@ -154,7 +154,7 @@ Key = PERC (비율)
   - 1100: 30%
   - 1200: 20%
 
-실행: KOAK (Cost Allocation Run)
+실행: KSU5 (Assessment) / KSV5 (Distribution)
 → 월별 자동 배부 → 검증 → 게시
 ```
 
@@ -165,17 +165,17 @@ Key = PERC (비율)
 | CO 계정 | FI 계정 | 대사 T-code | 주기 |
 |---------|---------|-----------|------|
 | Cost Center GL 잔액 | FI G/L Balance | F.03 | Daily |
-| Profit Center PL | FI Segment Report | EC7 | Monthly |
+| Profit Center PL | FI Segment Report | KE5Z | Monthly |
 
 **수동 대체 (Manual Posting)**
 
 ```
-KO04: Manual Posting to Cost Center
+KB11N: Manual Reposting to Cost Center
 - Cost Center: 1000-0100-0001 (총무팀)
 - Amount: 500,000 KRW
 - Cost Element: 400100 (인건비)
 
-KO28: Period-End Close Steps
+OKP1: 마감 후 CO 기간 잠금
 → Validation Rules
   - 예산 vs 실적: "초과 + 통보"
   - 회사코드 간 배부: "밸런스 체크"
@@ -185,10 +185,10 @@ KO28: Period-End Close Steps
 
 ```
 Evidence Loop:
-1. COBE (Line Item Report) → 회사코드별 배부 추적
-2. FK03 (Cost Center Master) → 회사코드 할당 확인
-3. KPF3 (Profit Center Master) → Profit Center 정의 체크
-4. KB31 (Cost Allocation Run Log) → 배부 성공/실패 원인
+1. KSB1 (Line Item Report) → 회사코드별 배부 추적
+2. KS03 (Cost Center Master) → 회사코드 할당 확인
+3. KE53 (Profit Center Master) → Profit Center 정의 체크
+4. KSU5/KSV5 실행 결과 → 배부 성공/실패 원인
 
 진단:
 - "일본(1100) 매출 배부 시 회사코드 누락됨"
@@ -224,7 +224,7 @@ Supplying Company Code 1000
   ├─ Storage Location: 01
   └─ Material: MAT-001
      │
-     (STO 생성: ME21N, 타입 UB)
+     (STO 생성: ME21N, 타입 NB)
      │
      ↓
 Receiving Company Code 1100
@@ -232,7 +232,7 @@ Receiving Company Code 1100
   └─ Storage Location: 01
 ```
 
-**설정 (OMS2)**:
+**설정 (SPRO: 구매관리의 재고이전오더 설정)**:
 
 ```
 Supplying Plant:    1100
@@ -246,8 +246,8 @@ Supply Relationship: 설정 필수
 | 단계 | 회사코드 | T-code | GL 계정 |
 |------|----------|--------|---------|
 | STO 생성 | 1000 (공급) | ME21N | 재고 → 이체중 |
-| 배송 | 1000 | MB1B | 이체중 → 0 |
-| 입고 | 1100 (수령) | MB1C | 미수금 → 재고 |
+| 배송 | 1000 | VL02N | 이체중 → 0 |
+| 입고 | 1100 (수령) | MIGO | 미수금 → 재고 |
 | 청구서 | 1100 → 1000 | MIRO | 매입채무 ↔ 매출채권 |
 
 **sapstack 검증**:
@@ -294,7 +294,7 @@ Sales Organization (1000_SO): 주문 회사
 
 ### 이전가격(Transfer Pricing) 설정
 
-**OKU1**: IC 가격 결정 규칙
+**IC 조건유형 PI01** (VK11): IC 가격 결정 규칙
 
 ```
 Material: MAT-001
@@ -315,7 +315,7 @@ K-IFRS 요구사항:
 ```
 Evidence Loop:
 1. VA01 (Sales Order) → 주문 회사코드 추적
-2. VFFZD (Invoice Log) → IC 청구 가격 검증
+2. VF03 (Billing Document) → IC 청구 가격 검증
 3. VF04 (Billing) → 미청구 건 식별
 4. VBRK (Billing Header) → 회사코드 간 가격 이상치
 
@@ -351,7 +351,7 @@ Company Code 1100 (일본)
 
 ### 급여(Payroll) 회사코드별 처리
 
-**실행 (PHCE)**:
+**실행 (PC00_M41_CALC, 한국)**:
 
 ```
 Payroll Run:
@@ -396,7 +396,7 @@ Day 4-7: 개별 결산
 └─ FI-CL: 회사코드 1200 마감
 
 Day 8-10: 내부거래 정산
-├─ IC 대사 (OBYA)
+├─ IC 대사 (FBICR3)
 ├─ 소거 전표 입력
 └─ 미결제 확인
 
@@ -408,7 +408,7 @@ Day 11-12: 연결 결산
 
 ### 자동화 도구
 
-**Closing Monitor (FCMONITOR)**
+**Closing Cockpit (FCLOCO)**
 
 ```
 Status Dashboard:
@@ -448,16 +448,16 @@ sapstack 활용:
 
 Evidence Loop:
 1. SM21 → "Company Code 1100: OC 마감 미완료"
-2. FBL3N → "Vendor 1000-JS-001의 미수금 5,000만 엔 미대사"
+2. FBL5N → "Customer 1000-JS-001의 미수금 5,000만 엔 미대사"
 3. FS10N → "GL 150100 (미수금): 이상 증가"
-4. OB94 → "환율 조정 미실행" (12월 31일)
+4. FAGL_FC_VAL → "외화평가 미실행" (12월 31일)
 
 진단:
 "일본 회사코드 환율 조정 미완료로 인한 결산 지연.
 이전 개월 평균 소요시간 대비 2일 초과."
 
 추천:
-- OB94 실행 (환차손익 계정 자동 생성)
+- FAGL_FC_VAL 실행 (ECC는 F.05, 환차손익 자동 전기)
 - FI-CL 다시 시작
 - 예상 완료: 2024-01-04
 ```
@@ -471,9 +471,9 @@ Evidence Loop:
 Evidence Loop:
 1. FS10N → "IC 소거 전 총 자산: 1,000억"
 2. FS10N → "IC 소거 후 총 자산: 920억 (기대: 950억)"
-3. OBYA → "Due-to/Due-from 계정 대사 불일치"
-4. FBL3N (CC 1000) → "Company 1100 미수금: 80억"
-5. FBL3N (CC 1100) → "Company 1000 미지급금: 75억 (불일치!)"
+3. FBICR3 → "Due-to/Due-from 계정 대사 불일치"
+4. FBL5N (CC 1000) → "Company 1100 미수금: 80억"
+5. FBL1N (CC 1100) → "Company 1000 미지급금: 75억 (불일치!)"
 
 진단:
 "IC 미수금-미지급금 5억 원 불일치.
@@ -481,8 +481,8 @@ Evidence Loop:
 1000에서 수령 기록 시점 차이."
 
 추천:
-- FF5A (Automatic Clearing) 실행
-- FI12 (Period-End Close) → IC 소거 다시 실행
+- F.13 (Automatic Clearing) 실행
+- 연결 시스템에서 IC 소거 다시 실행
 - 차이 건 수동 조정
 ```
 
@@ -498,13 +498,13 @@ Evidence Loop:
 3. SU01 → "미국 사용자: Roles = [C_FOP5, C_FIN] 부족"
 
 진단:
-"FCMONITOR 액세스 및 FI 결산 초기화 권한 부재.
-필요 권한: F_FCAP (Closing Run 초기화)"
+"FCLOCO 액세스 및 FI 결산 실행 권한 부재.
+누락된 권한 오브젝트는 SU53으로 확인"
 
 추천:
 - Role FIN_MNGR (또는 커스텀) 할당
 - FI_CLOSE 프로파일 활성화
-- 권한 테스트: FCMONITOR 재접속
+- 권한 테스트: FCLOCO 재접속
 ```
 
 ---
@@ -519,20 +519,20 @@ Evidence Loop:
 
 2. **정기 Reconciliation**
    - FI-CO 월 1회 (F.03)
-   - IC 거래 월 2회 (OBYA)
+   - IC 거래 월 2회 (FBICR3)
    - GL Balance 주 1회 (FS10N)
 
 3. **감사 추적**
-   - 모든 수동 대체는 Change Document 보관 (FS06)
-   - STO 거래는 SM21 로그 기록
-   - 권한 변경은 SU24 기록
+   - 모든 수동 대체는 Change Document 보관 (전표 변경 이력: FB04)
+   - STO 거래는 MB51 자재문서로 추적
+   - 권한 변경은 SUIM 변경 문서로 추적
 
 ### 주의사항
 
 | 항목 | 주의 | 대책 |
 |------|------|------|
 | **CoA 변경** | 회사코드별 Chart 다르면 Consolidation 복잡 | 표준 CoA 유지, 예외 최소화 |
-| **환율 조정** | 미실행 시 FI 밸런스 깨짐 | 월말 OB94 자동화 |
+| **환율 조정** | 미실행 시 FI 밸런스 깨짐 | 월말 FAGL_FC_VAL 배치 예약 |
 | **IC 소거** | 송신-수신 시차 발생 | 월말 3일 이상 여유 |
 | **권한 분리** | CFO ≠ Controller 권한 동일 시 부패 위험 | 역할 분리 강화 (SoD) |
 

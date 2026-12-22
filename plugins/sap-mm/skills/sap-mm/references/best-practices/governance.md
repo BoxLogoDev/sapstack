@@ -23,7 +23,7 @@
   - 액션: 기준 변경 시 시스템 설정 즉시 반영
 
 #### Release 권한 정기 점검
-- [ ] **T-code SU01Z — Purchasing Authority Review**
+- [ ] **T-code SUIM — Purchasing Authority Review**
   - 분기별 구매 권한 보유자 목록 재검증
   - 확인:
     - 권한 보유자가 실제 업무(구매 결정)에 관여하는가?
@@ -36,7 +36,7 @@
 ### 📦 재고 관리 통제
 
 #### 재고 ABC 정책 정기 재검토
-- [ ] **T-code MC.1 또는 수동 — Inventory ABC Policy**
+- [ ] **T-code MC40 또는 수동 — Inventory ABC Policy**
   - 시기: 연 2회 (상반기/하반기)
   - 검토 항목:
     - A급(고가) 자재: 재고 한도, 발주 주기 설정
@@ -64,7 +64,7 @@
   - 담당: 자재담당자
   - 폐기 절차:
     1. 폐기 승인(부서장 또는 CFO)
-    2. 조정 전표(MB1A) 생성 → 재고 제거 + 비용 처리
+    2. 조정 전표(MIGO, ECC는 MB1A도 가능) 생성 → 재고 제거 + 비용 처리
     3. 폐기 증거(사진, 인수증) 보관
   - 빈도: 월 1회 (월말)
 
@@ -85,7 +85,7 @@
     - **C급**: <60점 (변경 검토)
 
 #### 공급업체 기술 및 신용 조사
-- [ ] **T-code ME01 — Vendor Master Review**
+- [ ] **T-code XK03 (ECC) / BP (S/4) — Vendor Master Review**
   - 반기별 공급업체 주요 정보 재검증:
     - 회사 재무 상태 (연체 기록, 신용 평점)
     - 생산 능력 변화 (확장, 축소)
@@ -94,7 +94,7 @@
   - 액션: 신용도 하락 공급업체는 대체 계획 수립
 
 #### 공급업체 다원화
-- [ ] **T-code ME11 — Supplier Diversification**
+- [ ] **T-code ME1M — Supplier Diversification**
   - 분기별 검토:
     - 주요 자재별 공급업체 수 (최소 2개 권장)
     - 단일 공급업체 의존율 (80% 이상 시 위험)
@@ -105,7 +105,7 @@
 ### 💰 가격 관리
 
 #### 자재 가격 협상 및 계약 관리
-- [ ] **T-code ME11 + 수동 — Price Contract Management**
+- [ ] **T-code ME32K, ME12 + 수동 — Price Contract Management**
   - 분기별 협상:
     - 구매액 상위 20% 자재 가격 재협상
     - 장기 계약 갱신 (1년 단위)
@@ -148,7 +148,7 @@
 ### 🔍 정기 감시
 
 #### 월간 MM 거버넌스 체크
-- [ ] **T-code MB52, MB5S, ME28 — Monthly MM Review**
+- [ ] **T-code MB52, MB5S, ME2N — Monthly MM Review**
   - 점검 항목:
     - 재고 잔액 대비 회전율(Inventory Turnover)
     - 미처리 구매오더 현황 (기한도과 건수)

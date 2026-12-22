@@ -31,55 +31,53 @@ Trước khi làm SAP EWM (Enhanced Warehouse Management) xác nhận:
 | T-code | Chức năng |
 |--------|------|
 | **/SCWM/MON** | Dashboard giám sát tích hợp |
-| **/SCWM/ACT** | Xem activity |
-| **/SCWM/AREA** | Trạng thái zone & bin |
+| **/SCWM/LS03** | Xem storage bin |
 
 ### Inbound
 | T-code | Chức năng |
 |--------|------|
-| **/SCWM/GOODS_IN** | Nhận hàng |
-| **/SCWM/PUT_AWAY** | Chỉ thị cất hàng |
-| **/SCWM/PUTAWAY_MON** | Giám sát cất hàng |
+| **/SCWM/PRDI** | Xử lý inbound delivery, post goods receipt |
+| **/SCWM/TODLV_I** | Tạo warehouse task cất hàng |
+| **/SCWM/TO_CONF** | Xác nhận warehouse task (desktop) |
 
-Luồng: MM PO → EWM → /SCWM/GOODS_IN inbound delivery → scan + QC → /SCWM/PUT_AWAY auto-bin → RF xác nhận.
+Luồng: MM PO → EWM → /SCWM/PRDI inbound delivery → scan + QC → /SCWM/TODLV_I auto-bin → RF xác nhận.
 
 ### Outbound
 | T-code | Chức năng |
 |--------|------|
 | **/SCWM/WAVE** | Lập & chạy wave |
-| **/SCWM/PICK** | Picking |
+| **/SCWM/TODLV_O** | Tạo warehouse task picking (không qua wave) |
 | **/SCWM/PACK** | Đóng gói & nhãn |
-| **/SCWM/SHIP** | Xác nhận giao hàng |
+| **/SCWM/PRDO** | Outbound delivery order, post goods issue |
 
-Luồng: SD SO → EWM → /SCWM/WAVE nhóm → /SCWM/PICK (barcode) → /SCWM/PACK gợi ý thùng → /SCWM/SHIP chứng từ giao của đơn vị VC.
+Luồng: SD SO → EWM → /SCWM/WAVE nhóm → /SCWM/RFUI (barcode) → /SCWM/PACK gợi ý thùng → /SCWM/PRDO goods issue → chứng từ giao của đơn vị VC.
 
 ### RF / Mobile
 | T-code | Chức năng |
 |--------|------|
 | **/SCWM/RFUI** | RF terminal cơ bản |
-| **/SCWM/RFUI_WAVE** | RF picking (wave) |
-| **/SCWM/MOBILE** | App mobile (Fiori) |
+| **/SCWM/RSRC** | Quản lý resource (người dùng, xe nâng) cho RF |
 
 ### Quyết toán / Interface
 | T-code | Chức năng |
 |--------|------|
-| **/SCWM/PI** | Physical interface (chứng từ giao) |
-| **/SCWM/TM_INTERFACE** | Kết nối Transport Management |
-| **/SCWM/CONF** | Xác nhận giao + post FI |
+| **/SCWM/PI_CREATE, /SCWM/PI_PROCESS** | Kiểm kê (tạo / xử lý) |
+| **/SCWM/TU** | Transportation unit (xếp hàng, kết nối TM) |
+| **VLPOD** | Chứng từ giao (delivery trên ERP) |
 
 ## 🇻🇳 Bản địa hóa Việt Nam
 
 ### Vận hành trung tâm fulfillment online hằng ngày
-- Sáng(06-12): tập trung nhập — /SCWM/GOODS_IN + /SCWM/PUT_AWAY (mục tiêu: nhận→bin < 2h)
-- Trưa(12-17): tập trung picking — /SCWM/WAVE chia 3-4 wave, song song /SCWM/PICK + /SCWM/PACK (300-500 dòng/h)
-- Tối(17-22): đơn vị VC lấy hàng — /SCWM/SHIP + /SCWM/PI (API chứng từ giao → khách theo dõi)
+- Sáng(06-12): tập trung nhập — /SCWM/PRDI + /SCWM/TODLV_I (mục tiêu: nhận→bin < 2h)
+- Trưa(12-17): tập trung picking — /SCWM/WAVE chia 3-4 wave, song song /SCWM/RFUI + /SCWM/PACK (300-500 dòng/h)
+- Tối(17-22): đơn vị VC lấy hàng — /SCWM/PRDO + VLPOD (API chứng từ giao → khách theo dõi)
 
 ### Tích hợp tự động hóa
 - Sorter: /SCWM/PACK chỉ thị cửa ra sorter
-- AS/RS: /SCWM/PUT_AWAY tự phân bổ bin
+- AS/RS: /SCWM/TODLV_I tự phân bổ bin
 
 ### Trung tâm hoàn trả
-- /SCWM/GOODS_IN (bin khu hoàn trả riêng) → QC → xuất lại or loại bỏ
+- /SCWM/PRDI (bin khu hoàn trả riêng) → QC → xuất lại or loại bỏ
 - Tỷ lệ hoàn trả TMĐT cao (sau sale) → theo dõi riêng là thiết yếu
 
 ### Quyền riêng tư địa chỉ
@@ -101,14 +99,14 @@ Kiến trúc tham chiếu: S/4HANA (Core) → RFC/OData → EWM (Decentralized) 
 | Triệu chứng | Nguyên nhân | Chẩn đoán | Khắc phục |
 |------------|------------|-----------|-----------|
 | Picking trễ (wave ùn) | thiếu bin/bố trí item | /SCWM/MON | tối ưu put-away (FIFO) |
-| Chứng từ giao chưa liên kết | /SCWM/PI lỗi/API VC | log /SCWM/PI | kiểm tra API VC |
+| Chứng từ giao chưa liên kết | chưa post goods issue/API VC | /SCWM/PRDO, VLPOD | kiểm tra API VC |
 | Lỗi RF (không thấy hàng) | dữ liệu scan lệch | log RF | kiểm tra lại barcode |
-| Lệch tồn | chưa xác nhận nhập/xuất | /SCWM/MON | cycle count |
-| Giảm hiệu năng | lượng > năng lực | tab perf /SCWM/MON | chỉnh wave/scale |
+| Lệch tồn | chưa xác nhận nhập/xuất | /SCWM/ERP_STOCKCHECK (EWM vs ERP) | post nhập/xuất còn mở, cycle count |
+| Giảm hiệu năng | lượng > năng lực | /SCWM/MON, ST03N | chỉnh wave/scale |
 
 ## 📊 KPI
 - Throughput nhập (100-200/h)
-- Độ chính xác picking (lỗi /SCWM/PICK < 0.5%)
+- Độ chính xác picking (lỗi /SCWM/MON < 0.5%)
 - Thời gian giao (đơn → chứng từ giao < 30 phút)
 - Độ chính xác tồn (> 99.5%)
 - Khả dụng hệ thống (99.9% SLA)
@@ -118,22 +116,22 @@ Kiến trúc tham chiếu: S/4HANA (Core) → RFC/OData → EWM (Decentralized) 
 Inbound:
 ```
 MM PO → EWM tự chuyển
-/SCWM/GOODS_IN: đăng ký inbound delivery
+/SCWM/PRDI: đăng ký inbound delivery
 scan + QC → bất thường thì chỉ thị trả hàng
-/SCWM/PUT_AWAY: tự phân bổ bin → RF xác nhận
+/SCWM/TODLV_I: tự phân bổ bin → RF xác nhận
 ```
 
 Outbound:
 ```
 SD SO → EWM tự chuyển
 /SCWM/WAVE: nhóm thành 3-4 wave
-/SCWM/PICK: picking (barcode) → RF scan xác nhận
-/SCWM/PACK gợi ý thùng → /SCWM/SHIP chứng từ giao
+/SCWM/RFUI: picking (barcode) → RF scan xác nhận
+/SCWM/PACK gợi ý thùng → /SCWM/PRDO goods issue → chứng từ giao
 ```
 
 Công việc RF:
 ```
-1. Đăng nhập → chọn loại việc (GOODS_IN/PICK/PACK)
+1. Đăng nhập → chọn loại việc (nhập / picking / đóng gói)
 2. Scan barcode sản phẩm hoặc nhập vị trí
 3. Hệ thống so số lượng dự kiến → xác nhận hoặc cảnh báo
 4. Xác nhận: nút RF → server cập nhật tức thì
@@ -141,9 +139,9 @@ Công việc RF:
 
 Vận hành hằng ngày:
 ```
-06-12 Nhập: /SCWM/GOODS_IN + /SCWM/PUT_AWAY
-12-17 Picking: /SCWM/WAVE + /SCWM/PICK + /SCWM/PACK
-17-22 Giao: /SCWM/SHIP + /SCWM/PI đơn vị VC lấy hàng
+06-12 Nhập: /SCWM/PRDI + /SCWM/TODLV_I
+12-17 Picking: /SCWM/WAVE + /SCWM/RFUI + /SCWM/PACK
+17-22 Giao: /SCWM/PRDO + VLPOD đơn vị VC lấy hàng
 ```
 
 Kiến trúc tham chiếu:
@@ -155,7 +153,7 @@ S/4HANA (Core) → RFC/OData
 
 Hoàn trả:
 ```
-Khách trả → /SCWM/GOODS_IN (bin khu hoàn trả)
+Khách trả → /SCWM/PRDI (bin khu hoàn trả)
 QC → tốt: xuất lại / lỗi: loại bỏ hoặc trả NSX
 Theo dõi /SCWM/MON; xóa địa chỉ sau thời hạn lưu
 ```

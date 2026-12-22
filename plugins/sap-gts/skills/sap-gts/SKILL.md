@@ -56,15 +56,16 @@ GTS는 `/SAPSLL/` 네임스페이스를 사용합니다.
 
 | T-code | 용도 |
 |--------|------|
-| `/SAPSLL/MENU_LEGALR3` | GTS Main Menu |
-| `/SAPSLL/COMPLR3` | Compliance workbench |
-| `/SAPSLL/CUS_CUHD_R3` | Customs document |
-| `/SAPSLL/LCLOG` | License log |
-| `/SAPSLL/PREF_CUST` | Preference determination |
-| `/SAPSLL/PRODUCT_R3` | Product master |
-| `/SAPSLL/SPL_AUDIT` | SPL audit log |
-| `/SAPSLL/CTSSPLAUD` | SPL screening monitor |
-| `/SAPSLL/MENU_LEGALSPL` | SPL configuration |
+| `/SAPSLL/MENU_LEGALR3` | GTS area menu (Feeder System — ECC/S/4HANA 쪽) |
+| `/SAPSLL/MENU_LEGAL` | GTS area menu (GTS 시스템 쪽) |
+| `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/BL_DOCS_IMP` | Compliance로 차단된 수출/수입 문서 조회 |
+| `/SAPSLL/CUOR03` | Customs document 조회 (생성 `/SAPSLL/CUOR01`, 변경 `/SAPSLL/CUOR02`) |
+| `/SAPSLL/LCLIC04` | 보유 License 목록 (라이선스별 사용 문서는 `/SAPSLL/LCLIC05`) |
+| `/SAPSLL/PRE_CAL_401` | Preference determination |
+| `/SAPSLL/PRODUCT_02` | Product master 변경 (생성 `/SAPSLL/PRODUCT_01`, 조회 `/SAPSLL/PRODUCT_03`) |
+| `/SAPSLL/SPL_AT_BP`, `/SAPSLL/SPL_AT_DOC` | SPL audit trail (Business Partner / Customs document) |
+| `/SAPSLL/SPL_BLBP`, `/SAPSLL/SPL_BLCD` | SPL로 차단된 Business Partner / Customs document |
+| `/SAPSLL/MENU_SPL_CUS` | SPL Customizing 메뉴 |
 
 ---
 
@@ -86,8 +87,8 @@ GTS는 `/SAPSLL/` 네임스페이스를 사용합니다.
 - 한국 기업은 SPL false positive가 많음 (동명이인)
 
 ### 주요 T-code
-- `/SAPSLL/SPL_AUDIT` — 감사 로그
-- `/SAPSLL/CTSSPLAUD` — 실시간 모니터
+- `/SAPSLL/SPL_AT_BP` — Business Partner 감사 이력 (문서는 `/SAPSLL/SPL_AT_DOC`)
+- `/SAPSLL/SPL_BLBP` — 차단된 Business Partner (문서는 `/SAPSLL/SPL_BLCD`)
 
 ---
 

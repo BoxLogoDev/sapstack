@@ -11,7 +11,7 @@ EWM 운영의 정책, 기술 전략, 지속성 관리 항목. 자동화 전략, 
 ## 체크리스트
 
 ### RF(Radio Frequency) 장비 관리
-- [ ] **RF 디바이스 및 무선 인프라 운영** — T-code: /SCWM/RES + 시스템 관리
+- [ ] **RF 디바이스 및 무선 인프라 운영** — T-code: /SCWM/RSRC + 시스템 관리
   - 정책:
     ```
     RF는 EWM 작업 효율의 핵심 인프라
@@ -57,22 +57,22 @@ EWM 운영의 정책, 기술 전략, 지속성 관리 항목. 자동화 전략, 
   - 역할별 권한:
     ```
     1. EWM 작업자 (창고 현장)
-       - WO 조회/실행: /SCWM/ORD (READ, UPDATE)
-       - Bin 조회: /SCWM/INV (READ)
+       - WT 실행/확인: /SCWM/RFUI, /SCWM/TO_CONF
+       - Bin 조회: /SCWM/LS03
        - 데이터 입력: RF 스캔 (자동)
        - 제약: 삭제, 구성 변경 불가
     
     2. EWM 감독자 (팀 리더)
        - 모든 작업자 권한 + 모니터링
        - Wave 생성/릴리스: /SCWM/WAVE (CREATE, RELEASE)
-       - 우선순위 변경: /SCWM/ORD (UPDATE)
-       - 임시방편 조정: /SCWM/INV (ADJUST)
+       - WO 할당·우선순위 변경: /SCWM/MON
+       - 재고 전기 변경: /SCWM/POST, 차이 전기: /SCWM/DIFF_ANALYZER
     
     3. EWM 관리자 (매니저)
        - 모든 감독자 권한 + 설정 변경
-       - Master Data 유지: /SCWM/IMG (설정)
+       - 설정 변경: SPRO (EWM 커스터마이징), 리소스는 /SCWM/RSRC
        - 보고서 생성: /SCWM/MON (커스텀)
-       - 권한 관리: User 할당/해지
+       - 권한 관리: 역할 요청·승인 (PFCG/SU01 실행은 시스템 관리자)
     
     4. System Administrator
        - 전체 권한 (제약 없음)
@@ -253,7 +253,7 @@ EWM 운영의 정책, 기술 전략, 지속성 관리 항목. 자동화 전략, 
     ```
 
 ### 재해복구 및 비즈니스 연속성
-- [ ] **EWM 백업 및 복구 계획** — T-code: ADMREP 또는 시스템 관리
+- [ ] **EWM 백업 및 복구 계획** — T-code: DB13 (DBA Planning Calendar) 또는 시스템 관리
   - 정책:
     ```
     EWM 다운타임 = 직접 손실(처리 불가) + 고객 만족도 저하
@@ -334,7 +334,7 @@ EWM 운영의 정책, 기술 전략, 지속성 관리 항목. 자동화 전략, 
 |-----|------|----------|------|
 | Pick Accuracy | 99.5% | /SCWM/MON 리포트 | 주간 |
 | On-Time Delivery | 98% | 출고 실적 | 일간 |
-| Resource Utilization | 80~90% | /SCWM/RES | 일간 |
+| Resource Utilization | 80~90% | /SCWM/MON | 일간 |
 | RF 가동률 | 98% | 시스템 로그 | 일간 |
 | Average Cycle Time | <6시간 | Wave 통계 | 일간 |
 

@@ -4,12 +4,12 @@
 ```
 SPRO → Quality Management → Quality Planning
 ├── Inspection Plan (검사계획)
-│   ├── QP01 — Routing-based Plan (공정 경로 기반)
-│   ├── QP02 — Material-based Plan (자재 기반)
-│   └── QP03 — Material-Routing Combined (자재+공정 통합)
+│   ├── QP01 — Create Inspection Plan
+│   ├── QP02 — Change Inspection Plan
+│   └── QP03 — Display Inspection Plan
 ├── Sampling Procedure (샘플링 절차)
-│   ├── QDV1 — Attributes Sampling (정성적)
-│   ├── QDV2 — Variables Sampling (정량적)
+│   ├── QDV1 — Create Sampling Procedure (정성적/정량적 공통)
+│   ├── QDV2 — Change Sampling Procedure
 │   └── Dynamic Modification (QDR1 — AQL 동적 조정)
 └── Inspection Characteristics (검사 특성)
     ├── Test Instrument (검사 장비)
@@ -20,14 +20,14 @@ SPRO → Quality Management → Quality Planning
 ## 필수 선행 구성
 - [ ] Material Master 생성 (MM01)
 - [ ] Routing 생성 (CA01 for PP / 또는 구매 경로)
-- [ ] Work Center 정의 (QM01 등 검사 작업중심)
+- [ ] Work Center 정의 (CR01, 검사 작업중심)
 - [ ] Inspection Characteristics 정의
 
 ## 구성 단계
 
 ### 1단계: 검사 특성(Characteristics) 정의
 
-**T-code: IA01** (Create Characteristics) 또는 **SPRO > QM > Inspection Characteristics**
+**T-code: QS21** (Create Master Inspection Characteristic)
 
 검사 특성은 측정 항목(예: 직경, 무게, 색상)을 정의합니다.
 
@@ -67,16 +67,16 @@ Characteristic 4:
 └── Priority: 2
 ```
 
-### 2단계: 검사계획 생성 (QP01 — Routing-based)
+### 2단계: 공정 검사계획 생성 (Routing-based, CA01)
 
-**T-code: QP01** (Create Inspection Plan)
+**T-code: CA01** (Create Routing → Operation에 Inspection Characteristics 지정)
 
 공정 경로(Routing) 기반 검사계획은 생산 공정 중 어느 단계에서 검사할지 정의합니다.
 
 #### 예시: 축전 조립 공정 검사계획
 
 ```
-Inspection Plan: QP01-ASSEMBLY-BEARING
+Inspection Plan: PLAN-ASSEMBLY-BEARING
 
 Header:
 ├── Plant: 1000
@@ -91,7 +91,7 @@ Operation 10: Material Inspection (입고 검사)
 │   ├── BEARING-OD
 │   ├── BEARING-ID
 │   └── SURFACE-FINISH
-├── Sampling: QDV1 (Attributes) — AQL 1.0
+├── Sampling: Attributes — AQL 1.0
 ├── Sample Size: 125 per 1000 (12.5%)
 └── Accept Criteria: All ✅
 
@@ -102,7 +102,7 @@ Operation 20: In-Process Inspection (공정검사)
 │   ├── RADIAL-RUNOUT
 │   ├── DIMENSIONAL CHECK
 │   └── LOAD TEST
-├── Sampling: QDV2 (Variables) — AQL 0.65
+├── Sampling: Variables — AQL 0.65
 ├── Sample Size: 20 per batch
 └── Accept Criteria: All within tolerance ±0.03
 
@@ -113,16 +113,16 @@ Operation 30: Final Inspection (출하 전 검사)
 └── Accept Criteria: All ✅
 ```
 
-### 3단계: 검사계획 생성 (QP02 — Material-based)
+### 3단계: 자재 기반 검사계획 생성 (QP01 — Material-based)
 
-**T-code: QP02**
+**T-code: QP01** (Create Inspection Plan)
 
 자재 기반 검사계획은 입고 검사나 완제품 검사에 사용됩니다.
 
 #### 예시: 베어링 완성 부품 검사계획
 
 ```
-Inspection Plan: QP02-BEARING
+Inspection Plan: PLAN-BEARING
 
 Header:
 ├── Plant: 1000
@@ -138,7 +138,7 @@ Single Item:
 │   ├── BEARING-ID (필수)
 │   ├── RADIAL-RUNOUT (필수)
 │   └── SURFACE-FINISH (필수)
-├── Sampling Procedure: QDV1 — AQL 1.0
+├── Sampling Procedure: Attributes — AQL 1.0
 ├── Sample Size Table:
 │   ├── 1~100 pcs → Sample 13 pcs (13%)
 │   ├── 101~1000 pcs → Sample 50 pcs (5%)
@@ -150,16 +150,16 @@ Single Item:
     └── → Reject entire lot, Return to Vendor
 ```
 
-### 4단계: 샘플링 절차 정의 (QDV1, QDV2)
+### 4단계: 샘플링 절차 정의 (QDV1)
 
-**T-code: QDV1** (Attributes Sampling) / **QDV2** (Variables Sampling)
+**T-code: QDV1** (Create Sampling Procedure, 변경: QDV2) — 정성적·정량적 모두 QDV1에서 만들고 Valuation Mode로 구분
 
-#### QDV1 — 정성적 샘플링 (Attributes)
+#### 정성적 샘플링 (Attributes)
 
 AQL(Acceptable Quality Level) 기반으로 합격/불합격을 판정합니다.
 
 ```
-Sampling Plan: QDV1-ATTRIBUTES-AQL-1.0
+Sampling Plan: SP-ATTRIBUTES-AQL-1.0
 
 Sampling Procedure:
 ├── AQL Level: 1.0 (표준)
@@ -187,7 +187,7 @@ Double Sampling (이단계 샘플링):
 
 **T-code: QDV1 설정**:
 ```
-Sampling Procedure Code = QDV1-AQL-1.0
+Sampling Procedure Code = SP-AQL-1.0
 ├── Sampling Type: Attributes (정성적)
 ├── Standard: ISO 2859-1
 ├── AQL: 1.0
@@ -195,12 +195,12 @@ Sampling Procedure Code = QDV1-AQL-1.0
 └── Accept/Reject Criteria: Auto-calculated
 ```
 
-#### QDV2 — 정량적 샘플링 (Variables)
+#### 정량적 샘플링 (Variables)
 
 측정 수치(직경, 무게 등)를 통계 분석하여 합격/불합격 판정합니다.
 
 ```
-Sampling Plan: QDV2-VARIABLES-AQL-0.65
+Sampling Plan: SP-VARIABLES-AQL-0.65
 
 Sample Size: 5~10 pcs (Attributes보다 작음 — 통계 분석)
 
@@ -275,7 +275,7 @@ Transition Table (ISO 2859-1 기준):
 
 **설정** (QDR1):
 ```
-Dynamic Modification Rule: QDR1-STANDARD
+Dynamic Modification Rule: DMR-STANDARD
 
 Rule 1: NORMAL → TIGHTENED
 ├── Condition: 5 consecutive reject lots
@@ -297,26 +297,26 @@ Rule 4: REDUCED → NORMAL
 
 ## 구성 검증
 
-**T-code: QA32** (Create Inspection Lot with Plan 적용)
+**T-code: QA01** (Create Inspection Lot with Plan 적용)
 
 ```
 검증 체크리스트:
 
 1. Plan 적용 테스트:
    ├── Material: BEARING
-   ├── Create Lot (QA32)
-   ├── Inspection Plan: QP02-BEARING 자동 선택됨 ✅
+   ├── Create Lot (QA01)
+   ├── Inspection Plan: PLAN-BEARING 자동 선택됨 ✅
    └── Characteristics 자동 로드 확인
 
 2. Sampling 검증:
    ├── Lot Qty: 500 pcs
-   ├── QDV1 적용: Sample = 32 pcs (자동 계산)
+   ├── Sampling Procedure 적용: Sample = 32 pcs (자동 계산)
    └── Expected Defects = 0 for Accept
 
 3. 동적 수정 확인:
    ├── 5 consecutive reject → AQL 0.65로 자동 상향
    ├── 10 consecutive accept → AQL 2.5로 자동 하향
-   └─→ QDR1 규칙 로그 확인 (QA36)
+   └─→ Quality Level 확인 (QDL3)
 ```
 
 ## 주의사항
@@ -344,7 +344,7 @@ Rule 4: REDUCED → NORMAL
 - "이 부품은 직경이 자주 탈나므로 직경 검사 우선순위 UP"
 
 ### 2. 통계 분석 자동화
-- QDV2 (Variables) 계산 자동
+- Variables 샘플링 계산 자동
 - 신뢰도 95% 자동 적용
 - Process Capability (Cpk, Ppk) 자동 계산
 

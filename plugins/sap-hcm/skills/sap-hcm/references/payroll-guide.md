@@ -4,16 +4,16 @@
 
 | Country | Calc T-code | Posting T-code | DME T-code | Notes |
 |---------|-------------|----------------|------------|-------|
-| Germany (DE) | PC00_M01_CALC | PC00_M01_CIPE | PC00_M01_CDTADME | Schema: D000 |
-| USA (US) | PC00_M10_CALC | PC00_M10_CIPE | PC00_M10_CDTA | Schema: U000 |
-| Great Britain (GB) | PC00_M08_CALC | PC00_M08_CIPE | PC00_M08_CDTA | Schema: G000 |
-| Japan (JP) | PC00_M23_CALC | PC00_M23_CIPE | PC00_M23_CDTA | Schema: J000 |
-| Korea (KR) | PC00_M26_CALC | PC00_M26_CIPE | PC00_M26_CDTA | Schema: K000 |
-| Australia (AU) | PC00_M12_CALC | PC00_M12_CIPE | PC00_M12_CDTA | Schema: A000 |
-| France (FR) | PC00_M06_CALC | PC00_M06_CIPE | PC00_M06_CDTA | Schema: F000 |
-| Canada (CA) | PC00_M07_CALC | PC00_M07_CIPE | PC00_M07_CDTA | Schema: C000 |
-| Switzerland (CH) | PC00_M04_CALC | PC00_M04_CIPE | PC00_M04_CDTA | Schema: Q000 |
-| Netherlands (NL) | PC00_M11_CALC | PC00_M11_CIPE | PC00_M11_CDTA | Schema: N000 |
+| Germany (DE) | PC00_M01_CALC | PC00_M99_CIPE | PC00_M01_CDTA | Schema: D000 |
+| USA (US) | PC00_M10_CALC | PC00_M99_CIPE | PC00_M10_CDTC | Schema: U000 |
+| Great Britain (GB) | PC00_M08_CALC | PC00_M99_CIPE | PC00_M08_CDTA | Schema: G000 |
+| Japan (JP) | PC00_M22_CALC_MNTH | PC00_M99_CIPE | PC00_M22_CDTA_MNTH | Schema: J000 (separate codes for bonus and year-end runs) |
+| Korea (KR) | PC00_M41_CALC | PC00_M99_CIPE | PC00_M41_CDTA | Schema: Korean country schema (look it up in PE01) |
+| Australia (AU) | PC00_M13_CALC | PC00_M99_CIPE | PC00_M13_CDTA | Schema: Q000 |
+| France (FR) | PC00_M06_CALC | PC00_M99_CIPE | PC00_M06_CDTA | Schema: F000 |
+| Canada (CA) | PC00_M07_CALC | PC00_M99_CIPE | PC00_M07_CDTA | Schema: K000 |
+| Switzerland (CH) | PC00_M02_CALC | PC00_M99_CIPE | PC00_M02_CDTA | Schema: C000 |
+| Netherlands (NL) | PC00_M05_CALC | PC00_M99_CIPE | PC00_M05_CDTA | Schema: N000 |
 
 ---
 

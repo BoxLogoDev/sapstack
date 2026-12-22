@@ -3,22 +3,24 @@
 ## SPRO 경로
 
 ```
-SPRO → SCM Extended Warehouse Management → Cross-Process Settings → Warehouse Process Type
-또는 T-code: /SCWM/MDEF
+SPRO → SCM Extended Warehouse Management → Extended Warehouse Management
+  → Cross-Process Settings → Warehouse Task → Define Warehouse Process Type
 ```
 
 ## 필수 선행 구성
 
-- [ ] Storage Type (저장타입) 정의 — T-code: /SCWM/STDEF
-- [ ] Storage Location (저장위치) 정의 — T-code: /SCWM/LOCL
-- [ ] Warehouse Organization (창고 기본정보) — T-code: /SCWM/WAREH
+- [ ] Storage Type (저장타입) 정의 — SPRO → Master Data → Define Storage Type
+- [ ] Storage Section (저장섹션) 정의 — SPRO → Master Data → Define Storage Section
+- [ ] Warehouse Organization (창고 기본정보) — SPRO에서 창고번호 정의·할당
 
 ## 구성 단계
+
+아래 Process Code(GRPO, GRPI, GIPO, GIPI, RPLN, REAR, PCHG)와 설정 항목은 업무 설계용 예시 이름입니다. SAP 표준은 숫자 코드(예: 1010 적치, 2010 출고)를 제공하며, 이를 복사해 자체 유형을 만듭니다.
 
 ### 1단계: 입하 프로세스 유형 (Inbound Process Types)
 
 ```
-T-code: /SCWM/MDEF → Warehouse Process Type → Inbound
+SPRO → Define Warehouse Process Type → Activity: 입하(Putaway)
 ```
 
 #### GRPO (Goods Receipt + Putaway Only)
@@ -44,8 +46,8 @@ T-code: /SCWM/MDEF → Warehouse Process Type → Inbound
 - Quality Inspection: N (스킵)
 - Stock Type: Unrestricted Stock (자유 재고)
 
-T-code: /SCWM/INIT → Process Type GRPO 선택
-  └─ Inbound Integration: Activate GR → EWM Auto
+SPRO → Determine Warehouse Process Type
+  └─ 문서 유형·품목 유형별로 입하에 GRPO가 결정되도록 지정
 ```
 
 #### GRPI (Goods Receipt + Putaway + Inventory)
@@ -93,7 +95,7 @@ T-code: /SCWM/INIT → Process Type GRPO 선택
 ### 2단계: 출고 프로세스 유형 (Outbound Process Types)
 
 ```
-T-code: /SCWM/MDEF → Warehouse Process Type → Outbound
+SPRO → Define Warehouse Process Type → Activity: 출고(Stock Removal)
 ```
 
 #### GIPO (Goods Issue + Picking Operations)
@@ -121,9 +123,9 @@ T-code: /SCWM/MDEF → Warehouse Process Type → Outbound
 - Packing Required: N (Bulk Shipment)
 - Wave Release: Manual (수동)
 
-T-code: /SCWM/INIT → Outbound Settings
-  └─ Wave Creation Rule: Release on demand (수요 기반)
-  └─ Task Creation: Immediate (즉시)
+SPRO → Determine Warehouse Process Type
+  └─ 문서 유형·품목 유형별로 출고에 GIPO가 결정되도록 지정
+  └─ Wave 생성·릴리스: T-code /SCWM/WAVE
 ```
 
 #### GIPI (Goods Issue + Picking + Inventory)
@@ -167,7 +169,7 @@ T-code: /SCWM/INIT → Outbound Settings
 ### 3단계: 내부 이동 프로세스 유형 (Internal Movement Types)
 
 ```
-T-code: /SCWM/MDEF → Warehouse Process Type → Internal Movements
+SPRO → Define Warehouse Process Type → Activity: 내부 이동(Internal Warehouse Movement)
 ```
 
 #### RPLN (Replenishment)
@@ -194,7 +196,6 @@ T-code: /SCWM/MDEF → Warehouse Process Type → Internal Movements
 - Frequency: Daily (일일, 자정 실행)
 
 예시:
-```
 ┌─────────────────────────────────┐
 │ Reserve Area (H-Shelf Storage)  │
 │ Product A: 1,000 units          │
@@ -272,7 +273,8 @@ ABC 분석 예:
 ### 4단계: Activity Area 할당 (Activity Area Assignment)
 
 ```
-T-code: /SCWM/MDEF → Activity Area
+SPRO → Master Data → Activity Areas → Define Activity Area
+빈 정렬(Bin Sorting) 후 작업 순서에 사용
 ```
 
 #### Activity Area 정의
@@ -301,16 +303,17 @@ Activity Area = 작업 그룹 (작업자/팀 할당)
 
 총 인원: 17명
 
-T-code: /SCWM/MDEF → Activity Area Assignment
-- Process Type: GRPO → Activity Area: 01_INBOUND
-- Process Type: GIPO → Activity Area: 02_PICKING
-- Process Type: RPLN → Activity Area: 03_REPLENISH
+작업 배분 설계 예 (Activity Area + Process Type → Queue):
+- GRPO → Queue: INBOUND
+- GIPO → Queue: PICKING
+- RPLN → Queue: REPLENISH
+리소스와 Queue 연결은 SPRO(Resource Group/Queue)와 T-code /SCWM/RSRC
 ```
 
 ### 5단계: Warehouse Order 생성 규칙 (Warehouse Task Creation)
 
 ```
-T-code: /SCWM/INIT → Warehouse Order Creation Rules
+SPRO → Cross-Process Settings → Warehouse Order → Define Creation Rule for Warehouse Orders
 ```
 
 #### 자동 vs 수동 생성
@@ -330,7 +333,7 @@ T-code: /SCWM/INIT → Warehouse Order Creation Rules
 - 장점: 일괄 처리, 최적화 가능
 - 단점: 처리 지연
 
-T-code: /SCWM/INIT 설정:
+업무 설계 예:
 - GRPO: Automatic (입하는 빨라야 함)
 - GIPO: Manual (일괄 파도 처리)
 - RPLN: Automatic (백그라운드 작업)
@@ -340,13 +343,13 @@ T-code: /SCWM/INIT 설정:
 ## 구성 검증
 
 ```
-T-code: /SCWM/INIT (Process Type Maintenance)
+SPRO → Define Warehouse Process Type
 - 모든 프로세스 타입 확인
 - Inbound (GRPO, GRPI) 설정 검증
 - Outbound (GIPO, GIPI) 설정 검증
 - Internal (RPLN, REAR) 설정 검증
 
-T-code: /SCWM/MONI (Warehouse Monitoring)
+T-code: /SCWM/MON (Warehouse Management Monitor)
 - 현재 진행 중인 Task 확인
 - Process 통계 (평균 처리 시간)
 - Exception (예외 사항) 확인
@@ -369,17 +372,17 @@ T-code: /SCWM/MONI (Warehouse Monitoring)
 1. **Process Type과 Activity Area 불일치**
    - 예: GRPO는 정의했으나 Activity Area 할당 안 함
    - 결과: 작업자에게 Task 할당 못함
-   - 해결: /SCWM/MDEF에서 Activity Area 필수 할당
+   - 해결: SPRO에서 Activity Area와 Queue 결정 설정 확인
 
 2. **Warehouse Task 자동 생성 미설정**
    - 예: GIPO 프로세스 설정 후 Task 생성 규칙 누락
    - 결과: SO 생성 후 피킹 작업 미생성
-   - 해결: /SCWM/INIT → Creation Rule 설정
+   - 해결: Wave 릴리스(/SCWM/WAVE) 또는 /SCWM/TODLV_O로 생성, 자동 생성 설정 확인
 
 3. **Trigger 조건 오류**
    - 예: Wave 생성을 "Manual Only"로 설정
    - 결과: 자정 자동 Wave 릴리즈 실패
-   - 확인: /SCWM/INIT → Trigger Condition 검증
+   - 확인: Wave Template의 Release Method 검증
 
 ### EWM 특정 주의사항 (S/4HANA)
 

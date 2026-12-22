@@ -17,15 +17,15 @@
 
 ### MRP
 - **MD01**: MRP Run (toàn nhà máy — thường không khuyến nghị)
-- **MD02**: MRP Run (một vật tư)
-- **MD03**: MRP Run (một vật tư đa cấp)
-- **MD41/MD43**: Planning Evaluation
+- **MD02**: MRP Run (một vật tư đa cấp)
+- **MD03**: MRP Run (một vật tư một cấp)
+- **MD41/MD43**: MPS Run (một mặt hàng đa cấp / tương tác)
 - S/4HANA: **MRP Live** (CDS + HANA push-down)
 
 ### Production Orders
 - **CO01/CO02**: Tạo/sửa lệnh sản xuất
 - **CO11N**: Xác nhận (Confirmation)
-- **CO15**: Hủy xác nhận
+- **CO13**: Hủy xác nhận
 - **COGI**: Xử lý danh sách auto-GR thất bại
 
 ### Repetitive Manufacturing
@@ -39,4 +39,4 @@
 
 ## ⚠️ Lưu ý
 - MRP toàn nhà máy (MD01) chỉ chạy **ngoài giờ vận hành**
-- Sau khi đổi BOM phải tính lại Low-level code (**OMIW**)
+- Low-level code tự cập nhật khi đổi BOM; nếu không nhất quán thì tính lại bằng **DISCALC**

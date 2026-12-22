@@ -95,7 +95,7 @@ SCC4:
   modules: [BASIS, BC]
   release: both
 SCC1:
-  name: Client Copy from Transport
+  name: "Client Copy with Special Selections (by transport request)"
   modules: [BASIS, BC]
   release: both
 STRUST:
@@ -244,11 +244,11 @@ F-29:
   modules: [FI]
   release: both
 F-37:
-  name: Request Down Payment
+  name: "Customer Down Payment Request"
   modules: [FI]
   release: both
 F-39:
-  name: Clear Down Payment
+  name: "Clear Customer Down Payment"
   modules: [FI]
   release: both
 F-44:
@@ -363,7 +363,7 @@ OBYC:
   modules: [FI, MM]
   release: both
 OBA1:
-  name: Exchange Rate Difference Accounts
+  name: "Automatic Postings for FI (T030), including exchange rate differences"
   modules: [FI]
   release: both
 AFAB:
@@ -372,7 +372,7 @@ AFAB:
   release: both
   note: Test Run 필수
 ABAVN:
-  name: Asset Retirement
+  name: "Asset Retirement by Scrapping"
   modules: [FI, AA]
   release: both
 AJAB:
@@ -388,11 +388,11 @@ UKM_BP:
   modules: [FI, SD]
   release: s4_only
 VKM1:
-  name: Released SD Documents — Orders
+  name: "Blocked SD Documents (credit)"
   modules: [SD]
   release: both
 VKM3:
-  name: Released SD Documents — Deliveries
+  name: "Sales Documents (credit release by document number)"
   modules: [SD]
   release: both
 
@@ -456,11 +456,11 @@ CKMLCP:
   modules: [CO]
   release: both
 KKS1:
-  name: Variance Calculation (individual)
+  name: "Variance Calculation, Product Cost by Lot (collective)"
   modules: [CO]
   release: both
 KKS2:
-  name: Variance Calculation (selection)
+  name: "Variance Calculation, Product Cost by Lot (individual)"
   modules: [CO]
   release: both
 
@@ -509,10 +509,6 @@ MB52:
   release: both
 MB5B:
   name: Stock on Posting Date
-  modules: [MM]
-  release: both
-MBEW:
-  name: Material Valuation Data
   modules: [MM]
   release: both
 MMBE:
@@ -681,7 +677,7 @@ CO11N:
   modules: [PP]
   release: both
 CO15:
-  name: Cancel Confirmation
+  name: "Enter Production Order Confirmation (order level)"
   modules: [PP]
   release: both
 MD01:
@@ -701,11 +697,11 @@ MD04:
   modules: [PP]
   release: both
 MD41:
-  name: Single Item Planning
+  name: "MPS Run (single item, multi-level)"
   modules: [PP]
   release: both
 MD43:
-  name: Single Item Multi-Level Planning
+  name: "MPS Run (single item, interactive)"
   modules: [PP]
   release: both
 MF50:
@@ -717,7 +713,7 @@ MFBF:
   modules: [PP]
   release: both
 OMIW:
-  name: Low Level Code Determination
+  name: "BOM Explosion (MRP customizing)"
   modules: [PP]
   release: both
 
@@ -781,11 +777,11 @@ PPOME:
 # FI Extended (v1.3.0)
 # ──────────────────────────────────────────────────────────────
 F-33:
-  name: Post Bill of Exchange Usage (Customer)
+  name: "Post Bill of Exchange Usage"
   modules: [FI]
   release: both
 F-36:
-  name: Bill of Exchange Payment (Vendor)
+  name: "Bill of Exchange Payment (Customer)"
   modules: [FI]
   release: both
 F-49:
@@ -797,7 +793,7 @@ F-54:
   modules: [FI]
   release: both
 F-55:
-  name: Post Vendor Noted Item (Guarantee)
+  name: "Enter Statistical Posting (Vendor)"
   modules: [FI]
   release: both
 F.81:
@@ -809,7 +805,7 @@ FBS1:
   modules: [FI]
   release: both
 FCH5:
-  name: Create Check
+  name: "Create Check Information (manual check assignment)"
   modules: [FI]
   release: both
 FCH6:
@@ -828,12 +824,8 @@ OKB9:
   name: Default Account Assignment (CO)
   modules: [CO, FI]
   release: both
-UKM_MY_LIMIT:
-  name: Credit Limit (S/4 FSCM)
-  modules: [FI, SD]
-  release: s4_only
 S_ALR_87012085:
-  name: AP Aging Report
+  name: "Vendor Payment History (with open item sorted list)"
   modules: [FI]
   release: both
 S_ALR_87012078:
@@ -919,7 +911,7 @@ MI04:
   modules: [MM]
   release: both
 MI07:
-  name: Post Physical Inventory
+  name: "Process List of Differences (post inventory differences)"
   modules: [MM]
   release: both
 MI09:
@@ -935,7 +927,7 @@ ME2O:
   modules: [MM]
   release: both
 LT0A:
-  name: Create Transfer Order (WM)
+  name: "Pre-plan Storage Units"
   modules: [MM, WM]
   release: both
 MSC1N:
@@ -1003,23 +995,19 @@ VL10B:
   modules: [SD]
   release: both
 VB01:
-  name: Create Rebate Agreement
+  name: "Create Material Listing/Exclusion"
   modules: [SD]
   release: both
 VB02:
-  name: Change Rebate Agreement
-  modules: [SD]
-  release: both
-VB07:
-  name: Settle Rebate
+  name: "Change Material Listing/Exclusion"
   modules: [SD]
   release: both
 VCH1:
-  name: Create Output Condition Record
+  name: "Create Batch Search Strategy"
   modules: [SD]
   release: both
 PR00:
-  name: Price Conditions (SD)
+  name: "Travel Expenses (HR-TRV area menu; also the name of an SD condition type)"
   modules: [SD]
   release: both
 
@@ -1039,7 +1027,7 @@ CA11:
   modules: [PP]
   release: both
 CR11:
-  name: Display Capacity
+  name: "Add Capacity"
   modules: [PP]
   release: both
 COR1:
@@ -1146,11 +1134,6 @@ SICK:
   name: Installation Check
   modules: [BASIS, BC]
   release: both
-RSUSR002:
-  name: Users by Complex Selection Criteria
-  modules: [BASIS, BC]
-  release: both
-
 # ──────────────────────────────────────────────────────────────
 # ABAP Extended (v1.3.0)
 # ──────────────────────────────────────────────────────────────
@@ -1204,73 +1187,11 @@ SXMB_MONI:
 # ──────────────────────────────────────────────────────────────
 # GTS는 /SAPSLL/ 네임스페이스 사용 — check-tcodes.sh가 base name만
 # 추출하므로 namespace 포함·제외 두 형태 모두 등록
-MENU_LEGALR3:
-  name: GTS Main Menu (/SAPSLL/ namespace)
-  modules: [GTS]
-  release: both
-COMPLR3:
-  name: GTS Compliance Workbench (/SAPSLL/ namespace)
-  modules: [GTS]
-  release: both
-CUS_CUHD_R3:
-  name: GTS Customs Document (/SAPSLL/ namespace)
-  modules: [GTS]
-  release: both
-PREF_CUST:
-  name: GTS Preference Determination (/SAPSLL/ namespace)
-  modules: [GTS]
-  release: both
-SPL_AUDIT:
-  name: GTS SPL Audit Log (/SAPSLL/ namespace)
-  modules: [GTS]
-  release: both
-MENU_LEGALSPL:
-  name: GTS SPL Configuration (/SAPSLL/ namespace)
-  modules: [GTS]
-  release: both
-
 # Namespace-full 형태 (문서 참조용, 스크립트는 위의 base name 사용)
 "/SAPSLL/MENU_LEGALR3":
   name: GTS Main Menu
   modules: [GTS]
   release: both
-"/SAPSLL/COMPLR3":
-  name: Compliance Workbench
-  modules: [GTS]
-  release: both
-"/SAPSLL/CUS_CUHD_R3":
-  name: Customs Document
-  modules: [GTS]
-  release: both
-"/SAPSLL/LCLOG":
-  name: License Log
-  modules: [GTS]
-  release: both
-"/SAPSLL/PREF_CUST":
-  name: Preference Determination
-  modules: [GTS]
-  release: both
-"/SAPSLL/PRODUCT_R3":
-  name: Product Master (GTS)
-  modules: [GTS]
-  release: both
-"/SAPSLL/SPL_AUDIT":
-  name: SPL Audit Log
-  modules: [GTS]
-  release: both
-"/SAPSLL/CTSSPLAUD":
-  name: SPL Screening Monitor
-  modules: [GTS]
-  release: both
-"/SAPSLL/MENU_LEGALSPL":
-  name: SPL Configuration
-  modules: [GTS]
-  release: both
-"/SAPSLL/CTSCUST_R3":
-  name: Customs Document Display
-  modules: [GTS]
-  release: both
-
 # ──────────────────────────────────────────────────────────────
 # PM (Plant Maintenance)
 # ──────────────────────────────────────────────────────────────
@@ -1323,7 +1244,7 @@ IW31:
   modules: [PM]
   release: both
 IW32:
-  name: Change Maintenance Order
+  name: "Change Maintenance Order"
   modules: [PM]
   release: both
 IW33:
@@ -1339,7 +1260,7 @@ IW39:
   modules: [PM]
   release: both
 IW65:
-  name: Measurement Document List
+  name: "Display Activities (PM notification)"
   modules: [PM]
   release: both
 IP01:
@@ -1367,11 +1288,11 @@ IP30:
   modules: [PM]
   release: both
 IA01:
-  name: Create General Task List
+  name: "Create Equipment Task List"
   modules: [PM]
   release: both
 IA05:
-  name: Task List for Functional Location
+  name: "Create General Task List"
   modules: [PM]
   release: both
 CR01:
@@ -1451,7 +1372,7 @@ QP03:
   modules: [QM]
   release: both
 QS21:
-  name: Master Inspection Characteristic (Create)
+  name: "Create Master Inspection Characteristic"
   modules: [QM]
   release: both
 QS31:
@@ -1508,27 +1429,27 @@ LT01:
   modules: [WM]
   release: ecc_only
 LT03:
-  name: Display Transfer Order
+  name: "Create Transfer Order for Delivery"
   modules: [WM]
   release: ecc_only
 LT06:
-  name: Confirm Transfer Order
+  name: "Create Transfer Order for Material Document"
   modules: [WM]
   release: ecc_only
 LT0E:
-  name: Create TO for Material Document
+  name: "Create Removal TO for 2-Step Picking"
   modules: [WM]
   release: ecc_only
 LT0G:
-  name: Create TO for Delivery
+  name: "Return Delivery to Stock"
   modules: [WM]
   release: ecc_only
 LB01:
-  name: Create Transfer Requirement
+  name: "Create Transfer Requirement"
   modules: [WM]
   release: ecc_only
 LB10:
-  name: Transfer Requirement List
+  name: "Transfer Requirements for Storage Type"
   modules: [WM]
   release: ecc_only
 LI01N:
@@ -1544,7 +1465,7 @@ LI03N:
   modules: [WM]
   release: ecc_only
 LS24:
-  name: Quants per Storage Bin
+  name: "Display Quants for Material"
   modules: [WM]
   release: ecc_only
 
@@ -1567,20 +1488,12 @@ LS24:
   name: RF Framework UI
   modules: [EWM]
   release: both
-"/SCWM/PI":
-  name: Physical Inventory (EWM)
-  modules: [EWM]
-  release: both
 "/SCWM/PRDO":
-  name: Production Supply
+  name: "Maintain Outbound Delivery Order (EWM)"
   modules: [EWM]
   release: both
 "/SCWM/ADGI":
-  name: Post Goods Receipt (EWM)
-  modules: [EWM]
-  release: both
-"/SCWM/ADGO":
-  name: Post Goods Issue (EWM)
+  name: "Post Unplanned Goods Issue (EWM)"
   modules: [EWM]
   release: both
 "/SCWM/LS01":
@@ -1595,15 +1508,6 @@ LS24:
   name: Resource Management
   modules: [EWM]
   release: both
-"/SCWM/YM":
-  name: Yard Management
-  modules: [EWM]
-  release: both
-"/SCWM/MFS":
-  name: Material Flow System
-  modules: [EWM]
-  release: both
-
 # ──────────────────────────────────────────────────────────────
 # v2.2.0 Phase 0 backfill — pre-existing 미등록 T-code 정리
 # (SKILL.md 인용은 있었으나 yaml 등록 누락)
@@ -1612,10 +1516,6 @@ LS24:
 CO24:
   name: Missing Parts Info System
   modules: [PP, PM]
-  release: both
-IP10N:
-  name: Schedule Maintenance Plans (Mass Processing)
-  modules: [PM]
   release: both
 MM41:
   name: Create Article (Retail)
@@ -1626,14 +1526,6 @@ ME61:
   name: "Vendor Evaluation: Maintain"
   modules: [MM]
   release: both
-QE05N:
-  name: Recording Results for Inspection Points
-  modules: [QM]
-  release: both
-VL0N:
-  name: Outbound Delivery Monitor
-  modules: [SD, LE-SHP]
-  release: both
 SE39:
   name: Split Screen Editor (deprecated)
   modules: [ABAP]
@@ -1642,29 +1534,16 @@ SE39:
 
 # v2.2.0 Phase 1 backfill — SKILL.md 인용 확인 후 등록 (의심 → 실존 확정)
 LT04:
-  name: Generate Transfer Order from Material Document
+  name: "Create Transfer Order from Transfer Requirement"
   modules: [WM]
   release: ecc_only
   note: deprecated in S/4HANA — use EWM /SCWM/PRDI/PRDO
-LS16:
-  name: Stock per Storage Bin
-  modules: [WM]
-  release: ecc_only
-LS20:
-  name: Display Stock Account Movements per Storage Bin
-  modules: [WM]
-  release: ecc_only
-OB8C:
-  name: Define Field Selection Variants for Special G/L Indicator
-  modules: [FI]
-  release: both
-  note: SPRO config T-code (IMG path under FI Special G/L)
 QPR1:
-  name: Sample Drawing — Create
+  name: "Create Physical Sample"
   modules: [QM]
   release: both
 QPR2:
-  name: Sample Drawing — Change
+  name: "Change Physical Sample"
   modules: [QM]
   release: both
 
@@ -1680,7 +1559,7 @@ TBB1:
   modules: [TR]
   release: both
 TPM10:
-  name: Position Display
+  name: "Fix, Post or Reverse Treasury Transactions"
   modules: [TR]
   release: both
 FF63:
@@ -1708,21 +1587,12 @@ PE51:
 
 # EWM 보강 (/SCWM/ prefix)
 "/SCWM/PRDI":
-  name: Process Inbound Delivery Notification
+  name: "Maintain Inbound Delivery (EWM)"
   modules: [EWM]
   release: both
-"/SCWM/CWM_PHYINV":
-  name: Physical Inventory Document (Catch Weight)
-  modules: [EWM]
-  release: both
-"/SCWM/PI_PREP":
-  name: Physical Inventory Preparation
-  modules: [EWM]
-  release: both
-
 # PP (Production Planning) 보강 — Process Order 시리즈
 CO40:
-  name: Convert Planned Order to Production Order
+  name: "Convert Planned Order to Production Order (individual)"
   modules: [PP]
   release: both
 COR1:
@@ -1747,15 +1617,6 @@ KOH2:
   name: Change Order Group
   modules: [CO]
   release: both
-KEKO:
-  name: Display Costing Run
-  modules: [CO]
-  release: both
-KEKD:
-  name: Display Cost Estimate
-  modules: [CO]
-  release: both
-
 # FI 보강 — 누락된 빈출 T-code
 F-43:
   name: Vendor Invoice (Direct Entry)
@@ -2006,4 +1867,2312 @@ FLBPD1:
 FLBPC1:
   name: Create Business Partner from Vendor
   modules: [FI, MM]
+  release: both
+
+# ──────────────────────────────────────────────────────────────
+# 2026-12-22 전수 대조에서 추가 (잘못 쓰이던 코드의 실제 대응 코드)
+# ──────────────────────────────────────────────────────────────
+VBO1:
+  name: "Create Rebate Agreement"
+  modules: [SD]
+  release: both
+VBO2:
+  name: "Change Rebate Agreement"
+  modules: [SD]
+  release: both
+VBO3:
+  name: "Display Rebate Agreement"
+  modules: [SD]
+  release: both
+CO13:
+  name: "Cancel confirmation of prod. order"
+  modules: [PP]
+  release: both
+LT12:
+  name: "Confirm transfer order"
+  modules: [WM]
+  release: both
+LT21:
+  name: "Display Transfer Order"
+  modules: [WM]
+  release: both
+LX02:
+  name: "Stock list"
+  modules: [WM]
+  release: both
+LX03:
+  name: "Bin Status Report"
+  modules: [WM]
+  release: both
+LS25:
+  name: "Display Quants per Storage Bin"
+  modules: [WM]
+  release: both
+LS26:
+  name: "Warehouse stocks per material"
+  modules: [WM]
+  release: both
+CR13:
+  name: "Display Capacity"
+  modules: [PP]
+  release: both
+IA11:
+  name: "Create FunctLoc Task List"
+  modules: [PM]
+  release: both
+IK11:
+  name: "Create Measurement Document"
+  modules: [PM]
+  release: both
+IK17:
+  name: "Display Measurement Documents"
+  modules: [PM]
+  release: both
+KKS5:
+  name: "Variances - Product Cost by Per. (C)"
+  modules: [CO]
+  release: both
+KKS6:
+  name: "Variances - Product Cost by Per. (I)"
+  modules: [CO]
+  release: both
+NACE:
+  name: "WFMC: Initial Customizing Screen"
+  modules: [SD, MM]
+  release: both
+F.05:
+  name: "Foreign Currency Valuation"
+  modules: [FI]
+  release: both
+VL06O:
+  name: "Outbound Delivery Monitor"
+  modules: [SD]
+  release: both
+CK13N:
+  name: "Display Material Cost Estimate"
+  modules: [CO]
+  release: both
+KO8G:
+  name: "Act. Settlment: Int.-/Maint. Orders"
+  modules: [CO]
+  release: both
+KOB1:
+  name: "Orders: Actual Line Items"
+  modules: [CO]
+  release: both
+OBXT:
+  name: "C FI Table T074"
+  modules: [FI]
+  release: both
+QA08:
+  name: "Collective Processing of Insp. Setup"
+  modules: [QM]
+  release: both
+MCVC:
+  name: "QMIS: Vendor Analysis - Qty Overview"
+  modules: [QM]
+  release: both
+IW37N:
+  name: "Change Orders and Operations"
+  modules: [PM]
+  release: both
+OME4:
+  name: "C MM-PUR Purchasing Groups"
+  modules: [MM]
+  release: both
+OPK4:
+  name: "Confirmation Parameters"
+  modules: [PP]
+  release: both
+PC_PAYRESULT:
+  name: "Display Payroll Results"
+  modules: [HR]
+  release: both
+/SCWM/PI_PROCESS:
+  name: "Process Physical Inventory"
+  modules: [EWM]
+  release: both
+/SCWM/PI_CREATE:
+  name: "Create Physical Inventory Documents"
+  modules: [EWM]
+  release: both
+/SCWM/GR:
+  name: "Goods Receipt"
+  modules: [EWM]
+  release: both
+/SCWM/REPL:
+  name: "Schedule Replenishment"
+  modules: [EWM]
+  release: both
+/SCWM/REAR:
+  name: "Rearrangement"
+  modules: [EWM]
+  release: both
+/SCWM/SLOT:
+  name: "Slot Products for Warehouse"
+  modules: [EWM]
+  release: both
+/IWFND/ERROR_LOG:
+  name: "Gateway Error Log"
+  modules: [ALL]
+  release: both
+/SAPSLL/BL_DOCS_EXP:
+  name: "Display Blocked Export Customs Docts"
+  modules: [GTS]
+  release: both
+/SAPSLL/BL_DOCS_IMP:
+  name: "Display Blocked Customs Import Docs"
+  modules: [GTS]
+  release: both
+/SAPSLL/CUOR01:
+  name: "Create Customs Document"
+  modules: [GTS]
+  release: both
+/SAPSLL/CUOR02:
+  name: "Change Customs Document"
+  modules: [GTS]
+  release: both
+/SAPSLL/CUOR03:
+  name: "Display Customs Document"
+  modules: [GTS]
+  release: both
+/SAPSLL/LCLIC04:
+  name: "Display Existing Licenses"
+  modules: [GTS]
+  release: both
+/SAPSLL/LCLIC05:
+  name: "Display Assigned Customs Documents"
+  modules: [GTS]
+  release: both
+/SAPSLL/MENU_LEGAL:
+  name: "SAP GTS Area Menu"
+  modules: [GTS]
+  release: both
+/SAPSLL/MENU_SPL_CUS:
+  name: "Sanctioned Party List - Customizing"
+  modules: [GTS]
+  release: both
+/SAPSLL/PRE_CAL_401:
+  name: "Perform Preference Determination"
+  modules: [GTS]
+  release: both
+/SAPSLL/PRODUCT_01:
+  name: "Create Customs Product Master"
+  modules: [GTS]
+  release: both
+/SAPSLL/PRODUCT_02:
+  name: "Change Customs Product Master"
+  modules: [GTS]
+  release: both
+/SAPSLL/PRODUCT_03:
+  name: "Display Customs Product Master"
+  modules: [GTS]
+  release: both
+/SAPSLL/SPL_AT_BP:
+  name: "Audit Trail for Business Partners"
+  modules: [GTS]
+  release: both
+/SAPSLL/SPL_AT_DOC:
+  name: "Audit Trail for Customs Documents"
+  modules: [GTS]
+  release: both
+/SAPSLL/SPL_BLBP:
+  name: "Blocked Business Partners"
+  modules: [GTS]
+  release: both
+/SAPSLL/SPL_BLCD:
+  name: "Display Blocked Customs Documents"
+  modules: [GTS]
+  release: both
+/SCWM/ADHU:
+  name: "Create Warehouse Task for HU"
+  modules: [EWM]
+  release: both
+/SCWM/CICO:
+  name: "Check-In/Check-Out (Yard)"
+  modules: [EWM]
+  release: both
+/SCWM/DIFF_ANALYZER:
+  name: "Difference Analyzer"
+  modules: [EWM]
+  release: both
+/SCWM/ERP_STOCKCHECK:
+  name: "Stock Comparison with ERP"
+  modules: [EWM]
+  release: both
+/SCWM/IDN:
+  name: "Inbound Delivery Notification"
+  modules: [EWM]
+  release: both
+/SCWM/LX45:
+  name: "Verification Field Printing"
+  modules: [EWM]
+  release: both
+/SCWM/PI_COUNT:
+  name: "Count Physical Inventory"
+  modules: [EWM]
+  release: both
+/SCWM/POST:
+  name: "Stock Posting"
+  modules: [EWM]
+  release: both
+/SCWM/PRDVC:
+  name: "RF Presentation Devices"
+  modules: [EWM]
+  release: both
+/SCWM/PRHU6:
+  name: "Print Handling Unit"
+  modules: [EWM]
+  release: both
+/SCWM/QIDPR:
+  name: "Inspection Document"
+  modules: [EWM]
+  release: both
+/SCWM/QINSP:
+  name: "Quality Inspection"
+  modules: [EWM]
+  release: both
+/SCWM/TODLV_I:
+  name: "Create WT for Inbound Delivery"
+  modules: [EWM]
+  release: both
+/SCWM/TODLV_O:
+  name: "Create WT for Outbound Delivery Order"
+  modules: [EWM]
+  release: both
+/SCWM/TO_CONF:
+  name: "Confirm Warehouse Task"
+  modules: [EWM]
+  release: both
+/SCWM/TU:
+  name: "Process Transportation Unit"
+  modules: [EWM]
+  release: both
+/SCWM/YMOVE:
+  name: "Yard Movement"
+  modules: [EWM]
+  release: both
+0VTC:
+  name: "Route definition"
+  modules: [SD]
+  release: both
+2KES:
+  name: "Profit center: Balance carr'd forw."
+  modules: [ALL]
+  release: both
+ABAON:
+  name: "Asset Sale Without Customer"
+  modules: [FI]
+  release: both
+AJRW:
+  name: "Fiscal Year Change"
+  modules: [FI, BASIS]
+  release: both
+AL11:
+  name: "Display SAP Directories"
+  modules: [BASIS]
+  release: both
+AO90:
+  name: "Account assignmt Acquisitions"
+  modules: [FI]
+  release: both
+AS01:
+  name: "Create Asset Master Record"
+  modules: [FI, PM, CO]
+  release: both
+AW01N:
+  name: "Asset Explorer"
+  modules: [FI, PM]
+  release: both
+BMBC:
+  name: "Batch Information Cockpit"
+  modules: [ALL]
+  release: both
+BS02:
+  name: "Maintain status profiles"
+  modules: [PM]
+  release: both
+C223:
+  name: "Maintain Production Versions"
+  modules: [PP]
+  release: both
+CC01:
+  name: "Create Change Master"
+  modules: [PP]
+  release: both
+CG50:
+  name: "Edit Report"
+  modules: [ALL]
+  release: both
+CG54:
+  name: "Report Information System"
+  modules: [ALL]
+  release: both
+CK40N:
+  name: "Edit Costing Run"
+  modules: [CO]
+  release: both
+CKM3:
+  name: "Material Price Analysis"
+  modules: [MM]
+  release: both
+CKM3N:
+  name: "Material Price Analysis"
+  modules: [CO]
+  release: both
+CL02:
+  name: "Classes"
+  modules: [MM]
+  release: both
+CL30:
+  name: "Find Objects in Classes"
+  modules: [MM]
+  release: both
+CL30N:
+  name: "Find Objects in Classes"
+  modules: [MM]
+  release: both
+CM01:
+  name: "Cap. planning, work center load"
+  modules: [PP]
+  release: both
+CM05:
+  name: "Capacity plan.:Work center overload"
+  modules: [PP]
+  release: both
+CM25:
+  name: "Capacity leveling: Variable"
+  modules: [PP]
+  release: both
+CM50:
+  name: "Capacity level.: SFC work cntr list"
+  modules: [PP]
+  release: both
+CM99:
+  name: "Generate basic capacity load"
+  modules: [PP]
+  release: both
+CO03:
+  name: "Display Production Order"
+  modules: [PP]
+  release: both
+CO14:
+  name: "Display confirmation of prod. order"
+  modules: [ALL]
+  release: both
+CO60:
+  name: "Find PI Sheet"
+  modules: [PP]
+  release: both
+CO82:
+  name: "Number ranges for orders"
+  modules: [PP]
+  release: both
+CO88:
+  name: "Act. Settlment: Prod./Process Orders"
+  modules: [CO, PP]
+  release: both
+COHV:
+  name: "Mass Processing Production Orders"
+  modules: [PP]
+  release: both
+COOIS:
+  name: "Production Order Information System"
+  modules: [PP]
+  release: both
+CORK:
+  name: "Process Order Confirmations (Total)"
+  modules: [PP]
+  release: both
+CORZ:
+  name: "Process Order: Time Event Confirmat."
+  modules: [PP]
+  release: both
+CR12:
+  name: "Change capacity"
+  modules: [PP]
+  release: both
+CRC2:
+  name: "Change Resource"
+  modules: [ALL]
+  release: both
+CS11:
+  name: "Display BOM Level by Level"
+  modules: [PP]
+  release: both
+CS12:
+  name: "Multilevel BOM"
+  modules: [PP]
+  release: both
+CS13:
+  name: "Summarized BOM"
+  modules: [PP]
+  release: both
+CS20:
+  name: "Mass Change: Initial Screen"
+  modules: [ALL]
+  release: both
+CS80:
+  name: "Change Documents for Material BOM"
+  modules: [PP]
+  release: both
+CT04:
+  name: "Characteristics"
+  modules: [MM]
+  release: both
+CX20:
+  name: "Consolidation Monitor"
+  modules: [ALL]
+  release: both
+CX54:
+  name: "Intercompany elimination"
+  modules: [ALL]
+  release: both
+DB02OLD:
+  name: "old DB02DB02"
+  modules: [ALL]
+  release: both
+DB13:
+  name: "DBA Planning Calendar"
+  modules: [BASIS, EWM]
+  release: both
+DBACOCKPIT:
+  name: "Start DBA Cockpit"
+  modules: [BASIS]
+  release: both
+DISCALC:
+  name: "Calculation of Low-Level Codes"
+  modules: [PP]
+  release: both
+DMEE:
+  name: "DMEE: Format Tree Maintenance Tool"
+  modules: [TR, FI, BC]
+  release: both
+DRFIMG:
+  name: "Cust.  Data Replication Framework"
+  modules: [ALL]
+  release: both
+F-28:
+  name: "Post Incoming Payments"
+  modules: [SD]
+  release: both
+F-40:
+  name: "Bill of Exchange Payment"
+  modules: [FI]
+  release: both
+F-92:
+  name: "Asset Retire. frm Sale w/ Customer"
+  modules: [FI]
+  release: both
+F.03:
+  name: "Reconciliation"
+  modules: [FI]
+  release: both
+F.31:
+  name: "Credit Management - Overview"
+  modules: [SD]
+  release: both
+F110S:
+  name: "Automatic Scheduling of Payment Prog"
+  modules: [TR]
+  release: both
+F111:
+  name: "Parameters for Payment of PRequest"
+  modules: [ALL]
+  release: both
+F13E:
+  name: "Automatic Clearing With Currency"
+  modules: [ALL]
+  release: both
+F8BT:
+  name: "Display Payment Requests"
+  modules: [ALL]
+  release: both
+FAA_CMP:
+  name: "Asset year-end closing cockpit (S/4HANA 1909+)"
+  modules: [ALL]
+  release: s4_only
+FAGLF03:
+  name: "Reconciliation"
+  modules: [FI]
+  release: both
+FAGLF101:
+  name: "Sorted List/Regrouping"
+  modules: [ALL]
+  release: both
+FB08:
+  name: "Reverse Document"
+  modules: [FI]
+  release: both
+FB75:
+  name: "Enter Outgoing Credit Memos"
+  modules: [FI]
+  release: both
+FBB1:
+  name: "Post Foreign Currency Valn"
+  modules: [ALL]
+  release: both
+FBICR1:
+  name: "GL Open Items: Reconcile Documents"
+  modules: [FI]
+  release: both
+FBICR2:
+  name: "GL Accounts: Reconcile Documents"
+  modules: [ALL]
+  release: both
+FBICR3:
+  name: "Customer/Vendor: Reconcile Documents"
+  modules: [FI]
+  release: both
+FBICS3:
+  name: "Customer/Vendor: Select Documents"
+  modules: [ALL]
+  release: both
+FBL3N:
+  name: "G/L Account Line Items"
+  modules: [FI, TR, HR]
+  release: both
+FBN1:
+  name: "Accounting Document Number Ranges"
+  modules: [FI]
+  release: both
+FBPM:
+  name: "Payment medium program of PMW"
+  modules: [TR]
+  release: both
+FBRA:
+  name: "Reset Cleared Items"
+  modules: [ALL]
+  release: both
+FBU3:
+  name: "Display Intercompany Document"
+  modules: [ALL]
+  release: both
+FBV0:
+  name: "Post Parked Document"
+  modules: [FI]
+  release: both
+FBV3:
+  name: "Display Parked Document"
+  modules: [FI]
+  release: both
+FCH1:
+  name: "Display Check Information"
+  modules: [TR]
+  release: both
+FCH3:
+  name: "Void Checks"
+  modules: [TR]
+  release: both
+FCH7:
+  name: "Reprint Check"
+  modules: [TR]
+  release: both
+FCH9:
+  name: "Void Issued Check"
+  modules: [TR]
+  release: both
+FCLOCO:
+  name: "Fin. Closing cockpit–Execution–List"
+  modules: [ALL]
+  release: both
+FDTA:
+  name: "TemSe/REGUT Data Administration"
+  modules: [TR]
+  release: both
+FEB_FILE_HANDLING:
+  name: "Import Automatically"
+  modules: [TR]
+  release: both
+FF65:
+  name: "List of Cash Management Memo Records"
+  modules: [ALL]
+  release: both
+FF73:
+  name: "Cash Concentration"
+  modules: [ALL]
+  release: both
+FF_6:
+  name: "Display Electronic Bank Statement"
+  modules: [TR]
+  release: both
+FK01:
+  name: "Create Vendor (Accounting)"
+  modules: [FI]
+  release: both
+FK03:
+  name: "Display Vendor (Accounting)"
+  modules: [ALL]
+  release: both
+FK08:
+  name: "Confirm Vendor Individually (Acctng)"
+  modules: [FI]
+  release: both
+FK09:
+  name: "Confirm Vendor List (Accounting)"
+  modules: [FI]
+  release: both
+FLQC1:
+  name: "Liquidity Items"
+  modules: [TR]
+  release: both
+FMAVCCUSTDEF:
+  name: "Check AVC Customizing (FM)"
+  modules: [ALL]
+  release: both
+FMAVCREINIT:
+  name: "Re-Initialize AVC Ledger"
+  modules: [ALL]
+  release: both
+FMBB:
+  name: "Budgeting Workbench"
+  modules: [ALL]
+  release: both
+FMJ2:
+  name: "Year-End Closing: Carryfwd Cmmts"
+  modules: [ALL]
+  release: both
+FMSB:
+  name: "Change Funds Center in FM Area"
+  modules: [ALL]
+  release: both
+FMSC:
+  name: "Display Funds Center in FM Area"
+  modules: [ALL]
+  release: both
+FMX1:
+  name: "Create Funds Reservation"
+  modules: [ALL]
+  release: both
+FMZ1:
+  name: "Create Funds Commitment"
+  modules: [ALL]
+  release: both
+FPE1:
+  name: "Post Document"
+  modules: [ALL]
+  release: both
+FPF1:
+  name: "Create Reconciliation Key"
+  modules: [ALL]
+  release: both
+FPL9:
+  name: "Display Account Balance"
+  modules: [ALL]
+  release: both
+FPVA:
+  name: "Dunning Proposal"
+  modules: [ALL]
+  release: both
+FSS0:
+  name: "G/L account master record in co code"
+  modules: [ALL]
+  release: both
+FTR_00:
+  name: "Collective Processing"
+  modules: [TR]
+  release: both
+FTR_EDIT:
+  name: "Process a Treasury Transaction"
+  modules: [TR]
+  release: both
+FV50:
+  name: "Park G/L Account Items"
+  modules: [ALL]
+  release: both
+IA06:
+  name: "Change General Maintenance Task List"
+  modules: [PM]
+  release: both
+IB01:
+  name: "Create Equipment BOM"
+  modules: [PM]
+  release: both
+IE05:
+  name: "Change Equipment"
+  modules: [ALL]
+  release: both
+IE10:
+  name: "Multiple Equipment Entry"
+  modules: [PM]
+  release: both
+IH06:
+  name: "Display Functional Location"
+  modules: [PM]
+  release: both
+IH08:
+  name: "Display Equipment"
+  modules: [PM]
+  release: both
+IK01:
+  name: "Create Measuring Point"
+  modules: [PM]
+  release: both
+IK03:
+  name: "Display Measuring Point"
+  modules: [ALL]
+  release: both
+IK12:
+  name: "Change Measurement Document"
+  modules: [ALL]
+  release: both
+IK34:
+  name: "Collective Entry of MeasDocuments"
+  modules: [PM]
+  release: both
+IP04:
+  name: "Create Maintenance Item"
+  modules: [PM]
+  release: both
+IP12:
+  name: "Display Maintenance Strategies"
+  modules: [PM]
+  release: both
+IP13:
+  name: "Package Order"
+  modules: [PM]
+  release: both
+IP16:
+  name: "Display Maintenance Plan"
+  modules: [PM]
+  release: both
+IP19:
+  name: "Maintenance scheduling overview"
+  modules: [PM]
+  release: both
+IP24:
+  name: "Scheduling overview list form"
+  modules: [PM]
+  release: both
+IP41:
+  name: "Add single plan"
+  modules: [PM]
+  release: both
+IP42:
+  name: "Add strategy-controlled plan"
+  modules: [PM]
+  release: both
+IP43:
+  name: "Add multiple counter plan"
+  modules: [PM]
+  release: both
+IW24:
+  name: "Create PM Malfunction Report"
+  modules: [PM]
+  release: both
+IW34:
+  name: "PM Order for PM Notification"
+  modules: [PM, QM]
+  release: both
+IW41:
+  name: "Enter PM Order Confirmation"
+  modules: [PM]
+  release: both
+JIT0:
+  name: "Sequenced JIT Call - Main Screen"
+  modules: [ALL]
+  release: both
+JIT1:
+  name: "JIT Call Inbound"
+  modules: [ALL]
+  release: both
+JITF:
+  name: "Progress Confirmation"
+  modules: [ALL]
+  release: both
+KA03:
+  name: "Display Cost Element"
+  modules: [CO]
+  release: both
+KA06:
+  name: "Create Secondary Cost Element"
+  modules: [CO]
+  release: both
+KALC:
+  name: "Cost Flow Message"
+  modules: [CO]
+  release: both
+KB11N:
+  name: "Enter Manual Repostings of Costs"
+  modules: [CO]
+  release: both
+KB15N:
+  name: "Enter Manual Allocations"
+  modules: [CO]
+  release: both
+KB31N:
+  name: "Enter Statistical Key Figures"
+  modules: [CO]
+  release: both
+KB33N:
+  name: "Display Statistical Key Figures"
+  modules: [CO]
+  release: both
+KCH5N:
+  name: "EC-PCA: Change Standard Hierarchy"
+  modules: [CO]
+  release: both
+KE24:
+  name: "Line Item Display - Actual Data"
+  modules: [CO]
+  release: both
+KE25:
+  name: "Line Item Display - Plan Data"
+  modules: [CO]
+  release: both
+KE28:
+  name: "Create top-down distribution"
+  modules: [CO]
+  release: both
+KE4I:
+  name: "View maintenance VV2_T258I_V"
+  modules: [CO]
+  release: both
+KE53:
+  name: "Display Profit Center"
+  modules: [ALL]
+  release: both
+KEA0:
+  name: "CO-PA: Maintain Operating Concern"
+  modules: [CO]
+  release: both
+KEAT:
+  name: "Reconcile CO-PA <-> SD <-> FI"
+  modules: [ALL]
+  release: both
+KEDR:
+  name: "Maintain Derivation Strategy"
+  modules: [CO]
+  release: both
+KEPM:
+  name: "CO-PA Planning"
+  modules: [CO]
+  release: both
+KEU5:
+  name: "Perform act. cost-ctr cost transfer"
+  modules: [CO]
+  release: both
+KK01:
+  name: "Create Statistical Figure"
+  modules: [CO]
+  release: both
+KKAO:
+  name: "WIP Calc.: Collective Processing"
+  modules: [PP, CO]
+  release: both
+KKBC_ORD:
+  name: "Analyze Order"
+  modules: [PP]
+  release: both
+KO02:
+  name: "Change Order"
+  modules: [CO]
+  release: both
+KO03:
+  name: "Display Internal Order"
+  modules: [CO]
+  release: both
+KO22:
+  name: "Change Order Budget"
+  modules: [CO]
+  release: both
+KO24:
+  name: "Change Order Supplement"
+  modules: [CO]
+  release: both
+KOB2:
+  name: "Orders: Commitment Line Items"
+  modules: [PM]
+  release: both
+KOCF:
+  name: "Carry Forward Order Commitments"
+  modules: [BASIS]
+  release: both
+KOK3:
+  name: "Collective Disp. Internal Orders"
+  modules: [CO]
+  release: both
+KOT2_OPA:
+  name: "Order types for internal orders"
+  modules: [CO]
+  release: both
+KS03:
+  name: "Display Cost Center"
+  modules: [CO]
+  release: both
+KS13:
+  name: "Cost Centers: Master Data Report"
+  modules: [FI, CO]
+  release: both
+KSB1:
+  name: "Cost Centers: Actual Line Items"
+  modules: [CO, HR, PM]
+  release: both
+KSBP:
+  name: "Cost Centers: Plan Line Items"
+  modules: [CO]
+  release: both
+KSC5:
+  name: "Execute Actual Indirect Acty Alloc."
+  modules: [CO]
+  release: both
+KSCF:
+  name: "Carry Forward Cost Center Commitment"
+  modules: [ALL]
+  release: both
+KSU1:
+  name: "Create Actual Assessment"
+  modules: [CO]
+  release: both
+KSU2:
+  name: "Change Actual Assessment"
+  modules: [CO]
+  release: both
+KSU3:
+  name: "Display Actual Assessment"
+  modules: [CO]
+  release: both
+KSV1:
+  name: "Create Actual Distribution"
+  modules: [CO]
+  release: both
+KSV2:
+  name: "Change Actual Distribution"
+  modules: [CO]
+  release: both
+KSV3:
+  name: "Display Actual Distribution"
+  modules: [CO]
+  release: both
+KSW5:
+  name: "Execute Actual Periodic Reposting"
+  modules: [ALL]
+  release: both
+LB03:
+  name: "Display Transfer Requirement"
+  modules: [WM]
+  release: both
+LB11:
+  name: "TRs for Material"
+  modules: [WM]
+  release: both
+LI04:
+  name: "Print System Inventory Record"
+  modules: [WM]
+  release: both
+LI11N:
+  name: "Enter Inventory Count"
+  modules: [WM]
+  release: both
+LI14:
+  name: "Start Inventory Recount"
+  modules: [WM]
+  release: both
+LI20:
+  name: "Clear Inventory Differences WM"
+  modules: [WM]
+  release: both
+LI21:
+  name: "Clear Inventory Differences in MM-IM"
+  modules: [WM]
+  release: both
+LM00:
+  name: "Logon RF"
+  modules: [WM, EWM]
+  release: both
+LM01:
+  name: "Dynamic Menu"
+  modules: [ALL]
+  release: both
+LN05:
+  name: "Number ranges physical inventory"
+  modules: [WM]
+  release: both
+LP10:
+  name: "Direct picking for PO"
+  modules: [WM]
+  release: both
+LP11:
+  name: "WM staging of crate parts"
+  modules: [WM]
+  release: both
+LP12:
+  name: "Staging release order parts (WM-PP)"
+  modules: [WM]
+  release: both
+LRF1:
+  name: "RF Monitor, Active"
+  modules: [WM]
+  release: both
+LRFMD:
+  name: "Maintain RF user master data"
+  modules: [WM]
+  release: both
+LS06:
+  name: "Block Storage Bins"
+  modules: [WM]
+  release: both
+LS07:
+  name: "Block Quants"
+  modules: [WM]
+  release: both
+LS10:
+  name: "Generate Storage Bins"
+  modules: [WM]
+  release: both
+LT0F:
+  name: "Create TO for Inbound Delivery"
+  modules: [ALL]
+  release: both
+LT11:
+  name: "Confirm Transfer Order Item"
+  modules: [WM]
+  release: both
+LT15:
+  name: "Cancelling transfer order"
+  modules: [WM]
+  release: both
+LT22:
+  name: "Display Transfer Order / Stor. Type"
+  modules: [WM]
+  release: both
+LT23:
+  name: "Display Transfer Orders by Numbers"
+  modules: [WM]
+  release: both
+LT24:
+  name: "Display Transfer Order / Material"
+  modules: [WM]
+  release: both
+LT31:
+  name: "Print TO Manually"
+  modules: [WM]
+  release: both
+LX04:
+  name: "Capacity load utilization"
+  modules: [WM]
+  release: both
+LX14:
+  name: "Matl mvmt frequency"
+  modules: [WM]
+  release: both
+LX15:
+  name: "Selection of Bins for Annual Invent."
+  modules: [WM]
+  release: both
+LX16:
+  name: "Selection of Bins for Continuous Inv"
+  modules: [WM]
+  release: both
+LX17:
+  name: "List of Inventory Differences"
+  modules: [WM]
+  release: both
+LX23:
+  name: "Stock comparison IM - WM"
+  modules: [WM]
+  release: both
+LX25:
+  name: "Inventory Status"
+  modules: [WM]
+  release: both
+LX26:
+  name: "Inventory in WM via cycle counting"
+  modules: [WM]
+  release: both
+M/03:
+  name: "Create Conditions Table (Purchasing)"
+  modules: [MM]
+  release: both
+M/06:
+  name: "Condition Type: (Purchasing)"
+  modules: [MM]
+  release: both
+M/07:
+  name: "Access: Maintain (Price Purchasing)"
+  modules: [MM]
+  release: both
+M/08:
+  name: "Conditions: Schema for Purchasing"
+  modules: [MM]
+  release: both
+MB01:
+  name: "Post Goods Receipt for PO"
+  modules: [MM]
+  release: both
+MB03:
+  name: "Display Material Document"
+  modules: [FI]
+  release: both
+MB56:
+  name: "Analyze batch where-used list"
+  modules: [ALL]
+  release: both
+MB5L:
+  name: "List of Stock Values: Balances"
+  modules: [EWM, MM, WM]
+  release: both
+MB5M:
+  name: "BBD/Prod. Date"
+  modules: [ALL]
+  release: both
+MBST:
+  name: "Cancel Material Document"
+  modules: [MM]
+  release: both
+MC.9:
+  name: "INVCO: Material Anal.Selection,Stock"
+  modules: [MM]
+  release: both
+MC35:
+  name: "Create Rough-Cut Planning Profile"
+  modules: [ALL]
+  release: both
+MC40:
+  name: "INVCO: ABC Analysis of Usage Values"
+  modules: [MM]
+  release: both
+MC87:
+  name: "Sales and Operations Planning"
+  modules: [PP]
+  release: both
+MCI0:
+  name: "Plant Maintenance Information System"
+  modules: [PM]
+  release: both
+MCI5:
+  name: "PMIS: Object Damage Analysis"
+  modules: [PM]
+  release: both
+MCI7:
+  name: "PMIS: Breakdown Analysis"
+  modules: [PM]
+  release: both
+MCI8:
+  name: "PMIS: Cost Evaluation"
+  modules: [PM]
+  release: both
+MCJB:
+  name: "MTTR/MTBR for Equipment"
+  modules: [PM]
+  release: both
+MCTA:
+  name: "SIS: Customer Analysis - Selection"
+  modules: [SD]
+  release: both
+MCXA:
+  name: "QMIS: Material Analysis-Lot Overview"
+  modules: [QM]
+  release: both
+MDGIMG:
+  name: "Master Data Governance Customizing"
+  modules: [ALL]
+  release: both
+ME12:
+  name: "Change Purchasing Info Record"
+  modules: [MM, PP]
+  release: both
+ME14:
+  name: "Changes to Purchasing Info Record"
+  modules: [MM]
+  release: both
+ME1M:
+  name: "Info Records per Material"
+  modules: [MM, PP]
+  release: both
+ME1P:
+  name: "Purchase Order Price History"
+  modules: [MM]
+  release: both
+ME28:
+  name: "Release Purchase Order"
+  modules: [MM]
+  release: both
+ME29N:
+  name: "Release purchase order"
+  modules: [MM]
+  release: both
+ME2L:
+  name: "Purchase Orders by Vendor"
+  modules: [MM]
+  release: both
+ME31K:
+  name: "Create Contract"
+  modules: [MM]
+  release: both
+ME32K:
+  name: "Change Contract"
+  modules: [MM]
+  release: both
+ME54N:
+  name: "Release Purchase Requisition"
+  modules: [MM]
+  release: both
+ME5A:
+  name: "Purchase Requisitions: List Display"
+  modules: [MM]
+  release: both
+ME65:
+  name: "Evaluation Lists"
+  modules: [QM]
+  release: both
+ME80FN:
+  name: "General Analyses (F)"
+  modules: [MM]
+  release: both
+MF41:
+  name: "Reverse Backflush (With ALV)"
+  modules: [ALL]
+  release: both
+MI24:
+  name: "Physical Inventory List"
+  modules: [ALL]
+  release: both
+MIR7:
+  name: "Park Invoice"
+  modules: [FI, MM]
+  release: both
+ML81N:
+  name: "Service Entry Sheet"
+  modules: [ALL]
+  release: both
+ML85:
+  name: "Collective Release of Entry Sheets"
+  modules: [ALL]
+  release: both
+MM04:
+  name: "Display Material Change Documents"
+  modules: [ALL]
+  release: both
+MM50:
+  name: "List Extendable Materials"
+  modules: [ALL]
+  release: both
+MMRV:
+  name: "Allow Posting to Previous Period"
+  modules: [MM, FI]
+  release: both
+MP30:
+  name: "Execute Material Forecast"
+  modules: [PP]
+  release: both
+MSC2N:
+  name: "Change Batch"
+  modules: [ALL]
+  release: both
+NA30N:
+  name: "IS-H: Case Billing"
+  modules: [ALL]
+  release: both
+NP01:
+  name: "IS-H: Create patient master data"
+  modules: [ALL]
+  release: both
+NP06:
+  name: "IS-H: Merging patients"
+  modules: [ALL]
+  release: both
+NP11:
+  name: "IS-H: Create inpatient admiss. data"
+  modules: [ALL]
+  release: both
+NP40:
+  name: "IS-H: Create outpatient case"
+  modules: [ALL]
+  release: both
+NP41:
+  name: "IS-H: Create outpatient visit"
+  modules: [ALL]
+  release: both
+OAOA:
+  name: "FI-AA: Define asset classes"
+  modules: [FI]
+  release: both
+OB01:
+  name: "C FI Maintain Table T691A"
+  modules: [SD]
+  release: both
+OB13:
+  name: "C FI Maintain Table T004"
+  modules: [FI]
+  release: both
+OB37:
+  name: "C FI Maintain Table T001 (PERIV)"
+  modules: [BASIS, FI]
+  release: both
+OB38:
+  name: "Assign Co.Code -> Cred.Cntl Area"
+  modules: [SD]
+  release: both
+OB41:
+  name: "Maintain Accounting Keys"
+  modules: [FI]
+  release: both
+OB45:
+  name: "C FI Maintain Table T014"
+  modules: [SD]
+  release: both
+OB51:
+  name: "C FI Maintain Table T024P"
+  modules: [SD]
+  release: both
+OB58:
+  name: "C FI Maintain Table T011/T011T"
+  modules: [ALL]
+  release: both
+OB59:
+  name: "C FI Maintain Valuation Methods"
+  modules: [FI]
+  release: both
+OB62:
+  name: "C FI Maintain Table T001 (KTOPL + 2)"
+  modules: [ALL]
+  release: both
+OB74:
+  name: "C FI Maintain Table TF123"
+  modules: [FI]
+  release: both
+OB90:
+  name: "C FI Maintain Table T001R"
+  modules: [ALL]
+  release: both
+OBA0:
+  name: "G/L Account Tolerance Groups"
+  modules: [TR]
+  release: both
+OBA3:
+  name: "C FI Maintain Table T043G"
+  modules: [TR]
+  release: both
+OBA7:
+  name: "C FI maintain table T003"
+  modules: [FI]
+  release: both
+OBB8:
+  name: "C FI Maintain Table T052"
+  modules: [FI, TR]
+  release: both
+OBBG:
+  name: "C FI Maintain Table T005 (KALSM)"
+  modules: [FI]
+  release: both
+OBBP:
+  name: "C FI Maintain Table T001 (OPVAR)"
+  modules: [FI]
+  release: both
+OBCD:
+  name: "C FI Maintain Table T076M"
+  modules: [ALL]
+  release: both
+OBD2:
+  name: "C FI Maintain Table T077D"
+  modules: [FI]
+  release: both
+OBD3:
+  name: "C FI Maintain Table T077K"
+  modules: [FI]
+  release: both
+OBD4:
+  name: "C FI Maintain Table T077S"
+  modules: [FI]
+  release: both
+OBH1:
+  name: "C FI Doc.No.Range: Copy Company Code"
+  modules: [ALL]
+  release: both
+OBH2:
+  name: "C FI Doc.No.Range: Copy Fiscal Year"
+  modules: [ALL]
+  release: both
+OBQ1:
+  name: "C FI Condition Compnt: Condit.Types"
+  modules: [ALL]
+  release: both
+OBQ3:
+  name: "C FI Condition Component: Calc.Proc."
+  modules: [FI]
+  release: both
+OBY6:
+  name: "C FI Maintain Table T001"
+  modules: [FI]
+  release: both
+OBYA:
+  name: "C FI Table T030"
+  modules: [FI]
+  release: both
+OBYE:
+  name: "C FI Table T030"
+  modules: [HR]
+  release: both
+OBYG:
+  name: "C FI Table T030"
+  modules: [HR]
+  release: both
+OIET:
+  name: "Equipment Categories"
+  modules: [PM]
+  release: both
+OIOA:
+  name: "Maintenance Order Types"
+  modules: [PM]
+  release: both
+OION:
+  name: "Order number ranges"
+  modules: [PM]
+  release: both
+OIPK:
+  name: "FunctLocation StructIndicators"
+  modules: [PM]
+  release: both
+OKB2:
+  name: "Transfer G/L Acct: Maintain Defaults"
+  modules: [ALL]
+  release: both
+OKB3:
+  name: "Batch Input for Cost Elements"
+  modules: [ALL]
+  release: both
+OKEON:
+  name: "Change Standard Hierarchy"
+  modules: [CO]
+  release: both
+OKKP:
+  name: "Maintain Controlling Area"
+  modules: [CO]
+  release: both
+OKO7:
+  name: "Maintain Settlement Profiles"
+  modules: [CO, PM]
+  release: both
+OKP1:
+  name: "Maintain Period Lock"
+  modules: [CO, FI, MM]
+  release: both
+OKP2:
+  name: "Display Period Lock"
+  modules: [ALL]
+  release: both
+OMC0:
+  name: "Tolerance Limits for Goods Receipt"
+  modules: [MM]
+  release: both
+OMCT:
+  name: "Batch Definition"
+  modules: [MM]
+  release: both
+OMDQ:
+  name: "C RM-MAT MRP Types T438A"
+  modules: [PP]
+  release: both
+OMDU:
+  name: "C MD Activate MRP"
+  modules: [PP]
+  release: both
+OMI8:
+  name: "Plant Parameters"
+  modules: [PP]
+  release: both
+OMIZ:
+  name: "MRP area"
+  modules: [PP]
+  release: both
+OMKX:
+  name: "Automatic Transfer Orders"
+  modules: [WM]
+  release: both
+OMLJ:
+  name: "Movement Types for Whse Management"
+  modules: [WM]
+  release: both
+OMLK:
+  name: "Default Values for Inventory"
+  modules: [WM]
+  release: both
+OMLQ:
+  name: "Stock Removal Strategy FIFO"
+  modules: [WM]
+  release: both
+OMLR:
+  name: "WM Interface to Inventory Management"
+  modules: [WM]
+  release: both
+OMLS:
+  name: "Stock Removal Strategy LIFO"
+  modules: [WM]
+  release: both
+OMLY:
+  name: "Storage Type Search"
+  modules: [WM]
+  release: both
+OMM7:
+  name: "Storage Type Maintenance"
+  modules: [WM]
+  release: both
+OMM9:
+  name: "Stock Removal Strat. Large/Small"
+  modules: [WM]
+  release: both
+OMMK:
+  name: "Putaway Strategies"
+  modules: [WM]
+  release: both
+OMMP:
+  name: "Decentralized Warehouse Management"
+  modules: [WM]
+  release: both
+OMRB:
+  name: "C MR Tolerance Groups"
+  modules: [MM]
+  release: both
+OMRC:
+  name: "C MR Alloc. User/Tolerance Group"
+  modules: [MM]
+  release: both
+OMRM:
+  name: "C MM-IV Customer-Specific Messages"
+  modules: [MM]
+  release: both
+OMRX:
+  name: "Vendor-Specific Tolerances"
+  modules: [MM]
+  release: both
+OMSK:
+  name: "C MM-BD Valuation Classes T025"
+  modules: [MM, PP]
+  release: both
+OMWN:
+  name: "MM-IM: Acct Group. Code for Mvt.Type"
+  modules: [MM]
+  release: both
+OMX1:
+  name: "ML Activation in n Valuation Areas"
+  modules: [CO]
+  release: both
+OOPP:
+  name: "Consistency Check for Integration"
+  modules: [HR]
+  release: both
+OOPS:
+  name: "HR Master Data Integration"
+  modules: [HR]
+  release: both
+OPJH:
+  name: "Order types production order"
+  modules: [PP]
+  release: both
+OPL8:
+  name: "Order type parameters: Overview"
+  modules: [PP]
+  release: both
+OQN0:
+  name: "Maintain notification types"
+  modules: [QM]
+  release: both
+OT83:
+  name: "Basic Settings for the El.Bank St."
+  modules: [TR]
+  release: both
+OTPM:
+  name: "Define El.Bank Stmt Search String"
+  modules: [TR]
+  release: both
+OVA2:
+  name: "Incompletion log"
+  modules: [SD]
+  release: both
+OVA7:
+  name: "Credit Relevancy of Item Categories"
+  modules: [SD]
+  release: both
+OVA8:
+  name: "Automatic Credit Checks"
+  modules: [SD]
+  release: both
+OVAD:
+  name: "Delivery Type Assignment"
+  modules: [SD]
+  release: both
+OVAK:
+  name: "Sales Order Type Assignment"
+  modules: [SD]
+  release: both
+OVBI:
+  name: "Maintain Billing Plan Type"
+  modules: [SD]
+  release: both
+OVFL:
+  name: "Assign credit contrl area/sales area"
+  modules: [SD]
+  release: both
+OVL3:
+  name: "Picking Location Determination"
+  modules: [WM]
+  release: both
+OVLK:
+  name: "C SD Tab TVLK     Delivery Header"
+  modules: [SD]
+  release: both
+OVLP:
+  name: "C SD View 142      Picking by Item"
+  modules: [SD, WM]
+  release: both
+OVX3:
+  name: "Company code -> Sales organization"
+  modules: [SD]
+  release: both
+OVX5:
+  name: "C RV Tab. VKO      'Sales org."
+  modules: [SD]
+  release: both
+OVX6:
+  name: "Plants->Sales org./distr.channel"
+  modules: [SD]
+  release: both
+OVXB:
+  name: "Divisions"
+  modules: [SD]
+  release: both
+OVXC:
+  name: "Shipping point -> Plant"
+  modules: [SD]
+  release: both
+OVXD:
+  name: "Shipping Points"
+  modules: [SD]
+  release: both
+OVXG:
+  name: "Define sales areas"
+  modules: [SD]
+  release: both
+OVXI:
+  name: "Distribution channels"
+  modules: [SD]
+  release: both
+OX01:
+  name: "Company Code -> Purchasing Org."
+  modules: [MM]
+  release: both
+OX02:
+  name: "Customizing: Company Code Setup"
+  modules: [FI, MM, HR]
+  release: both
+OX08:
+  name: "Define Purchasing Organization"
+  modules: [MM]
+  release: both
+OX09:
+  name: "Customize storage locations"
+  modules: [MM]
+  release: both
+OX10:
+  name: "Customize plant"
+  modules: [MM, PP]
+  release: both
+OX15:
+  name: "Define internal trading partner"
+  modules: [ALL]
+  release: both
+OX17:
+  name: "Plants -> Purchasing organization"
+  modules: [MM]
+  release: both
+OX18:
+  name: "Assignment Plants -> Company Code"
+  modules: [MM]
+  release: both
+OX19:
+  name: "Controlling Area: Assgn. to CCode"
+  modules: [CO]
+  release: both
+OY03:
+  name: "Define currencies"
+  modules: [CO, FI, TR]
+  release: both
+PA03:
+  name: "Maintain Personnel Control Record"
+  modules: [HR]
+  release: both
+PA51:
+  name: "Display Time Data"
+  modules: [HR]
+  release: both
+PA61:
+  name: "Maintain Time Data"
+  modules: [HR]
+  release: both
+PA70:
+  name: "Fast Entry"
+  modules: [BC, HR]
+  release: both
+PC00_M01_CALC:
+  name: "Payroll for Germany"
+  modules: [HR]
+  release: both
+PC00_M01_CDTA:
+  name: "Prelim. Program Wage/Salary Transfer"
+  modules: [HR]
+  release: both
+PC00_M02_CALC:
+  name: "Payroll Switzerland"
+  modules: [HR]
+  release: both
+PC00_M02_CDTA:
+  name: "Preliminary Program for DME"
+  modules: [HR]
+  release: both
+PC00_M05_CALC:
+  name: "Payroll Netherlands"
+  modules: [HR]
+  release: both
+PC00_M05_CDTA:
+  name: "Preliminary Prog. Data Exchange DME"
+  modules: [HR]
+  release: both
+PC00_M06_CALC:
+  name: "Payroll France"
+  modules: [HR]
+  release: both
+PC00_M06_CDTA:
+  name: "Payroll transfer - pre.prgm DME"
+  modules: [HR]
+  release: both
+PC00_M07_CALC:
+  name: "Payroll Driver Canada"
+  modules: [HR]
+  release: both
+PC00_M07_CDTA:
+  name: "Payroll Transfer Pre-Program DTA-07"
+  modules: [HR]
+  release: both
+PC00_M08_CALC:
+  name: "Start payroll"
+  modules: [HR]
+  release: both
+PC00_M08_CDTA:
+  name: "Payroll-transfer-prelim. prog.DTA-08"
+  modules: [HR]
+  release: both
+PC00_M10_CALC:
+  name: "Payroll Driver USA"
+  modules: [HR]
+  release: both
+PC00_M10_CDTC:
+  name: "Payroll Transfer Prelim. Prog DTA-10"
+  modules: [HR]
+  release: both
+PC00_M13_CALC:
+  name: "Personalabrechnung Australien"
+  modules: [HR]
+  release: both
+PC00_M13_CDTA:
+  name: "Abrechnung-überweisung-Vorpgm DTA-13"
+  modules: [HR]
+  release: both
+PC00_M22:
+  name: "Payroll accounting for Japan"
+  modules: [ALL]
+  release: both
+PC00_M22_CALC_MNTH:
+  name: "Start monthly payroll"
+  modules: [HR]
+  release: both
+PC00_M22_CDTA_MNTH:
+  name: "Prepare DME for monthly payroll"
+  modules: [HR]
+  release: both
+PC00_M41_CALC:
+  name: "Start payroll"
+  modules: [HR, BC]
+  release: both
+PC00_M41_CALC_SIMU:
+  name: "Simulation payroll accounting"
+  modules: [HR]
+  release: both
+PC00_M41_CDTA:
+  name: "Prepare Bank Transfer"
+  modules: [HR]
+  release: both
+PC00_M41_CEDT:
+  name: "Print Remuneration Statement"
+  modules: [HR]
+  release: both
+PC00_M41_CLJN:
+  name: "Payroll journal"
+  modules: [HR]
+  release: both
+PC00_M41_SIP0:
+  name: "SI premium deduction list"
+  modules: [HR]
+  release: both
+PC00_M41_YEA:
+  name: "Year end adjustment Korea"
+  modules: [HR]
+  release: both
+PC00_M41_YEA_DED:
+  name: "Report of Income Exemption & Deduct"
+  modules: [HR]
+  release: both
+PC00_M99_CIPE:
+  name: "Create Posting Run"
+  modules: [HR]
+  release: both
+PC00_M99_DKON:
+  name: "Assign WTS- Display G/L Accounts"
+  modules: [HR]
+  release: both
+PC41:
+  name: "Payroll Korea"
+  modules: [HR]
+  release: both
+PCP0:
+  name: "Edit posting runs"
+  modules: [HR]
+  release: both
+PPOSE:
+  name: "Display organization and Staffing"
+  modules: [HR]
+  release: both
+PT_BAL00:
+  name: "Cumulated Time Evaluation Results"
+  modules: [HR]
+  release: both
+PT_QTA00:
+  name: "Generate Absence Quotas"
+  modules: [HR]
+  release: both
+PU01:
+  name: "Delete current payroll result"
+  modules: [HR]
+  release: both
+QA05:
+  name: "Job planning: Periodic inspection"
+  modules: [QM]
+  release: both
+QA07:
+  name: "Trigger for recurring inspection"
+  modules: [QM]
+  release: both
+QA10:
+  name: "Trigger automatic usage decision"
+  modules: [QM]
+  release: both
+QA17:
+  name: "Job planning for auto usage decision"
+  modules: [QM]
+  release: both
+QA33:
+  name: "Display data for inspection lot"
+  modules: [QM]
+  release: both
+QC03:
+  name: "Display certificate profile"
+  modules: [ALL]
+  release: both
+QC15:
+  name: "Create cert. profile assignment"
+  modules: [ALL]
+  release: both
+QC20:
+  name: "Certificates for Deliveries"
+  modules: [QM]
+  release: both
+QC22:
+  name: "Quality Certificate for Batch"
+  modules: [ALL]
+  release: both
+QDL2:
+  name: "Change quality level"
+  modules: [QM]
+  release: both
+QDL3:
+  name: "Display quality level"
+  modules: [QM]
+  release: both
+QDV2:
+  name: "Change sampling procedure"
+  modules: [QM]
+  release: both
+QE11:
+  name: "Record results for inspection point"
+  modules: [QM]
+  release: both
+QGC1:
+  name: "Qual. control charts for insp. lots"
+  modules: [QM]
+  release: both
+QGC2:
+  name: "Control charts for task list charac."
+  modules: [QM]
+  release: both
+QM11:
+  name: "Display List of Qual. Notifications"
+  modules: [QM]
+  release: both
+QS23:
+  name: "Change master insp. charac. version"
+  modules: [ALL]
+  release: both
+QS41:
+  name: "Process Code Groups and Codes"
+  modules: [QM]
+  release: both
+QS51:
+  name: "Edit Selected Sets"
+  modules: [QM]
+  release: both
+QS61:
+  name: "Maintain material specification"
+  modules: [QM]
+  release: both
+RFKRINV:
+  name: "Print Tax Invoices (South Korea)"
+  modules: [ALL]
+  release: both
+RFKRREP:
+  name: "Reprint/Cancel Tax Invoices (Korea)"
+  modules: [ALL]
+  release: both
+RFKRSUM:
+  name: "VAT Summary Report (South Korea)"
+  modules: [FI]
+  release: both
+RFKRWDL:
+  name: "Withholding Tax on Business Income"
+  modules: [ALL]
+  release: both
+RZ04:
+  name: "Maintain SAP Instances"
+  modules: [BASIS]
+  release: both
+RZ21:
+  name: "CCMS Monitoring Arch. Customizing"
+  modules: [BASIS]
+  release: both
+SA38:
+  name: "ABAP Reporting"
+  modules: [BASIS, HR, S4]
+  release: both
+SARA:
+  name: "Archive Administration"
+  modules: [CO, EWM]
+  release: both
+SCAL:
+  name: "Factory Calendar with GUI"
+  modules: [PP, ABAP, BASIS]
+  release: both
+SCI:
+  name: "ABAP Code Inspector"
+  modules: [ABAP]
+  release: both
+SE03:
+  name: "Transport Organizer Tools"
+  modules: [BASIS]
+  release: both
+SEARCH_USER_MENU:
+  name: "Find in User Menu"
+  modules: [ALL]
+  release: both
+SLIN:
+  name: "ABAP Extended Program Check"
+  modules: [ALL]
+  release: both
+SM19:
+  name: "Security Audit Configuration"
+  modules: [BASIS]
+  release: both
+SM20:
+  name: "Analysis of Security Audit Log"
+  modules: [ALL]
+  release: both
+SM63:
+  name: "Display/Maintain Operating Mode Sets"
+  modules: [BASIS]
+  release: both
+SMQR:
+  name: "Registration of Inbound Queues"
+  modules: [BASIS]
+  release: both
+SM_CRM:
+  name: "Start CRM UI with SSO"
+  modules: [ALL]
+  release: both
+SOAUTH2:
+  name: "OAuth 2.0 Configuration"
+  modules: [ALL]
+  release: both
+SPUMG:
+  name: "Unicode Preconversion"
+  modules: [BC]
+  release: both
+SSFA:
+  name: "SSF: Set Application Parameters"
+  modules: [BC]
+  release: both
+ST03N:
+  name: "Workload and Performance Statistics"
+  modules: [EWM]
+  release: both
+SU01D:
+  name: "User Display"
+  modules: [BASIS]
+  release: both
+SWI1:
+  name: "Selection report for workflows"
+  modules: [ALL]
+  release: both
+S_AHR_61016509:
+  name: "Vacant/Obsolete Positions"
+  modules: [HR]
+  release: both
+S_ALR_87012086:
+  name: "Vendor List"
+  modules: [ALL]
+  release: both
+S_ALR_87012089:
+  name: "Display Changes to Vendors"
+  modules: [ALL]
+  release: both
+S_ALR_87012277:
+  name: "G/L Account Balances"
+  modules: [FI, MM]
+  release: both
+S_ALR_87012284:
+  name: "Financial Statements"
+  modules: [FI]
+  release: both
+S_ALR_87012287:
+  name: "Document Journal"
+  modules: [ALL]
+  release: both
+S_ALR_87012328:
+  name: "G/L Account List"
+  modules: [ALL]
+  release: both
+S_ALR_87012342:
+  name: "Gaps in Document Number Assignment"
+  modules: [FI]
+  release: both
+S_ALR_87012357:
+  name: "Advance Return for Tax on Sales/Pur."
+  modules: [SD]
+  release: both
+S_ALR_87012384:
+  name: "Sales/Purchase Tax Rep.(South Korea)"
+  modules: [FI]
+  release: both
+S_ALR_87012993:
+  name: "Orders: Actual/plan/variance"
+  modules: [CO]
+  release: both
+S_ALR_87013019:
+  name: "List: Budget/Actual/Commitments"
+  modules: [CO]
+  release: both
+S_ALR_87013326:
+  name: "Plan/Actual/Variance: Profit Ctr Grp"
+  modules: [CO, FI]
+  release: both
+S_ALR_87013611:
+  name: "Cost Centers: Actual/Plan/Variance"
+  modules: [CO, PM, PP]
+  release: both
+S_BCE_68001398:
+  name: "Users According to Complex Criteria"
+  modules: [BC, BASIS]
+  release: both
+S_PH0_48000125:
+  name: "Transfer org. assignment (PA>PD)"
+  modules: [HR]
+  release: both
+S_PL0_86000028:
+  name: "Fin. Statements: Act/Act Comparison"
+  modules: [ALL]
+  release: both
+TEM10:
+  name: "Display and Maint. of Raw Exposures"
+  modules: [TR]
+  release: both
+TEM20:
+  name: "Exposure Analysis"
+  modules: [TR]
+  release: both
+THMEX:
+  name: "Hedge Management: Application"
+  modules: [TR]
+  release: both
+TPM1:
+  name: "Execute Valuation"
+  modules: [TR]
+  release: both
+TPM44:
+  name: "Fin.Products Profit Accrual/Deferral"
+  modules: [TR]
+  release: both
+UKM_CASE:
+  name: "Documented Credit Decisions (credit cases)"
+  modules: [ALL]
+  release: s4_only
+UKM_COMMITMENTS:
+  name: "Credit Exposure"
+  modules: [SD]
+  release: both
+UKM_MALUS_DSP:
+  name: "List of Credit Limit Utilization"
+  modules: [SD]
+  release: both
+V.02:
+  name: "List of Incomplete Sales Orders"
+  modules: [SD]
+  release: both
+V.21:
+  name: "Log of Collective Run"
+  modules: [SD]
+  release: both
+V/03:
+  name: "Create Condition Table (SD Price)"
+  modules: [SD]
+  release: both
+V/04:
+  name: "Change Condition Table (Sales pr.)"
+  modules: [SD]
+  release: both
+V/05:
+  name: "Display Condition Table: (Sales Pr.)"
+  modules: [SD]
+  release: both
+V/06:
+  name: "Condition Categories: SD Pricing"
+  modules: [SD]
+  release: both
+V/LD:
+  name: "Execute pricing report"
+  modules: [SD]
+  release: both
+"VB(7":
+  name: "Rebate Agreement Settlement"
+  modules: [SD]
+  release: both
+VD03:
+  name: "Display Customer (Sales)"
+  modules: [ALL]
+  release: both
+VD05:
+  name: "Block customer (sales)"
+  modules: [ALL]
+  release: both
+VELO:
+  name: "Vehicle Manager"
+  modules: [ALL]
+  release: both
+VF05:
+  name: "List Billing Documents"
+  modules: [SD]
+  release: both
+VF06:
+  name: "Batch billing"
+  modules: [SD]
+  release: both
+VF44:
+  name: "Revenue Recognition: Worklist"
+  modules: [SD]
+  release: both
+VK13:
+  name: "Display Condition"
+  modules: [SD]
+  release: both
+VKM2:
+  name: "Released SD Documents"
+  modules: [SD]
+  release: both
+VKM4:
+  name: "SD Documents"
+  modules: [SD]
+  release: both
+VKM5:
+  name: "Deliveries"
+  modules: [FI, SD]
+  release: both
+VKOA:
+  name: "Accnt Determination"
+  modules: [SD, FI]
+  release: both
+VL03N:
+  name: "Display Outbound Delivery"
+  modules: [ALL]
+  release: both
+VL06G:
+  name: "List of Oubound Dlvs for Goods Issue"
+  modules: [WM, SD]
+  release: both
+VL06P:
+  name: "List of Outbound Dlvs for Picking"
+  modules: [WM]
+  release: both
+VL31N:
+  name: "Create Inbound Delivery"
+  modules: [MM, EWM]
+  release: both
+VLPOD:
+  name: "POD - Change Outbound Delivery"
+  modules: [EWM]
+  release: both
+VN01:
+  name: "Number Assignment for SD Documents"
+  modules: [SD]
+  release: both
+VOFA:
+  name: "Billing Doc: Document Type"
+  modules: [SD]
+  release: both
+VOPA:
+  name: "Configuration: Partner"
+  modules: [SD]
+  release: both
+VOV4:
+  name: "Table TVEPZ Assign Sched.Line Cat."
+  modules: [SD]
+  release: both
+VOV7:
+  name: "Maintain Item Categories"
+  modules: [SD]
+  release: both
+VT01N:
+  name: "Create Shipment"
+  modules: [ALL]
+  release: both
+VTAA:
+  name: "Order to order copying control"
+  modules: [SD]
+  release: both
+VTLA:
+  name: "Order to delivery copying control"
+  modules: [SD]
+  release: both
+VV33:
+  name: "Display Output: Billing"
+  modules: [ALL]
+  release: both
+WCOCO:
+  name: "Process Condition Contract"
+  modules: [ALL]
+  release: both
+ME63:
+  name: "Evaluation of Automatic Subcriteria"
+  modules: [MM, QM]
+  release: both
+QPR3:
+  name: "Display physical sample"
+  modules: [QM]
+  release: both
+IP05:
+  name: "Change Maintenance Item"
+  modules: [PM]
+  release: both
+MD06:
+  name: "Collective Display Of MRP List"
+  modules: [PP]
+  release: both
+MM06:
+  name: "Flag Material for Deletion"
+  modules: [MM]
   release: both

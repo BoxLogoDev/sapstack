@@ -3,11 +3,11 @@
 ## SPRO 경로
 `SPRO → Materials Management → Valuation & Account Assignment → Account Determination → Define Valuation Classes`
 
-Primary T-codes: **OMSL** (자재→평가클래스 할당), **OBYC** (평가클래스→GL계정 매핑)
+Primary T-codes: **OMSK** (평가클래스 정의), **OBYC** (평가클래스→GL계정 매핑)
 
 ## 필수 선행 구성
 - [ ] Chart of Accounts (회계) → FI-GL 계정 생성
-- [ ] 회사코드 통화 설정 (OB22)
+- [ ] 회사코드 통화 설정 (OX02)
 - [ ] Cost Centers (CO) 정의 — 배분용
 - [ ] 이동유형 정의 (OMJJ) — 각 이동유형별 Account Key 지정
 
@@ -16,7 +16,7 @@ Primary T-codes: **OMSL** (자재→평가클래스 할당), **OBYC** (평가클
 ```
 자재 마스터 (MARA)
     ↓
-평가클래스 (Valuation Class) — OMSL
+평가클래스 (Valuation Class) — OMSK
     ↓
 트랜잭션 키 (Transaction Key) — 이동유형별
     ↓
@@ -25,27 +25,24 @@ GL 계정 (General Ledger Account) — OBYC 매트릭스
 
 ## 구성 단계
 
-### 1단계: 평가클래스 정의 (OMSL)
+### 1단계: 평가클래스 정의 (OMSK)
 
 #### SPRO 경로
 `SPRO → Materials Management → Valuation & Account Assignment → Define Valuation Classes`
 
-T-code: **OMSL**
+T-code: **OMSK**
 
 ```
-Screen:
-├─ Chart of Accounts: (회사코드별 CoA, 예: INT, 4, 인도특화)
-├─ Valuation Class: 3000 (Purchased Materials)
-│  ├─ Description: "구입 원자재"
-│  └─ Stock GL Accounts:
-│     ├─ Inventory Account (차변): 101100
-│     └─ Consumed Material (대변): 504010
-└─ Valuation Class: 3100 (Semi-Finished Goods)
-   ├─ Description: "반제품"
-   └─ Accounts:
-      ├─ Inventory: 102100
-      └─ Consumed: 504020
+세 가지를 순서대로 설정:
+├─ Account Category Reference: 0001 (원자재), 0003 (반제품) 등
+├─ Valuation Class → Account Category Reference 할당
+│  ├─ 3000 "구입 원자재"  → 0001
+│  └─ 3100 "반제품"      → 0003
+└─ Material Type → Account Category Reference 할당
+   └─ ROH → 0001
 ```
+
+GL 계정은 여기서 지정하지 않습니다. 평가클래스별 GL 계정은 OBYC에서 지정합니다.
 
 ### 2단계: 자재에 평가클래스 할당 (MARA)
 
@@ -71,7 +68,7 @@ Movement Type 101 (GR from PO)
    ├─ Valuation Class 3000 + Transaction Key BSX
    └─ → GL 계정 101100
 
-Movement Type 201 (판매오더 출고)
+Movement Type 201 (코스트센터 출고)
 ├─ Account Key: GBB (자재소비)
 └─ OBYC에서 조회:
    ├─ Valuation Class 3000 + Transaction Key GBB
@@ -184,7 +181,7 @@ FB03: Document Display → 자동전기 확인
 └─ Valuation Area: 1000
    ├─ Chart of Accounts: INT
    ├─ Valuation Method: Moving Average
-   └─ IMRG (Inventory Management FI Bridge):
+   └─ OBYC 계정:
       ├─ GR/IR 계정: 131000
       └─ 재평가 계정: 115000
 ```
@@ -210,12 +207,11 @@ OMWB 실행 → Material Ledger 자동 기록
 
 ## 구성 검증
 
-### 검증 1: OMSL에서 평가클래스 확인
+### 검증 1: OMSK에서 평가클래스 확인
 ```
-T-code: OMSL → Display Mode
-└─ Valuation Class 3000 조회
-   ├─ Inventory Account: 101100 ✓
-   └─ Consumed Account: 504010 ✓
+T-code: OMSK
+├─ Valuation Class 3000 → Account Category Reference 0001 ✓
+└─ Material Type ROH → Account Category Reference 0001 ✓
 ```
 
 ### 검증 2: OBYC에서 매트릭스 전체 확인
@@ -253,24 +249,26 @@ T-code: OMWB
    ├─ Line 1: GL 101100 (차변) 1000 USD ✓
    └─ Line 2: GL 131000 (대변) 1000 USD ✓
 
-4. MMBE: 자재 가격 확인
-   └─ TEST-RM-001 → Stock Value ✓
+4. MM03: Accounting 1 뷰에서 재고 금액 확인
+   └─ TEST-RM-001 → 총 재고, 총 금액 ✓
 ```
 
 ## 자재별 계정결정 조회 (OMWB 없이)
 
-T-code: **MMBE** (Material Stock Overview)
+T-code: **MM03** (자재 조회 → Accounting 1 뷰)
 
 ```
-T-code: MMBE
+T-code: MM03
 ├─ Material: TEST-RM-001
 ├─ Plant: 1000
-└─ Display
-   ├─ Quantity: 100 EA
-   ├─ Valuation Price: 10 USD/EA
-   ├─ Total Stock Value: 1000 USD
-   └─ GL Account (backgroun): 101100 ✓
+└─ Accounting 1
+   ├─ Valuation Class: 3000
+   ├─ 총 재고: 100 EA
+   ├─ 가격: 10 USD/EA
+   └─ 총 금액: 1000 USD
 ```
+
+이 평가클래스로 OBYC의 BSX를 조회하면 재고 계정(101100)을 알 수 있습니다. MMBE는 수량만 보여주며 금액과 GL 계정은 나오지 않습니다.
 
 ## 주의사항
 
@@ -284,7 +282,7 @@ T-code: MMBE
 ### 2. OBYC 매트릭스 불완전 → 특정 이동유형 처리 불가
 **문제**: OBYC에서 Valuation Class 3000은 정의했으나, GBB(소비) 행이 비워짐
 ```
-결과: 판매오더 출고(Movement Type 201) 시 에러
+결과: 코스트센터 출고(Movement Type 201) 시 에러
 ```
 **해결**: OBYC → 3000 행 + GBB 열 → 504010 입력
 
@@ -307,7 +305,7 @@ T-code: MMBE
 
 | 항목 | ECC | S/4HANA 2020+ |
 |------|-----|-------------|
-| OMSL 설정 | T-code 동일 | T-code 동일 |
+| OMSK 설정 | T-code 동일 | T-code 동일 |
 | OBYC 조회 | 회사코드 기반 | 회사코드 + Valuation Group |
 | Material Ledger | 추가 선택 모듈(MM-FIN) | 필수 통합 |
 | 가격 갱신 | 자재별 (MARC) | 문서별 (MATDOC) |
@@ -316,5 +314,5 @@ T-code: MMBE
 ## 참고 자료
 
 - **SAP 공식**: IMG → MM → Valuation & Account Assignment
-- **T-codes**: OMSL(클래스), OBYC(매핑), OMWB(시뮬레이션), MMBE(조회)
-- **심화**: IMRG(Inventory Bridge), COEP(Cost Elements), ACDOC(회계문서)
+- **T-codes**: OMSK(클래스), OBYC(매핑), OMWB(시뮬레이션), MM03(조회)
+- **심화**: 테이블 COEP(CO 개별항목), ACDOCA(S/4 유니버설 저널)

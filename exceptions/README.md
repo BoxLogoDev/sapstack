@@ -72,7 +72,7 @@ sapstack가 에러 스크린샷/로그에서 CX_* 클래스명 추출
 4. **자가 진단 가이드**: SAP 운영자가 FBN1에서 직접 확인 → 자가 해결
 
 ### 3. Knowledge Base 연계
-- 각 예외마다 관련 SAP Note 번호 첨부
+- 각 예외마다 확인된 SAP Note 번호 또는 SAP for Me 검색어 첨부
 - 내부 경험담(사내 사례) 추가 가능
 - 분기별 업데이트 (SAP Note 반영)
 
@@ -117,13 +117,13 @@ Message: Number range not maintained for document type XX
 
 **진단 단계**:
 1. **T-code: FBN1** — 전표 번호범위 정의 확인
-   - Path: Financial Accounting → General Ledger → Document → Document Types → Maintain
-   - 조회: (회계연도) → (전표유형) → (번호범위 그룹)
+   - 조회: (회사코드) → (번호범위 번호) → (회계연도)
+   - 전표유형에 지정된 번호범위 번호는 OBA7에서 확인
    - 확인사항: NRIV 테이블에 INTERVAL 범위 존재 여부
 
 2. **SE16N: NRIV 테이블 직접 조회** (운영 권한 필요)
-   - Field: OBJECT, NR01, NR01F (범위 시작), NR01L (범위 끝)
-   - Filter: OBJECT = "BKPF_XX" (전표 체크 디지트)
+   - Field: OBJECT, SUBOBJECT(회사코드), NRRANGENR(번호범위 번호), TOYEAR, FROMNUMBER, TONUMBER
+   - Filter: OBJECT = "RF_BELEG"
 
 3. **SU53: 권한 로그** 확인 (K-SOX 감시 대상)
    - 권한 객체: F_BKPF_BUK, F_BKPF_BUKRS
@@ -135,19 +135,17 @@ Message: Number range not maintained for document type XX
 - [10%] Transport 절차 중 NRIV 스냅샷 불일치
 
 **해결 절차**:
-1. FBN1 진입 → "Create Range Intervals" 버튼
-   - Number Range Group: 적절한 그룹 선택 (일반적으로 "01")
-   - Document Type: 해당 전표 유형
-   - Fiscal Year: 현재 + 차년도 미리 생성
+1. FBN1 진입 → 회사코드 입력 → 구간(Interval) 변경
+   - Number Range No.: 해당 전표 유형에 지정된 번호 (OBA7에서 확인)
+   - To Year: 현재 + 차년도 미리 생성
    - From/To: 예) 100000000~199999999
 
-2. Transport 설정 (개발/테스트/운영 동기화)
-   - SE10: Transport Organizer에서 Customizing 변경사항 기록
-   - TMS: Transport Management System을 통해 운영 계정 이관
+2. 개발/테스트/운영 동기화
+   - 번호범위는 저장해도 Transport에 자동 기록되지 않음
+   - 시스템별로 FBN1에서 직접 등록
 
-3. 운영 계정 재확인
-   - 동일 FBN1 절차를 운영 계정에서 반복
-   - (자동 Transport 없을 경우 수동 입력)
+3. 운영 시스템 재확인
+   - FBN1에서 구간과 현재 번호(Current Number) 확인
 
 **예방 체크리스트**:
 - [ ] 년도 말(12월)에 차년도 모든 회계실체별 번호범위 사전 생성
@@ -156,14 +154,13 @@ Message: Number range not maintained for document type XX
 - [ ] 분기별 감사(Audit): NRIV 테이블에 누락된 회사코드/연도 확인
 
 **관련 SAP Note**:
-- 130253: Number range maintenance for documents
-- 155499: Negative numbers in number ranges
+- 번호를 확인하지 못했으면 적지 않고 검색어를 적음: SAP for Me에서 `FBN1`, `RF_BELEG` (컴포넌트 FI-GL-GL)
 
 **관련 T-codes**:
 - FBN1: 전표 번호범위 정의
-- FBN2: 외부 번호 지정 활성화
-- FBN3: 번호범위 연도 이월
-- OBD4: 전표 유형 정의 (참조용)
+- OBA7: 전표 유형 정의 (번호범위 번호 지정)
+- OBH1: 번호범위를 다른 회사코드로 복사
+- OBH2: 번호범위를 다음 회계연도로 복사
 ```
 
 ---
@@ -193,8 +190,8 @@ sapstack:
 2. exceptions/financial.md 로드
 3. 사용자에게 제시:
    "가능한 원인: 회계연도별 번호범위 미정의"
-   "확인 방법: T-code FBN1에서 [연도]→[회계실체]→[번호범위] 확인"
-   "긴급 해결: FBN1에서 신규 범위 생성 (Transport 필수)"
+   "확인 방법: T-code FBN1에서 [회사코드]→[번호범위 번호]→[연도] 확인"
+   "긴급 해결: FBN1에서 신규 범위 생성 (시스템별 직접 등록)"
 ```
 
 ---
@@ -220,7 +217,6 @@ sapstack:
 
 ### SAP 공식
 - [SAP Help Portal - Exception Classes](https://help.sap.com/doc/abapdocu_latest/en/index.htm?file=abenexception.htm)
-- [SAP Note 130253](https://launchpad.support.sap.com/) — Number Range Maintenance
 - [SAP 발표 자료](https://sap-btp.com/) — ABAP Exception Handling
 
 ### sapstack 관련

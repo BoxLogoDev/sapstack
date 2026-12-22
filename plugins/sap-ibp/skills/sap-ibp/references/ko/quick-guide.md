@@ -53,8 +53,8 @@ IBP는 BTP SaaS이라 SAP GUI T-code 없음. 대신:
 
 연동 S/4 측 T-code:
 - **MD01N/MD02** — MRP (PIR 수신 후 실행)
-- **CO40/CO41** — 생산 오더 변환 (PIR → Production Order)
-- **VOFM/VFX3** — 영업 주문 (Response & Supply 결과 반영)
+- **CO40/CO41** — 계획 오더를 생산 오더로 변환 (PIR → MRP → 계획 오더 → 생산 오더)
+- **VA02/VA05** — 영업 주문 (Response & Supply 결과 반영)
 
 ## 🚨 자주 마주치는 이슈
 
@@ -86,7 +86,7 @@ IBP가 만든 계획을 S/4 PP가 실행:
 
 장애 시 IBP-PP 어느 단에서 막혔는지 추적이 중요:
 1. IBP → PIR 릴리스 정상? (IBP Application Job)
-2. S/4 → MD64 (PIR 표시)에 데이터 도착?
+2. S/4 → MD63 (PIR 표시)에 데이터 도착?
 3. S/4 MRP 실행 결과?
 
 ## 📚 참조

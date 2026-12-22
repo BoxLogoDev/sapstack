@@ -31,15 +31,15 @@
     ```
 
 ### 미처리 Warehouse Order 확인
-- [ ] **미결 WO 조회** — T-code: /SCWM/ORD 또는 /SCWM/SHD
+- [ ] **미결 WO 조회** — T-code: /SCWM/MON (확인 처리는 /SCWM/TO_CONF)
   - 왜: 픽/팩 작업 우선순위 관리, 출고 기한 준수
   - 빈도: 매일 08:00, 14:00 (2회)
   - 세부:
     ```
     필터 조건:
-    - Status: 'Created' 또는 'Started' (미완료)
-    - Priority: 1(긴급) 필터링 우선
-    - Start By: 오늘 또는 과기한
+    - Status: Open 또는 In Process (미완료)
+    - Queue / Activity Area: 담당 구역별 확인
+    - Latest Starting Date(LSD): 오늘 또는 과기한
     ```
   - 조치:
     ```
@@ -88,7 +88,7 @@
     ```
 
 ### Resource(자원) 활용률 모니터링
-- [ ] **RF 휴대 터미널 및 자동화 설비** — T-code: /SCWM/RES
+- [ ] **RF 휴대 터미널 및 자동화 설비** — T-code: /SCWM/MON (리소스 마스터는 /SCWM/RSRC)
   - 왜: 자원 배분 최적화, 병목 조기 발견
   - 빈도: 일간 실시간(대시보드)
   - 세부:
@@ -105,7 +105,7 @@
     ```
 
 ### 품질 및 선택 오류(Pick Accuracy)
-- [ ] **Pick Accuracy 모니터링** — T-code: /SCWM/QC 또는 /SCWM/ACT
+- [ ] **Pick Accuracy 모니터링** — T-code: /SCWM/MON (차이는 /SCWM/DIFF_ANALYZER)
   - 왜: 고객 반품 감소, 신뢰성 향상
   - 빈도: 주 1회(현황 리뷰)
   - 세부:
@@ -127,19 +127,19 @@
     ```
 
 ### 재고 정확성 (EWM 레벨)
-- [ ] **재고 모니터링** — T-code: /SCWM/INV
+- [ ] **재고 모니터링** — T-code: /SCWM/MON, /SCWM/ERP_STOCKCHECK
   - 왜: 픽/팩 신뢰성 확보, 고객 만족
   - 빈도: 주 1회
   - 세부:
     ```
     확인:
-    - EWM 재고 vs ERP 재고(MM) 일치 여부
+    - EWM 재고 vs ERP 재고(MM) 일치 여부 (/SCWM/ERP_STOCKCHECK)
     - 차단(Hold) 재고: 사유 명확한가?
     - 폐기(Scrap) 재고: 처리 예정인가?
     
     불일치 시:
-    1. 원인 파악: LPN(License Plate Number) 추적
-    2. 조정: 자동 또는 수동 재고 보정
+    1. 원인 파악: LPN(License Plate Number) 추적, 전송 큐 확인(SMQ1/SMQ2)
+    2. 조정: 재고실사 후 /SCWM/DIFF_ANALYZER로 차이 전기
     ```
 
 ### 하루마감 운영 보고
@@ -171,12 +171,13 @@
 | T-Code | 영문명 | 용도 | 접근권 |
 |--------|--------|------|--------|
 | /SCWM/MON | EWM Monitor | 운영 대시보드 | EWM-MNT |
-| /SCWM/ORD | Warehouse Order | WO 관리 | EWM-OPS |
+| /SCWM/TO_CONF | Confirm Warehouse Task | WT 확인 처리 | EWM-OPS |
 | /SCWM/WAVE | Wave Management | 웨이브 관리 | EWM-OPS |
 | /SCWM/REAR | Bin Rearrangement | 빈 최적화 | EWM-PLN |
-| /SCWM/RES | Resource Management | 자원 관리 | EWM-OPS |
-| /SCWM/QC | Quality Control | 품질 검증 | EWM-QC |
-| /SCWM/INV | Inventory | 재고 관리 | EWM-INV |
+| /SCWM/RSRC | Maintain Resource | 자원 관리 | EWM-OPS |
+| /SCWM/QINSP | Quality Inspection and Count | 품질 검사 | EWM-QC |
+| /SCWM/ERP_STOCKCHECK | Stock Comparison ERP | EWM-ERP 재고 비교 | EWM-INV |
+| /SCWM/DIFF_ANALYZER | Difference Analyzer | 재고 차이 분석·전기 | EWM-INV |
 
 ---
 

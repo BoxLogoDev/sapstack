@@ -5,8 +5,8 @@
 SPRO → Quality Management → Master Data
 ├── Inspection Lot Source (검사로트 발생 조건)
 ├── Inspection Type (검사유형)
-│   ├── Define Inspection Types (OIS1, OIS2)
-│   ├── Activate QM for Material (QA37)
+│   ├── Define Inspection Types (검사유형 정의)
+│   ├── Activate QM for Material (QA08, MM02)
 │   └── Assign Inspection Type to Material/Plant
 └── Inspection Status Management
 ```
@@ -14,14 +14,14 @@ SPRO → Quality Management → Master Data
 ## 필수 선행 구성
 - [ ] Plant 및 Quality Control Plant 정의
 - [ ] Material Master 생성 완료 (MM01)
-- [ ] Inspection Plans 준비 (QP01, QP02)
-- [ ] Sampling Procedures 정의 (QDV1, QDV2)
+- [ ] Inspection Plans 준비 (QP01)
+- [ ] Sampling Procedures 정의 (QDV1)
 
 ## 구성 단계
 
-### 1단계: 검사유형 정의 (OIS1)
+### 1단계: 검사유형 정의
 
-**T-code: OIS1** 또는 **SPRO > Quality Management > Inspection Type**
+**SPRO 경로**: Quality Management → Quality Inspection → Inspection Lot Creation → Maintain Inspection Types
 
 #### 01 — 수입검사 (Incoming Inspection)
 
@@ -30,16 +30,16 @@ SPRO → Quality Management → Master Data
 | Inspection Type | `01` | 입고 물품 검사 |
 | Description | `수입검사` | 한국어 가능 |
 | Insp. Lot Source | GR (Goods Receipt) | MM 입고에서 자동 생성 |
-| Insp. Plan Type | Material-based (QP02) | 자재별 검사계획 |
+| Insp. Plan Type | Material-based (QP01) | 자재별 검사계획 |
 | Insp. Stock Posting | ✅ 활성화 | Q-Stock 생성 |
 | Auto. Insp. Lot Creation | ✅ | 입고 시 자동 검사로트 |
-| Default Sampling | QDV1 — Attributes | 합격/불합격 판정 |
-| Lot Completion | User Decision (QA34) | 사용결정 필수 |
+| Default Sampling | Attributes 샘플링 절차 | 합격/불합격 판정 |
+| Lot Completion | User Decision (QA11) | 사용결정 필수 |
 
 **프로세스**:
 ```
-MM01 입고 (Goods Receipt)
-└─→ 자동으로 01 검사로트 생성 (QA33)
+입고 (Goods Receipt, MIGO)
+└─→ 자동으로 01 검사로트 생성 (조회: QA33)
     ├── 검사 스톡 (Q-Stock) 자동 생성
     ├── 합격품: 자유재고 (Unrestricted)
     ├── 불합격: 반품/폐기
@@ -53,10 +53,10 @@ MM01 입고 (Goods Receipt)
 | Inspection Type | `03` | 생산 중 검사 |
 | Description | `공정검사` | 한국어 가능 |
 | Insp. Lot Source | PP (Production Confirmation) | 생산 확인에서 자동 생성 |
-| Insp. Plan Type | Routing-based (QP01) | 공정 경로별 검사 |
+| Insp. Plan Type | Routing 내 검사특성 (CA01) | 공정 경로별 검사 |
 | Insp. Stock Posting | ❌ 비활성화 | Q-Stock 안 생성 (생산 진행) |
 | Auto. Insp. Lot Creation | ✅ | 생산확인 시 자동 |
-| Default Sampling | QDV2 — Variables | 수치 측정 (치수, 무게) |
+| Default Sampling | Variables 샘플링 절차 | 수치 측정 (치수, 무게) |
 | Block Confirmation Until | ✅ | 검사 완료 시까지 생산 블록 |
 
 **프로세스**:
@@ -65,7 +65,7 @@ PP 생산확인 (Confirmation)
 └─→ 공정 03 검사로트 자동 생성
     ├── 생산오더 상태: INSPC (Inspection)로 블록
     ├── QA 검사 수행
-    └─→ 사용결정 (QA34)
+    └─→ 사용결정 (QA11)
         ├── 합격 (ACCEPTED): 생산 계속
         ├── 불합격 (REJECTED): 재작업 지시 (재작업오더 생성)
         └─→ 공정 불량률 자동 계산
@@ -78,10 +78,10 @@ PP 생산확인 (Confirmation)
 | Inspection Type | `04` | 완제품 출하 전 검사 |
 | Description | `출하검사` | 한국어 가능 |
 | Insp. Lot Source | PI (Packing Instruction) / Delivery | 배송 준비 시점 |
-| Insp. Plan Type | Material-based (QP02) | 완제품 검사 기준 |
+| Insp. Plan Type | Material-based (QP01) | 완제품 검사 기준 |
 | Insp. Stock Posting | ✅ | 합격품만 배송 |
 | Auto. Insp. Lot Creation | ✅ | 배송 지시 시 자동 |
-| Default Sampling | QDV1 + QDV2 | 정성 + 정량 |
+| Default Sampling | Attributes + Variables 샘플링 절차 | 정성 + 정량 |
 | Block Delivery Until | ✅ | 합격까지 배송 지연 |
 
 **프로세스**:
@@ -104,9 +104,9 @@ SD 배송 준비 (Delivery Creation)
 | Default Plan | Supplier Quality Plan | 공급업체별 맞춤 |
 | Result Evaluation | Lot-based | 로트 전체 평가 |
 
-### 2단계: Material별 QM 활성화 (QA37)
+### 2단계: Material별 QM 활성화 (QA08)
 
-**T-code: QA37** 또는 **Material Master (MM02)**
+**T-code: QA08** (일괄 처리) 또는 **Material Master (MM02 → Quality Management View)**
 
 각 자재에 대해 어떤 검사유형을 활성화할지 정의합니다.
 
@@ -115,18 +115,18 @@ SD 배송 준비 (Delivery Creation)
 ```
 Material: BEARING (베어링)
 
-QM Activation (QA37):
+QM Activation (QA08 / MM02):
 ├── Plant: 1000
 ├── Material: BEARING
 └── Inspection Types:
     ├── Insp. Type 01 (수입검사) ✅
-    │   └── Inspection Plan: QP02-BEARING (Material 기반)
+    │   └── Inspection Plan: PLAN-BEARING (Material 기반)
     │   └── AQL: 1.0 (표준)
     │
     ├── Insp. Type 03 (공정검사) ❌ (구매부품, 공정검사 불필요)
     │
     ├── Insp. Type 04 (출하검사) ✅
-    │   └── Inspection Plan: QP02-BEARING-OQC
+    │   └── Inspection Plan: PLAN-BEARING-OQC
     │   └── AQL: 0.65 (엄격)
     │
     └── Insp. Type 08 (원천검사) ✅
@@ -138,10 +138,10 @@ QM Activation (QA37):
 Tab: Quality Management
 ├── Insp. Type 01: 
 │   ├── Inspection Lot Mandatory = ✅
-│   ├── Insp. Plan Code = QP02-BEARING
+│   ├── Insp. Plan Code = PLAN-BEARING
 │   └── Insp. Lot Blocking = ✅ (검사 완료까지 블록)
 ├── Insp. Type 04:
-│   ├── Insp. Plan Code = QP02-BEARING-OQC
+│   ├── Insp. Plan Code = PLAN-BEARING-OQC
 │   └── Insp. Lot Blocking = ✅
 └── Insp. Type 08:
     ├── Periodic Check Frequency = QTR (분기)
@@ -190,7 +190,7 @@ SPRO > Quality Management → System Administration
 
 Create Entry:
 ├── Inspection Type: 01
-├── Insp. Plan: QP02
+├── Insp. Plan: PLAN-BEARING
 ├── Material: BEARING
 ├── Plant: 1000
 └── Stock Posting Logic:
@@ -227,14 +227,14 @@ Optional Conditions:
 
 **실제 프로세스**:
 ```
-MM02_GOODS_RECEIPT (입고 처리)
+MIGO (입고 처리)
 └─→ Material Master → Insp. Type 01 ✅ 확인
-└─→ QA33 자동 호출
+└─→ 검사로트 자동 생성 (조회: QA33)
     ├── Insp. Lot = 202401-0001 (자동 채번)
     ├── Material = BEARING
     ├── Qty = 입고 수량
-    ├── Insp. Plan = QP02-BEARING (Material에서 상속)
-    ├── Sampling Procedure = QDV1 (Attributes)
+    ├── Insp. Plan = PLAN-BEARING (QP01로 생성, 자동 할당)
+    ├── Sampling Procedure = Attributes (QDV1로 생성)
     └─→ Status = OPEN (검사 대기)
 ```
 
@@ -257,7 +257,7 @@ Conditions:
 
 ## 구성 검증
 
-**T-code: QA37** (Material Inspection Info)
+**T-code: QA08** (Collective Processing of Inspection Setup)
 
 ```
 검증 체크리스트:
@@ -268,13 +268,13 @@ Conditions:
    └── Inspection Plans: 연결됨 확인
 
 2. GR 입고 테스트:
-   ├── 입고 처리 (MM01)
+   ├── 입고 처리 (MIGO)
    ├── 자동 검사로트 생성 확인 (QA32 → 자동 생성)
    ├── Q-Stock 확인 (MB52 → 검사 스톡)
    └─→ Status: OPEN (검사 대기)
 
 3. Stock Posting 검증:
-   ├── QA34 (사용결정) 수행
+   ├── QA11 (사용결정) 수행
    ├── ACCEPTED: Unrestricted Stock 전기 확인
    └─→ MB51 (Goods Movement) 기록 확인
 
@@ -292,12 +292,12 @@ Conditions:
 
 ### 2. Inspection Plan 미연결
 ❌ **하지 말 것**: Inspection Type만 활성화, Plan 미지정
-✅ **권장**: Material별 QA37에서 Plan Code 명시
+✅ **권장**: Material별 QA08로 검사 설정을 확인하고 QP01로 검사계획 할당
 
 **오류 메시지**:
 ```
 "No Inspection Plan Found for Material BEARING, Insp. Type 01"
-→ QA37 또는 QP02에서 Plan 생성 및 할당
+→ QP01에서 Plan 생성 및 Material 할당
 ```
 
 ### 3. Stock Posting Rules 미설정
@@ -316,7 +316,7 @@ MM02 → Additional Data → Batch Management = ✅
 
 ### 5. Vendor Quality Rating 미반영
 ❌ **하지 말 것**: 모든 공급업체 동일 검사 기준
-✅ **권장**: QE04 (Vendor Rating) 결과 → QA37 Inspection Lot Mandatory 자동화
+✅ **권장**: ME61 (Vendor Evaluation) 결과를 보고 Quality Level(QDL2) 또는 Quality Info Record(QI02)로 검사 강도 조정
 
 ```
 Rule:
@@ -340,6 +340,6 @@ Rule:
 - 실시간 데이터 입력, 사진 첨부
 
 ## 다음 단계
-- 검사계획 상세 구성 (QP01, QP02) — `inspection-plan.md` 참조
+- 검사계획 상세 구성 (QP01) — `inspection-plan.md` 참조
 - 사용결정 규칙 정의 — `usage-decision.md` 참조
 - 공급업체 평가 및 RCA — Advanced Topic

@@ -191,7 +191,7 @@ terms:
       variants: ["지급실행", "지급 실행", "F110", "에프백십", "Payment Run", "페이런"]
     de: { primary: "Zahlungslauf" }
     ja: { primary: "支払実行", variants: ["ペイメントラン"] }
-    related_tcodes: [F110, F110S, REGUH]
+    related_tcodes: [F110, F110S]
     zh: { primary: "支付运行", variants: ['批量支付', '支付处理', 'F110'] }
 
   - canonical: accounts_payable
@@ -265,7 +265,7 @@ terms:
       variants: ["하우스 뱅크", "house bank", "HBKID", "회사 은행", "자사은행"]
     de: { primary: "Hausbank" }
     ja: { primary: "ハウスバンク", variants: ["自社銀行"] }
-    related_tcodes: [FI12, FBZP, NWBC_BAM]
+    related_tcodes: [FI12, FBZP]
     zh: { primary: "公司银行", variants: ['自有银行', '内部银行', 'HBKID'] }
 
   - canonical: period_close
@@ -349,7 +349,7 @@ terms:
 
   - canonical: assessment
     module: CO
-    field_forms: [RKEB, CCSSBA]
+    field_forms: [T811C, T811S]
     en: Assessment
     ko:
       primary: "어세스먼트"
@@ -361,7 +361,7 @@ terms:
 
   - canonical: distribution
     module: CO
-    field_forms: [T811, RKE]
+    field_forms: [T811C, T811S]
     en: Distribution (CO)
     ko:
       primary: "디스트리뷰션"
@@ -418,7 +418,7 @@ terms:
       variants: ["공장", "plant", "WERKS", "사업장"]
     de: { primary: "Werk" }
     ja: { primary: "プラント", variants: ["工場"] }
-    related_tcodes: [OX10, OMSJ]
+    related_tcodes: [OX10, OX18]
     vi: { primary: "Nhà máy", variants: ['Cơ sở sản xuất', 'WERKS'] }
 
   - canonical: storage_location
@@ -656,7 +656,7 @@ terms:
       variants: ["경로", "배송경로", "route", "배송 루트"]
     de: { primary: "Route" }
     ja: { primary: "ルート", variants: ["経路"] }
-    related_tcodes: [OVTC]
+    related_tcodes: [0VTC]
 
 # ═══════════════════════════════════════════════════════════════
 # Basis / ABAP (8)
@@ -707,7 +707,7 @@ terms:
       variants: ["런타임 에러", "dump", "short dump", "ABAP dump", "런타임덤프", "덤푸"]
     de: { primary: "Laufzeitfehler", variants: ["Kurzdump"] }
     ja: { primary: "ダンプ", variants: ["ランタイムエラー"] }
-    related_tcodes: [ST22, SNAP, SLG1]
+    related_tcodes: [ST22, SLG1]
 
   - canonical: work_process
     module: BASIS
@@ -729,7 +729,7 @@ terms:
       variants: ["SM21", "시스템로그", "system log", "에스엠이십일", "syslog"]
     de: { primary: "Systemprotokoll" }
     ja: { primary: "システムログ", variants: ["SM21"] }
-    related_tcodes: [SM21, SLG1, RSLG0003]
+    related_tcodes: [SM21, SLG1]
 
   - canonical: rfc_destination
     module: BASIS
@@ -764,7 +764,7 @@ terms:
     ko:
       primary: "보전오더"
       variants: ["보전 오더", "작업지시서", "보전작업", "maintenance order", "MO", "정기점검"]
-    related_tcodes: [IW31, IW32, IW33, IW52]
+    related_tcodes: [IW31, IW32, IW33, IW38]
     notes: |
       PM 오더는 CO의 Internal Order(AUFNR)를 상속. IW31(새 생성) vs KO01(비용 오더).
     zh: { primary: "维护订单", variants: ['维保单', '保养单', 'AUFNR'] }
@@ -772,32 +772,32 @@ terms:
 
   - canonical: inspection_lot
     module: QM
-    field_forms: [LSING, QALS, QAMR]
+    field_forms: [PRUEFLOS, QALS, QAMR]
     en: Inspection Lot
     ko:
       primary: "검사로트"
       variants: ["검사 로트", "IL", "아이엘", "검수 로트", "inspection lot", "검사 배치"]
-    related_tcodes: [QA01, QA03, QA11, QA25]
+    related_tcodes: [QA01, QA03, QA11, QA32]
 
   - canonical: usage_decision
     module: QM
-    field_forms: [QAMR-ELOSNR, QAMR-ELOSLS]
+    field_forms: [QAVE, QAVE-VCODE]
     en: Usage Decision
     ko:
       primary: "사용결정"
       variants: ["사용 결정", "UD", "유유디", "usage decision", "판별", "검사 판정"]
-    related_tcodes: [QA11, QA25, QA32]
+    related_tcodes: [QA11, QA13, QA32]
     notes: |
       QM의 최종 결과. Accept(A), Reject(R), Conditional(C), Scrap(S) 등.
 
   - canonical: picking
     module: WM/EWM
-    field_forms: [LTAP-LGPBE, "/SCWM/PICK"]
+    field_forms: [LTAP-VLPLA]
     en: Picking
     ko:
       primary: "피킹"
       variants: ["집품", "picking", "집하", "주문 피킹"]
-    related_tcodes: [LT0G, "/SCWM/WAVE", "/SCWM/PICK"]
+    related_tcodes: [LT03, LT0E, "/SCWM/WAVE", "/SCWM/MON"]
     notes: |
       창고에서 고객 주문에 따라 물품을 모으는 작업.
     ja: { primary: "ピッキング", variants: ['摘み取り'] }
@@ -805,12 +805,12 @@ terms:
 
   - canonical: putaway
     module: WM/EWM
-    field_forms: [LTAP-LGPBE, "/SCWM/PUTAWAY"]
+    field_forms: [LTAP-NLPLA]
     en: Putaway
     ko:
       primary: "적치"
       variants: ["입고적치", "적치작업", "putaway", "보관 위치 할당"]
-    related_tcodes: [LT01, "/SCWM/PUTAWAY"]
+    related_tcodes: [LT01, LT0F, "/SCWM/MON"]
     notes: |
       입고된 물품을 창고 빈에 배치하는 작업.
     zh: { primary: "上架", variants: ['入库放置', '入库作业'] }
@@ -843,7 +843,7 @@ terms:
     ko:
       primary: "장비"
       variants: ["설비", "equipment", "기계", "제조 설비"]
-    related_tcodes: [IE01, IE02, IE03, IE04]
+    related_tcodes: [IE01, IE02, IE03, IE05]
     notes: |
       PM 자산 마스터. 기능위치(FuncLoc)와 구분.
     ja: { primary: "設備", variants: ['機器'] }
@@ -856,7 +856,7 @@ terms:
     ko:
       primary: "기능위치"
       variants: ["기능 위치", "FuncLoc", "FL", "펑셔널 로케이션", "작업장"]
-    related_tcodes: [IL01, IL02, IL03, ICWB]
+    related_tcodes: [IL01, IL02, IL03]
     notes: |
       PM의 조직 계층. 공장 → 부서 → 작업장 구조.
 
@@ -909,12 +909,12 @@ terms:
 
   - canonical: mic
     module: QM
-    field_forms: [QPLA, QPLS, QC21]
+    field_forms: [QPMK, QPMT]
     en: Master Inspection Characteristic
     ko:
       primary: "엠아이씨"
       variants: ["MIC", "검사특성", "검사 특성", "마스터 특성"]
-    related_tcodes: [QS21, QM02, QC21]
+    related_tcodes: [QS21, QS23, QP01]
     notes: |
       QM에서 검사 항목 정의. 물리·화학·시각 특성 등.
 
@@ -924,12 +924,12 @@ terms:
 
   - canonical: handhold_terminal
     module: WM/EWM
-    field_forms: ["/SCWM/RF"]
+    field_forms: ["/SCWM/RFUI"]
     en: Hand-held Terminal / RF Scanner
     ko:
       primary: "핸드헬드"
       variants: ["RF", "알에프", "핸드헬드 터미널", "스캔기", "핸드스캔"]
-    related_tcodes: ["/SCWM/RF", "LT06"]
+    related_tcodes: ["/SCWM/RFUI", LM00, LM01]
     notes: |
       창고 내 이동식 단말기. RF 스캔으로 재고 추적.
     zh: { primary: "手持终端", variants: ['移动终端', '手持设备'] }
@@ -942,13 +942,13 @@ terms:
     ko:
       primary: "이관오더"
       variants: ["TO", "티오", "transfer order", "이동 지시"]
-    related_tcodes: [LT01, LT06, LTAK]
+    related_tcodes: [LT01, LT12, LT21]
     notes: |
       창고 내 위치 간 물품 이동 지시.
 
   - canonical: transfer_requirement
     module: MM
-    field_forms: [LBKP, LBPOS]
+    field_forms: [LTBK, LTBP]
     en: Transfer Requirement
     ko:
       primary: "이관요청"
@@ -961,7 +961,7 @@ terms:
 
   - canonical: warehouse_order
     module: EWM
-    field_forms: ["/SCWM/ORDH", "/SCWM/ORDL"]
+    field_forms: ["/SCWM/WHO", "/SCWM/ORDIM_O"]
     en: Warehouse Order
     ko:
       primary: "창고오더"
@@ -970,12 +970,12 @@ terms:
 
   - canonical: handling_unit
     module: EWM
-    field_forms: ["/SCWM/HUME", "/SCWM/HUMO"]
+    field_forms: ["/SCWM/HUHDR"]
     en: Handling Unit
     ko:
       primary: "핸들링유닛"
       variants: ["HU", "에이치유", "handling unit", "단위물건"]
-    related_tcodes: ["/SCWM/HU", "/SCWM/MON"]
+    related_tcodes: ["/SCWM/PACK", "/SCWM/MON"]
     notes: |
       EWM에서 물품 추적의 최소 단위. 팰릿·박스 등.
 
@@ -985,12 +985,12 @@ terms:
 
   - canonical: certificate_of_analysis
     module: QM
-    field_forms: [QCMA, QCALC]
+    field_forms: [QCVK]
     en: Certificate of Analysis / CoA
     ko:
       primary: "인증서"
       variants: ["CoA", "씨오에이", "시험성적서", "certificate of analysis", "검사성적서"]
-    related_tcodes: [QC21, QC22, QM01]
+    related_tcodes: [QC21, QC22, QC01]
     notes: |
       제품 품질 테스트 증명서. 고객·규제 기관 제출용.
     zh: { primary: "分析证书", variants: ['检验报告', 'CoA'] }
@@ -998,7 +998,7 @@ terms:
 
   - canonical: preventive_maintenance
     module: PM
-    field_forms: [IVPLAN, IP01, IP10]
+    field_forms: [MPLA, WARPL]
     en: Preventive Maintenance
     ko:
       primary: "예방보전"
@@ -1014,6 +1014,8 @@ terms:
     ko:
       primary: "지엠피"
       variants: ["GMP", "우수제조관리기준", "우수 제조 관리 기준"]
+    ja: { primary: "GMP", variants: ['医薬品等の製造管理及び品質管理の基準'] }
+    de: { primary: "GMP" }
     notes: |
       제약·식품 산업 품질 표준. QM 모듈 활용 범위 확대 분야.
 
@@ -1061,8 +1063,6 @@ abbreviations:
 # ═══════════════════════════════════════════════════════════════
 
 business_time_expressions:
-    ja: { primary: "GMP", variants: ['医薬品等の製造管理及び品質管理の基準'] }
-    de: { primary: "GMP" }
 
   - canonical: d_minus_1
     ko: "D-1"

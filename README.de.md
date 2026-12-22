@@ -109,7 +109,7 @@ Für häufige Situationen gibt es Befehle. Alle 22 stehen im [Workflow-Leitfaden
 
 Zu jedem Modul gibt es einen englischen Skill und Kurzanleitungen auf Koreanisch, Englisch, Chinesisch, Japanisch, Deutsch und Vietnamesisch. Dazu kommen 76 IMG-Anleitungen für 16 Module. `sap-bc` behandelt koreanische Basis-Themen wie Netztrennung, E-Steuerrechnung und K-SOX.
 
-Gemeinsame Daten liegen in [`data/`](data/): ein T-Code-Register, 90 Symptome (Koreanisch und Englisch, etwa ein Viertel auch auf Japanisch, Chinesisch, Deutsch und Vietnamesisch), 112 SAP-Hinweise und KBAs, Synonyme, eine Abschlussreihenfolge mit 24 Schritten und 3 Branchen. [`country/`](country/) deckt 6 Länder ab.
+Gemeinsame Daten liegen in [`data/`](data/): ein T-Code-Register, 90 Symptome (Koreanisch und Englisch, etwa ein Viertel auch auf Japanisch, Chinesisch, Deutsch und Vietnamesisch), 101 SAP-Hinweise und KBAs, Synonyme, eine Abschlussreihenfolge mit 24 Schritten und 3 Branchen. [`country/`](country/) deckt 6 Länder ab.
 
 ## Andere Tools
 

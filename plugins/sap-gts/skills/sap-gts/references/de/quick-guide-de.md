@@ -35,7 +35,7 @@
 
 ## 📋 T-Codes
 - `/SAPSLL/*` Namespace
-- z. B. `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/COMPLR3`, `/SAPSLL/PRODUCT_R3`
+- z. B. `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ Hinweise
 - CA-Zertifikat (STRUST) Registrierung verpflichtend

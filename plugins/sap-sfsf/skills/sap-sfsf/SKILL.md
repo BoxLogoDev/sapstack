@@ -91,7 +91,7 @@ Analytics & Planning
 | Access | Full SE38 / SE80 | Restricted managed environment |
 | Schemas/PCRs | Direct PE01/PE02 | Same logic — limited direct edit |
 | Monitoring | PA03 status | PCC dashboard |
-| FI posting | PC00_Mxx_CIPE | Same — triggered from PCC |
+| FI posting | PC00_M99_CIPE | Same — triggered from PCC |
 
 ### ECP Monitoring
 

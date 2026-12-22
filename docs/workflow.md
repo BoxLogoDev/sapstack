@@ -89,7 +89,7 @@
 | Evidence Loop 수동 제어 | `/sap-session-start` · `/sap-session-add-evidence` · `/sap-session-next-turn` |
 
 ### 지식 데이터 (직접 조회)
-- **T-code 검증**: `data/tcodes.yaml` · **SAP Note 포인터**: `data/sap-notes.yaml` (112건, `resolve-note.sh`)
+- **T-code 검증**: `data/tcodes.yaml` · **SAP Note 포인터**: `data/sap-notes.yaml` (101건, `resolve-note.sh`)
 - **증상 인덱스**: `data/symptom-index.yaml` (다국어) · **현장 용어**: `data/synonyms.yaml`
 
 ---

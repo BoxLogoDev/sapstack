@@ -55,8 +55,8 @@ IBP là BTP SaaS — không có T-code SAP GUI. Thay vào đó:
 
 T-code phía S/4 tích hợp:
 - **MD01N/MD02** — MRP (sau khi nhận PIR)
-- **CO40/CO41** — chuyển đổi production order (PIR → Production Order)
-- **VOFM/VFX3** — đơn bán hàng (kết quả Response & Supply)
+- **CO40/CO41** — chuyển planned order thành production order (PIR → MRP → planned order → production order)
+- **VA02/VA05** — đơn bán hàng (kết quả Response & Supply)
 
 ## 🚨 Vấn đề thường gặp
 

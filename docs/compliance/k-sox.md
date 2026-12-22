@@ -62,8 +62,8 @@ Issue: Finance Analyst JohnDoe can:
         "transactions_authorized": {
           "FB01": "GL posting creation",
           "FB02": "GL posting modification",
-          "FK01": "Approval (cost center)",
-          "FMDB": "Balance reconciliation"
+          "FBV0": "Posting of parked documents (approval step)",
+          "FAGLB03": "Balance reconciliation"
         },
         "issue": "User has 4/4 roles for full GL transaction cycle",
         "severity": "HIGH"
@@ -121,19 +121,19 @@ Evidence:  .sapstack/sessions/sess_segregation_audit_001/
 
 ```yaml
 # .sapstack/audit-trail.jsonl (append-only, tamper-evident)
-{"timestamp": "2026-04-13T08:00:00Z", "who": "FIN_OPERATOR", "transaction": "FBL3N", "description": "GL Receivables aging", "why": "Month-end aging review", "data_accessed": "GL account 1101000 balance", "session_id": "sess_feb_close_001"}
-{"timestamp": "2026-04-13T08:15:00Z", "who": "FIN_OPERATOR", "transaction": "F.32", "description": "Credit memo posting", "why": "Customer refund processing", "data_accessed": "GL account 1101000 modified", "session_id": "sess_feb_close_001"}
-{"timestamp": "2026-04-13T14:30:00Z", "who": "FIN_MANAGER", "transaction": "FMDB", "description": "Balance reconciliation", "why": "Monthly GL variance investigation", "data_accessed": "GL account 1101000 = 5,234,567 KRW", "session_id": "sess_feb_close_001"}
+{"timestamp": "2026-04-13T08:00:00Z", "who": "FIN_OPERATOR", "transaction": "FBL3N", "description": "G/L line item display", "why": "Month-end reconciliation account review", "data_accessed": "GL account 1101000 balance", "session_id": "sess_feb_close_001"}
+{"timestamp": "2026-04-13T08:15:00Z", "who": "FIN_OPERATOR", "transaction": "FB75", "description": "Credit memo posting", "why": "Customer refund processing", "data_accessed": "GL account 1101000 modified", "session_id": "sess_feb_close_001"}
+{"timestamp": "2026-04-13T14:30:00Z", "who": "FIN_MANAGER", "transaction": "FAGLB03", "description": "Balance reconciliation", "why": "Monthly GL variance investigation", "data_accessed": "GL account 1101000 = 5,234,567 KRW", "session_id": "sess_feb_close_001"}
 ```
 
 **Segregation by Role**:
 ```
 Operator (FIN_OPERATOR):
-  Can read: FBL3N, FBL1N (GL aging)
-  Cannot read: FMDB (balance confirmation — manager only)
+  Can read: FBL3N, FBL5N (G/L and customer line items)
+  Cannot read: FAGLB03 (balance confirmation — manager only)
   
 Manager (FIN_MANAGER):
-  Can read: FMDB, FK15A (GL reconciliation)
+  Can read: FAGLB03, FS10N (GL reconciliation)
   Can approve: GL variances
   Cannot modify: Unauthorized (read-only after certification)
 ```

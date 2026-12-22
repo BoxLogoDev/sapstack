@@ -10,8 +10,8 @@
 ## 📚 Điểm cốt lõi
 
 ### Cash Management
-- **FF7A**: Vị thế tiền mặt
-- **FF7B**: Dự báo thanh khoản
+- **FF7A** (ECC): Vị thế tiền mặt
+- **FF7B** (ECC; S/4HANA dùng ứng dụng Fiori): Dự báo thanh khoản
 - **FLQDB / FLQITEM**: Master Liquidity Item
 - Upload sao kê ngân hàng: **FF_5**, **FEBAN**
 
