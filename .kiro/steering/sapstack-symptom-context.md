@@ -59,7 +59,7 @@ symptom-index에 매칭 없으면:
 ### 4. 로컬라이제이션 우선순위
 사용자 국가가 확인되면(`kr`/`de`/`us`/`jp`) 해당 `localized_checks` 반드시
 언급:
-- 🇰🇷 KR: 한국 특화 — 전자세금계산서, K-SOX, 4대보험, KEB/국민/신한 은행
+- 🇰🇷 KR: 한국 특화 — 전자세금계산서, K-SOX, 4대보험, 은행별 이체 포맷
 - 🇩🇪 DE: SEPA, DATEV, ELSTER
 - 🇺🇸 US: 1099, ACH/Wire, SOX
 - 🇯🇵 JP: 源泉徴収, 電子帳簿保存法

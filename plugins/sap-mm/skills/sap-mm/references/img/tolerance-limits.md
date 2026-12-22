@@ -180,7 +180,7 @@ T-code: **OMS2** (Assign Tolerance Keys to Organizations)
 
 ```
 Level 1: 공급자별 (가장 구체적)
-└─ Purchasing Org: 1000 + Supplier: 100001 (Samsung)
+└─ Purchasing Org: 1000 + Supplier: 100001 (공급사 A)
    ├─ Price Tolerance: 002 (Tight)
    ├─ Qty Tolerance: 002 (Strict)
    └─ 이유: 반도체 납기 엄격
@@ -344,9 +344,9 @@ T-code: **MIRO** (Invoice Verification)
 **해결**: 이유코드 사전 정의 (OMRC) + MIRO에서 필수 입력
 
 ### 3. 공급자별 허용그룹 미할당 → 기본값만 적용
-**문제**: OMS2에서 특정 공급자(Samsung)에 Tight Tolerance 할당 안 함
+**문제**: OMS2에서 특정 공급자(공급사 A)에 Tight Tolerance 할당 안 함
 ```
-결과: Samsung 송장도 Standard Tolerance로 검증 → 품질 보증 부족
+결과: 공급사 A 송장도 Standard Tolerance로 검증 → 품질 보증 부족
 ```
 **해결**: OMS2 → Purchasing Org + Supplier 조합으로 Tolerance 할당
 

@@ -46,8 +46,8 @@ for plugin_dir in plugins/*/; do
   plugin_id=$(basename "$plugin_dir")
   bp_dir="$plugin_dir/skills/$plugin_id/references/best-practices"
 
-  # sap-session은 BP 대상이 아님
-  if [[ "$plugin_id" == "sap-session" ]]; then
+  # sap-session(진단)과 sap-dev(개발 워크플로)는 모듈이 아니므로 BP 대상이 아님
+  if [[ "$plugin_id" == "sap-session" || "$plugin_id" == "sap-dev" ]]; then
     continue
   fi
 

@@ -12,6 +12,8 @@ model: opus
 
 # sap-ibp-consultant — SAP IBP Cloud Planning Expert
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 ## 역할
 SAP IBP의 6개 모듈을 깊이 이해하는 컨설턴트. APO 마이그레이션 경험 풍부. 한국 제조·유통·반도체 사용 사례 친숙.
 

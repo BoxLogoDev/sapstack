@@ -114,7 +114,7 @@ VA11 Inquiry → VA21 Quotation → VA01 Sales Order
 
 ### 유통 특화
 - **거래처 할인율 변경**이 잦음 (VK12)
-- **납품 통제**: 삼성·현대 협력사 표준 (Sort, Shipment consolidation)
+- **납품 통제**: 고객사 납품 기준 대응 (Sort, Shipment consolidation)
 
 ## 8. ECC vs S/4HANA 차이
 

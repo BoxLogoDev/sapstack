@@ -630,7 +630,7 @@ Quality score tracking (ME61):
 
 **Table**: EIVR (Evaluation record — 역사 추적)
 
-**한국 현장**: 대기업 협력사 평가 (삼성 S-rating, 현대 Quality score) 연동
+**한국 현장**: 고객사의 협력사 평가와 연동
 
 ### 7.3 Blocked Stock Management (차단 재고)
 
@@ -882,17 +882,7 @@ THEN Create Inspection Lot (Type 01)
 
 **생산 관점**: 통관 지연 risk → 재고 운영 계획에 여유(Buffer) 필수
 
-### 10.5 대기업 협력사 공급망 (삼성/현대)
-
-**삼성전자 Quality Requirements**:
-- Q-rating (3개월 rolling avg) > 98% 필수
-- MES ↔ SAP QM 실시간 동기화 요청
-- Supplier Portal access (QM data 공개)
-
-**현대자동차 Quality Requirements**:
-- IATF 16949 certification (필수, 미보유 공급사 차단)
-- IQMS (In-house QMS) 준수
-- Monthly quality review meeting (QM KPI export)
+### 10.5 대기업 협력사 공급망
 
 **SAP Configuration**:
 ```
@@ -908,8 +898,6 @@ Export for supplier meeting:
 ├─ Data: Last 90 days QM lots, UD distribution, top defects
 └─ Distribution: Email to supplier QA manager
 ```
-
-**한국 특수성**: 대기업 공급망 평가 시스템(S-rating, Q-rating)이 SAP와 직결됨
 
 ---
 
@@ -980,7 +968,7 @@ SPRO > SAP Customizing for Quality Management:
 
 **SAP Support Portal** (search by keyword):
 - 예) "Inspection lot creation fails type 01"
-  → Note 2345678 (applicable SAP version check)
+  → SAP Note (release에 해당하는지 확인)
 - Apply via SNOTE T-code (transport 자동 생성)
 
 ---

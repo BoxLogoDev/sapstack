@@ -7,7 +7,7 @@
 **한국 적용 산업:**
 - 금융권 (은행, 보험, 증권) — 금융감독 지침 (ISMS)
 - 공공기관 (정부, 지자체, 공기업) — 정보보안 기준 (ISMS 필수)
-- 방위산업 (방위사업법 보안 지침 TS-2023-1)
+- 방위산업 (방위사업법 보안 지침)
 - 에너지 (전력, 가스, 수도) — 중요기반시설 보안
 
 **sapstack Role**: 오프라인 번들 기반 진단 + 로컬 감사추적
@@ -393,84 +393,6 @@ tail -5 .sapstack/audit-trail.jsonl
 # Output: 
 #   ... (이전 entries 그대로)
 #   {"timestamp": "2026-05-28T22:00:00Z", "who": "admin", "what": "upgrade", "from": "1.7.0", "to": "1.8.0", "result": "success"}
-```
-
----
-
-## 한국 기업 사례
-
-### Case 1: 금융기관 (Banking)
-
-```
-환경:      국내 은행 (부산은행 규모)
-SAP:       ECC 6.0 (on-premise)
-네트워크:  망분리 Tier 1 (사용자층/운영층 분리)
-
-배포:
-  1. 개발팀 PC (인터넷 있음) → sapstack 1.7.0 Bundle 다운로드
-  2. USB로 망분리 경계 통과 (보안부 승인 필요)
-  3. 망분리 내 IT팀 서버에 설치
-  4. 운영팀 (FIN_OPERATOR 역할)이 매달 GL reconciliation 할 때 사용
-  5. 외부감사인이 Evidence 요청 → audit-trail.jsonl 내보내기
-  
-규정:
-  - K-SOX (분기 내부 통제 평가)
-  - ISMS (정보보안 기준)
-  - 개인정보보호법 (PII 마스킹)
-
-증거:
-  - 월말 GL reconciliation Evidence Loop
-  - Audit trail (6개월, JSONL)
-  - PII scrubbing report (6개월, 월별)
-```
-
-### Case 2: 공공기관 (Government)
-
-```
-환경:      중앙정부 기관 (예: 국방부)
-SAP:       S/4HANA (RISE 클라우드)
-네트워크:  망분리 Tier 2 (사용자층/관리층/운영층)
-
-특이사항:
-  - "정보는 자산" 원칙 (모든 데이터 RESTRICTED로 분류)
-  - Evidence Bundle은 망분리 내에서만 존재 (외부 전송 불가)
-  - 감사 시 authorized officer가 직접 확인 (복사 불가)
-
-배포:
-  1. IT팀이 sapstack을 망분리 내 'App서버'에만 설치
-  2. 운영팀은 "공용 PC" (별도 계정, MFA)에서만 접근
-  3. Evidence Loop 결과는 "보안관리실"이 보관
-  4. 외부감사인은 "감사 전용 터미널"에서만 조회
-
-증거:
-  - 분기별 Change Management 감시 (모든 TR 기록)
-  - Audit trail (24개월 보유, 기밀 분류)
-  - 감시 로그 (누가 Evidence 조회했는지, MFA 인증 기록)
-```
-
-### Case 3: 방위산업 (Defense Contractor)
-
-```
-환경:      방위산업 협력업체 (제조업)
-SAP:       ECC 6.0 (on-premise, TS-2023-1 준수 필수)
-네트워크:  망분리 Tier 3 (최고 보안, 물리적 보호)
-
-특이사항:
-  - TS-2023-1 (SAP 기준 보안 지침) 준수
-  - 사용자가 증거 번들을 '외부'로 꺼낼 수 없음
-  - "치명적 정보" (핵심 부품, 공정 데이터) 포함 가능
-
-배포 & 운영:
-  1. sapstack은 "방산 테스트 환경"에서만 사용 (프로덕션 X)
-  2. Production SAP 진단이 필요하면?
-     → 서명된 변경 요청 (TR) 제출
-     → Authorized SAP Basis 전문가만 직접 진단 (GUI)
-     → 증거는 보안관리실에 보관
-  3. External auditor? 정부 감시관이 현장 확인만 (자료 전달 X)
-
-추천:
-  "방위산업 환경에서는 sapstack의 자동 Evidence 생성이 과도할 수 있습니다.
-   대신 '규제 준수' 목적의 월별 체크리스트 방식 추천."
 ```
 
 ---

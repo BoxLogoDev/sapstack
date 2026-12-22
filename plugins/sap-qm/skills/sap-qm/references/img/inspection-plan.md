@@ -122,13 +122,13 @@ Operation 30: Final Inspection (출하 전 검사)
 #### 예시: 베어링 완성 부품 검사계획
 
 ```
-Inspection Plan: QP02-BEARING-NSK
+Inspection Plan: QP02-BEARING
 
 Header:
 ├── Plant: 1000
-├── Material: BEARING-NSK-25 (베어링 OD 25mm)
+├── Material: BEARING-25 (베어링 OD 25mm)
 ├── Plan Type: 02 (Material-based)
-├── Supplier: NSK (공급업체)
+├── Supplier: 공급사 A (공급업체)
 └── Validity: 2024-01-01 ~ 2099-12-31
 
 Single Item:
@@ -303,9 +303,9 @@ Rule 4: REDUCED → NORMAL
 검증 체크리스트:
 
 1. Plan 적용 테스트:
-   ├── Material: BEARING-NSK
+   ├── Material: BEARING
    ├── Create Lot (QA32)
-   ├── Inspection Plan: QP02-BEARING-NSK 자동 선택됨 ✅
+   ├── Inspection Plan: QP02-BEARING 자동 선택됨 ✅
    └── Characteristics 자동 로드 확인
 
 2. Sampling 검증:

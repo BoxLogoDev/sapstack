@@ -482,44 +482,6 @@ Process:
 | **Performance** | 좋음 (DB 통합) | 중간 (네트워크 지연) |
 | **보안** | 중간 | 높음 (지역별 격리) |
 
-### 한국 대기업 사례
-
-**Samsung**: 싱글 인스턴스 (S/4HANA 2023)
-```
-Rationale:
-- 그룹사 20개, 직원 30만 명
-- 중앙 집중식 관제 선호
-- 글로벌 실시간 보고 필요
-- IT 투자 여력 충분
-
-Landscape:
-├─ ERP-DEV: 서울 데이터센터
-├─ ERP-QAS: 서울 (Redundant)
-└─ ERP-PRD: 서울 (Primary) + 대구 (HA)
-
-Pros: Real-time GL consolidation, Single Master Data
-Cons: Single point of failure (완화: HA/DR 투자)
-```
-
-**LG Electronics**: 멀티 인스턴스 (Regional Hubs)
-```
-Rationale:
-- 지역별 회계 기준 다름 (한국, 일본, 미국)
-- 독립적 IT 운영 조직
-- 규제 준수 (GDPR, K-SOX)
-
-Landscape:
-├─ APAc Instance (한국 시드, 일본/인도 연결)
-├─ EMEA Instance (독일 시드)
-└─ AMER Instance (미국 시드)
-
-MDG System (중앙 Hub)
-  └─ Master Data 동기화 (일일 6시간)
-
-Pros: Regional autonomy, Compliance, Disaster isolation
-Cons: Master Data complexity, Consolidation lag
-```
-
 ---
 
 ## 8. Transport 병목 분석 (sapstack 사용 사례)

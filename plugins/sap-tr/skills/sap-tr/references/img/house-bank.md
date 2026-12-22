@@ -37,8 +37,8 @@ SPRO → Financial Accounting → Treasury and Transportation Management
 ```
 기본정보:
   House Bank: HB-001
-  Bank Name: 우리은행 종로지점
-  Bank Key: 103 (은행코드)
+  Bank Name: 은행 A 본점
+  Bank Key: XXX (은행코드)
   Country: KR (한국)
   City: Seoul
 ```
@@ -48,23 +48,12 @@ SPRO → Financial Accounting → Treasury and Transportation Management
 | 필드 | 설명 | 값 | 비고 |
 |------|------|-----|-----|
 | House Bank | 하우스뱅크 코드 | HB-001 | 고유, 3자리 |
-| Bank Name | 은행명 | 우리은행 | 공식명 |
-| Bank Key | 은행 코드 | 103 | 한국: 103(우리), 088(신한) 등 |
+| Bank Name | 은행명 | 은행 A | 공식명 |
+| Bank Key | 은행 코드 | XXX | 한국: 3자리 은행코드 |
 | Country | 국가 | KR | ISO 코드 |
 | City | 도시 | Seoul | 지점 위치 |
 | Telephone | 전화 | 02-XXXX-XXXX | 선택 |
-| SWIFT Code | SWIFT | URIIK`RA (우리은행 SWIFT) | 국제거래용 |
-
-**한국 주요 은행코드**:
-
-| 은행 | 코드 | SWIFT |
-|------|------|--------|
-| 우리은행 | 103 | URIKRRA |
-| 신한은행 | 088 | SHBKKRSE |
-| KB국민은행 | 004 | KBKCKRSE |
-| 하나은행 | 081 | HNBAKRSE |
-| NH농협 | 011 | NONHKRSE |
-| 우체국 | 034 | POSTKRSE |
+| SWIFT Code | SWIFT | AAAAKRSE (예시) | 국제거래용 |
 
 ### 구성 단계 2: 은행 계좌 정의
 
@@ -118,10 +107,10 @@ House Bank: HB-001
 Account ID: 1001
 
 연결정보:
-  IBAN: KR54-0103-1234-5678-9012 (국제 계좌번호)
-  BIC/SWIFT: URIKRRA
+  IBAN: (국제 계좌번호)
+  BIC/SWIFT: AAAAKRSE
   Bank Country: KR
-  Bank Clearing Code: 103
+  Bank Clearing Code: XXX
   Collection Agency: Yes/No
   Direct Debit: Yes/No
 ```
@@ -195,22 +184,6 @@ Format:
     Header: 거래처금액 합계
     Detail: 개별 거래
     Trailer: 총합
-```
-
-**한국 은행별 DMEE**:
-
-```
-우리은행 (103):
-  변형: DMEE-KR-WR
-  포맷: 우리은행 FTP 형식
-  
-신한은행 (088):
-  변형: DMEE-KR-SH
-  포맷: 신한 EFT 형식
-  
-NH농협 (011):
-  변형: DMEE-KR-NH
-  포맷: 농협 FTP 형식
 ```
 
 ---

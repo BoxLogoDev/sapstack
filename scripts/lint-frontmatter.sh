@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lint-frontmatter.sh — SKILL.md 및 agents/*.md 프론트매터 검증
+# lint-frontmatter.sh — SKILL.md, agents/*.md, plugins/*/agents/*.md, commands/*.md 프론트매터 검증
 #
 # 검증 항목:
 #   1. YAML 프론트매터 블록 존재 (--- ... ---)
@@ -24,13 +24,18 @@ fi
 ERRORS=0
 CHECKED=0
 
+# 주의: pipefail 상태에서 `echo "$x" | grep -q`를 쓰지 않는다. grep이 먼저 끝나면
+# echo가 SIGPIPE로 실패해 정상 파일이 간헐적으로 오류가 된다. here-string을 쓴다.
+
 check_file() {
   local file="$1"
   local kind="$2"  # skill | agent | command
   CHECKED=$((CHECKED + 1))
 
   # 1. 프론트매터 블록 존재 확인
-  if ! head -1 "$file" | grep -q '^---$'; then
+  local first_line=""
+  IFS= read -r first_line < "$file" || true
+  if [[ "$first_line" != "---" ]]; then
     echo "❌ [$kind] $file — 프론트매터 시작 '---' 누락"
     ERRORS=$((ERRORS + 1))
     return
@@ -50,7 +55,7 @@ check_file() {
 
   # 2. name 필드 (SKILL / agent만)
   if [[ "$kind" != "command" ]]; then
-    if ! echo "$fm" | grep -Eq '^name:[[:space:]]*[a-zA-Z0-9_-]+'; then
+    if ! grep -Eq '^name:[[:space:]]*[a-zA-Z0-9_-]+' <<< "$fm"; then
       echo "❌ [$kind] $file — name 필드 누락 또는 형식 오류"
       ERRORS=$((ERRORS + 1))
       return
@@ -60,7 +65,7 @@ check_file() {
       local dir_name
       dir_name=$(basename "$(dirname "$file")")
       local name_val
-      name_val=$(echo "$fm" | grep -E '^name:' | head -1 | awk '{print $2}')
+      name_val=$(awk '/^name:/ && !n { print $2; n = 1 }' <<< "$fm")
       if [[ "$dir_name" != "$name_val" ]]; then
         echo "❌ [skill] $file — name '$name_val' ≠ 디렉토리명 '$dir_name'"
         ERRORS=$((ERRORS + 1))
@@ -70,18 +75,18 @@ check_file() {
   fi
 
   # 3. description 필드 + 길이 검사
-  if ! echo "$fm" | grep -Eq '^description:'; then
+  if ! grep -Eq '^description:' <<< "$fm"; then
     echo "❌ [$kind] $file — description 필드 누락"
     ERRORS=$((ERRORS + 1))
     return
   fi
   # description 값 추출 (간단히 — multi-line 지원)
   local desc_len
-  desc_len=$(echo "$fm" | awk '
+  desc_len=$(awk '
     /^description:/ { inside=1; sub(/^description:[[:space:]]*>?[[:space:]]*/, ""); print; next }
     inside && /^[a-zA-Z_-]+:/ { exit }
     inside { print }
-  ' | tr -d '\n' | wc -c)
+  ' <<< "$fm" | tr -d '\n' | wc -c | tr -d ' ')
   if (( desc_len > 1024 )); then
     echo "❌ [$kind] $file — description 길이 ${desc_len}자 (최대 1024자)"
     ERRORS=$((ERRORS + 1))
@@ -95,13 +100,13 @@ check_file() {
 
   # 4. allowed-tools (skill) 또는 tools (agent)
   if [[ "$kind" == "skill" ]]; then
-    if ! echo "$fm" | grep -Eq '^allowed-tools:'; then
+    if ! grep -Eq '^allowed-tools:' <<< "$fm"; then
       echo "❌ [skill] $file — allowed-tools 필드 누락"
       ERRORS=$((ERRORS + 1))
       return
     fi
   elif [[ "$kind" == "agent" ]]; then
-    if ! echo "$fm" | grep -Eq '^tools:'; then
+    if ! grep -Eq '^tools:' <<< "$fm"; then
       echo "⚠️  [agent] $file — tools 필드 누락 (선택이지만 권장)"
     fi
   fi
@@ -116,12 +121,11 @@ while IFS= read -r file; do
   check_file "$file" "skill"
 done < <(find plugins -name SKILL.md -type f 2>/dev/null)
 
-# agents/*.md 탐색
-if [[ -d agents ]]; then
-  while IFS= read -r file; do
-    check_file "$file" "agent"
-  done < <(find agents -maxdepth 1 -name '*.md' -type f 2>/dev/null)
-fi
+# agents/*.md, plugins/*/agents/*.md 탐색
+for file in agents/*.md plugins/*/agents/*.md; do
+  [[ -f "$file" ]] || continue
+  check_file "$file" "agent"
+done
 
 # commands/*.md 탐색
 if [[ -d commands ]]; then

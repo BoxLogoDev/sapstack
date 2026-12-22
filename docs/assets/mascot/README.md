@@ -1,23 +1,18 @@
-# 표준씨 (Standard) — 마스코트 자산
+# 표준씨 / Ms. Standard 그림 파일
 
-이 디렉토리는 sapstack 마스코트 **표준씨(Standard)**의 이미지 자산을 담습니다.
-브랜드 가이드는 [MASCOT.md](../../../MASCOT.md)를 참고하세요.
+캐릭터 설명과 말투는 [MASCOT.md](../../../MASCOT.md)에 있습니다.
 
-## 필요한 파일 (직접 투입)
+| 파일 | 말풍선 | 쓰는 곳 |
+|---|---|---|
+| `standard-ko.png` | 스탠다드라서 안 됩니다. …근데 잠깐만요, 되는 길 찾아볼게요. | `README.md`, `MASCOT.md` |
+| `standard-en.png` | It's standard, so no. …but hang on. Let's find a way. | `README.en.md`와 ja, zh, de, vi |
 
-아래 파일명 그대로 이 디렉토리에 넣어주세요. README가 이 경로를 참조합니다.
+## 규격
 
-| 파일명 | 말풍선 | 사용처 |
-|--------|--------|--------|
-| `standard-ko.png` | 「SAP에서는 스탠다드라서 안됩니다.」 | `README.md` (한국어) |
-| `standard-en.png` | 「In SAP, it's standard, so it can't be changed.」 | `README.en.md` 및 ja/zh/de/vi 폴백 |
+- PNG, 1400×1060. README 표시 폭은 `width="360"`.
+- 흑백 라인아트. 긴 포니테일, 안경, 소매를 걷은 재킷, 사원증, 머그컵.
+- 피곤하지만 다정한 반쪽 미소, 편 손바닥. 팔짱과 손가락질은 쓰지 않습니다.
 
-> 다른 언어(ja/zh/de/vi)용 현지화 말풍선 버전은 커뮤니티 기여 환영입니다.
-> 추가 시 `standard-ja.png` 처럼 ISO 언어 코드 suffix를 붙이고 해당 README를 교체하세요.
+## 다른 언어 추가
 
-## 권장 사양
-
-- 형식: PNG (투명 배경 권장) 또는 SVG
-- 비율: 정사각형(1:1) 권장 — 도안 기준 약 1240×1240
-- README 표시 폭: 280px (코드에서 `width="280"`로 제어)
-- 스타일: 흑백 라인아트 (도안 원본 유지)
+ISO 언어 코드로 이름을 붙입니다(예: `standard-ja.png`). 대사는 MASCOT.md의 표를 쓰고, 해당 README의 그림 경로를 바꿉니다.

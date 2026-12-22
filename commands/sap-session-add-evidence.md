@@ -9,6 +9,8 @@ plugin: sap-session
 
 # /sap-session-add-evidence — 세션에 Bundle 추가
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 입력: `$ARGUMENTS`
 
 현재 세션 상태에 따라 이 커맨드의 행동이 달라집니다:

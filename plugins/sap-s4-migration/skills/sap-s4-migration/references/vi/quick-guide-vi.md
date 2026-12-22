@@ -7,7 +7,7 @@
 ## 🔑 Thu thập thông tin môi trường
 
 1. Phiên bản ECC hiện tại (EhP) + DB + Trạng thái Unicode
-2. Phiên bản S/4HANA mục tiêu (2022/2023/2024)
+2. Phiên bản S/4HANA mục tiêu (2022/2023/2025)
 3. Mô hình triển khai (On-Prem / RISE / Cloud PE)
 4. Mức độ phụ thuộc localization
 
@@ -37,23 +37,23 @@
 
 ## 📚 Công cụ chính
 
-- **Readiness Check**: `/SDF/RC_START_CHECK` — phân tích tác động Simplification Item tự động
+- **Simplification Item-Check**: `/SDF/RC_START_CHECK` — bắt buộc, được SUM gọi
+- **SAP Readiness Check**: `RC_COLLECT_ANALYSIS_DATA`, sau đó tải lên — tổng quan lập kế hoạch (SNOTE 2913617)
 - **SUM (Software Update Manager)**: công cụ chính cho Brownfield
 - **DMO (Database Migration Option)**: chuyển đổi DB + SW đồng thời
-- **SUMCT**: Chuyển đổi Unicode (ECC non-Unicode → Unicode)
-- **SAP Note Analyzer**: phân tích tác động Note của phiên bản mục tiêu
+- **ECC non-Unicode**: hai bước — nâng cấp kèm chuyển đổi Unicode trước, chuyển đổi S/4HANA sau
 
 ## 🇻🇳 Rủi ro bản địa hóa Việt Nam
 
 - **Hóa đơn điện tử (NĐ 123/2020)** — Tích hợp API cơ quan thuế cần re-validate
-- **VN CVI Simplification Item** — Thay đổi cấu trúc tài khoản VAT
+- **Mã số thuế trong CVI** — ánh xạ loại thuế theo quốc gia, mã sai sẽ chặn việc nạp
 - **Country Version Vietnam Note** — Nhiều Note đặc thù Việt Nam
-- **SI nội địa** — FPT, CMC, VTI có accelerator riêng
+- **Công cụ của đối tác** — kiểm tra chi phí và phạm vi trước khi phụ thuộc
 - **Bảo vệ dữ liệu cá nhân (NĐ 13/2023)** — phân loại dữ liệu khi Selective Transition
 
 ## ⚠️ Các bước bắt buộc
 1. Chạy **Readiness Check** (phân tích tác động AS-IS)
-2. Chạy **Custom Code ATC** (biến thể `S4HANA_READINESS`)
+2. Chạy **Custom Code ATC** (biến thể `S4HANA_READINESS_<release>`)
 3. **Mô phỏng Dual Cutover** — tối thiểu 2 chu kỳ
 4. **UAT người dùng nghiệp vụ** — khuyến nghị môi trường STG
 
@@ -63,4 +63,3 @@
 
 ## 📖 Tham khảo
 - `../simplification-items.md`
-- `../atc-readiness-check.md`

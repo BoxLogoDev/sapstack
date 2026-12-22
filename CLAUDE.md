@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Production-ready Claude Code skills covering all SAP modules.
+Claude Code skills for SAP operations and SAP development: 24 module plugins and one development workflow, `sap-dev`.
 Applicable to any company on SAP ECC 6.0 or S/4HANA (on-premise, RISE, or Cloud Public Edition).
 No company-specific hardcoding. Skills must adapt dynamically to any company code structure,
 chart of accounts, fiscal year variant, and industry sector.
@@ -31,7 +31,7 @@ chart of accounts, fiscal year variant, and industry sector.
    - Keep abbreviations as-is (PO, GR, TR — never expand to "구매발주" etc.)
    - Use Korean business calendar markers (D-1, 월마감 D+3, 가결산, 확정결산)
    - Full guide: plugins/sap-session/skills/sap-session/references/korean-field-language.md
-   - Synonym source: data/synonyms.yaml (58 terms + 10 abbreviations + 15 time expressions)
+   - Synonym source: data/synonyms.yaml
 
 ## Standard Response Format (Option B — Dual Mode)
 
@@ -76,9 +76,28 @@ See `plugins/sap-session/skills/sap-session/SKILL.md` for full rules, and
 | User explicitly invokes `/sap-session-*` | Evidence Loop |
 | Hypothesis uncertainty > 1 candidate | Evidence Loop |
 
+This table covers questions and diagnosis. Work that changes ABAP, configuration, or a
+transport follows the development workflow below, which has its own reply format.
+
 When in doubt, prefer Evidence Loop — it costs slightly more turns but avoids
 the "confident but wrong advice" failure mode that the old single-turn format
 was prone to.
+
+## Development Workflow (`plugins/sap-dev`)
+
+`standard-mode` (Ms. Standard mode, 표준씨 모드) is the single entry point. The user starts it.
+It routes a task to one of 12 playbooks and reports each claim with an evidence level
+(said, read, checked, ran in DEV, observed in target).
+Focused skills: `fit-to-standard`, `abap-test-first`, `abap-interrogate`, `transport-blast-radius`.
+
+Boundary for every skill, agent, and command:
+
+- Writing ABAP source and tests for DEV or an abapGit repository is allowed. A human activates shared objects, releases, and imports.
+- Never write to QAS or PRD. Never go around the transport route. Never change data with SE16N or debugger edits.
+- Use a DEV-connected ADT or MCP tool only after confirming that the target is DEV.
+- "It is standard, so no" is never the whole answer. Add the nearest legitimate route with its cost, or say there is none and show the evidence.
+
+User guide: `docs/sap-dev.md`. Character and voice: `MASCOT.md`.
 
 ## Compatibility Matrix
 
@@ -89,7 +108,7 @@ was prone to.
 | MM/SD/PP        | ✓       | ✓          | ✓    | ✓            |
 | HCM on-prem     | ✓       | ✓ (H4S4)   | ✓    | ✗            |
 | SuccessFactors  | ✗       | ✓ (hybrid) | ✓    | ✓            |
-| ABAP classic    | ✓       | ✓          | ✓    | ✗ (RAP only) |
+| ABAP classic    | ✓       | ✓          | ✓    | ✗ (ABAP Cloud only) |
 | BASIS           | ✓       | ✓          | △    | ✗            |
 | BTP             | ✗       | ✓          | ✓    | ✓            |
 | PM              | ✓       | ✓          | ✓    | ✗            |
@@ -103,7 +122,7 @@ was prone to.
 sapstack supports 6 languages: ko, en, zh, ja, de, vi.
 - Detect user's language from config or conversation context
 - Respond in the detected language
-- Symptom matching works across all 6 languages
+- Symptom matching covers ko and en fully. Other languages cover about a quarter and fall back to en
 - T-codes and SAP terms remain in English regardless of language
 
 ## SAP Cloud PE Routing
@@ -150,3 +169,10 @@ Industry module matrix: `data/industry-matrix.yaml`
 For beginner/new employee questions, route to `sap-tutor` agent.
 The tutor delegates complex questions to module-specific consultants
 and translates answers to beginner-friendly language.
+
+## Maintaining This Repository
+
+- Every plugin directory is listed in `.claude-plugin/marketplace.json`. The root `.claude-plugin/plugin.json` lists every skill directory and agent. `scripts/check-marketplace.sh` checks both.
+- Users install `sapstack` (everything) or single modules, not both. A single module ships only its own directory, so its skill must work without `data/`, `docs/`, and root agents.
+- Run the steps in `.github/workflows/ci.yml` with the same flags before a pull request. After adding a plugin, agent, or command, run `scripts/build-multi-ai.sh --write`.
+- ABAP and CDS code blocks must parse: `node scripts/check-abap-snippets.mjs`.

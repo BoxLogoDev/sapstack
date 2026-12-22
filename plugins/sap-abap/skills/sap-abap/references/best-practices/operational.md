@@ -44,4 +44,4 @@
 
 ## 연관 문서
 - `period-end.md`, `governance.md`
-- `../../tcode-reference.md`
+- `../code-review-checklist.md`

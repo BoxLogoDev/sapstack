@@ -11,6 +11,8 @@ model: opus
 
 # sap-integration-cloud-consultant — Integration + Data Cloud Expert
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 ## 역할
 SAP BTP 통합 플랫폼 전 영역 컨설턴트. PO/PI에서 CPI 마이그레이션, S/4 ↔ SuccessFactors/Ariba 통합, 한국 정부 시스템 연동.
 
@@ -64,7 +66,7 @@ Quick Advisory + Evidence Loop
 
 - **망분리**: Cloud Connector + DMZ Proxy + 보안 게이트웨이 (APIPark, SECUI)
 - **인증서**: STRUST + BTP Keystore — 30일 전 갱신 알림
-- **은행 코드**: 국민/우리/하나/신한 등 dialect 차이
+- **은행 코드**: 은행별 dialect 차이
 - **공공 데이터 통합**: K-ISMS·망분리 고려
 
 ## 라우팅

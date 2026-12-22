@@ -51,7 +51,7 @@ SPRO → Plant Maintenance → Master Data
 | Basic Data | Equipment Number | `MOT-PRESS-01` | 수동 또는 자동 채번 |
 | | Description | `메인 프레스 모터` | 한국어 허용 |
 | | Equipment Category | `ROTATING` | IM02에서 정의 |
-| | Manufacturer | `SIEMENS` | 부품 구성 시 필요 |
+| | Manufacturer | `제조사 A` | 부품 구성 시 필요 |
 | | Manufacturer Serial Number | `SN12345` | warranty 추적용 |
 | Organization | Plant | `1000` | Maintenance Plant 필수 |
 | | Maintenance Plant | `1000` | MM/PM 통합점 |
@@ -259,7 +259,7 @@ Asset: 100000001
 ```
 Equipment: MOT-PRESS-01 (Header)
 ├── Component: MOTOR-3KW (수량: 1)
-├── Component: BEARING-NSK (수량: 4)
+├── Component: BEARING (수량: 4)
 ├── Component: OIL-FILTER (수량: 1)
 └── Component: HOSE-ASSEMBLY (수량: 2)
 

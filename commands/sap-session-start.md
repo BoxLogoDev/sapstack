@@ -8,9 +8,11 @@ plugin: sap-session
 
 # /sap-session-start — 새 Evidence Loop 세션 시작
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 입력: `$ARGUMENTS`
 
-이 커맨드는 [Evidence Loop](../plugins/sap-session/skills/sap-session/SKILL.md)의
+이 커맨드는 Evidence Loop(`plugins/sap-session/skills/sap-session/SKILL.md`)의
 **Turn 1 INTAKE**를 수행합니다. 라이브 SAP 접근 없이 운영자가 가져온 증거를
 기반으로 진단을 시작하는 엔트리 포인트입니다.
 

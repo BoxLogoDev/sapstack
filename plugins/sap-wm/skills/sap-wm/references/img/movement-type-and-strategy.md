@@ -57,7 +57,7 @@ Step 2: Putaway Task 자동 생성
 Strategy Code: FIXED-ONLY
 
 Rules:
-├── Inbound Material: BEARING-NSK
+├── Inbound Material: BEARING
 │   ├── Fixed Bin Assignment: 001-A-05-02-03-01
 │   ├── Max Qty: 500 pcs (Shelf capacity)
 │   └── Always use same bin (같은 위치만 사용)
@@ -104,7 +104,7 @@ Rules:
 Strategy Code: FIFO-STANDARD
 
 Rules:
-├── Material: BEARING-NSK (유통기한 있음)
+├── Material: BEARING (유통기한 있음)
 ├── Picking Order: Oldest Batch First
 │   ├── Batch 2024-01: 200 pcs (1월 입고)
 │   ├── Batch 2024-02: 150 pcs (2월 입고)
@@ -211,7 +211,7 @@ Label Format:
 ┌─────────────────┐
 │ 001-A-01-01-01  │
 │  원재료 영역 A   │
-│  BEARING-NSK     │
+│  BEARING         │
 │  Qty: 500pcs    │
 └─────────────────┘
 ```

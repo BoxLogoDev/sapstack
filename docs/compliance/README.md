@@ -224,7 +224,7 @@ When external auditors request evidence:
    - Evidence bundle never leaves secured terminal (no file export)
    - Manual review by authorized officer
    - Destroy session after diagnosis
-4. Document in security plan per TS-2023-1 (SAP Baseline Security for Defense)
+4. Document in security plan
 
 **Timeline**: Design → 2-week integration → security accreditation
 

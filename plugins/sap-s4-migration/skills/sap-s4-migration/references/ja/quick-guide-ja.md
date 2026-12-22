@@ -7,7 +7,7 @@
 ## 🔑 環境ヒアリング
 
 1. 現行 ECC バージョン (EhP) + DB + Unicode 状態
-2. ターゲット S/4HANA リリース (2022/2023/2024)
+2. ターゲット S/4HANA リリース (2022/2023/2025)
 3. デプロイモデル (オンプレ / RISE / Cloud PE)
 4. 日本ローカライズ依存度
 
@@ -37,22 +37,22 @@
 
 ## 📚 主要ツール
 
-- **Readiness Check**: `/SDF/RC_START_CHECK` — Simplification Item 影響を自動分析
+- **Simplification Item-Check**: `/SDF/RC_START_CHECK` — 必須, SUM から呼び出される
+- **SAP Readiness Check**: `RC_COLLECT_ANALYSIS_DATA` 実行後アップロード — 計画用の全体把握 (SNOTE 2913617)
 - **SUM (Software Update Manager)**: Brownfield 主要ツール
 - **DMO (Database Migration Option)**: DB + SW 同時変換
-- **SUMCT**: Unicode 変換 (ECC non-Unicode → Unicode)
-- **SAP Note Analyzer**: ターゲットリリース Note 影響分析
+- **非 Unicode ECC**: 2 段階 — 先に Unicode 変換付きアップグレード, 次に S/4HANA 変換
 
 ## 🇯🇵 日本ローカルリスク
 
 - **電子帳簿保存法 / インボイス制度** — 適格請求書要件 (2023年10月開始)
-- **JP CVI Simplification Item** — 日本固有勘定科目構造変更
+- **CVI の税番号** — 国別の税カテゴリを割当. 不正な番号はロードを止める
 - **Country Version Japan Note** — 日本専用ローカリゼーション Note 多数
-- **国内 SI 依存** — NTT データ・アクセンチュア・アビーム等の加速ツール
+- **パートナーツール** — 依存する前に費用と範囲を確認
 
 ## ⚠️ 必須ステップ
 1. **Readiness Check** 実行 (AS-IS 影響分析)
-2. **Custom Code ATC** 実行 (`S4HANA_READINESS` バリアント)
+2. **Custom Code ATC** 実行 (`S4HANA_READINESS_<リリース>` バリアント)
 3. **デュアル Cutover シミュレーション** — 最低 2 回
 4. **業務ユーザー UAT** — STG 環境推奨
 
@@ -62,4 +62,3 @@
 
 ## 📖 参照
 - `../simplification-items.md`
-- `../atc-readiness-check.md`

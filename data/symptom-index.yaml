@@ -106,14 +106,14 @@ symptoms:
     typical_causes:
       - "페이먼트 메소드에 DMEE 포맷이 안 붙어있음"
       - "DMEE Tree 자체에 오류 (OBPM1에서 검증)"
-      - "한국 은행별(KEB·국민·신한·우리·하나) 커스텀 포맷 버전이 안 맞음"
+      - "한국 은행별 커스텀 포맷 버전이 안 맞음"
       - "하우스뱅크(HBKID) Account ID에 DMEE 참조 누락"
     evidence_needed:
       - { type: transaction_log, target: "F110 Payment run log", priority: critical }
       - { type: screenshot, target: "DMEE tree for payment method", priority: high }
     localized_checks:
       kr:
-        - "KEB, 국민, 신한, 우리, 하나 등 은행별 DMEE Tree 분리 여부 확인"
+        - "은행별 DMEE Tree 분리 여부 확인"
         - "전자세금계산서 연동 커스텀 확장 여부"
     severity: high
     recurrence: occasional
@@ -1375,7 +1375,7 @@ symptoms:
     first_check_tcodes: [DMEE, F110, OBPM1, OBPM4]
     typical_causes:
       - "DMEE 포맷 정의(Tree)의 필드 매핑이 잘못됨"
-      - "국가별 은행 포맷 변경(예: 한국 은행들의 연 2회 포맷 업데이트)"
+      - "국가별 은행 포맷 변경(예: 거래 은행의 포맷 업데이트)"
       - "문자 인코딩(Character Set) 문제"
     evidence_needed:
       - { type: screenshot, target: "DMEE error detail", priority: critical }

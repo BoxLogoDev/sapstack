@@ -5,6 +5,8 @@ argument-hint: [Transport Request ID (예 DEVK900123)]
 
 # STMS Transport 디버그 파이프라인
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 입력: `$ARGUMENTS`
 
 ## 🎯 목표

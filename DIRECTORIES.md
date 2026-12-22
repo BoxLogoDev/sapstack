@@ -64,14 +64,13 @@ Comprehensive catalog of real SAP CX_* exception classes, organized by module.
 **Resolution**: (해결 절차 step-by-step)
 **Prevention**: (재발 방지)
 **Related SAP Note**: (공식 SAP)
-**Korean Enterprise Case**: (국내 사례)
 ```
 
 ### sapstack Integration
 
 - **Evidence Loop**: Auto-detect exception class name from user input → lookup in catalog
 - **Intelligent Diagnosis**: Present T-codes, tables, common causes to user for self-diagnosis
-- **Knowledge Base**: SAP Notes, internal case studies, historical fixes
+- **Knowledge Base**: SAP Notes, historical fixes
 
 ---
 
@@ -273,7 +272,6 @@ sapstack/
 ### Quarterly Updates
 - Add new exceptions to `exceptions/*.md` (from SAP Note analysis)
 - Update hook scripts with improved error detection
-- Refresh Korean enterprise case studies
 
 ### Hook Testing
 ```bash
@@ -298,4 +296,4 @@ sapstack hooks test --hook pii-scan --input sample-evidence.txt
 **Last Updated**: 2026-04-13  
 **Total Files**: 9 (4 exceptions + 5 hooks)  
 **Total Content**: ~1,500 lines of documentation + real SAP class names + practical bash/Node.js scripts  
-**Maintenance**: Quarterly (SAP Note sync, Korean case studies)
+**Maintenance**: Quarterly (SAP Note sync)

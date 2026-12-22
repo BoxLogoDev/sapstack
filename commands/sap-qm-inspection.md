@@ -5,6 +5,8 @@ argument-hint: [검사로트번호|자재번호|검사유형] [GR|생산|출하]
 
 # SAP QM 품질검사 분석
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 입력: `$ARGUMENTS`
 
 ## 목표

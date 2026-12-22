@@ -5,6 +5,48 @@ All notable changes to **sapstack** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+**테마: SAP 개발 스택, 그리고 되는 길을 찾는 표준씨**
+
+아직 npm 패키지에는 들어가지 않았습니다. VS Code 확장은 공개 배포 전입니다.
+
+### Added
+
+- **`plugins/sap-dev`**: SAP 개발 워크플로. 입구는 `standard-mode`(표준씨 모드) 하나.
+  - 플레이북 12개: investigation, incident-fix, short-dump, performance, enhancement, new-development, interface, config-change, custom-code-migration, refactoring, code-review, transport-release. 원칙 12개.
+  - 스킬: `fit-to-standard`, `transport-blast-radius`, `abap-test-first`, `abap-interrogate`, `sap-dev-help`.
+  - 에이전트: `abap-worker`, `ms-standard-reviewer`(읽기 도구만).
+  - 구조는 Lauren Tan의 [pstack](https://github.com/cursor/plugins/tree/main/pstack)(MIT)을 참고했고 내용은 새로 썼다.
+- **`sapstack` 플러그인**: 모든 모듈, 에이전트, 커맨드, `sap-dev`를 한 번에 설치한다. 개별 모듈과 함께 설치하지 않는다.
+- **`scripts/check-abap-snippets.mjs`**: 문서 안의 ABAP, CDS, BDEF 예제를 abaplint로 검사한다. CI에 추가.
+- **abaplint 시작 설정 3종**: `plugins/sap-abap/skills/sap-abap/references/abaplint/` (ECC 7.40, S/4HANA 2023, ABAP Cloud).
+- **CI**: 공식 플러그인 검증과 실제 설치, macOS bash 3.2 작업.
+- **`docs/sap-dev.md`**: 개발 스택 가이드.
+
+### Changed
+
+- **표준씨**: "안 됩니다"에서 끝나던 캐릭터가 재무팀 출신으로 다시 쓰였다. 새 대사는 "스탠다드라서 안 됩니다. …근데 잠깐만요, 되는 길 찾아볼게요." 그림도 새로 그렸다.
+- **non-goal 변경**: "ABAP은 리뷰만"을 없앴다. DEV용 ABAP과 테스트를 쓴다. QAS와 PRD에는 여전히 쓰지 않는다.
+- **README 6종**: 설치와 개발 스택을 앞에 두고 줄였다. 개수를 실제 파일 기준으로 고쳤다. MCP는 도구 23, 프롬프트 12, 리소스 9에서 20, 10, 4(세션 리소스 별도)로, 업종 매트릭스는 7에서 3으로.
+- **모듈 버전**: 플러그인 항목이 모두 저장소 버전을 따른다.
+- **`sap-abap`, `sap-s4-migration`**: 본문을 다시 썼다. clean core는 3-Tier 대신 A~D 등급으로 설명한다.
+
+### Fixed
+
+- **마켓플레이스 설치 실패**: `marketplace.json`이 공식 형식과 달라 `claude plugin marketplace add`가 실패했다. 루트 `agents/`와 `commands/`는 어떤 플러그인에도 들어 있지 않았다.
+- **ABAP 지식 오류**: 7.58은 S/4HANA 2023이다. `MAKTX`는 `MAKT`에서 읽는다. 타임아웃 해법으로 적혀 있던 `CHECK sy-tabix MOD 100 = 0`은 데이터를 건너뛰므로 잘못된 예로 옮겼다. 확인되지 않은 Note 번호와 CDS 뷰 이름을 뺐다.
+- **실존 회사 이름을 단 출처 없는 사례와 수치 삭제**: 지어낸 것으로 보이는 API 주소와 T-code도 뺐다. 예시 데이터의 회사 이름은 `공급사 A` 같은 이름으로 바꿨다.
+- **조회용으로 잘못 안내하던 T-code**: `MIRO`, `VA01`, `PFCG`, `FB09`를 읽기 전용이라고 적은 표를 없애고, G/L 잔액은 `FS10N`, 전표 변경 이력은 `FB04`로 고쳤다.
+- **측정하지 않은 절감 시간, ROI, 감사 인증 주장 삭제**.
+- **검사 스크립트**: macOS 기본 bash 3.2에서 돈다.
+
+### 확인하지 못한 것
+
+- 실제 SAP 시스템에서 플레이북을 돌리거나 예제 ABAP을 활성화하지 않았다. 문법 검사만 했다.
+- 진단 정확도와 스킬 호출 품질은 측정하지 않았다.
+- `sap-abap`, `sap-s4-migration` 외 기존 모듈과 업종 문서의 SAP Note 번호, T-code는 전부 대조하지 않았다. 의심되는 번호가 남아 있다.
+
 ## [2.4.0] - 2026-06-18
 
 **테마: "진짜 gstack" — 자기-증명·자기-성장 3축** (갭 분석 G4·G6 + Learning Loop)

@@ -1,239 +1,142 @@
 <div align="center">
 
-# 🏛 sapstack
+# sapstack
 
-<img src="docs/assets/mascot/standard-en.png" alt="Ms. Standard — linh vật của sapstack" width="280" />
+<img src="docs/assets/mascot/standard-en.png" alt="Ms. Standard, linh vật của sapstack, cầm cốc, cười nhẹ và giơ một tay" width="360" />
 
-_"Trong SAP, đây là tiêu chuẩn nên không thể thay đổi." — Ms. Standard ([hướng dẫn thương hiệu](MASCOT.md))_
+**"Cái này là standard nên không sửa được. …Mà khoan, để em tìm cách khác xem."**<br />
+<sub>Ms. Standard. Trước ở phòng tài chính thì phải nghe câu đó, giờ sang vận hành SAP thì phải nói câu đó. ([Giới thiệu](MASCOT.md#in-english), tiếng Anh)</sub>
 
-### Nền tảng SAP Enterprise Operations cho AI Coding Assistants
+Kiến thức phát triển và vận hành SAP cho công cụ lập trình AI
 
 [![npm](https://img.shields.io/npm/v/@boxlogodev/sapstack-mcp?label=npm&color=cb3837)](https://www.npmjs.com/package/@boxlogodev/sapstack-mcp)
-[![release](https://img.shields.io/github/v/release/BoxLogoDev/sapstack?label=release&color=2ea043)](https://github.com/BoxLogoDev/sapstack/releases)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![languages](https://img.shields.io/badge/languages-6-orange)](#)
 
-**24 plugin · 20 agent · 22 lệnh · MCP 23 công cụ (npm) · VS Code extension v2.4.0 · Tương thích 8 AI tool · 6 quốc gia · 6 ngôn ngữ · Sẵn sàng tuân thủ**
-
-🌐 [🇰🇷 한국어](README.md) · [🇬🇧 English](README.en.md) · [🇨🇳 中文](README.zh.md) · [🇯🇵 日本語](README.ja.md) · [🇩🇪 Deutsch](README.de.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+[한국어](README.md) · [English](README.en.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
 
 </div>
 
----
+Giao việc SAP cho AI, đôi khi nó bịa ra một T-code không tồn tại, hoặc nói "đã xong" khi chưa kiểm tra gì. sapstack là plugin mã nguồn mở giúp AI làm việc theo cách của một đội SAP.
 
-## sapstack là gì?
+- **Phát triển**: ABAP, cấu hình và transport, đi từng bước từ yêu cầu đến bằng chứng. Việc đầu tiên là xem standard có đáp ứng được không.
+- **Vận hành**: khoanh vùng sự cố theo thứ tự giả thuyết, kiểm tra, xử lý, rollback. Không cần kết nối SAP.
+- **Kiến thức**: T-code, quy trình nghiệp vụ và khác biệt giữa ECC và S/4HANA cho 23 module.
 
-**sapstack** tiêm **kiến thức chuyên môn SAP** vào các công cụ AI như Claude, Copilot, Cursor. Bao phủ toàn bộ vòng đời vận hành SAP — **Configure → Implement → Operate → Diagnose → Optimize**.
+## Cài đặt
+
+Hai dòng trong Claude Code. Bạn có đủ mọi module, agent, lệnh và bộ công cụ phát triển.
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│ Người vận hành ┐                                              │
-│ SAP           ├─→ [AI Tool] ←── sapstack ──→ Kiến thức SAP   │
-│ Người đào tạo ─┤      ↓                       + Hướng dẫn IMG │
-│ nhân viên mới ├── Evidence Loop               + Best Practice │
-│ Tư vấn ────────┘   (chẩn đoán 4 lượt)         + Tuân thủ      │
-└──────────────────────────────────────────────────────────────┘
+/plugin marketplace add BoxLogoDev/sapstack
+/plugin install sapstack@sapstack
 ```
 
-> Nguyên tắc ra quyết định nằm ở [**ETHOS.md**](ETHOS.md) — Ground-truth · Bằng chứng trước · Không hardcode · ECC≠S/4 · Ngôn ngữ hiện trường · Người vận hành quyết định.
+Sau đó cứ hỏi theo cách nói thường ngày. Khi muốn giao việc, hãy bắt đầu như sau.
 
----
+```
+/sapstack:standard-mode Chặn lưu đơn bán hàng khi thiếu ship-to party. S/4HANA 2023, on-premise
+/sapstack:sap-dev-help Tôi không biết bắt đầu từ đâu
+Chạy F110 xong, chỉ một nhà cung cấp báo 'No valid payment method'
+```
 
-## 👥 Dành cho ai
+- Chỉ cần một module? Thay dòng thứ hai bằng, ví dụ, `/plugin install sap-fi@sapstack`. **Chỉ chọn một: `sapstack` hoặc từng module riêng.** Cài cả hai thì mỗi skill hiện hai lần.
+- Module riêng chỉ có skill của chính nó. Agent tư vấn, các lệnh và `data/` chỉ có trong `sapstack`.
+- Trước tên lệnh có tên plugin, ví dụ `/sapstack:sap-fi-closing`.
+- Mới dùng lần đầu? Xem [bắt đầu trong 5 phút](docs/quickstart-5min.md) (tiếng Hàn).
 
-| Bạn là… | sapstack làm điều này |
+## Bộ công cụ phát triển
+
+Chỉ có một lối vào: `/sapstack:standard-mode` (chế độ Ms. Standard). Nó chọn playbook hợp với công việc và làm lần lượt các bước như một danh sách việc cần làm.
+
+| Tình huống | Playbook |
 |---|---|
-| **Người vận hành SAP** (hiện trường, chạy đua chốt sổ) | Chẩn đoán sự cố qua **Evidence Loop (4 lượt)** — giả thuyết→bằng chứng→xác minh→rollback, không cần truy cập trực tiếp. Bắt đầu ngay với lệnh theo triệu chứng (`/sap-migo-debug`, `/sap-payment-run-debug` …). |
-| **Người đào tạo / nhân viên mới** | `sap-tutor` phân loại câu hỏi, ủy quyền cho chuyên gia module, và dịch câu trả lời sang ngôn ngữ người mới. Luôn kèm T-code + đường dẫn menu. |
-| **Tư vấn / đối tác SAP** | Tiêm 24 module kiến thức + cấu hình IMG + 3-Tier Best Practice + tuân thủ vào công cụ AI, áp dụng nhanh theo từng môi trường khách hàng. |
+| Muốn biết cách hoạt động, hoặc có làm được không | [investigation](plugins/sap-dev/skills/standard-mode/playbooks/investigation.md) |
+| Hỏng, bị dump, chạy chậm | [incident-fix](plugins/sap-dev/skills/standard-mode/playbooks/incident-fix.md) · [short-dump](plugins/sap-dev/skills/standard-mode/playbooks/short-dump.md) · [performance](plugins/sap-dev/skills/standard-mode/playbooks/performance.md) |
+| Sửa hoặc làm mới một chức năng | [enhancement](plugins/sap-dev/skills/standard-mode/playbooks/enhancement.md) · [new-development](plugins/sap-dev/skills/standard-mode/playbooks/new-development.md) · [interface](plugins/sap-dev/skills/standard-mode/playbooks/interface.md) · [config-change](plugins/sap-dev/skills/standard-mode/playbooks/config-change.md) |
+| Chuyển sang S/4HANA hoặc dọn dẹp | [custom-code-migration](plugins/sap-dev/skills/standard-mode/playbooks/custom-code-migration.md) · [refactoring](plugins/sap-dev/skills/standard-mode/playbooks/refactoring.md) |
+| Review và chuyển transport | [code-review](plugins/sap-dev/skills/standard-mode/playbooks/code-review.md) · [transport-release](plugins/sap-dev/skills/standard-mode/playbooks/transport-release.md) |
 
----
+Cũng có thể gọi riêng từng skill.
 
-## 🧭 Golden Path — dùng gì khi nào
-
-Không phải công cụ rời rạc, mà là **một con đường**. Hướng dẫn đầy đủ: **[docs/workflow.md](docs/workflow.md)** · Phân tích khoảng cách hoàn thiện: [docs/gstack-gap-analysis.md](docs/gstack-gap-analysis.md)
-
-| Bạn muốn gì | Con đường |
+| Skill | Câu hỏi được trả lời |
 |---|---|
-| Câu trả lời nhanh | **Quick Advisory** — cứ hỏi |
-| Chẩn đoán sự cố | **Evidence Loop** (4 lượt) → consultant theo module / lệnh theo triệu chứng |
-| Không rõ module | `sap-tutor` (phân loại, ủy quyền chuyên gia) |
-| Vấn đề cấu hình (IMG) | `/sap-img-guide` |
-| Khóa sổ kỳ | `/sap-fi-closing` → `/sap-quarter-close` → `/sap-year-end` |
-| Đóng góp cho dự án | Maintainer Golden Path |
+| [fit-to-standard](plugins/sap-dev/skills/fit-to-standard/SKILL.md) | Dùng standard, cấu hình, mở rộng hay tự phát triển, và chi phí ra sao? |
+| [abap-test-first](plugins/sap-dev/skills/abap-test-first/SKILL.md) | Test nào phải fail trước khi sửa? |
+| [abap-interrogate](plugins/sap-dev/skills/abap-interrogate/SKILL.md) | Dữ liệu đầu vào nào làm hỏng thay đổi này? |
+| [transport-blast-radius](plugins/sap-dev/skills/transport-blast-radius/SKILL.md) | Transport này làm hỏng gì ở nơi khác, và quay lại bằng cách nào? |
 
-> Bí thì lên một cấp (Evidence Loop), không rõ thì bắt đầu với `sap-tutor`.
+Mỗi kết luận làm căn cứ cho quyết định đều ghi mức bằng chứng: nghe nói (said), đã đọc (read), đã kiểm tra bằng công cụ (checked), đã chạy trên DEV (ran in DEV), đã thấy trên hệ thống đích (observed in target). Chỉ nói "đã xong" ở mức cuối cùng.
 
----
+Nó viết ABAP và test cho DEV hoặc cho kho abapGit. Kích hoạt đối tượng dùng chung, release và import là việc của con người. Nó không bao giờ ghi vào QAS hay PRD. Chi tiết: [hướng dẫn phát triển](docs/sap-dev.md) (tiếng Hàn)
 
-## ✅ Xem nó hoạt động (See it work)
+Cấu trúc tham khảo [pstack](https://github.com/cursor/plugins/tree/main/pstack) của Lauren Tan (MIT). Phần chữ và nội dung SAP được viết mới cho sapstack.
 
-**Tình huống**: _"Tôi cố nhập kho bằng MIGO nhưng cứ thất bại."_ — Evidence Loop thu hẹp bằng bằng chứng, không phải khẳng định.
+## Vận hành: Evidence Loop
+
+Sự cố được khoanh vùng qua bốn lượt, không kết luận ngay trong một lượt. Mỗi giả thuyết có điều kiện để bác bỏ. Mỗi cách xử lý có kế hoạch rollback.
 
 ```
-Turn 1 · INTAKE      Môi trường trước: ECC(EhP?) / S/4(release?), loại chuyển động (MvT),
-                     toàn văn thông báo lỗi (M7 xxx).
-Turn 2 · HYPOTHESIS  A: kỳ ghi sổ chưa mở — kiểm tra: MMRV có cho thấy kỳ hiện tại
-                     khớp ngày ghi sổ không? (phản chứng: nếu khớp thì loại A)
-                     B: loại chuyển động / xác định tài khoản (OBYC) — kiểm tra: …
-Turn 3 · COLLECT     (người vận hành chạy MMRV → báo kết quả)
-Turn 4 · VERIFY      Xác nhận lệch kỳ → Fix: chuyển kỳ bằng MMPV (mô phỏng trước,
-                     qua Transport). Kèm kế hoạch rollback + con trỏ SAP Note liên quan.
+Triệu chứng   "Em nhập kho bằng MIGO mà cứ báo lỗi mãi"
+1 Tiếp nhận   Hỏi release, movement type, số và nội dung thông báo M7
+2 Giả thuyết  A. Kỳ vật tư chưa mở. Bác bỏ nếu kỳ hiện tại trong MMRV khớp ngày hạch toán
+              B. Thiếu account determination (OBYC). Bác bỏ nếu thông báo nói về kỳ
+3 Thu thập    Người vận hành xem MMRV và báo lại
+4 Xác minh    A đúng. Người phụ trách kiểm tra company code và kỳ, rồi mở bằng MMPV.
+              Chuyển kỳ rất khó hoàn tác, nên phải nói rõ điều đó trước khi chạy
 ```
 
-> Mỗi giả thuyết có **tiêu chí phản chứng**, mỗi bản sửa có **kế hoạch rollback**. Không ghi trực tiếp vào production — người vận hành quyết định. (→ [ETHOS](ETHOS.md))
+Các tình huống hay gặp đều có lệnh. Đủ 22 lệnh nằm trong [hướng dẫn quy trình](docs/workflow.md) (tiếng Hàn).
 
----
+| Tình huống | Bắt đầu với |
+|---|---|
+| Khóa sổ tháng, quý, năm | `sap-fi-closing` · `sap-quarter-close` · `sap-year-end` |
+| Nhập kho, chạy thanh toán, hóa đơn thuế điện tử Hàn Quốc | `sap-migo-debug` · `sap-payment-run-debug` · `sap-korean-tax-invoice-debug` |
+| Transport lỗi, hiệu năng, mức sẵn sàng cho S/4HANA | `sap-transport-debug` · `sap-performance-check` · `sap-s4-readiness` |
+| Cấu hình IMG, dữ liệu chủ | `sap-img-guide` · `sap-master-data-check` |
+| Chẩn đoán qua nhiều lượt | `sap-session-start` · `sap-session-add-evidence` · `sap-session-next-turn` |
+| Chưa rõ module nào, hoặc mới học SAP | Agent `sap-tutor` |
 
-## Các tính năng chính
+## Module
 
-### 🎯 Bao phủ toàn bộ module SAP
-FI · CO · TR · MM · SD · PP · HCM · PM · QM · WM · EWM · ABAP · BASIS · BTP · SFSF · S4Mig · GTS · BC · **Cloud PE** · Session
+| Mảng | Plugin |
+|---|---|
+| Tài chính | [sap-fi](plugins/sap-fi/) · [sap-co](plugins/sap-co/) · [sap-tr](plugins/sap-tr/) |
+| Logistics | [sap-mm](plugins/sap-mm/) · [sap-sd](plugins/sap-sd/) · [sap-pp](plugins/sap-pp/) · [sap-pm](plugins/sap-pm/) · [sap-qm](plugins/sap-qm/) · [sap-wm](plugins/sap-wm/) · [sap-ewm](plugins/sap-ewm/) |
+| Nhân sự | [sap-hcm](plugins/sap-hcm/) · [sap-sfsf](plugins/sap-sfsf/) |
+| Kỹ thuật | [sap-abap](plugins/sap-abap/) · [sap-s4-migration](plugins/sap-s4-migration/) · [sap-btp](plugins/sap-btp/) · [sap-basis](plugins/sap-basis/) · [sap-bc](plugins/sap-bc/) · [sap-cloud](plugins/sap-cloud/) |
+| Cloud, tích hợp, thương mại | [sap-ibp](plugins/sap-ibp/) · [sap-sac](plugins/sap-sac/) · [sap-ariba](plugins/sap-ariba/) · [sap-integration-cloud](plugins/sap-integration-cloud/) · [sap-gts](plugins/sap-gts/) |
+| Chẩn đoán | [sap-session](plugins/sap-session/) |
 
-### 🤖 19 agent chuyên môn + 1 SAP tutor
-16 consultant module (FI·CO·TR·MM·SD·PP·PM·QM·EWM·HCM·IBP·SAC·Ariba·Integration-Cloud·Cloud·BASIS) + ABAP developer + Integration advisor + S4 migration advisor + **SAP tutor** (đào tạo nhân viên mới)
+Mỗi module có một skill tiếng Anh và hướng dẫn nhanh bằng tiếng Hàn, Anh, Trung, Nhật, Đức và Việt. Có 76 hướng dẫn IMG cho 16 module. `sap-bc` nói về các chủ đề Basis ở Hàn Quốc như tách mạng, hóa đơn thuế điện tử và K-SOX.
 
-### 🔁 Evidence Loop (v1.5+)
-Chẩn đoán không cần truy cập SAP trực tiếp — cấu trúc 4 lượt **INTAKE → HYPOTHESIS → COLLECT → VERIFY**, bắt buộc tiêu chí phản chứng, bắt buộc cặp rollback
+Dữ liệu dùng chung nằm trong [`data/`](data/): danh mục T-code, 90 triệu chứng (tiếng Hàn và tiếng Anh, khoảng một phần tư có thêm tiếng Nhật, Trung, Đức và Việt), 112 SAP Note và KBA, từ đồng nghĩa, trình tự khóa sổ 24 bước và 3 ngành. [`country/`](country/) có tài liệu cho 6 quốc gia.
 
-### 🏗 Khung cấu hình IMG (v1.6+)
-76 hướng dẫn cấu hình dựa trên SPRO — các bước cấu hình, khác biệt ECC vs S/4, phương pháp xác minh
+## Công cụ khác
 
-### 📋 3-Tier Best Practice
-**Operational** (hàng ngày) · **Period-End** (khóa sổ) · **Governance** (quản trị) — áp dụng cho 23 module
+| Công cụ | Cách dùng |
+|---|---|
+| Codex CLI, Copilot, Cursor, Continue.dev, Aider, Kiro, Cody, Windsurf, JetBrains AI | Clone kho mã. Trong đó có tệp hướng dẫn cho từng công cụ. [Hướng dẫn theo công cụ](docs/multi-ai-compatibility.md) (tiếng Hàn) |
+| Claude Desktop và các MCP client khác | `npm install -g @boxlogodev/sapstack-mcp`. 20 công cụ, 10 prompt, lưu phiên |
+| VS Code | Tiện ích quản lý phiên Evidence Loop. Chưa có trên Marketplace, mã nguồn nằm trong [`extension/`](extension/) |
 
-### 🌐 Hỗ trợ 6 ngôn ngữ (v1.7+)
-한국어 · English · 中文 · 日本語 · Deutsch · Tiếng Việt — 24 module × 5 ngôn ngữ = 120 quick-guide
+Gói npm được phát hành riêng. Gói npm và tiện ích VS Code đều chưa có bộ công cụ phát triển.
 
-### ☁️ Sẵn sàng S/4HANA Cloud PE
-Clean Core · Key User Extensibility · 3-Tier Extension · Fit-to-Standard · Cloud ALM
+## Giới hạn
 
-### 🚀 MCP Runtime (v2.0+)
-`@boxlogodev/sapstack-mcp` — chạy toàn bộ Evidence Loop từ Claude Desktop. **23 công cụ + 12 prompt + 9 resource**.
+- Không kèm công cụ kết nối SAP. Nếu bạn đã có ADT hoặc công cụ MCP nối với DEV, nó chỉ được dùng trên DEV.
+- Chưa có ghi nhận nào về việc chạy trọn bộ công cụ phát triển trên hệ thống SAP thật. Các ví dụ ABAP mới chỉ được kiểm tra cú pháp bằng abaplint.
+- Chưa đo độ chính xác chẩn đoán hay thời gian tiết kiệm. Đã có [công cụ đánh giá](docs/eval/methodology.md) nhưng chưa có kết quả đo.
+- Hướng dẫn nhanh tiếng Anh, Trung, Nhật, Đức và Việt là bản nháp do AI viết, [đang chờ rà soát](docs/TRANSLATION-REVIEW.md).
+- Nó có thể sai. Hãy test trước khi đưa lên production, và để người phụ trách quyết định. Xóa tên khách hàng và dữ liệu cá nhân trước khi dán.
 
-### 💻 VS Code Extension (v2.4.0)
-Thanh bên quản lý session · Kiểm tra YAML · Render Webview · File Watcher
+## Xem thêm
 
-### 🛡 Sẵn sàng tuân thủ (v2.0+)
-K-SOX · SOC 2 · ISO 27001 · GDPR · triển khai mạng cô lập · tự động che PII
+- Nguyên tắc: [ETHOS](ETHOS.md) · Toàn bộ quy tắc: [CLAUDE.md](CLAUDE.md)
+- Học: [hướng dẫn từng bước](docs/tutorial.md) · [5 tình huống](docs/scenarios/) · [bảng thuật ngữ](docs/glossary.md) · [FAQ](docs/faq.md)
+- Tham khảo về kiểm toán và bảo mật: [tuân thủ](docs/compliance/) · [SECURITY](SECURITY.md)
+- Sắp tới: [lộ trình](docs/roadmap.md) · [nhật ký thay đổi](CHANGELOG.md)
+- Tham gia: [đóng góp](CONTRIBUTING.md) · [issue](https://github.com/BoxLogoDev/sapstack/issues)
 
----
+## Giấy phép
 
-## Bắt đầu nhanh
-
-### ⚡ Khởi động 5 phút (điểm bắt đầu khuyến nghị)
-Từ cài đặt đến chẩn đoán đầu tiên chỉ bằng một lệnh — không cần lập trình. Chi tiết: [docs/quickstart-5min.md](docs/quickstart-5min.md)
-```bash
-git clone https://github.com/BoxLogoDev/sapstack.git && cd sapstack
-./setup.sh        # Windows: ./setup.ps1   ·   chỉ kiểm tra: ./setup.sh --check
-```
-
-### Claude Code
-```bash
-/plugin marketplace add https://github.com/BoxLogoDev/sapstack
-/plugin install sap-fi@sapstack sap-session@sapstack
-```
-
-### NPM (MCP server)
-```bash
-npm install -g @boxlogodev/sapstack-mcp
-sapstack-mcp --sessions-dir ~/.sapstack/sessions
-```
-
-### VS Code Extension
-Tìm "sapstack" trong VS Code Marketplace → Install ·(hoặc cài `.vsix` trực tiếp từ [GitHub Release](https://github.com/BoxLogoDev/sapstack/releases))
-
-### Amazon Kiro IDE
-```bash
-git submodule add https://github.com/BoxLogoDev/sapstack sapstack
-cp sapstack/.kiro/settings/mcp.json .kiro/settings/
-cp sapstack/.kiro/steering/*.md .kiro/steering/
-```
-
-### Khác (Codex / Copilot / Cursor / Continue.dev / Aider)
-Clone repo → tự động nhận diện. Chi tiết: [docs/multi-ai-compatibility.md](docs/multi-ai-compatibility.md)
-
----
-
-## Universal Rules
-
-1. **Tuyệt đối không hardcode** — không cố định mã công ty, tài khoản GL, đơn vị tổ chức
-2. **Thu thập môi trường trước** — xác nhận release SAP, mô hình triển khai, mã công ty trước
-3. **Phân biệt rõ ECC vs S/4HANA** — làm rõ hành vi theo phiên bản
-4. **Bắt buộc Transport** — thay đổi production luôn qua Transport
-5. **Mô phỏng trước** — AFAB, F.13, FAGL_FC_VAL, MR11, F110, v.v.
-6. **Không sửa SE16N** — không khuyến nghị sửa trực tiếp dữ liệu production
-7. **T-code + đường dẫn SPRO** — cung cấp cả hai cho mọi thao tác
-8. **Tiếng Hàn ưu tiên ngôn ngữ hiện trường** — ghi kép "코스트 센터 (원가센터, KOSTL)"
-
-> *Lý do* đằng sau các quy tắc này nằm ở [**ETHOS.md**](ETHOS.md), toàn bộ quy tắc vận hành ở [CLAUDE.md](CLAUDE.md).
-
----
-
-## Lộ trình học
-
-| Cấp độ | Lộ trình |
-|------|------|
-| 🆕 **Nhập môn** | [Hướng dẫn (15 phút)](docs/tutorial.md) → [FAQ](docs/faq.md) |
-| 📘 **Thực chiến** | [5 kịch bản](docs/scenarios/) → [Bảng thuật ngữ](docs/glossary.md) |
-| 🧭 **Workflow** | [Golden Path](docs/workflow.md) → [Phân tích khoảng cách](docs/gstack-gap-analysis.md) |
-| 🏗 **Chuyên sâu** | [Kiến trúc](docs/architecture.md) → [Hướng dẫn Multi-AI](docs/multi-ai-compatibility.md) |
-| 🔒 **Bảo mật** | [SECURITY.md](SECURITY.md) → [Tuân thủ](docs/compliance/) |
-| 🤝 **Đóng góp** | [CONTRIBUTING](CONTRIBUTING.md) → [Lộ trình](docs/roadmap.md) |
-
----
-
-## Tài sản dữ liệu
-
-| Tài sản | Số lượng | Tệp |
-|------|------|------|
-| T-code đã xác minh | 361 | [`data/tcodes.yaml`](data/tcodes.yaml) |
-| Chỉ mục triệu chứng ngôn ngữ tự nhiên | 90 (6 ngôn ngữ) | [`data/symptom-index.yaml`](data/symptom-index.yaml) |
-| SAP Note/KBA đã xác minh | 112 | [`data/sap-notes.yaml`](data/sap-notes.yaml) |
-| Synonym đa ngôn ngữ | 80+ terms × 6 langs | [`data/synonyms.yaml`](data/synonyms.yaml) |
-| Trình tự khóa sổ kỳ | 24 bước | [`data/period-end-sequence.yaml`](data/period-end-sequence.yaml) |
-| Ma trận ngành | 7 industries | [`data/industry-matrix.yaml`](data/industry-matrix.yaml) |
-
----
-
-## Danh mục plugin
-
-| Lĩnh vực | Plugin |
-|------|----------|
-| 💰 **Tài chính** | [sap-fi](plugins/sap-fi/) · [sap-co](plugins/sap-co/) · [sap-tr](plugins/sap-tr/) |
-| 📦 **Logistics** | [sap-mm](plugins/sap-mm/) · [sap-sd](plugins/sap-sd/) · [sap-pp](plugins/sap-pp/) · [sap-pm](plugins/sap-pm/) · [sap-qm](plugins/sap-qm/) · [sap-wm](plugins/sap-wm/) · [sap-ewm](plugins/sap-ewm/) |
-| 👥 **Nhân sự** | [sap-hcm](plugins/sap-hcm/) · [sap-sfsf](plugins/sap-sfsf/) |
-| 💻 **Công nghệ** | [sap-abap](plugins/sap-abap/) · [sap-s4-migration](plugins/sap-s4-migration/) · [sap-btp](plugins/sap-btp/) · [sap-basis](plugins/sap-basis/) · [sap-cloud](plugins/sap-cloud/) |
-| ☁️ **Cloud/Tích hợp** | [sap-ibp](plugins/sap-ibp/) · [sap-sac](plugins/sap-sac/) · [sap-ariba](plugins/sap-ariba/) · [sap-integration-cloud](plugins/sap-integration-cloud/) |
-| 🇰🇷 **Hàn Quốc/Toàn cầu** | [sap-bc](plugins/sap-bc/) · [sap-gts](plugins/sap-gts/) |
-| 🔁 **Meta** | [sap-session](plugins/sap-session/) (Evidence Loop) |
-
----
-
-## Review bản dịch — Hoan nghênh đóng góp
-
-Các quick-guide 5 ngôn ngữ (en/zh/ja/de/vi) là **bản nháp do Claude soạn**. Hoan nghênh review từ người bản ngữ + chuyên gia lĩnh vực SAP.
-
-- Quy trình · tiêu chí · định dạng PR: **[docs/TRANSLATION-REVIEW.md](docs/TRANSLATION-REVIEW.md)**
-- Phản hồi: [Translation Feedback issue](https://github.com/BoxLogoDev/sapstack/issues/new?template=translation-feedback.md)
-- Số T-code/Note không dịch (giữ nguyên)
-
----
-
-## Giấy phép & Đóng góp
-
-**MIT License** — tự do dùng cho mục đích thương mại và phi thương mại. Giữ thông báo bản quyền.
-
-- 🐛 [Báo lỗi](https://github.com/BoxLogoDev/sapstack/issues/new?template=bug_report.md)
-- ✨ [Yêu cầu tính năng](https://github.com/BoxLogoDev/sapstack/issues/new?template=feature_request.md)
-- 💬 [Thảo luận](https://github.com/BoxLogoDev/sapstack/discussions)
-- 📖 [Hướng dẫn đóng góp](CONTRIBUTING.md)
-
----
-
-<div align="center">
-
-**Made with 🇰🇷 by [@BoxLogoDev](https://github.com/BoxLogoDev)**
-Built for Korean SAP consultants · Shared with the global community
-
-</div>
+[MIT](LICENSE). sapstack là dự án cộng đồng không chính thức, không liên kết với SAP SE. SAP và tên các sản phẩm liên quan là nhãn hiệu của SAP SE.

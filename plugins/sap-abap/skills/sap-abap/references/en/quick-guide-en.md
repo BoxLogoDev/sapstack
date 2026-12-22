@@ -23,11 +23,11 @@
 - `FOR ALL ENTRIES` caveats:
   - Check empty table before usage
   - Deduplicate with `SORT ... DELETE ADJACENT DUPLICATES`
-  - Small lookups → use **JOIN** instead
+  - Database joins are usually better → use **JOIN**; `FOR ALL ENTRIES` also removes duplicate rows
 - **Push-down** — delegate logic to HANA via CDS View, AMDP
 
 ### CDS Views
-- **@ObjectModel.text.element** — language-independent text
+- **@ObjectModel.text.element** — links a code field to the field with its description
 - **@Semantics.amount.currencyCode** — currency field annotation
 - **@EndUserText.label** — i18n support
 
@@ -45,8 +45,8 @@
 ## 🌍 Locale Considerations
 - **Naming Guideline** — enterprise customers often enforce Z*/Y* per BU
 - **PII protection** — never log SSN/contact numbers, mask on screen
-- **Unicode dumps**: CONVT_CODEPAGE — SNOTE 2452523
-- **Message Class translation** gaps cause MESSAGE_TYPE_X errors
+- **Encoding dumps**: CONVT_CODEPAGE — set the real file encoding in `OPEN DATASET`
+- **MESSAGE_TYPE_X** — the program stopped on purpose; read message class and number in the dump
 
 ## ⚠️ Forbidden Practices
 

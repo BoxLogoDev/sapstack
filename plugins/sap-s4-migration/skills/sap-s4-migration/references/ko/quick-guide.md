@@ -2,7 +2,7 @@
 
 ## 🔑 환경 인테이크
 1. 현재 ECC 버전 (EhP) + DB + Unicode 여부
-2. 목표 S/4HANA 릴리스 (2022/2023/2024)
+2. 목표 S/4HANA 릴리스 (2022/2023/2025)
 3. 배포 모델 (On-Prem / RISE / Cloud PE)
 4. 한국 Localization 의존도
 
@@ -32,22 +32,22 @@
 
 ## 📚 주요 도구
 
-- **Readiness Check**: `/SDF/RC_START_CHECK` — Simplification Item 영향 자동 분석
+- **Simplification Item-Check**: `/SDF/RC_START_CHECK` — 필수, SUM이 호출
+- **SAP Readiness Check**: `RC_COLLECT_ANALYSIS_DATA` 실행 후 업로드 — 계획용 (SNOTE 2913617)
 - **SUM (Software Update Manager)**: Brownfield 주요 도구
 - **DMO (Database Migration Option)**: DB + SW 동시 변환
-- **SUMCT**: Unicode Conversion (ECC non-Unicode → Unicode)
-- **SAP Note Analyzer**: 목표 릴리스의 Note 영향 분석
+- **Non-Unicode ECC**: 2단계 — Unicode 변환 포함 업그레이드 먼저, S/4HANA 전환은 다음
 
 ## 🇰🇷 한국 특화 리스크
 
 - **전자세금계산서 연동** — Provider 재통합 필요 (SAP DRC 전환 검토)
-- **CVI KR Simplification Item** — 한국 부가세 계정 구조 변경
+- **CVI 사업자번호·주민번호** — BP tax category 매핑. 잘못된 번호는 로드를 막음
 - **한국 Localization Note** — Country Version Korea 전용 Note 대량
-- **SI 벤더 의존성** — 주요 한국 SI (삼성SDS/LG CNS/SK C&C) 전용 가속기
+- **SI 가속기 의존성** — 비용·범위·종료 조건을 먼저 확인
 
 ## ⚠️ 필수 단계
 1. **Readiness Check** 실행 (AS-IS 영향 분석)
-2. **Custom Code ATC** 실행 (`S4HANA_READINESS` variant)
+2. **Custom Code ATC** 실행 (`S4HANA_READINESS_<릴리스>` variant)
 3. **Dual Cutover 시뮬레이션** — 최소 2회
 4. **비즈니스 유저 UAT** — 한국은 STG 환경 있는 경우 필수
 

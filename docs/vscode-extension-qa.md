@@ -26,7 +26,7 @@
 | 13 | `sapstack.listPlugins` | utilityCommands.ts | ✅ 구현 |
 | 14 | `sapstack.runQualityGates` | utilityCommands.ts | ✅ 구현 |
 
-**결과**: 14/14 실 핸들러 등록 — stub 0개 (이전: 9 구현 + 5 stub placeholder).
+**결과**: 14/14 핸들러 등록. `resolveNote`, `checkTcode`, `runQualityGates`는 안내 메시지만 표시 (이전: 9 구현 + 5 stub placeholder).
 
 ---
 

@@ -159,7 +159,7 @@ T-code: **OME4** (Define Purchasing Groups)
 Code: 01
 ├─ Name: "Raw Materials"
 ├─ Categories: RM(원자재), C(부품)
-├─ Typical Vendors: Samsung, LG, Intel
+├─ Typical Vendors: 공급사 A, 공급사 B, 공급사 C
 ├─ Responsible Person: JOHN (ID: 123456)
 ├─ Phone/Email: john@company.de
 ├─ Approval Limit: 100,000 EUR
@@ -255,8 +255,8 @@ T-code: **OME6** (Summarized Info — Purchasing Groups)
 조회:
 Purchasing Organization: 1000
     ├─ Group 01 (Raw Materials)
-    │  ├─ Vendor: 100001 (Samsung)
-    │  ├─ Vendor: 100002 (LG)
+    │  ├─ Vendor: 100001 (공급사 A)
+    │  ├─ Vendor: 100002 (공급사 B)
     │  └─ (30+ 공급자)
     ├─ Group 02 (Services)
     │  ├─ Vendor: 200001 (Consulting A)
@@ -285,7 +285,7 @@ Purchasing Organization: 1000
    
 4. Vendor Selection
    └─ Group 01 공급자 목록에서 선택
-   └─ Vendor: 100001 (Samsung)
+   └─ Vendor: 100001 (공급사 A)
    
 5. PO 생성 (ME21N)
    ├─ Purchasing Org: 1000
@@ -375,7 +375,7 @@ T-code: CL20N (Release Codes)
 ├─ 회사코드: 1000 (전체)
 ├─ Plant 1000 (Berlin): 월 1000 EA 원자재 필요
 ├─ Plant 2000 (Hamburg): 월 800 EA 동일 자재 필요
-└─ 공급자: Samsung (단가 협상 가능)
+└─ 공급자: 공급사 A (단가 협상 가능)
 
 중앙 구매조직 사용:
 ├─ Purchasing Org: 9999 (Central)

@@ -1,24 +1,17 @@
-# AGENTS.md — sapstack (v1.5.0)
+# AGENTS.md — sapstack
 
-> 이 파일은 **AGENTS.md 표준을 지원하는 모든 AI 에이전트**(OpenAI Codex CLI,
-> **Amazon Kiro IDE**, 그 외)에게 sapstack의 사용 규칙을 전달합니다.
-> Claude Code 사용자는 `plugins/*/skills/*/SKILL.md`와 `CLAUDE.md`를 직접
-> 읽으며, 이 파일은 동일한 지식을 다른 AI에게 전달하는 호환 레이어입니다.
+> AGENTS.md를 읽는 AI 도구(OpenAI Codex CLI, Amazon Kiro IDE 등)용 안내입니다.
+> Claude Code는 `CLAUDE.md`와 플러그인을 직접 읽습니다.
 
-## 이 저장소는 무엇인가?
+## 이 저장소는 무엇인가
 
-**sapstack**은 SAP 운영 자문을 위한 통합 지식·에이전트·커맨드 플러그인
-모음입니다. **14개 SAP 모듈**(FI/CO/TR/MM/SD/PP/HCM/SFSF/ABAP/S4Migration/
-BTP/BASIS/BC/GTS) + **1개 메타 플러그인**(sap-session, Evidence Loop
-오케스트레이터)로 구성됩니다.
+SAP 운영과 개발을 돕는 지식, 에이전트, 커맨드 모음입니다. 모듈 플러그인 24개와 개발 워크플로 `sap-dev`로 이뤄집니다. SAP 접속 도구는 들어 있지 않습니다.
 
-- 원본 형식: Claude Code plugin marketplace (`plugins/*/skills/*/SKILL.md`)
-- 이 파일: Codex·Kiro·기타 AI 호환용 변환 레이어
-- 저장소: https://github.com/BoxLogoDev/sapstack
+저장소: https://github.com/BoxLogoDev/sapstack
 
 ---
 
-## 🎯 Universal Rules (모든 SAP 답변에 적용)
+## Universal Rules (모든 SAP 답변에 적용)
 
 아래 규칙은 **절대 위반 금지**입니다:
 
@@ -41,11 +34,11 @@ BTP/BASIS/BC/GTS) + **1개 메타 플러그인**(sap-session, Evidence Loop
    - T-code·약어 원형 유지 (`F110`, `PO`, `GR` — 풀어 쓰지 말 것)
    - 업무 시점은 `D-1`, `월마감 D+3`, `가결산` 같은 업계 표준 표기
    - 상세: `plugins/sap-session/skills/sap-session/references/korean-field-language.md`
-   - 동의어 사전: `data/synonyms.yaml` (58 용어 + 10 약어 + 15 업무 시점)
+   - 동의어 사전: `data/synonyms.yaml`
 
 ---
 
-## 📋 Standard Response Format — Dual Mode (v1.5.0)
+## Standard Response Format
 
 sapstack은 **두 가지 응답 모드**를 지원합니다. 모드는 요청 성격에 따라
 AI가 자동 선택합니다.
@@ -109,235 +102,119 @@ Turn 4 VERIFY   → 가설 확정/기각 + Fix Plan + 필수 Rollback Plan
 
 ---
 
-## 🧠 지식 소스 — 디렉토리 구조 (v1.5.0)
+## 개발 작업 — 표준씨 모드
 
-```
-sapstack/
-├── plugins/<module>/skills/<module>/
-│   ├── SKILL.md                    ← 영문 원본 지식 (Claude Code 포맷)
-│   └── references/
-│       ├── *.md                    ← 영문 상세 참조
-│       └── ko/
-│           ├── quick-guide.md      ← 한국어 퀵가이드
-│           └── SKILL-ko.md         ← 한국어 전문 가이드
-├── plugins/sap-session/             ← Evidence Loop 오케스트레이터 (신규)
-│   └── skills/sap-session/
-│       ├── SKILL.md
-│       └── references/
-│           ├── turn-formats.md
-│           ├── evidence-bundle-guide.md
-│           ├── followup-authoring.md
-│           ├── session-state-lifecycle.md
-│           └── korean-field-language.md        ← 현장체 원칙 (Rule #8)
-├── agents/<name>.md                ← 서브에이전트 프롬프트 (재활용 가능)
-├── commands/<name>.md              ← 슬래시 커맨드 워크플로
-│   ├── sap-session-start.md        ← Evidence Loop 진입 (v1.5.0)
-│   ├── sap-session-add-evidence.md
-│   └── sap-session-next-turn.md
-├── schemas/                         ← Evidence Loop 5 JSON Schema (v1.5.0)
-│   ├── evidence-bundle.schema.yaml
-│   ├── followup-request.schema.yaml
-│   ├── hypothesis.schema.yaml
-│   ├── verdict.schema.yaml
-│   └── session-state.schema.yaml
-├── data/
-│   ├── tcodes.yaml                 ← 279개 확정 T-code
-│   ├── sap-notes.yaml              ← 50+ 확정 SAP Note
-│   ├── symptom-index.yaml          ← 20개 증상 매핑 (v1.5.0)
-│   ├── synonyms.yaml               ← 58 용어 + 10 약어 + 15 업무 시점 (v1.5.0)
-│   └── tcode-pronunciation.yaml    ← 41개 T-code 한국 발음 (v1.5.0)
-├── web/                             ← 엔드유저 셀프 트리아지 포털 (v1.5.0)
-│   ├── triage.html                 ← 증상 입력 → 매칭 → 에스컬레이션
-│   └── session.html                ← 세션 읽기 전용 뷰어
-├── mcp/                             ← MCP 서버 (v1.5.0 스캐폴딩)
-│   ├── server.ts
-│   └── sapstack-server.json
-└── .sapstack/config.example.yaml    ← 환경 프로필 템플릿
-```
+ABAP 개발, 설정 변경, 확장, 이관을 맡으면 `plugins/sap-dev/skills/standard-mode/SKILL.md`를 읽고 그대로 진행합니다. 작업에 맞는 플레이북(`standard-mode/playbooks/*.md`) 하나를 골라 그 단계를 할 일 목록으로 씁니다.
 
-### 질문이 들어오면 다음 순서로 찾아보세요
+| 필요한 것 | 읽을 파일 |
+|---|---|
+| 표준, 설정, 확장, CBO 중 선택 | `plugins/sap-dev/skills/fit-to-standard/SKILL.md` |
+| 실패하는 테스트부터 | `plugins/sap-dev/skills/abap-test-first/SKILL.md` |
+| 변경의 허점 찾기 | `plugins/sap-dev/skills/abap-interrogate/SKILL.md` |
+| 이관 영향과 되돌리는 방법 | `plugins/sap-dev/skills/transport-blast-radius/SKILL.md` |
 
-1. **증상 매칭** — `data/symptom-index.yaml`에서 fuzzy 매칭 (자연어 증상 → 모듈·T-code)
-2. **동의어 정규화** — `data/synonyms.yaml`으로 "코스트센터" ↔ "원가센터" ↔ "KOSTL" 통합
-3. **모듈 식별** — 키워드로 해당 `plugins/*/skills/*/SKILL.md`
-4. **한국어 답변** — `references/ko/` 참조
-5. **T-code 검증** — `data/tcodes.yaml`에 있는 것만 인용
-6. **SAP Note 인용** — `data/sap-notes.yaml`에 있는 번호만 (추정 금지)
-7. **사용자 환경** — `.sapstack/config.yaml` 있으면 자동 참조
+경계:
+
+- DEV나 abapGit 저장소에 넣을 소스와 테스트는 써도 됩니다. 공용 오브젝트 활성화, 릴리즈, 임포트는 사람이 합니다.
+- QAS와 PRD에 쓰지 않습니다. 이관 경로를 우회하지 않습니다. SE16N 편집과 디버거 값 변경은 하지 않습니다.
+- DEV에 연결된 도구는 대상이 DEV인지 확인한 뒤에만 씁니다.
+- "스탠다드라서 안 됩니다"로 끝내지 않습니다. 가장 가까운 정식 방법과 비용을 붙이거나, 없으면 근거를 보여줍니다.
+- 확인하지 못한 것은 따로 적고, 운영자가 돌릴 확인을 정확히 줍니다.
 
 ---
 
-## 📦 15개 플러그인
+## 어디를 찾아보나
 
-### 💰 Core Financials
-| Plugin | 주제 | 트리거 키워드 |
-|--------|------|-------------|
-| sap-fi | Financial Accounting | FB01, F110, MIRO, period close, AP, AR, GL, AA, tax, GR/IR |
-| sap-co | Controlling | cost center, KSU5, KO88, CK11N, CO-PA, settlement |
-| sap-tr | Treasury & Cash Management | FF7A, FF7B, liquidity, FLQDB, cash position |
-
-### 📦 Logistics
-| Plugin | 주제 | 트리거 키워드 |
-|--------|------|-------------|
-| sap-mm | Materials Management | MIGO, MIRO, ME21N, GR/IR, purchasing, inventory |
-| sap-sd | Sales & Distribution | VA01, VF01, billing, pricing, credit, delivery |
-| sap-pp | Production Planning | MRP, MD01, CO01, BOM, routing |
-
-### 👥 HR & Talent
-| Plugin | 주제 | 트리거 키워드 |
-|--------|------|-------------|
-| sap-hcm | HCM On-Premise | HCM, PA30, infotype, payroll, PC00, time |
-| sap-sfsf | SuccessFactors | SuccessFactors, EC, ECP, Recruiting, RBP, OData |
-
-### ⚙️ Technology
-| Plugin | 주제 | 트리거 키워드 |
-|--------|------|-------------|
-| sap-abap | ABAP Development | ABAP, SE38, BAdI, CDS, RAP, ST22, clean core, ATC |
-| sap-s4-migration | ECC → S/4HANA Migration | migration, brownfield, readiness, BP, SUM, ATC |
-| sap-btp | SAP Business Technology Platform | BTP, CAP, Fiori, OData, XSUAA |
-| sap-basis | BASIS Administration (Global) | BASIS, STMS, transport, PFCG, SM50, performance |
-
-### 🇰🇷 Korea & Global
-| Plugin | 주제 | 트리거 키워드 |
-|--------|------|-------------|
-| **sap-bc** | **한국 BC 컨설턴트 특화** | BC, 베이시스, 한국, Solman, 전자세금계산서, 망분리, K-SOX |
-| **sap-gts** | **Global Trade Services** | GTS, 관세청, UNI-PASS, HS code, FTA, compliance |
-
-### 🔁 Meta — Evidence Loop (v1.5.0, experimental)
-| Plugin | 주제 | 역할 |
-|--------|------|------|
-| **sap-session** | Evidence Loop 오케스트레이터 | 기존 14 플러그인·9 에이전트를 턴 인식 루프로 활용 |
-
-### ⚠️ sap-basis vs sap-bc
-- **본질**: 둘 다 SAP Basis(시스템 관리·Transport·권한·성능)
-- **분리 이유**: 한국 현장 특화 이슈(한글·망분리·전자세금계산서·K-SOX·공인인증서)는 별도 유지
-- **한국 업계 용어**: "BC 컨설턴트" = "Basis Consultant"
-- **선택 기준**: 한국어/localization → `sap-bc`, 글로벌 영문 → `sap-basis`
-
----
-
-## 🤖 9개 서브에이전트 (프롬프트 재활용)
-
-`agents/*.md`의 프롬프트는 Claude subagent 포맷이지만, **프롬프트 본문은
-범용적**이라 다른 AI에게도 system prompt로 주입 가능합니다.
-
-| 에이전트 | 한 줄 역할 |
-|---------|----------|
-| sap-fi-consultant | FI 이슈 체계적 진단 |
-| sap-co-consultant | CO 원가·배분·CO-PA |
-| sap-mm-consultant | MM 전반 (구매·재고·GR/IR) |
-| sap-sd-consultant | Order-to-Cash |
-| sap-pp-consultant | MRP·BOM·생산오더 |
-| sap-abap-developer | ABAP 코드 리뷰 (Clean Core, HANA, ATC) |
-| sap-s4-migration-advisor | 마이그레이션 경로 + Risk |
-| sap-basis-consultant | Basis 장애 증상 라우팅 |
-| sap-integration-advisor | 통합 아키텍처 (RFC/IDoc/OData/CPI) |
-
-Evidence Loop(`sap-session`)는 **새 에이전트를 추가하지 않고** 이 9개를
-hypothesis별로 병렬 소환합니다.
-
----
-
-## 🔁 Evidence Loop — 핵심 규약 요약
-
-**라이브 SAP 접근 없이** "확인 → 수정 → 재확인" 루프를 돌리는 프레임워크.
-Human-in-the-loop 비동기 루프 — 운영자가 실행기 역할.
-
-### 4턴 구조
 ```
-Turn 1 INTAKE     → 운영자/엔드유저가 초기 Evidence Bundle 업로드
-Turn 2 HYPOTHESIS → AI가 2-4개 가설 (반증 조건 필수) + Follow-up Request
-Turn 3 COLLECT    → 운영자가 체크리스트 수행 후 새 Bundle 업로드
-Turn 4 VERIFY     → AI가 가설 확정/기각 + Fix/Rollback/Prevention
+plugins/<module>/skills/<module>/SKILL.md        모듈 지식 (영문)
+plugins/<module>/skills/<module>/references/     상세 자료: img/, best-practices/, ko/ 등
+plugins/sap-dev/                                  개발 워크플로 (스킬 6, 에이전트 2)
+plugins/sap-session/                              Evidence Loop 규약
+agents/                                           모듈 컨설턴트 20개
+commands/                                         증상별, 마감별 절차 22개
+schemas/                                          Evidence Loop 데이터 형식
+data/                                             T-code, SAP Note, 증상, 동의어, 마감 순서
+country/  bridge/  exceptions/                    국가별 자료, 연동 패턴, ABAP 예외
+docs/                                             가이드, 시나리오, 컴플라이언스
 ```
 
-### Session-specific Rules
-- **Falsifiability**: 모든 가설은 `falsification_evidence`가 2개 이상
-- **Rollback-or-no-Fix**: 확정 Fix는 반드시 Rollback Plan과 페어
-- **Read-only bias**: Follow-up Request는 언제나 read-only 기본
-- **Audit trail**: 모든 상태 변화는 append-only (삭제·수정 금지)
-- **Three Surfaces**: CLI(A) / VS Code(B, v1.6) / Web(C)이 세션 ID로 연결
+질문이 들어오면 이 순서로 봅니다.
 
-### 관련 파일
-- `plugins/sap-session/skills/sap-session/SKILL.md` — 전체 규약
-- `plugins/sap-session/skills/sap-session/references/turn-formats.md` — 턴별 입출력
-- `schemas/session-state.schema.yaml` — 세션 직렬화 계약
-- `commands/sap-session-{start,add-evidence,next-turn}.md` — CLI 엔트리
+1. 증상: `data/symptom-index.yaml`에서 비슷한 증상을 찾는다.
+2. 용어: `data/synonyms.yaml`로 "코스트센터", "원가센터", "KOSTL"을 하나로 맞춘다.
+3. 모듈: 키워드로 해당 SKILL.md를 연다. 한국어 답변이면 `references/ko/`도 본다.
+4. T-code: `data/tcodes.yaml`에 있는지 확인한다.
+5. SAP Note: `data/sap-notes.yaml`에 있는 번호만 쓴다. 추측하지 않는다.
+6. 환경: `.sapstack/config.yaml`이 있으면 읽는다.
 
 ---
 
-## 🧭 Multi-AI 호환성
+## 플러그인 25개
 
-sapstack은 **7개 AI 코딩 도구**와 호환됩니다. 원본은 `plugins/*/skills/*/
-SKILL.md`이고, 나머지는 얇은 호환 레이어입니다.
-
-| AI 도구 | 진입점 | 지원 버전 |
+| 영역 | 플러그인 | 트리거 키워드 예 |
 |---|---|---|
-| Claude Code | `plugins/*/skills/*/SKILL.md` | v1.0.0+ |
-| OpenAI Codex CLI | `AGENTS.md` (이 파일) | v1.2.0+ |
-| GitHub Copilot | `.github/copilot-instructions.md` | v1.3.0+ |
-| Cursor | `.cursor/rules/sapstack.mdc` | v1.2.0+ |
-| Continue.dev | `.continue/config.yaml` | v1.3.0+ |
-| Aider | `CONVENTIONS.md` | v1.3.0+ |
-| **Amazon Kiro IDE** | `AGENTS.md` + `.kiro/steering/*` + `.kiro/settings/mcp.json` | **v1.5.0+** |
+| 개발 | sap-dev | 표준씨, CBO 개발, 덤프, 트포, 이관, 코드 리뷰 |
+| 재무 | sap-fi | FB01, F110, MIRO, period close, GR/IR |
+| | sap-co | cost center, KSU5, KO88, CK11N, CO-PA |
+| | sap-tr | FF7A, FF7B, liquidity, cash position |
+| 물류 | sap-mm | MIGO, ME21N, purchasing, inventory |
+| | sap-sd | VA01, VF01, pricing, credit, delivery |
+| | sap-pp | MRP, MD01, CO01, BOM, routing |
+| | sap-pm, sap-qm | 설비 보전, 품질 검사 |
+| | sap-wm, sap-ewm | 창고 (WM은 ECC, EWM은 S/4HANA) |
+| 인사 | sap-hcm, sap-sfsf | PA30, payroll, SuccessFactors, RBP |
+| 기술 | sap-abap | ABAP, BAdI, CDS, RAP, clean core, ATC |
+| | sap-s4-migration | brownfield, readiness, BP, SUM |
+| | sap-btp, sap-cloud | CAP, Fiori, XSUAA, Cloud PE, Fit-to-Standard |
+| | sap-basis | STMS, PFCG, SM50 |
+| | sap-bc | 한글 Unicode, 망분리, 전자세금계산서, K-SOX |
+| 클라우드, 통합 | sap-ibp, sap-sac, sap-ariba, sap-integration-cloud | IBP, SAC, Ariba, CPI |
+| 무역 | sap-gts | 관세청, UNI-PASS, HS code, FTA |
+| 진단 | sap-session | Evidence Loop |
 
-### Kiro 사용 시
-Kiro는 **AGENTS.md를 자동으로 steering에 주입**하므로, 이 파일을 두는 것만
-으로도 기본 통합이 작동합니다. 추가로 4개 steering 파일과 MCP 서버를 설정하면
-Evidence Loop 전체가 Kiro 안에서 작동합니다.
+`sap-basis`와 `sap-bc`는 둘 다 Basis입니다. 한국 현장 주제는 `sap-bc`, 그 밖은 `sap-basis`를 봅니다.
 
-자세한 설치: `docs/kiro-quickstart.md`, `docs/kiro-integration.md`
+## 에이전트
 
-### Codex CLI 사용 예시
+`agents/*.md` 20개는 Claude 서브에이전트 형식이지만 본문은 다른 AI의 system prompt로 쓸 수 있습니다. 이름은 `sap-<모듈>-consultant`이고, 예외는 `sap-abap-developer`, `sap-integration-advisor`, `sap-s4-migration-advisor`, `sap-tutor`(신입 교육)입니다. 개발용 `abap-worker`와 `ms-standard-reviewer`는 `plugins/sap-dev/agents/`에 있습니다.
+
+---
+
+## Evidence Loop 규칙
+
+- 가설마다 반증 조건을 적는다.
+- 확정한 Fix에는 Rollback Plan이 함께 간다.
+- 추가 확인 요청은 조회만 한다.
+- 상태 변화는 덧붙이기만 한다. 지우거나 고치지 않는다.
+- 규약: `plugins/sap-session/skills/sap-session/SKILL.md`, 턴 형식: `plugins/sap-session/skills/sap-session/references/turn-formats.md`
+
+---
+
+## 다른 도구의 진입점
+
+| AI 도구 | 진입점 |
+|---|---|
+| Claude Code | `/plugin marketplace add BoxLogoDev/sapstack`, `/plugin install sapstack@sapstack` |
+| OpenAI Codex CLI | `AGENTS.md` (이 파일) |
+| GitHub Copilot | `.github/copilot-instructions.md` |
+| Cursor | `.cursor/rules/sapstack.mdc` |
+| Continue.dev | `.continue/config.yaml` |
+| Aider | `CONVENTIONS.md` |
+| Amazon Kiro IDE | `AGENTS.md`, `.kiro/steering/*`, `.kiro/settings/mcp.json` |
+| Cody, Windsurf, JetBrains AI | `.cody/rules.md`, `.windsurfrules`, `.idea/sapstack-prompt.md` |
+
+Codex 예시:
+
 ```bash
 git submodule add https://github.com/BoxLogoDev/sapstack sapstack
-cd sapstack && git checkout v1.5.0 && cd ..
-
-codex "sapstack의 sap-fi-consultant 에이전트 프롬프트를 따라 다음 이슈를 \
-  진단해줘: F110 돌렸는데 벤더 100234 하나만 No valid payment method 뜨네요. \
-  S/4HANA 2022, 회사코드 1000(KR)"
+codex "sapstack의 표준씨 모드(plugins/sap-dev/skills/standard-mode/SKILL.md)로 진행해줘: \
+  판매오더 저장할 때 납품처가 비어 있으면 막고 싶어. S/4HANA 2023, on-premise"
 ```
 
-Codex는 `AGENTS.md`를 자동 로드하므로 별도 플래그 없이 이 가이드를 따릅니다.
-
 ---
 
-## 📝 기여 가이드
+## 기여할 때
 
-이 저장소를 확장하거나 새 SAP 이슈 패턴을 추가하려면 `CONTRIBUTING.md`를
-참조하세요. 다음 원칙을 지키세요:
+`CONTRIBUTING.md`를 따릅니다. 새 SKILL.md에는 프론트매터(name, description 1024바이트 이하, allowed-tools)가 필요합니다. T-code는 `data/tcodes.yaml`, 확인한 SAP Note는 `data/sap-notes.yaml`에 등록합니다. PR 전에 `.github/workflows/ci.yml`의 단계를 같은 옵션으로 돌립니다.
 
-1. 새 SKILL.md는 **프론트매터 필수** (name, description ≤1024자, allowed-tools)
-2. **하드코딩 금지** — `./scripts/check-hardcoding.sh --strict`로 검증
-3. **T-code 등록** — 새 T-code 언급 시 `data/tcodes.yaml`에 추가
-4. **SAP Note 검증** — 확실한 번호만 `data/sap-notes.yaml`에 등록
-5. **synonyms.yaml 확장** — 새 용어는 ko/en/de/ja variants 최소 3개씩
-6. **Rule #8 준수** — 한국어 문서는 현장체 + 이중 병기
-7. **품질 게이트 통과**:
-   ```bash
-   ./scripts/lint-frontmatter.sh
-   ./scripts/check-marketplace.sh
-   ./scripts/check-hardcoding.sh --strict
-   ./scripts/check-tcodes.sh
-   ```
-
----
-
-## 🔗 원본 참조
-
-- 저장소: https://github.com/BoxLogoDev/sapstack
-- Claude Code: `/plugin marketplace add https://github.com/BoxLogoDev/sapstack`
-- 라이선스: MIT
-
-## 📚 관련 문서
-
-- `README.md` — 일반 사용자 가이드
-- `CLAUDE.md` — Claude Code용 Universal Rules (Dual Mode 포함)
-- `CONTRIBUTING.md` — 기여 절차 (한국어)
-- `docs/architecture.md` — 3축 구조 설명
-- `docs/multi-ai-compatibility.md` — 다른 AI 도구에서 sapstack 쓰는 법 ⭐
-- `docs/kiro-quickstart.md` — Kiro 5분 Quick Start (v1.5.0)
-- `docs/kiro-integration.md` — Kiro 전체 통합 가이드 (v1.5.0)
-- `docs/environment-profile.md` — `.sapstack/config.yaml` 가이드
-- `docs/i18n/symptom-index.md` — 번역 기여 가이드
-- `docs/roadmap.md` — v1.6.0+ 로드맵
+라이선스: MIT

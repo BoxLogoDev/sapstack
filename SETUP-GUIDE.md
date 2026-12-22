@@ -10,7 +10,7 @@
 Two new top-level directories with authentic SAP operations content:
 
 ```
-/c/Users/chois/sapstack/
+sapstack/
 ├── exceptions/          ← SAP Exception Class Catalog (24 real CX_* classes)
 └── hooks/              ← Automation Hooks (12 lifecycle scripts)
 ```
@@ -29,7 +29,6 @@ Instead of generic troubleshooting, sapstack provides:
 - **Step-by-step resolution**
 - **Prevention checklist**
 - **Real SAP Note** references
-- **Korean manufacturing case study** (how similar companies solved it)
 
 ### What It Contains
 
@@ -200,7 +199,7 @@ Runs before Transport import:
 ### 1. Enable Hooks (Optional)
 ```bash
 # Copy sample configuration
-cp /c/Users/chois/sapstack/hooks/sample-hooks.json ~/.sapstack/hooks.json
+cp hooks/sample-hooks.json ~/.sapstack/hooks.json
 
 # Verify hooks are enabled
 sapstack hooks list
@@ -312,7 +311,6 @@ Recommendation: Can proceed with import immediately
 ### Quarterly Updates
 - New exceptions from SAP Note analysis
 - Hook script improvements
-- Korean case studies refresh
 
 ### Testing
 ```bash

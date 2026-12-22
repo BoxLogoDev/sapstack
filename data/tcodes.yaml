@@ -207,6 +207,18 @@ FB03:
   name: Display Document
   modules: [FI]
   release: both
+FB04:
+  name: Display Document Changes
+  modules: [FI]
+  release: both
+FB09:
+  name: Change Line Items
+  modules: [FI]
+  release: both
+FS10N:
+  name: Display G/L Account Balances
+  modules: [FI]
+  release: both
 FB50:
   name: G/L Account Posting (Enjoy)
   modules: [FI]
@@ -570,6 +582,10 @@ VA01:
   release: both
 VA02:
   name: Change Sales Order
+  modules: [SD]
+  release: both
+VA03:
+  name: Display Sales Order
   modules: [SD]
   release: both
 VA05:
@@ -1894,4 +1910,100 @@ PC00_M99:
 EDOC_COCKPIT:
   name: eDocument Cockpit (electronic document / e-invoice monitor)
   modules: [FI]
+  release: both
+
+# ──────────────────────────────────────────────────────────────
+# sap-dev 개발 워크플로와 sap-s4-migration에서 쓰는 T-code
+# ──────────────────────────────────────────────────────────────
+SE18:
+  name: BAdI Definitions
+  modules: [ABAP, BASIS]
+  release: both
+SE84:
+  name: Repository Information System
+  modules: [ABAP, BASIS]
+  release: both
+SMOD:
+  name: SAP Enhancements (classic exits)
+  modules: [ABAP, BASIS]
+  release: both
+SCMP:
+  name: View/Table Comparison (between systems)
+  modules: [ABAP, BASIS]
+  release: both
+SCU0:
+  name: Customizing Comparison (Cross-System Viewer)
+  modules: [ABAP, BASIS]
+  release: both
+SCU3:
+  name: Table History (change logs)
+  modules: [ABAP, BASIS]
+  release: both
+SPRO:
+  name: Customizing (IMG)
+  modules: [ABAP, BASIS]
+  release: both
+SPDD:
+  name: Dictionary Modification Adjustment
+  modules: [ABAP, BASIS]
+  release: both
+SPAU:
+  name: Repository Modification Adjustment
+  modules: [ABAP, BASIS]
+  release: both
+SPAU_ENH:
+  name: Enhancement Adjustment after Upgrade
+  modules: [ABAP, BASIS]
+  release: both
+SM58:
+  name: Transactional RFC Monitor
+  modules: [ABAP, BASIS]
+  release: both
+SMQ1:
+  name: qRFC Monitor (Outbound Queue)
+  modules: [ABAP, BASIS]
+  release: both
+SMQ2:
+  name: qRFC Monitor (Inbound Queue)
+  modules: [ABAP, BASIS]
+  release: both
+SBGRFCMON:
+  name: bgRFC Monitor
+  modules: [ABAP, BASIS]
+  release: both
+STAD:
+  name: Statistical Records (single step analysis)
+  modules: [ABAP, BASIS]
+  release: both
+SQLM:
+  name: SQL Monitor
+  modules: [ABAP, BASIS]
+  release: both
+SWLT:
+  name: SQL Performance Tuning Worklist
+  modules: [ABAP, BASIS]
+  release: both
+SCMON:
+  name: ABAP Call Monitor
+  modules: [ABAP, BASIS]
+  release: both
+SUSG:
+  name: Usage Data Aggregation
+  modules: [ABAP, BASIS]
+  release: both
+STAUTHTRACE:
+  name: Authorization Trace
+  modules: [ABAP, BASIS]
+  release: both
+S_ATO_SETUP:
+  name: Adaptation Transport Organizer Setup (key user extensibility)
+  modules: [ABAP, BASIS]
+  release: s4_only
+FLBPD1:
+  name: Create Business Partner from Customer
+  modules: [FI, SD]
+  release: both
+FLBPC1:
+  name: Create Business Partner from Vendor
+  modules: [FI, MM]
   release: both

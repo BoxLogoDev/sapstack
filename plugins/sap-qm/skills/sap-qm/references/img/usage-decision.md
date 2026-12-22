@@ -126,10 +126,10 @@ Inspection Lot: 202401-002
 
 Rejection Actions:
 ├── Create Purchase Return Order
-│   ├── Material: BEARING-NSK
+│   ├── Material: BEARING
 │   ├── Qty: 500 pcs (전체 로트 반품)
 │   └── Reason: Quality Defect
-├── Send Email to Supplier: NSK
+├── Send Email to Supplier: 공급사 A
 │   ├── Attachment: Rejection Report
 │   └── Request: Credit Memo
 ├── Vendor Rating: -2 (Quality Score 감소)

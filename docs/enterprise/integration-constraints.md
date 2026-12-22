@@ -4,7 +4,7 @@
 
 "우리 SAP와 연결해서 자동으로 데이터 가져와"라는 요청은 매력적이지만, **현실은 상당히 복잡**하다. 인증, 망분리, 감사, 변경관리 때문에 직접 API 연동은 대기업에서 거의 불가능하다.
 
-**sapstack의 핵심 통찰**: AI가 SAP를 조작하지 않고, **인간 오퍼레이터를 안내하는 도구**로 포지셔닝하면, 모든 제약을 우회할 수 있다.
+**sapstack의 핵심 통찰**: AI가 SAP를 조작하지 않고, **운영자를 안내하는 도구**로 두면 직접 연동에 필요한 인증, 방화벽, 변경관리 작업이 없어진다.
 
 ---
 
@@ -379,7 +379,7 @@ Advantages:
        Filter: ERDAT >= 2024-04-01
        Result: 50,000 records exported to Excel
 
-5. GL Account Analysis (T-code: FB09)
+5. GL Account Analysis (T-code: FS10N)
    ├─ 목적: General Ledger Balance
    ├─ 정보:
    │   ├─ Account Number
@@ -444,7 +444,7 @@ sapstack Evidence Loop (근본원인 파악):
   │
   └─ Finding: IC 대사 미진행 ✓
 
-5단계: FB09 (GL 150000 분석)
+5단계: FS10N (GL 150000 분석)
   ├─ GL 150000 (IC Due-to):
   │   ├─ CC 1000: -50M
   │   ├─ CC 1100: +45M
@@ -461,7 +461,7 @@ Primary Issue: CC 1100의 IC 거래 미소거 (50M)
   ├─ 발견 근거:
   │   ├─ SM21: GL 불일치 오류 로그
   │   ├─ FBL3N: CC 1100 미수금 50M
-  │   ├─ FB09: GL 150000 양측 불일치
+  │   ├─ FS10N: GL 150000 양측 불일치
   │   └─ FCMONITOR: CC 1100 Period Close Pending
   │
   └─ Impact: Period Close 불가 (GL Balance 깨짐)
@@ -485,7 +485,7 @@ Remediation Steps:
           → GL adjustment: +5M 입력
   
   Step 3: GL 재검증
-          → FB09 다시 실행
+          → FS10N 다시 실행
           → GL 150000: 0 ✓
   
   Step 4: FCMONITOR 다시 실행
@@ -534,7 +534,7 @@ sapstack: Evidence Loop 모델 (해결책):
   │ ├─ ST05 (SQL Trace) 분석            │
   │ ├─ SM21 (System Log) 수집            │
   │ ├─ FBL3N (GL Ledger) 쿼리           │
-  │ └─ FB09 (Balance Sheet) 조회         │
+  │ └─ FS10N (G/L 잔액) 조회         │
   │ → 모두 READ-ONLY ✓                  │
   └──────────────────────────────────────┘
            │ (정보만 수집)
@@ -568,310 +568,25 @@ Why This Works:
   ✓ No Network/Firewall Barriers
   ✓ Audit Trail Clear (Manager가 실행, Log에 기록)
   ✓ Authorization Verified (Manager 권한으로 실행)
-  ✓ Change Management 우회 (새 RFC 개발 불필요)
-  ✓ Compliance-Ready (K-SOX, J-SOX 만족)
+  ✓ 새 RFC 개발 불필요
 ```
 
-### 3.2 sapstack의 실제 가치
+### 3.2 이 방식의 한계
 
-**"분석" 역량만으로도 CFO의 70% 시간 절감**:
+- sapstack은 SAP에 접속하지 않습니다. 운영자가 조회 결과를 가져와야 진단이 진행됩니다.
+- 망분리 환경에서는 화면이나 로그를 반출하는 절차부터 확인하세요. 회사마다 규정이 다릅니다.
+- 감사 요건을 만족하는지는 회사의 내부통제 담당자가 판단합니다. sapstack이 보증하지 않습니다.
+- 절감 시간이나 진단 정확도는 측정하지 않았습니다.
 
-```
-Before sapstack:
+### 3.3 조회할 때 주의할 T-code
 
-Monday Morning (매주 월요일 9:00 AM)
-  └─ Finance Manager
-      ├─ "지난주 결산은 어떻게 됐나요?"
-      ├─ Manual Log Check:
-      │   ├─ SM21 열기 (5분)
-      │   ├─ "에러가 몇 개 보이는데..." (Scroll through 100+ entries)
-      │   ├─ "어느 건이 중요한지 몰라서..." (스크린샷 저장)
-      │   └─ 결국 IT한테 물어봄 (메일 + 회신 대기 2시간)
-      │
-      ├─ Manual Reconciliation:
-      │   ├─ FBL3N 조회 (매번 filter 수동 입력)
-      │   ├─ Excel Export (10분)
-      │   ├─ 손으로 계산 (또는 수식 작성, 15분)
-      │   └─ "차이가 있는데..." (근본원인 불명)
-      │
-      ├─ Manual GL Analysis:
-      │   ├─ FB09 5-6번 실행
-      │   ├─ 각 계정별 데이터 정리 (30분)
-      │   └─ "음... 이 숫자가 대략 맞는 것 같은데"
-      │
-      └─ 결국: 정확한 진단 없이 "문제 있을 것 같은데, 자세히는 몰라"
+이름만 보고 조회용으로 착각하기 쉽지만 데이터를 바꿀 수 있는 T-code가 있습니다. 운영에서는 조회 전용 T-code와 조회 권한을 쓰세요.
 
-Actual Outcome: 3시간 시간 낭비, 근본원인 불명 → 문제 반복
-```
+| 하려는 일 | 조회 | 데이터를 바꿀 수 있음 |
+|---|---|---|
+| 전표 보기 | FB03 | FB02, FB09 |
+| 송장 보기 | MIR4 | MIRO |
+| 판매오더 보기 | VA03 | VA01, VA02 |
+| 롤 보기 | SUIM | PFCG |
 
-**After sapstack**:
-
-```
-Monday Morning (매주 월요일 9:05 AM)
-  └─ Finance Manager
-      ├─ Slack에 sapstack Report 받음
-      │   ├─ "Period Close Status: CC 1000 ✓, CC 1100 ⚠️"
-      │   ├─ "Root Cause: IC Receivable 미결제 50M (FBU1 미실행)"
-      │   ├─ "근거:"
-      │   │   ├─ SM21 Log: "GL 190000 불일치"
-      │   │   ├─ FBL3N: "CC 1100 AR 50M vs 기대값 0"
-      │   │   └─ FB09: "GL 150000 양측 +45M/-50M 불일치"
-      │   │
-      │   ├─ "Action Items:"
-      │   │   ├─ 1. FBU1 실행 (소요시간: 15분)"
-      │   │   ├─ 2. GL 재검증 (소요시간: 10분)"
-      │   │   └─ 3. FCMONITOR 확인 (소요시간: 5분)"
-      │   │
-      │   └─ "Impact: Period Close 지연 해결 (예상)"
-      │
-      └─ Manager: "아, FBU1이구나. 지금 바로 실행할게"
-         (T-code FBU1 실행, 15분 후 완료)
-
-Actual Outcome: 30분 만에 근본원인 파악 + 해결 (vs 3시간 전)
-```
-
----
-
-## 4. 미래 전망: On-Premise 망분리의 지속성
-
-### 4.1 S/4HANA Cloud vs On-Premise
-
-**트렌드 분석**:
-
-```
-SAP Adoption Trend (2024-2030):
-
-Global (USA, 유럽):
-  ├─ S/4HANA Cloud: 60% (증가 추세)
-  ├─ On-Premise: 25% (감소, 레거시만)
-  └─ Hybrid: 15% (전환 기간)
-
-Asia-Pacific (한국, 일본, 중국):
-  ├─ S/4HANA Cloud: 20% (증가 중)
-  ├─ On-Premise: 70% (여전히 주류)
-  │   └─ 이유: 망분리 요구, 규제, 데이터 주권
-  └─ Hybrid: 10%
-
-한국 특수 (금융, 제조, 대기업):
-  ├─ On-Premise: 80% (계속 유지)
-  │   └─ 이유:
-  │       ├─ 망분리 (국방부 기준)
-  │       ├─ SOC 자체 운영 (IT 투자)
-  │       ├─ 규제 (금융감독청, 개인정보 보호)
-  │       └─ 레거시 시스템 (20년 운영, 변경 비용 > Cloud 비용)
-  │
-  └─ Cloud: 5% (신규 프로젝트만)
-      └─ 예: Fiori Launchpad, Analytics Cloud (Hybrid)
-```
-
-### 4.2 OData API 확대 (미래 개선)
-
-```
-S/4HANA Cloud의 강점: 표준 OData API
-
-T-code: /IWFND/C_SERV_CATALOG (Service Catalog)
-
-Available OData Services (S/4HANA Cloud):
-├─ C_GLAccountBalance
-├─ C_InvoiceHeaderStatus
-├─ C_PurchaseOrderItemBasic
-├─ C_SalesOrderItem
-├─ C_VendorList
-└─ ... (500+ Pre-built APIs)
-
-Benefits:
-  ├─ Standard REST (vs SAP-proprietary RFC)
-  ├─ Modern Authentication (OAuth)
-  ├─ Documentation (Swagger/OpenAPI)
-  └─ SDK Support (Java, Python, Node.js)
-
-Limitation:
-  └─ On-Premise는 여전히 제한적 (Custom RFC or OData Adapter)
-```
-
-### 4.3 SAP Business AI의 영향
-
-```
-SAP Business AI (2024 새로 출시):
-
-Scope:
-  ├─ Anomaly Detection (이상 거래 감지)
-  ├─ Predictive Maintenance (공장 설비 예측)
-  ├─ Demand Forecasting (매출 예측)
-  └─ Fraud Detection (부정 거래 적발)
-
-Architecture:
-  ├─ On-Premise: Limited (Connector via Cloud)
-  ├─ Cloud: Full (Native Integration)
-  └─ Hybrid: Recommended
-
-How It Relates to sapstack:
-  ├─ Overlap: Anomaly Detection (sapstack도 함)
-  ├─ Difference:
-  │   ├─ SAP AI: Built-in, Black-box
-  │   ├─ sapstack: Transparent, Evidence-based
-  │   └─ Positioning: Complementary (Not competitive)
-  │
-  └─ Future: "sapstack + SAP AI" 통합 가능
-      (sapstack은 진단, SAP AI는 예측)
-```
-
----
-
-## 5. sapstack의 장기 포지셔닝
-
-### 5.1 Unique Value Proposition
-
-```
-경쟁사 vs sapstack 비교:
-
-SAP Activate (SAP 공식 Methodology):
-  ├─ 강점: SAP 내부 expertise
-  ├─ 약점: High-touch (비용 $1M+), 느림 (6-12개월)
-  └─ 한계: On-Premise 망분리 환경 미지원
-
-EY, Deloitte (Big 4 Consultant):
-  ├─ 강점: 경험 풍부, 전역 지원
-  ├─ 약점: Cost prohibitive ($5M+), 시간 (12-18개월)
-  └─ 한계: 일반 Methodology, SAP 특화 부족
-
-Automation Tools (RPA, Integration Platforms):
-  ├─ UiPath, Blue Prism
-  ├─ 강점: 자동화 능력
-  ├─ 약점: RFC 쓰기 불가능 (Firewall), "how" 분석 약함
-  └─ 한계: AI 분석 능력 없음
-
-sapstack:
-  ├─ 강점:
-  │   ├─ Read-Only diagnostics (Firewall 우회)
-  │   ├─ Evidence-based reasoning (근본원인 파악)
-  │   ├─ AI-driven (저비용, 빠름)
-  │   ├─ On-Premise 망분리 친화적
-  │   └─ Compliance-ready (감사 준법)
-  │
-  ├─ 약점:
-  │   ├─ "Read-Only 진단만 가능" (쓰기 불가능)
-  │   └─ 인간 실행자 필요 (완전 자동화 아님)
-  │
-  └─ 포지셔닝:
-      "금융/제조 대기업의 망분리 환경에서
-       감사 준법을 유지하면서
-       SAP 운영 효율을 높이는 AI 진단 도구"
-```
-
-### 5.2 한국 시장 적응성
-
-```
-한국 대기업의 현실 문제:
-
-1. 망분리 (Network Isolation)
-   └─ 문제: "IT 팀과 AI 시스템이 분리된 망에 있음"
-   └─ sapstack: "Read-Only 진단이므로 접근 가능"
-   └─ 가치: "유일한 솔루션" ✓
-
-2. SOX 감시 (Internal Audit)
-   └─ 문제: "자동화가 감사 기록을 지우면 안 됨"
-   └─ sapstack: "인간이 실행, Log에 기록"
-   └─ 가치: "감사팀이 인증함"
-
-3. 회계 결산 기간 단축
-   └─ 문제: "월말 10일이 필수 (수동 검증)"
-   └─ sapstack: "근본원인 1시간 내 파악"
-   └─ 가치: "결산 1-2일 단축 (CPA시간 감소)" ✓
-
-4. 비용 압박
-   └─ 문제: "Big 4 consultant는 $5M 이상"
-   └─ sapstack: "월 $5K-$10K" (1/1000 비용)
-   └─ 가치: "ROI 12개월 이내" ✓
-
-5. 인력 부족 (보유 인력만으로 운영)
-   └─ 문제: "FP&A 팀이 적음, 컨설턴트 고용 불가"
-   └─ sapstack: "AI가 보조, 사람은 의사결정만"
-   └─ 가치: "유한한 인력으로 더 많이 분석" ✓
-```
-
----
-
-## 결론: "읽기는 쓰기보다 낫다"
-
-### Core Philosophy
-
-```
-Traditional Integration:
-  AI → Write to SAP
-  
-Problem:
-  ├─ Network barriers
-  ├─ Security concerns
-  ├─ Audit trail issues
-  ├─ Change management overhead
-  └─ Compliance risk
-  
-Result: FAILS in regulated enterprise (망분리 환경)
-
-sapstack Approach:
-  AI → Read from SAP → Analyze → Recommend to Humans
-  
-Why It Works:
-  ├─ No network barriers (Read-only is allowed)
-  ├─ No security concerns (No write access)
-  ├─ Clear audit trail (Human executes, SAP logs it)
-  ├─ No change management (No RFC development)
-  └─ Compliance-safe (Meets K-SOX, J-SOX)
-  
-Result: SUCCEEDS in regulated enterprise ✓
-
-Key Insight:
-└─ "The most powerful AI in finance is one that
-    empowers humans to make better decisions,
-    not one that tries to replace them."
-```
-
-### sapstack의 최종 포지셔닝
-
-```
-타겟 시장:
-  ├─ 망분리 환경 (한국, 일본, 중국, 싱가포르)
-  ├─ SOX 감시 기업 (상장사)
-  ├─ 결산 효율화 필요 (월말 기간 단축)
-  └─ IT 예산 제약 (Big 4 Consultant 비용 불가)
-
-가치 제안:
-  ├─ "SAP 문제를 1시간 내 진단" (vs 2-3일 수동)
-  ├─ "감사 준법" (Read-Only, 인간 실행)
-  ├─ "저비용" ($5K/월, vs Big 4의 $5M)
-  └─ "빠른 구현" (2주, vs 6개월)
-
-성공 지표:
-  ├─ 결산 기간 10% 단축 (예: 10일 → 9일)
-  ├─ FP&A 팀 시간 30% 절감
-  ├─ 오류 감지 99% (vs 수동 80%)
-  └─ ROI 12개월 내 (비용 회수)
-
-"sapstack은 현실적이고 실현 가능한 Enterprise SAP AI Solution이다."
-```
-
----
-
-## 부록: Read-Only T-code 활용 매뉴얼
-
-**자주 사용하는 진단용 T-code**:
-
-| T-code | 목적 | 출력물 | 빈도 |
-|--------|------|--------|------|
-| ST05 | SQL Trace | Query Log + Performance | Weekly |
-| SM21 | System Log | Error/Warning Messages | Daily |
-| SM37 | Batch Job Log | Job Status + Return Code | Daily |
-| SE16N | Data Browser | Table Data (Excel) | As-needed |
-| FB09 | GL Account Balance | GL Balance + Line Items | Daily |
-| FBL3N | Vendor Ledger | AR/AP Aging | Daily |
-| FBL1N | Customer Ledger | Customer Balance | Daily |
-| MIRO | Invoice Status | Invoice Log | Weekly |
-| VA01 | Sales Order | Order Trace | Weekly |
-| MB51 | Material Movement | Stock History | Weekly |
-| FCMONITOR | Period Close | Close Status + Timeline | Monthly |
-| PFCG | Role/User | Authorization Report | Monthly |
-
-모두 **Read-Only**, 모두 **Export 가능**, 모두 **Audit-safe**.
-
-이것이 sapstack의 기반이다.
+ST05 추적은 데이터를 바꾸지 않지만 시스템에 부하를 줍니다. 운영에서 켜기 전에 Basis 담당자와 정하고, 끝나면 끕니다.

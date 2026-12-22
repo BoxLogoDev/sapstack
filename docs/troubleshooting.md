@@ -6,13 +6,22 @@
 
 ### "Plugin not found" 에러 (Claude Code)
 ```
-/plugin install sap-fi@sapstack
+/plugin install sapstack@sapstack
 Error: Plugin not found
 ```
 **해결**:
 1. marketplace 추가 확인: `/plugin marketplace list`
-2. 없으면 `/plugin marketplace add https://github.com/BoxLogoDev/sapstack`
-3. 재시도
+2. 없으면 `/plugin marketplace add BoxLogoDev/sapstack`
+3. 예전에 추가했다면 `/plugin marketplace update sapstack`으로 새로 받기
+4. 재시도
+
+### 같은 스킬이 두 번 보임
+**원인**: `sapstack`과 `sap-fi` 같은 개별 모듈을 함께 설치함. `sapstack`에는 모든 모듈이 들어 있습니다.
+**해결**: 한쪽을 제거. 예: `/plugin uninstall sap-fi@sapstack`
+
+### `/sap-fi-closing`이 안 먹힘
+**원인**: 플러그인 커맨드에는 플러그인 이름이 앞에 붙습니다.
+**해결**: `/sapstack:sap-fi-closing`. 커맨드는 `sapstack`에만 들어 있고 개별 모듈에는 없습니다.
 
 ### `.sapstack/config.yaml`이 로드되지 않음
 **원인**: Claude Code가 파일 존재를 모를 수 있음.
@@ -45,7 +54,7 @@ Error: Plugin not found
 ```
 ❌ [sap-xx] SKILL.md 없음: plugins/sap-xx/skills/sap-xx/SKILL.md
 ```
-**해결**: marketplace.json의 `id`와 실제 디렉토리 구조(`plugins/<id>/skills/<id>/SKILL.md`)가 일치하는지 확인.
+**해결**: marketplace.json 항목의 `name`과 `source`(`./plugins/<name>`)가 실제 디렉토리와 일치하는지, 루트 `.claude-plugin/plugin.json`의 `skills`에 그 디렉토리가 있는지 확인.
 
 ### `check-hardcoding.sh --strict` — 경고 발생
 ```
@@ -169,7 +178,6 @@ gh release create v1.3.0 --notes-file notes.md
 3. **재현 단계** 명시
 4. **[Issues](https://github.com/BoxLogoDev/sapstack/issues)** 등록
 
-또는 [Discussions](https://github.com/BoxLogoDev/sapstack/discussions)에 질문.
 
 ## 관련
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — 기여 가이드

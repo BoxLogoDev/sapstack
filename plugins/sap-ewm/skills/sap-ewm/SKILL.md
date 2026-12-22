@@ -443,15 +443,15 @@ Handoff to carrier (EDI-850, EDI-810)
 ### Typical EWM Setup: Korean E-commerce / 3PL
 
 **Warehouse automation**:
-1. **Automated Sortation System (Sorter)**: Coupang, GMarket (integrates with EWM picking)
+1. **Automated Sortation System (Sorter)**: Integrates with EWM picking
 2. **Conveyor belt**: Item movement between zones (putaway, pick, pack)
 3. **Barcode/RFID**: Universal (all items labeled before warehouse entry)
 4. **RF+Web hybrid**: Worker app on personal phone + warehouse display system
 
-### Example: Korean Fulfillment Center (Coupang-style)
+### Example: Korean Fulfillment Center
 
 ```
-Warehouse "DFC" (Daegu Fulfillment Center):
+Warehouse "WH01" (Fulfillment Center):
 
 Inbound Zone (receipt):
   ├─ Gate 1, 2, 3 (truck dock)

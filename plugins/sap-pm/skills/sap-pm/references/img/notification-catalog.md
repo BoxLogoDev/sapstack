@@ -136,12 +136,12 @@ SAP의 통보(Notification) 기능은 품질관리(QM)와 보전(PM)을 통합�
 고장 원인이 제조 결함 의심
 └─→ T-code: IW21 (Create Notification M4)
     ├── Equipment = MOT-PRESS-01
-    ├── Supplier = SIEMENS (제조사)
+    ├── Supplier = 공급사 A (제조사)
     ├── Service Request = "WARRANTY_CLAIM"
     ├── Description = "모터 과열, 제조 결함 의심"
     └─→ Save
 └─→ 자동으로 PM03 오더 생성
-└─→ Partner Determination: SIEMENS 엔지니어 자동 배정
+└─→ Partner Determination: 공급사 A 엔지니어 자동 배정
 └─→ 외주 PM03 실행
 └─→ 불량 확인 → RMA (Return Merchandise Authorization) 처리
 ```
@@ -257,7 +257,7 @@ Rule 3: 서비스/외주 (Supplier Issue)
 ├── Condition: Notification Type = M4 (Service Request)
 ├── Partner Type = Vendor (공급업체)
 ├── Partner Selection = Equipment의 제조사
-│   └─→ Equipment IM01 → Manufacturer = SIEMENS
+│   └─→ Equipment IM01 → Manufacturer = 공급사 A
 │   └─→ Partner Determination 자동 조회
 └── Assignment: 자동 이메일 발송
 ```

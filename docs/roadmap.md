@@ -231,7 +231,7 @@
 - [x] 다국어 quick-guide — **24 모듈 × 5개 언어 = 120 파일** (LLM API 미사용, 비용 $0)
 - [x] 신규 4 클라우드 모듈 자산 — IMG 76파일, Best Practice 23모듈 완성, T-code --strict 395 확정
 - [x] MCP 도구 20 → **23개**
-- [x] VS Code Extension 5개 stub command 실 구현 (14/14 동작 검증)
+- [x] VS Code Extension 명령 14개 핸들러 등록 (이 중 `resolveNote`, `checkTcode`, `runQualityGates`는 안내 메시지만 표시)
 - [x] symptom-index 62 → **90 entries**
 - [x] native 검수 community 인프라 (TRANSLATION-REVIEW.md + Issue 템플릿 + CODEOWNERS)
 - [x] 후속 hotfix v2.3.1~v2.3.2 (Extension vsix 빌드)
@@ -255,6 +255,17 @@
 - [~] **Learning Loop** (opt-in·로컬, pure OSS) — codify(세션→symptom 후보) + aggregate(가설 정확도·모듈 분포 + gold-set 환류 후보) + decisions.jsonl(결정 메모리). → [`learning-loop.md`](learning-loop.md)
 - [ ] **다국어 네이티브 검수** — symptom-index 90/90 × 6개 언어, synonyms 80+ terms
 - [~] **5분 온보딩 (G6)** — setup.sh/ps1(환경 프로필 대화형 생성 + MCP 안내) + quickstart-5min.md + README 6종 "⚡ 5분 시작" (비개발자 진입점)
+
+---
+
+## Unreleased — SAP 개발 스택
+
+- [x] `sap-dev` 플러그인: 표준씨 모드, 플레이북 12개, 스킬 6개, 에이전트 2개. 구조는 [pstack](https://github.com/cursor/plugins/tree/main/pstack)(MIT) 참고. → [`sap-dev.md`](sap-dev.md)
+- [x] Claude Code 마켓플레이스 형식 수정. `sapstack` 하나로 전체 설치, 모듈은 개별 설치
+- [x] ABAP, CDS 예제 문법 검사(abaplint)를 CI에 추가
+- [ ] 실제 DEV 시스템에서 플레이북별로 한 번씩 돌려보고 기록
+- [ ] 스킬 호출과 답변 품질 측정. 진단 eval도 아직 실측 기록이 없다
+- [ ] npm, VS Code 확장 배포본에 반영
 
 ---
 
@@ -320,8 +331,10 @@ sapstack을 더 발전시키려면 다음 영역이 기여자 환영 대상입�
 아래 항목은 **sapstack이 직접 다루지 않습니다**:
 
 - ❌ SAP 라이선스 판매 대체
-- ❌ ABAP 코드 자동 수정 (리뷰만 제공)
-- ❌ 운영 SAP 시스템 쓰기 작업 (읽기 전용 진단만)
+- ❌ QAS, PRD 쓰기 작업. 이관 경로 우회, SE16N 편집, 디버거 값 변경도 포함
+- ❌ 릴리즈와 임포트 대행. 준비와 점검까지만 하고 사람이 실행한다
 - ❌ SAP 공식 Training 대체 (참조 자료 제공)
+
+**바뀐 경계**: 예전에는 "ABAP은 리뷰만 한다"가 non-goal이었습니다. 이제 `sap-dev`가 DEV용 ABAP과 테스트를 씁니다. abapGit 저장소의 소스, 또는 사용자가 이미 연결해 둔 DEV 시스템까지입니다. 운영에는 여전히 쓰지 않습니다.
 
 이 경계는 법적·윤리적 리스크를 피하면서 sapstack의 실용 가치를 유지하기 위함입니다.

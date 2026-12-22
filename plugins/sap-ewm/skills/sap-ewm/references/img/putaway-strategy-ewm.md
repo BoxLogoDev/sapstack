@@ -269,12 +269,6 @@ Slotting Strategy:
    A Items        B Items       C Items
    500 fast       1,500 med     3,000 slow
    (가까움)       (중간)         (먼곳)
-
-Benefits:
-- Picking Distance 감소: 평균 60m → 30m (50% 감소)
-- Picking Time 감소: 5분 → 2.5분 (인건비 절감)
-- 월간 절감액: 100명 × 2.5분 × 8시간 × 20일 × 급여
-            = 약 KRW 40,000,000/월 절감
 ```
 
 ### 5단계: 동선 기반 적치 (Layout-Oriented Putaway)

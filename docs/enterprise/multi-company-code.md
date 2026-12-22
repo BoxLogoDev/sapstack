@@ -111,7 +111,7 @@ Evidence Loop:
 1. SM21 System Log 읽기 → 오류 회사코드 필터링
 2. FBL3N (Vendor Ledger) → 회사코드별 미결제 건수
 3. FBL1N (Customer Ledger) → 회사코드별 주의 대상
-4. FB09 (G/L Balance) → 회사코드별 변동성 높은 계정 추출
+4. FS10N (G/L Balance) → 회사코드별 변동성 높은 계정 추출
 5. FS10N (Balance Sheet) → 회사코드 간 이상 구조 탐지
 
 진단:
@@ -449,7 +449,7 @@ sapstack 활용:
 Evidence Loop:
 1. SM21 → "Company Code 1100: OC 마감 미완료"
 2. FBL3N → "Vendor 1000-JS-001의 미수금 5,000만 엔 미대사"
-3. FB09 → "GL 150100 (미수금): 이상 증가"
+3. FS10N → "GL 150100 (미수금): 이상 증가"
 4. OB94 → "환율 조정 미실행" (12월 31일)
 
 진단:
@@ -469,8 +469,8 @@ Evidence Loop:
 - 연결 재무제표 총자산이 전월 대비 이상 높음 (± 3%)
 
 Evidence Loop:
-1. FB09 → "IC 소거 전 총 자산: 1,000억"
-2. FB09 → "IC 소거 후 총 자산: 920억 (기대: 950억)"
+1. FS10N → "IC 소거 전 총 자산: 1,000억"
+2. FS10N → "IC 소거 후 총 자산: 920억 (기대: 950억)"
 3. OBYA → "Due-to/Due-from 계정 대사 불일치"
 4. FBL3N (CC 1000) → "Company 1100 미수금: 80억"
 5. FBL3N (CC 1100) → "Company 1000 미지급금: 75억 (불일치!)"
@@ -520,7 +520,7 @@ Evidence Loop:
 2. **정기 Reconciliation**
    - FI-CO 월 1회 (F.03)
    - IC 거래 월 2회 (OBYA)
-   - GL Balance 주 1회 (FB09)
+   - GL Balance 주 1회 (FS10N)
 
 3. **감사 추적**
    - 모든 수동 대체는 Change Document 보관 (FS06)

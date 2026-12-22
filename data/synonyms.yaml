@@ -1129,7 +1129,7 @@ business_time_expressions:
     ko_variants: ["디플러스엔", "익일", "익월", "D+1", "D+3", "D+5"]
     meaning: "N days after reference day"
     notes: |
-      월마감 D+3 = 익월 3영업일째 마감 완료. 한국 대기업 평균.
+      월마감 D+3 = 익월 3영업일째 마감 완료.
     zh: { primary: "D+n", variants: ['D日后n天', 'D+N'] }
     vi: { primary: "D+n", variants: ['Ngày D cộng n', 'D+N'] }
 

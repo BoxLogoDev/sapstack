@@ -21,7 +21,7 @@ cursor .
 
 ```
 sapstack 규칙 따라서 F110 DME 생성 실패 원인 Top 5 정리해줘.
-환경: S/4HANA 2023, 한국 KB 국민은행 포맷.
+환경: S/4HANA 2023, 한국 은행 전용 포맷.
 ```
 
 Cursor가 `.cursor/rules/sapstack.mdc`를 시스템 프롬프트에 주입 → 구조화된 답변.
@@ -84,18 +84,18 @@ node_modules/
 
 ```markdown
 ## 🔍 Issue
-F110 Payment 단계에서 DME 파일 미생성 — KB 국민은행 포맷
+F110 Payment 단계에서 DME 파일 미생성 — 은행 전용 포맷
 
 ## 🧠 Root Cause (Top 5)
 1. DMEE Tree 설정 누락 — Payment Method에 포맷 미할당
-2. 국민은행 포맷 스펙 변경 (연 1~2회 업데이트)
+2. 은행 포맷 스펙 변경
 3. 하우스뱅크 Account ID 연결 끊김 (FBZP Bank Determination)
 4. 파일 출력 경로 권한 (/usr/sap/<SID>/DATA/)
 5. 공인인증서 만료 (STRUST)
 
 ## ✅ Check
-1. FBZP → Bank Determination → KB 은행 그룹
-2. DMEE → KB 트리 활성화 상태 (Active/Inactive)
+1. FBZP → Bank Determination → 은행 그룹
+2. DMEE → 은행 포맷 트리 활성화 상태 (Active/Inactive)
 3. SM37 → F110 실행 Job 로그
 4. STRUST → 공인인증서 유효기간
 5. OS: `/usr/sap/<SID>/DATA/` 디렉토리 쓰기 권한
