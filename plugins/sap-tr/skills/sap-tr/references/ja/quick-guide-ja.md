@@ -3,7 +3,7 @@
 # sap-tr クイックガイド (日本語)
 
 ## 🔑 環境ヒアリング
-1. SAP リリース + TRM (Treasury Risk Management) 有効化有無
+1. SAP リリース + TRM (Treasury and Risk Management) 有効化有無
 2. 取引通貨 (JPY/USD ...)
 3. 銀行インターフェース方式 (MT940 / H2H / SaaS)
 
@@ -12,8 +12,8 @@
 ### Cash Management
 - **FF7A** (ECC): 資金ポジション
 - **FF7B** (ECC、S/4HANA は Fiori アプリ): 流動性予測
-- **FLQDB / FLQITEM**: Liquidity Item マスタ
-- 銀行明細アップロード: **FF_5**, **FEBAN**
+- **FDSB / FDSR**: FF7A / FF7B の合計テーブル (ECC) — 計画レベル SKB1-FDLEV、計画グループ LFB1/KNB1-FDGRV
+- 銀行明細: 取込 **FF_5**, 後処理 **FEBAN**
 
 ### Payment
 - **F110**: 支払実行 (FI と共有)

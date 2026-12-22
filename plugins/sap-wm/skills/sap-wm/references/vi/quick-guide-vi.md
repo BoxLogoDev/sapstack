@@ -7,8 +7,8 @@
 Trước khi làm SAP WM (Warehouse Management) xác nhận:
 
 ### 1. Phiên bản SAP & hỗ trợ
-- **ECC 6.0**: WM hỗ trợ đầy đủ
-- **S/4HANA**: WM **đã ngừng** — bắt buộc chuyển EWM
+- **ECC 6.0**: WM được hỗ trợ (EhP 6-8: bảo trì chính đến hết 2027, gia hạn tùy chọn đến hết 2030)
+- **S/4HANA**: WM (LE-WM) không phải kiến trúc đích, chỉ có trong compatibility scope. Quyền sử dụng: on-premise đến hết tháng 5/2026, hợp đồng thuê bao cloud (vd RISE) đến hết 2030. Thay thế: EWM hoặc Stock Room Management
 
 ### 2. Chế độ cấu hình WM
 - **Standard WM**: quản lý tồn theo bin (quant), có putaway/picking strategy
@@ -60,9 +60,9 @@ Luồng: delivery → LT03 TO picking (in bằng LT31) → pick + xác nhận TO
 - Sáng nhập (MIGO) + chuẩn bị picking (LT03) → chiều picking + xuất (VL02N) → tối đơn vị vận chuyển lấy hàng + chốt
 
 ### Vận hành barcode/RF
-- Tự in barcode khi nhập → dán vào bin
+- In barcode khi nhập (cần cấu hình output) → dán lên hàng; nhãn bin in riêng
 - RF terminal: đội kho scan picking/xuất real-time
-- Độ tin cậy mạng: vùng WiFi yếu có thể cần offline mode
+- Độ tin cậy mạng: giao dịch RF chuẩn chỉ chạy online, cần phủ sóng vùng WiFi yếu
 
 ### Xử lý hoàn trả
 - Quy trình: khách trả → nhập → kiểm tra chất lượng → xuất lại hoặc loại bỏ
@@ -73,13 +73,13 @@ Luồng: delivery → LT03 TO picking (in bằng LT31) → pick + xác nhận TO
 
 | Mục | WM (ECC) | EWM (S/4HANA) |
 |-----|---------|--------------|
-| Hỗ trợ | ✓ (ECC EOL ~2027) | ✓ (khuyến nghị) |
-| Khả năng mở rộng | trung bình | cao (đa kho) |
-| Barcode/RF | cơ bản | nâng cao (DAS, mobile) |
-| Mobile app | hạn chế | đầy đủ |
-| Tích hợp | MM/SD | MM/SD/TM đầy đủ |
+| Hỗ trợ | theo ECC 6.0 (EhP 6-8: hết 2027, gia hạn hết 2030) | ✓ (khuyến nghị) |
+| Khả năng mở rộng | trung bình | cao (khối lượng lớn, tự động hóa) |
+| Barcode/RF | cơ bản | RF framework cấu hình được |
+| Ứng dụng Fiori | không có | có |
+| Tích hợp | MM/SD/PP | dựa trên delivery (MM/SD/PP/QM, TM) |
 
-Chuyển đổi: ECC+WM → S/4HANA+EWM khuyến nghị (dự án 6-12 tháng, đào tạo lại đội).
+Chuyển đổi: ECC+WM → S/4HANA+EWM khuyến nghị (thiết kế lại quy trình, đào tạo lại đội).
 
 ## Vấn đề thường gặp
 
@@ -90,7 +90,7 @@ Chuyển đổi: ECC+WM → S/4HANA+EWM khuyến nghị (dự án 6-12 tháng, �
 | Lỗi barcode | pin/mạng RF | log terminal | kiểm tra WiFi, sạc |
 | Lệch tồn | TO chưa xác nhận | LX23 (IM vs WM), LX02 vs thực tế | xác nhận TO, cycle count (LX26) |
 
-## 📊 KPI
+## 📊 KPI (mục tiêu là ví dụ)
 - Throughput nhập (MIGO số ngày)
 - Độ chính xác xuất (tỷ lệ lỗi VL02N, mục tiêu < 1%)
 - Độ chính xác tồn (LX02 vs thực tế, mục tiêu < 0.5%)
@@ -123,11 +123,11 @@ Tối: đơn vị VC lấy hàng + chốt
 Chuyển đổi S/4HANA:
 ```
 Hiện tại: ECC 6.0 + WM
-Lựa chọn 1: giữ ECC (đến ~2027 EOL) — rủi ro: không công nghệ mới
-Lựa chọn 2: S/4HANA + EWM (khuyến nghị) — dự án 6-12 tháng
+Lựa chọn 1: giữ ECC (EhP 6-8: bảo trì chính đến hết 2027, gia hạn đến hết 2030)
+Lựa chọn 2: S/4HANA + EWM (khuyến nghị) — thời gian tùy quy mô kho
 ```
 
 ## Liên quan
 - `../../SKILL.md` — hướng dẫn WM đầy đủ
-- `docs/enterprise/wm-ewm-migration.md` — chuyển đổi S/4HANA
-- `references/img/wm-configuration.md` — thiết lập IMG
+- `../../SKILL.md` mục 10 — chuyển đổi S/4HANA
+- `../img/overview.md` — thiết lập IMG

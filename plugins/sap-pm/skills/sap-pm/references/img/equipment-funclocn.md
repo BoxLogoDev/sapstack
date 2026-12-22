@@ -1,23 +1,23 @@
 # 장비(Equipment) 및 기능위치(Functional Location) IMG 구성 가이드
 
 ## SPRO 경로
-```
-SPRO → Plant Maintenance → Master Data
-├── Equipment
-│   ├── Define Equipment Categories (OIET)
-│   ├── Equipment Master (IE01)
-│   └── Equipment Hierarchies
-└── Functional Location
-    ├── Define Functional Location Categories
-    ├── Edit Mask — Functional Location (OIPK)
-    └── Functional Location Master (IL01)
-```
+
+SPRO 'Plant Maintenance and Customer Service' 영역에서 아래 활동 제목을 검색합니다.
+
+| 활동 제목 | T-code |
+|----------|--------|
+| Maintain Equiment Category (IMG 원문 철자) | OIET |
+| Define Types of Technical Objects | |
+| Create Structure Indicator for Reference Locations/Functional Locations | OIPK |
+| Define Category of Functional Location | OIPT |
+| Define Field Selection for the Equipment Master Record | |
+
+마스터 생성은 IMG가 아니라 IE01(설비), IL01(기능위치)에서 합니다.
 
 ## 필수 선행 구성
-- [ ] Plant 정의 (일반 설정, SPRO > Basic Settings)
-- [ ] Maintenance Planning Plant 할당 (일반 설정)
-- [ ] Cost Centers 정의 (FI > 일반) — 장비 default cost center
-- [ ] 자재 그룹 정의 (MM > Purchasing) — 예비부품 분류
+- [ ] Maintenance Plant, Maintenance Planning Plant 정의와 할당
+- [ ] Cost Centers 정의 (CO) — 장비 default cost center
+- [ ] 보전 작업장(Work Center) 정의
 
 ## 구성 단계
 
@@ -25,110 +25,83 @@ SPRO → Plant Maintenance → Master Data
 
 **T-code: OIET**
 
-- **카테고리명**: 예) ROTATING (회전 기계), STATIC (정적 설비), BUILDING (건물 설비)
-- **필드**:
-  - Category = `ROTATING`
-  - Description = `Rotating Machinery` 또는 `회전기계`
-  - Equipment Type = `001` (기본 설비)
+- **설비 카테고리**: 1자리 코드. 표준 예: M (기계), P (생산 자원/도구), Q (시험·측정 장비)
+- 카테고리는 번호범위, 뷰 프로파일, 사용자 상태, 변경 이력 관리 방식을 결정합니다
+- 모터·펌프·압축기 같은 **세부 분류는 카테고리가 아니라 객체 유형(EQUI-EQART)** 으로 합니다 ('Define Types of Technical Objects')
 
-**ECC vs S/4**:
-- ECC: 카테고리별 제약사항 명확 (Restriction = 1/2/3)
-- S/4: 더 유연한 분류 가능 (Cloud 기반 속성)
-
-**한국 현장 권장**:
-- MOTOR — 모터/펌프
-- COMPRESSOR — 공기압축기
+**객체 유형 예시**:
+- MOTOR — 모터
+- COMPR — 공기압축기
 - PUMP — 펌프류
 - VALVE — 밸브
-- HEATING — 가열 설비
+- HEATER — 가열 설비
 
 ### 2단계: 장비 마스터 생성 (Equipment Master)
 
-**T-code: IE01** (신규: IE01, 변경: IE02)
+**T-code: IE01** (생성), **IE02** (변경)
 
-| 탭 | 필드 | 입력 값 | 비고 |
+| 탭 | 필드 | 입력 값 (예시) | 비고 |
 |----|------|--------|------|
-| Basic Data | Equipment Number | `MOT-PRESS-01` | 수동 또는 자동 채번 |
-| | Description | `메인 프레스 모터` | 한국어 허용 |
-| | Equipment Category | `ROTATING` | OIET에서 정의 |
-| | Manufacturer | `제조사 A` | 부품 구성 시 필요 |
-| | Manufacturer Serial Number | `SN12345` | warranty 추적용 |
-| Organization | Plant | `1000` | Maintenance Plant 필수 |
-| | Maintenance Plant | `1000` | MM/PM 통합점 |
-| | Cost Center | `6500` | 장비 유지비 계정화 |
-| | Work Center | `PM01` | 보전 작업중심 (선택) |
-| Accounting | Acquisition Value | `50000000` | KRW (자산 가치) |
-| | Acquisition Date | `2023-01-01` | 감가상각 시작 |
-| | Useful Life | `60` | 월 단위 (5년) |
+| 초기 화면 | Equipment Category | `M` | OIET에서 정의 |
+| General | Equipment Number | `10000123` | 자동 채번 권장 |
+| | Description | `메인 프레스 모터` | 언어별 텍스트 |
+| | Object Type | `MOTOR` | 세부 분류 |
+| | Manufacturer / Manufacturer Serial Number | `제조사 A` / `SN12345` | |
+| | Acquisition Value / Date | `50,000,000 KRW` / `2023-01-01` | 참고 정보, 감가상각과 무관 |
+| Location | Maintenance Plant | `1000` | 회사코드가 여기서 결정됨 |
+| Organization | Cost Center | `6500` | 오더 정산 규칙의 기본 수신자 |
+| | Asset | `100000001` | FI-AA 연결 (선택) |
+| | Planning Plant / Main Work Center | `1000` / `MECH` | |
+| Structure | Functional Location | | 설치 위치 (선택) |
 
 **필드 설명**:
-- **Equipment Number**: 고정 자산 번호와 일치 권장 (FI Asset Master)
-- **Cost Center**: 장비 유지비 추적의 핵심 → PM 오더 자동 할당
-- **Useful Life**: 예방보전 주기 계산에 영향
-
-**ECC vs S/4**:
-- ECC: 제조업체 정보(Manufacturer)는 선택
-- S/4: 다중 제조업체 지원, 부품 추적 강화
+- **Cost Center**: PM 오더의 정산 규칙에 제안됩니다
+- **내용연수와 감가상각**: 설비 마스터가 아니라 자산 마스터(FI-AA)에서 관리합니다. 예방보전 주기 계산에도 쓰이지 않습니다
+- 설비 번호와 자산 번호를 같게 맞출 필요는 없습니다. 자산 필드로 연결합니다
 
 ### 3단계: 기능위치 카테고리 (Functional Location Categories)
 
-**SPRO 경로**: Functional Location → Define Functional Location Categories
+**IMG 활동**: 'Define Category of Functional Location' (OIPT)
 
-| 카테고리 | 설명 | 예시 |
-|---------|------|------|
-| PLANT | 생산설비 | PLANT-01 (메인 생산 라인) |
-| AREA | 작업영역 | AREA-01 (용접영역) |
-| LINE | 생산라인 | LINE-PRESS (프레스 라인) |
-| STATION | 작업국 | STN-01 (팔레타이징 국) |
-
-**필드**:
-- Category = `PLANT`
-- Description = `Production Equipment`
-- Edit Mask Pattern (다음 단계 OIPK 참조)
+카테고리는 1자리 코드이며 표준 예는 M(기술 시스템)입니다. 공장, 구역, 라인 같은 계층 단계는 카테고리가 아니라 **번호 구조(구조 지표)** 로 표현합니다.
 
 ### 4단계: 기능위치 Edit Mask 설정 (OIPK)
 
 **T-code: OIPK** (Structure Indicator / Edit Mask)
 
-기능위치 번호 형식을 정의하여 자동 채번 및 계층 구조 지원
+구조 지표는 Edit Mask와 계층 단계(Hierarchy levels)로 이루어집니다. 상위 기능위치는 번호의 앞부분이 일치하는 기존 위치에서 자동으로 찾습니다.
 
-**예시 마스크** (한국 자동차 부품업체):
+**예시 마스크**:
 
 ```
-Format: PPPP-AAAA-LLLL-SS-EE
-├── PPPP: Plant (Plant-01)
-├── AAAA: Area (AREA-01, AREA-02, ...)
-├── LLLL: Line (LINE-01, LINE-02, ...)
-├── SS: Station/Zone (S01, S02, S03, ...)
-└── EE: Equipment (E01, E02, ...)
+Structure Indicator : ZPLNT
+Edit Mask           : XXXX-XXX-XXX-XXX
+Hierarchy Levels    :    1   2   3   4
 
-예: Plant-01-AREA-01-LINE-01-S01-E01
+1000              → 공장
+1000-WLD          → 용접 구역
+1000-WLD-L01      → 용접 1라인
+1000-WLD-L01-S01  → 1번 스테이션
 ```
 
-**설정 단계**:
-1. SPRO > PM > Master Data > Functional Location > Edit Mask
-2. Segment Definition: 각 구간별 문자 수, 유형 정의
-3. Separator: 하이픈(-)으로 구분
-4. Automatic Number Range: 체크 (S01~S99, E01~E99 자동 채번)
+- X = 문자·숫자, N = 숫자만, A = 문자만
+- 번호는 사용자가 입력합니다. 구간별 자동 채번 기능은 없습니다
+- 사용을 시작한 구조 지표의 마스크는 뒤쪽 확장만 고려합니다
 
 ### 5단계: 기능위치 마스터 생성 (IL01)
 
 **T-code: IL01** (신규: IL01, 변경: IL02)
 
-| 필드 | 입력 값 | 설명 |
+| 필드 | 입력 값 (예시) | 설명 |
 |------|--------|------|
-| Functional Location | `Plant-01-AREA-01-LINE-01-S01-E01` | Edit Mask 따름 |
-| Description | `메인 프레스 기계` | 한국어 가능 |
-| Category | `PLANT` | 3단계에서 정의 |
-| Plant | `1000` | 설비 소재 공장 |
-| Superior FL | `Plant-01-AREA-01-LINE-01` | 상위 기능위치 (선택) |
-| Asset Number | `100000001` | FI Asset와 link (권장) |
-| Cost Center | `6500` | 유지비 계정화 |
-
-**필드 설명**:
-- **Superior FL**: 계층 구조 형성 (예: 공장 > 영역 > 라인 > 설비)
-- **Asset Number**: 고정자산 장부와 동기화 → 감가상각 자동 계산
-- **Cost Center**: 설비별 보전 원가 추적
+| Structure Indicator | `ZPLNT` | 4단계에서 정의 |
+| Functional Location | `1000-WLD-L01-S01` | Edit Mask 따름 |
+| Description | `용접 1번 스테이션` | 언어별 텍스트 |
+| Category | `M` | 3단계에서 정의 |
+| Maintenance Plant | `1000` | 설비 소재 공장 |
+| Superior FL | `1000-WLD-L01` | 번호 구조에서 자동 제안 |
+| Asset | `100000001` | FI-AA 연결 (선택) |
+| Cost Center | `6500` | 유지비 기본 수신자 |
 
 ### 6단계: 장비 ↔ 기능위치 할당 규칙
 
@@ -140,12 +113,12 @@ Format: PPPP-AAAA-LLLL-SS-EE
 | **Functional Location Only** | 건설, 인프라 (이동 불가) | 생산라인, 파이프 시스템 |
 | **Both** (권장) | 고정 설비 + 부품 추적 필요 | 프레스기계 (기계=FL, 모터=Equipment) |
 
-**권장 구조** (한국 제조):
+**권장 구조**:
 ```
-기능위치 (FL): Plant-01-AREA-01-LINE-PRESS
-├── 장비 1: MOT-PRESS-01 (모터)
-├── 장비 2: PUMP-PRESS-02 (유압펌프)
-└── 장비 3: SENSOR-PRESS-03 (센서)
+기능위치 (FL): 1000-PRS-L01
+├── 장비 1: 프레스 모터
+├── 장비 2: 유압펌프
+└── 장비 3: 센서
 ```
 
 ## 구성 검증
@@ -154,100 +127,66 @@ Format: PPPP-AAAA-LLLL-SS-EE
 
 - 예상 결과: 생성된 FL 또는 Equipment 목록 확인
 - 계층 구조 검증: 상위-하위 관계 정상 연결
-- Cost Center 할당 확인: PM 오더 자동 흡수 테스트
-
-**T-code: IH08**
-```
-Execute → Equipment List
-├── Plant = 1000
-├── Equipment Category = ROTATING
-└── Display: 모든 회전기계 목록 확인
-```
+- Cost Center 확인: 테스트 오더(IW31)의 정산 규칙에 제안되는지 확인
+- IH08에서 Maintenance Plant, 설비 카테고리, 객체 유형으로 조회
 
 ## 주의사항
 
 ### 1. 장비 번호 표준화
-❌ **하지 말 것**: 수동 입력, 중복 허용, 특수문자 사용
-✅ **권장**: 자동 채번 번호범위(Number Range) 설정, 대문자 + 하이픈만 사용
-
-**설정**:
-```
-SPRO > General Settings > Numbers, Texts, Dates > Number Ranges
-→ Equipment Number Range (예: MOT-000001 ~ MOT-999999)
-```
+❌ **하지 말 것**: 번호에 부서·라인 같은 의미를 넣기 (이동하면 의미가 틀려짐)
+✅ **권장**: 자동 채번. 번호범위는 설비 카테고리별로 지정 (IMG 활동 'Define Number Ranges')
 
 ### 2. 기능위치 계층 깊이 제한
-❌ **하지 말 것**: 7단계 이상 깊은 계층 (성능 저하)
-✅ **권장**: 최대 5단계 (Plant > Area > Line > Station > Equipment)
+❌ **하지 말 것**: 비용·이력을 보지 않을 단계까지 계층을 나누기
+✅ **권장**: 보고와 작업 지시에 필요한 단계까지만
 
 ### 3. 자산 마스터(Fixed Assets) 동기화
-❌ **하지 말 것**: Equipment와 Asset을 분리 관리
-✅ **권장**: Asset Number를 Equipment/FL과 연결 → FI와 PM 자동 동기화
+❌ **하지 말 것**: 같은 설비를 PM과 FI-AA에서 연결 없이 관리
+✅ **권장**: 설비 마스터의 Asset 필드로 연결
 
-**T-code: AS01** (Asset Master)에서 사용자 필드에 Equipment 번호 입력:
-```
-Asset: 100000001
-├── User Field "Equipment" = MOT-PRESS-01
-└── Acquisition Value: 50,000,000 KRW (자동 계산)
-```
+연결만으로 금액이 동기화되지는 않습니다. 자산 생성·변경 시 설비를 자동 생성·갱신하려면 FI-AA의 설비 동기화 설정이 필요합니다.
 
 ### 4. Maintenance Plant 오류
-❌ **하지 말 것**: Plant ≠ Maintenance Planning Plant 설정 (혼란 야기)
-✅ **권장**: 일반적으로 동일하게 설정 (1000 = 1000)
+✅ **권장**: 공장마다 계획 조직이 있으면 두 값이 같고, 중앙 보전 조직이면 여러 Maintenance Plant를 하나의 Planning Plant에 할당합니다
 
-**분리 필요 시** (고급):
-- Plant 1000 = 생산 담당 (MM, PP)
-- Maintenance Planning Plant 1000 = 보전 담당 (PM, IA)
-- 설정: SPRO → Enterprise Structure → Assignment → Plant Maintenance (Plant → Maintenance Planning Plant 할당)
+**설정**: IMG 활동 'Maintain maintenance planning plant', 'Assign maintenance planning plant to maintenance plant'
 
-### 5. Cost Center 누락 시 오류
-❌ **하지 말 것**: Cost Center 미할당 → PM 오더 생성 시 오류
-✅ **권장**: Equipment 생성 시 반드시 Cost Center 할당
-
-**오류 메시지**:
-```
-"No cost center assigned to Equipment XXX"
-→ IE02 → Cost Center 필드 필수 입력
-```
+### 5. Cost Center 누락
+Cost Center가 없어도 오더는 만들 수 있지만, 정산 규칙이 제안되지 않아 릴리스·TECO나 정산(KO88)에서 막힐 수 있습니다.
+✅ **권장**: IE02에서 Cost Center를 채우고, IH08 목록에서 빈 값을 정기 점검
 
 ### 6. 한국 현장 특수성
-- **사업자등록번호 연계**: Equipment Number에 부서 코드 prefix (예: `01-MOT-01`)
-- **다국어**: Description은 한국어, Equipment Number는 영문 혼합 권장
-- **납기관리**: Acquisition Date는 실제 설치 완료일 기준 (감가상각 정확성)
+- **다국어**: Description은 한국어와 영어를 언어별로 유지
+- **설치일**: Start-up date(INBDT)는 실제 가동 시작일 기준. 감가상각 시작일은 자산 마스터에서 별도 관리
 
 ## 실습 시나리오 (한국 자동차 부품사)
 
 ### 상황
-- Plant: 1000 (경주 공장)
+- Plant: 1000
 - 생산 라인: 3개 (프레스, 용접, 팔레타이징)
 - 각 라인당 핵심 장비: 5개
 
 ### 구성 순서
 
 1. **자산 마스터 생성** (FI → AS01)
-   - Asset 100000001: PRESS-LINE (구매가 500M KRW)
-   - Asset 100000002: WELDING-ROBOT (구매가 300M KRW)
+   - Asset 100000001: 프레스 라인 (예시 금액 500M KRW)
+   - Asset 100000002: 용접 로봇 (예시 금액 300M KRW)
 
 2. **기능위치 생성** (PM → IL01)
    ```
-   Plant-01-AREA-PRESS
-   ├── Plant-01-AREA-PRESS-LINE-01
-   ├── Plant-01-AREA-PRESS-LINE-02
-   └── Plant-01-AREA-PRESS-LINE-03
+   1000-PRS
+   ├── 1000-PRS-L01
+   ├── 1000-PRS-L02
+   └── 1000-PRS-L03
    ```
 
-3. **장비 생성** (PM → IE01)
-   ```
-   MOT-PRESS-01, MOT-PRESS-02, MOT-PRESS-03 (모터)
-   PUMP-PRESS-01, PUMP-PRESS-02, PUMP-PRESS-03 (유압펌프)
-   ```
+3. **장비 생성** (PM → IE01): 라인별 모터와 유압펌프, 자동 채번
 
 4. **할당 검증** (IH06, IH08)
    ```
-   Plant-01-AREA-PRESS-LINE-01
-   ├── MOT-PRESS-01 (Cost Center: 6500)
-   ├── PUMP-PRESS-01 (Cost Center: 6500)
-   └── Asset: 100000001
+   1000-PRS-L01
+   ├── 프레스 모터 (Cost Center: 6500, Asset: 100000001)
+   └── 유압펌프 (Cost Center: 6500)
    ```
 
 ## 확장 기능
@@ -263,7 +202,7 @@ Equipment: MOT-PRESS-01 (Header)
 ├── Component: OIL-FILTER (수량: 1)
 └── Component: HOSE-ASSEMBLY (수량: 2)
 
-→ 부품 재고 연계, 자동 구매오더 생성 가능
+→ 오더에서 부품 선택(구조 목록)에 사용. BOM 자체는 구매를 만들지 않으며, 오더에 넣은 부품이 예약이나 구매요청이 됨
 ```
 
 ### Measuring Points (측정점)
@@ -276,19 +215,14 @@ Equipment: MOT-PRESS-01
 ├── Measuring Point: VIBRATION-Y (수직 진동)
 └── Measuring Point: TEMPERATURE (온도)
 
-→ Counter-based 보전계획 기초
+→ 측정값 기록(IK11). 누적값은 카운터로 만들어야 카운터 기반 보전계획에 사용 가능
 ```
 
 ## S/4 HANA 신기능
 
-### 1. 통합 장비 관리 (Asset Intelligence)
-- IoT 센서 통합: 실시간 상태 모니터링
-- 예측 보전: Machine Learning 기반 고장 예측
-- T-app: SAP Fiori App "Asset Health" (추가 라이선스)
-
-### 2. 모바일 지원
-- T-app: SAP Fiori "Equipment List" (태블릿 기반 점검)
-- 바코드 스캔: Equipment Number 빠른 입력
+- IE01/IL01은 그대로 사용하며, 설비·기능위치 조회용 Fiori 앱이 추가됨
+- 상태 모니터링과 예측 보전은 별도 제품 (SAP Asset Performance Management)
+- 모바일은 SAP Service and Asset Manager (별도 라이선스)
 
 ## 다음 단계
 - 보전전략 정의 (IP11) — `preventive-maintenance.md` 참조

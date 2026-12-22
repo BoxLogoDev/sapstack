@@ -30,7 +30,7 @@
 - **CK11N**: Tạo cost estimate
 - **CK24**: Cập nhật giá (áp standard cost)
 - **KKS1/KKS2**: Phân tích chênh lệch
-- **CKMLCP** (S/4): Actual Costing Run
+- **CKMLCP**: Actual Costing Run (dựa trên Material Ledger, trong S/4 vẫn là tùy chọn)
 
 ### CO-PA (Profitability Analysis)
 - **KE30**: Chạy báo cáo

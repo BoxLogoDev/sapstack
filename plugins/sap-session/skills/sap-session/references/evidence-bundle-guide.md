@@ -43,11 +43,11 @@ AI는 이 Bundle 전체를 한 번에 본다고 가정하고 가설을 세웁니
 
 ### 2. 민감 필드는 미리 redaction
 
-한국에서 LFB1 dump를 통째로 올리면 `STCD1`(사업자번호), `STCD3`(주민번호)이
+한국에서 LFA1 dump를 통째로 올리면 `STCD1`~`STCD4`(사업자등록번호·주민등록번호가 들어 있을 수 있음)가
 함께 나옵니다. 이런 필드는 **업로드 전 마스킹**하고 `redacted_fields`에 기록하세요.
 
 ```yaml
-redacted_fields: [STCD1, STCD3, LFBK.BANKN]
+redacted_fields: [STCD1, STCD2, STCD3, LFBK.BANKN]
 ```
 
 마스킹 방법: SE16N에서 Layout 편집으로 해당 컬럼 숨김 → CSV 익스포트. 또는
@@ -133,13 +133,13 @@ AI가 읽어낼 수 있어야 하고, 운영자가 나중에 봐도 읽을 수 �
 
 ### 절대 업로드 금지
 - 비밀번호·API 키·OAuth 토큰
-- 공인인증서 파일 (`.p12`, `.pfx`)
+- 공동인증서(구 공인인증서) 파일 (`.p12`, `.pfx`)
 - 고객 개인정보 raw dump (주민번호·여권번호)
 - `.env`·`credentials.json`
 
 ### 기본 마스킹
 - `SY-UNAME` (실제 사용자 ID) — handle로 대체
-- `STCD1`, `STCD3` (사업자/주민번호)
+- `STCD1`, `STCD2`, `STCD3`, `STCD4` (사업자/주민번호)
 - `LFBK.BANKN`, `KNBK.BANKN` (은행 계좌번호)
 - 금액 필드는 판단해서 마스킹 (내부 감사와 상충 가능)
 

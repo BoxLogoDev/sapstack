@@ -1,71 +1,67 @@
 # Liquidity Planning Guide
 
+Scope: classic Cash Management (ECC, FF7A / FF7B). In S/4HANA the cash position and forecast come from One Exposure from Operations and the Fiori apps.
+
 ## Planning Level Setup
 
 ### What is a Planning Level?
 
-A planning level represents a category of cash flow (e.g., "vendor payments", "customer receipts", "bank confirmed").
-Every line item in FLQITEM must be assigned to a planning level.
+A planning level tells where a cash flow comes from (e.g., bank account posting, customer / vendor item, memo record).
+Planning groups classify customers and vendors by payment behavior (e.g., domestic, foreign, group companies).
 
 ### Configuration Path
 
-SPRO → Financial Supply Chain Management → Cash and Liquidity Management
-→ Liquidity Planner → Basic Settings → Planning Levels
+SPRO → search for the activities "Define Planning Levels" and "Define Planning Groups"
 
-### Standard Planning Level Structure
+### Planning Level Structure (example, codes are customer-defined)
 
 | Level | Type | Description |
 |-------|------|-------------|
-| E1 | Actual | Bank statement — confirmed transactions |
-| F1 | Memo | Manual forecast entries (FF63) |
-| P1 | Plan | Long-range cash planning |
-| B1 | Outflows | AP expected payments (from open items) |
-| B2 | Inflows | AR expected receipts (from open items) |
+| F0 | Posting | Bank accounts (G/L) |
+| B1 | Posting | Outgoing payments on bank clearing accounts |
+| B2 | Posting | Incoming payments on bank clearing accounts |
+| F1 | Posting | Customer / vendor items |
+| AB | Memo | Manual forecast entries (FF63) |
 
-### FLQDB — Planning Level Assignment Table
+### Where the Level and Group Come From
 
-Key fields:
-- COMPANY_CODE: company code
-- ACCOUNT: G/L account or account range
-- BUSINESS_TRANSACTION: SAP business transaction code
-- PLANNING_LEVEL: assigned planning level
-- SIGN: inflow (+) or outflow (-)
+| Object | Field | Used in |
+|--------|-------|---------|
+| Planning levels | T036 | both reports |
+| Planning groups | T035 | FF7B |
+| G/L account master (FS00) | SKB1-FDLEV | FF7A |
+| Vendor / customer master | LFB1-FDGRV / KNB1-FDGRV | FF7B |
+| FI document line | BSEG-FDLEV, BSEG-FDGRP, BSEG-FDTAG | both reports |
+| Totals by G/L account | FDSB | FF7A |
+| Totals by planning group | FDSR | FF7B |
+| Memo records | FDES | both reports |
 
-## FLQC10 — Recalculation
+## Rebuilding the Data (FDFD)
 
-### When to Use Full Recalculation
+### When
 
-- After planning level configuration changes
-- After G/L account master data changes
-- After significant master data corrections
-- Monthly as part of period close (optional but recommended)
+- After planning levels or planning groups were changed in the master data of accounts that already have postings
+- When FDSB / FDSR totals do not match the documents
 
-### When to Use Delta Upload
+### How
 
-- Daily processing of new transactions
-- After individual document corrections
-- Performance-sensitive environments
+1. FDFD (Cash Management Implementation Tool), test system first
+2. Rebuild outside posting hours, limited to the affected company codes
+3. Compare FF7A with the bank G/L balances (FS10N) and FF7B with open items (FBL1N / FBL5N)
 
-### FLQC10 Parameters
+## Liquidity Planner Is a Different Tool
 
-| Parameter | Full Recalc | Delta |
-|-----------|------------|-------|
-| Processing mode | Delete + rebuild | Incremental |
-| Date range | All open items | Specified range |
-| Duration | Longer | Shorter |
-| Use case | Config change | Daily routine |
+FLQITEM (line items), FLQC1 (liquidity items) and FLQC10 (regenerate flow data) report actual cash flows by liquidity item. Correcting them does not change FF7A / FF7B.
 
 ## FF7A / FF7B Troubleshooting Checklist
 
 ```
-□ Is the company code assigned in FLQDB?
-□ Is the G/L account mapped to a planning level in FLQDB?
-□ Is the business transaction type correctly assigned?
-□ Are there items in FLQITEM for the expected date range?
-   → SE16N: FLQITEM, filter: COMPANY_CODE + date range
-□ Has FLQC10 been run recently after any config change?
-□ Is the planning date within the display horizon of FF7A?
-   → FF7A: set "To date" far enough in the future
-□ Is the currency display correct?
-   → FF7A: check currency key filter
+□ Is cash management active for the company code (OBY6: "Cash management activated")?
+□ Bank / clearing G/L account: is SKB1-FDLEV filled?
+□ Customer / vendor: is KNB1-FDGRV / LFB1-FDGRV filled?
+□ Does the document line carry BSEG-FDLEV, FDGRP and FDTAG?
+□ Do FDSB / FDSR contain totals for the expected date?
+□ Is the level / group included in the grouping selected in the report?
+□ Is the planning date within the display horizon ("Display as of", increment)?
+□ Is the display currency correct?
 ```

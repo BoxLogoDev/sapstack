@@ -6,7 +6,7 @@
 
 ## 🔑 Umgebungsabfrage (lokaler Kontext zuerst)
 1. Deployment: On-Prem / RISE / netzwerksegmentiert (geschlossenes Netz)
-2. Lokalisierung: länderspezifisches CVI / E-Rechnung / e-Document
+2. Lokalisierung: Länderversion / E-Rechnung / e-Document
 3. DB: HANA (Locale-Einstellungen) / Oracle (NLS_LANG)
 4. SAPGUI-Sprache: lokal / EN / gemischt
 
@@ -15,16 +15,16 @@
 ### 1. Codepage-Dump (CONVT_CODEPAGE)
 - Symptom: `CONVT_CODEPAGE` ABAP-Dump
 - Ursache: Unicode-Konvertierungsfehler (Legacy Non-Unicode)
-- Fix: SAP Note 1929350, korrektes `NLS_LANG` (`*.AL32UTF8`)
+- Fix: SAP Note 1929350, passende Codepages für Dateien und RFC; das von der Installation gesetzte `NLS_LANG` beibehalten
 
-### 2. STMS-Import-Fehler 8 (Multibyte-Kurztext)
-- Ursache: Multibyte-Objektnamen brechen tp-Parser
-- Log: `/usr/sap/trans/log/ULOG`, `ALOG`
-- Fix: tp-Versions-Upgrade, Unicode-tp-Konvertierung
+### 2. STMS-Import-Fehler 8
+- Ursache: fehlender Vorgängertransport, Dictionary-Aktivierungsfehler, Syntaxfehler
+- Log: Schrittprotokolle und `ALOG` in `/usr/sap/trans/log/`
+- Fix: Objekt korrigieren und erneut importieren; fehlen nur Texte einer Sprache, installierte Sprachen prüfen (SMLT)
 
 ### 3. E-Rechnung-Integration (STRUST)
-- **Nationale CA-Zertifikate** registrieren
-- Root-CA: länderspezifische Zertifizierungsstellen
+- **CA-Kette** des Partnerservers registrieren
+- Zertifikat für die digitale Signatur: von länderspezifischen Zertifizierungsstellen
 - **TLS 1.2+ erforderlich** (lokale Sicherheitsrichtlinie/BSI)
 - Web Dispatcher `ssl/ciphersuites` härten
 
@@ -36,12 +36,12 @@
 5. Internes `/usr/sap/<SID>/SYS/exe/` ersetzen
 
 ### 5. SAPGUI-Zeichensalat
-- SAPGUI 770+ Patch
+- Unterstütztes SAP-GUI-Release (8.x)
 - Windows „Sprache für Nicht-Unicode-Programme"
-- `NLSPATH` prüfen
+- Prüfen, ob die SAP-GUI-Schrift die Sprache unterstützt
 
-### 6. SOX/IDW-PS-330-Berechtigungs-Rezertifizierung
-- Quartalsweises PFCG-Rollen-Review-Audit
+### 6. SOX/ISA-[DE]-315-Berechtigungs-Rezertifizierung
+- Regelmäßiges (z. B. quartalsweises) PFCG-Rollen-Review
 - SUIM / S_BCE_68001398
 - SoD-Matrix-Management (FI/MM)
 
@@ -51,14 +51,14 @@
 - Priority Very High (Produktion down) → 24/7
 
 ### 8. HANA-Locale
-- Passende `COLLATION`
-- CDS `@Semantics.text.languageCode`
+- Sortieren mit ABAP `SORT ... AS TEXT`
+- CDS-Textviews: `@Semantics.language`, `@Semantics.text`
 - SAPGUI- vs Fiori-Rendering-Unterschiede
 
 ### 9. ChaRM-Workflow
-- Urgent → Normal Change braucht IKS-Dokument
+- Urgent Changes brauchen Begründung und Nachweis der späteren Genehmigung
 - Genehmigungspfad auf lokales Org-Chart gemappt
-- Wochenend-/Feiertags-Auto-Approve-Bypass-Policy
+- Benannte Vertreter für Genehmigungen an Wochenenden und Feiertagen
 
 ### 10. Lokale SaaS-Integration
 - Länderspezifische Buchhaltungs-SaaS (z. B. DATEV) — viele Legacy-Connectors
@@ -81,8 +81,8 @@
 
 ## ⚠️ Verboten
 - ❌ Produktive SE16N-Direktbearbeitung (SOX-Verstoß)
-- ❌ STMS Forced Import (tp -i ignore)
-- ❌ CA-Zertifikat als OS-Datei speichern (STRUST nutzen)
+- ❌ STMS Forced Import (Missbrauch der tp Unconditional Modes)
+- ❌ Private Schlüssel ungeschützt als OS-Datei speichern
 - ❌ Kernel-Upgrade ohne Backup + Neustart-Test
 
 ## 📖 Verwandt

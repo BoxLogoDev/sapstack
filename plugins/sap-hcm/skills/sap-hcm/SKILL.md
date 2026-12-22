@@ -25,7 +25,7 @@ allowed-tools: Read, Grep
 
 - **ECC HCM** mainstream support ends **2027** (extended maintenance to 2030 with additional fee)
 - **HCM Compatibility Pack** usage rights expired end of **2025**
-- **H4S4_1 business function activation is IRREVERSIBLE** — warn before recommending activation
+- **H4S4_1 business function**: treat activation as IRREVERSIBLE — warn, and test in a sandbox, before recommending it
 - H4S4 is a bridge — no major new functionality planned by SAP; SuccessFactors is strategic direction
 - For SuccessFactors-specific topics, refer to the **sap-sfsf** skill
 
@@ -62,7 +62,7 @@ Key T-codes:
 | "Infotype record not found" | IT does not exist for employee | PA30 → create new record |
 | "Feature ABKRS not maintained" | Payroll area derivation feature | PE03 → feature ABKRS → edit decision tree |
 | "Time constraint violation" | Overlapping date-effective records | PA30 → delimit existing record before creating new |
-| "No authorization" | Missing P_PERNR or PLOG auth | SU53 → check missing auth object |
+| "No authorization" | Missing P_ORGIN, P_PERNR or PLOG auth | SU53 → check missing auth object |
 
 ---
 
@@ -87,7 +87,7 @@ Key T-codes:
 
 | Relationship | Description |
 |-------------|-------------|
-| A/B 002 | Reports to / is manager of |
+| A/B 002 | Reports to / is line supervisor of (chief position of an org unit = A/B 012 Manages) |
 | A/B 007 | Is described by / describes (Job ↔ Position) |
 | A/B 008 | Is holder of / is occupied by (Position ↔ Person) |
 | A/B 003 | Belongs to / includes (Org Unit ↔ Position) |
@@ -129,10 +129,10 @@ Key T-codes:
 
 ### Key Concepts
 
-- **Wage types**: dialog (Mxxx — customer-defined) / technical (/1xx — system-generated)
-  - V_T512W: wage type configuration table
-  - V_T512W_B: wage type permissibility per infotype
-- **Schemas**: country-specific payroll logic (X000 DE / U000 US / etc.)
+- **Wage types**: dialog/primary (Mxxx = SAP model wage types, copied to customer names starting with a digit) / technical (/xxx, e.g. /101, /5xx — generated in payroll)
+  - T512W: wage type valuation table (processing classes, cumulations, evaluation classes)
+  - T512Z: wage type permissibility per infotype
+- **Schemas**: country-specific payroll logic (X000 international / D000 DE / U000 US / etc.)
   - PE01: schema editor — edit payroll calculation logic
 - **PCRs (Personnel Calculation Rules)**: PE02 — individual calculation rules within schema
 - **Payroll periods**: T549Q → period parameters per payroll area
@@ -144,7 +144,7 @@ Key T-codes:
 |-------|-----------|-----|
 | "Payroll area locked" | Another run in progress or locked | PA03 → check status → unlock if safe |
 | "No valid personal work schedule" | IT0007 missing or date gap | PA30 → IT0007 → fill gap |
-| "Wage type not permitted" | V_T512W_B permissibility check | SPRO → Payroll → Wage Types → check permissibility |
+| "Wage type not permitted" | T512Z (infotype) / V_511_B (PS and ESG grouping) permissibility | SPRO → search the activities "Check Wage Type Permissibility per Infotype" and "Define Wage Type Permissibility per PS and ESG" |
 | "FI posting error — account not found" | Symbolic account → G/L mapping missing | V_T52EL → wage type → symbolic account; SPRO → G/L assignment |
 
 ---
@@ -178,7 +178,7 @@ Holiday Calendar (SCAL)
 
 | Issue | Root Cause | Fix |
 |-------|-----------|-----|
-| Absence quota not generated | PT_QTA00 selection / IT0007 TM status ≠ 1 | Run PT_QTA00 (RPTQTA00) with correct selection; check IT0007 TM status |
+| Absence quota not generated | PT_QTA00 selection, or the quota type is accrued in time evaluation instead | Check the generation method of the quota type: RPTQTA00 (PT_QTA00) or time evaluation (PT60); then check selection and IT0007 TM status |
 | Time evaluation errors | Schema logic / master data gap | PT60 → log → identify error → check schema TM00/TM04 in PE01 |
 | Overtime not calculated | PCR threshold / daily-weekly limit | PE02 → time PCR → check overtime conditions |
 
@@ -212,13 +212,13 @@ Wage type → Symbolic account (V_T52EL) → G/L account (SPRO assignment)
 ### Before Recommending H4S4_1 Activation
 
 - Read **SAP Note 3091160** (SAP HCM for SAP S/4HANA - General approach and strategy), then run an impact assessment to check which functionalities are deprecated
-- Activation is IRREVERSIBLE — no rollback possible after activating H4S4_1 via SFW5
+- Treat activation as IRREVERSIBLE — plan as if there is no rollback after activating H4S4_1 via SFW5
 - Some PA / TM / PY functionalities deprecated — must have replacement plan
 
 ### What Changes with H4S4_1
 
 - Fiori apps added: My Paystub, Leave Request, Team Calendar, Manager Self-Service apps
-- Learning Solution: NOT available in Private Cloud → must use SuccessFactors Learning
+- Learning Solution (PE-LSO): NOT available with RISE / S/4HANA Cloud, private edition → plan SuccessFactors Learning
 - Some classic PA/TM reports replaced by Fiori equivalents
 
 ### What Stays the Same

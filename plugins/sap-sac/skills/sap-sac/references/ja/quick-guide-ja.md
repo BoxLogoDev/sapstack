@@ -8,7 +8,7 @@
 
 1. **テナントリージョン** — kr/eu/us/ap どこ?
 2. **エディション** — BI / Planning / Smart Predict?
-3. **接続方式** — Live (HANA · S4 CDS) vs Import (Datasphere · ファイル)
+3. **接続方式** — Live (HANA · BW · S/4 · Datasphere) vs Import (ファイル · 非 SAP DB)
 4. **データソース** — S/4HANA / BW / Datasphere / 外部 DB
 5. **ユースケース** — Story / Analytic App / Planning / Predict
 
@@ -19,7 +19,7 @@
 | Live Connection | リアルタイムクエリ (データコピーなし) |
 | Import Connection | 定期ロード (コピー保持) |
 | Story | ダッシュボード (ドラッグ&ドロップ) |
-| Analytic Application | スクリプト可能アプリ (JS) |
+| Analytic Application | スクリプト可能アプリ (JS)。クラシック機能のため新規は Optimized Story を使用 |
 | Planning Model | 入力可能 · バージョン · 配分 |
 | Predictive Model | 回帰 · 分類 · 時系列 |
 
@@ -47,12 +47,12 @@
 ### 「S/4 の数字と合わない」
 - Live vs Import 差異 (cache タイミング)
 - 通貨/単位換算
-- 会計年度バリアント (K4 vs K1)
+- 会計年度バリアント (例: K4 暦年 vs V3 4月〜3月)
 
 ### 「Live 接続が失敗」
-- Cloud Connector GREEN
-- TLS 証明書 (STRUST) 期限切れ
-- BTP destination 設定
+- Direct 方式: CORS allowlist, ブラウザから S/4 に到達できるか
+- Tunnel 方式: Cloud Connector の状態と公開リソース
+- SICF `/sap/bw/ina` 有効化, TLS 証明書 (STRUST) 期限切れ
 
 ### 「Planning が保存できない」
 - バージョン状態 (Public Locked?)
@@ -62,10 +62,10 @@
 ## 🔧 推奨パターン
 
 ### S/4 → SAC 連携
-1. S/4: Released CDS View 公開 (`I_*`)
-2. BTP Cloud Connector 設定
-3. SAC: Live Connection → Cloud Connector
-4. Story で CDS View → Model 作成
+1. S/4: 分析クエリ CDS View を用意 (`I_*` インターフェースビューではなく analytic query)
+2. Direct (CORS) または Tunnel (Cloud Connector) を設定
+3. SAC: Live Connection 作成 (選択した方式)
+4. 分析クエリで Live Model 作成 → Story で利用
 
 ### データモデリング
 - Time Dimension: 四半期/月/週/日 hierarchy
@@ -76,8 +76,8 @@
 
 - `references/connectivity-guide.md` — 接続パターン (TBD)
 - `references/planning-best-practices.md` — Planning ベストプラクティス (TBD)
-- `../../../sap-btp/skills/sap-btp/SKILL.md` — BTP 環境
-- `../../../sap-cloud/skills/sap-cloud/SKILL.md` — Cloud PE 連携
+- `../../../../../sap-btp/skills/sap-btp/SKILL.md` — BTP 環境
+- `../../../../../sap-cloud/skills/sap-cloud/SKILL.md` — Cloud PE 連携
 
 ## ⚠️ 対象外
 

@@ -2,13 +2,13 @@
 
 ## SPRO 경로
 ```
-SPRO → Controlling → Organization and Basic Data
-    → Controlling Area → Define Controlling Areas
+SPRO → Controlling → General Controlling → Organization
+    → Maintain Controlling Area
 ```
 
 ## 필수 선행 구성
 
-- [ ] OX02: 회사코드 정의 (복수 회사 포함)
+- [ ] OX02: 회사코드 정의 (복수 회사 포함), 같은 운영 계정과목표 사용
 - [ ] OB29: 회계연도 변형 정의
 - [ ] OY03: 통화 정의 (기본)
 
@@ -23,12 +23,12 @@ SPRO → Controlling → Organization and Basic Data
 ### 일반적 구조 (한국식):
 
 ```
-Controlling Area "KOR" (한국 사업)
+Controlling Area "KOR0" (한국 사업)
   ├─ Company Code "1000" (서울 본사)
   ├─ Company Code "1100" (부산 공장)
   └─ Company Code "1200" (대구 물류센터)
 
-Controlling Area "CHN" (중국 사업)
+Controlling Area "CHN0" (중국 사업)
   ├─ Company Code "2000" (상하이 공장)
   └─ Company Code "2100" (선전 지사)
 ```
@@ -37,7 +37,7 @@ Controlling Area "CHN" (중국 사업)
 
 ## 관리회계영역 구성 (T-code: OKKP)
 
-**SPRO 경로**: `SPRO → Controlling → Organization and Basic Data → Controlling Area → Maintain Controlling Areas`
+**SPRO 활동**: `Maintain Controlling Area` (General Controlling → Organization)
 
 ### 구성 단계 1: 관리회계영역 생성
 
@@ -45,34 +45,34 @@ Controlling Area "CHN" (중국 사업)
 
 ```
 화면:
-  영역 코드 (Area): KOR
+  영역 코드 (Area): KOR0
   설명 (Description): Korea Operations
   통화 (Currency): KRW
-  회계연도 변형 (Fiscal Year Variant): K1 (1월~12월)
+  회계연도 변형 (Fiscal Year Variant): K4 (1월~12월, 특별기간 4개)
 ```
 
 **필드 설명**:
 
 | 필드 | 설명 | 값 | 비고 |
 |------|------|-----|------|
-| Controlling Area | 영역 코드 | KOR, CHN 등 | 고유, 4자리 |
+| Controlling Area | 영역 코드 | KOR0, CHN0 등 | 고유, 4자리 |
 | Description | 영역 설명 | Korea Operations | 관리 편의성 |
 | Currency | 기본 통화 | KRW | FI와 일관성 |
-| Fiscal Year Variant | 회계연도 변형 | K1 | OB29와 동일 |
-| Char. of Accounts | 계정과목표 | IFRS | 선택 (S/4) |
-| Profit Center | 이익센터 이용 | X | 체크 여부 |
+| Fiscal Year Variant | 회계연도 변형 | K4 | OB29에 정의된 변형 |
+| Chart of Accounts | 계정과목표 | 예: YCOA | 필수, 할당할 회사코드와 동일해야 함 |
+| Profit Center Accounting | 이익센터 회계 활성화 | X | Activate Components에서 회계연도별 설정 |
 
 **구성 저장** (Ctrl+S)
 
 ### 구성 단계 2: 회사코드 할당 (T-code: OX19)
 
-**SPRO 경로**: `SPRO → Controlling → Organization and Basic Data → Assign Company Codes to Controlling Area`
+**SPRO 위치**: OKKP의 `Assignment of Company Code(s)` 단계. OX19는 같은 할당을 엔터프라이즈 구조에서 유지한다
 
 **T-code: OX19 실행**
 
 ```
 화면:
-  관리회계영역 (Controlling Area): KOR
+  관리회계영역 (Controlling Area): KOR0
   회사코드 (Company Code): 1000
 ```
 
@@ -80,15 +80,15 @@ Controlling Area "CHN" (중국 사업)
 
 | 관리회계영역 | 회사코드 | 회사명 | 통화 | 회계연도변형 |
 |---------|---------|--------|------|---------|
-| KOR | 1000 | 서울 본사 | KRW | K1 |
-| KOR | 1100 | 부산 공장 | KRW | K1 |
-| KOR | 1200 | 대구 물류 | KRW | K1 |
+| KOR0 | 1000 | 서울 본사 | KRW | K4 |
+| KOR0 | 1100 | 부산 공장 | KRW | K4 |
+| KOR0 | 1200 | 대구 물류 | KRW | K4 |
 
 **주의**:
 ```
 - 하나의 회사코드는 정확히 하나의 관리회계영역에만 할당 가능
 - 다중 할당 불가
-- 변경 후 이전 거래에 영향 없음 (신규부터 적용)
+- 전기 데이터가 생긴 뒤에는 할당을 사실상 바꿀 수 없음 (초기 설계에서 확정)
 ```
 
 ---
@@ -104,7 +104,7 @@ Controlling Area "CHN" (중국 사업)
 
 ### ECC에서 원가요소 생성 (T-code: KA01 1차 / KA06 2차)
 
-**SPRO 경로**: `SPRO → Controlling → Cost Planning → Cost Elements → Create Cost Elements`
+**SPRO 활동**: `Create Cost Elements` (Cost Element Accounting → Master Data). KA01/KA06은 애플리케이션 메뉴에서 바로 실행한다
 
 ```
 T-code: KA01 실행
@@ -112,7 +112,7 @@ T-code: KA01 실행
 Cost Element: 501000 (같은 번호의 G/L 계정이 먼저 있어야 함)
 Description: 직재료비 (Raw Materials)
 Element Category: 1 (1차 원가요소)
-Controlling Area: KOR
+Controlling Area: KOR0
 ```
 
 **필드 설명** (ECC):
@@ -125,7 +125,7 @@ Controlling Area: KOR
 
 ### S/4HANA에서 원가요소 (T-code: FS00)
 
-**SPRO 경로**: `SPRO → General Ledger Accounting → Master Records → G/L Accounts → Maintain → Create (FS00)`
+**메뉴**: FS00을 바로 실행한다 (애플리케이션 트랜잭션)
 
 ```
 T-code: FS00 실행
@@ -137,7 +137,7 @@ Cost Element Category: 1 (Controlling Area 데이터)
 ```
 
 **S/4HANA 특징**:
-- 원가요소 = GL 계정 (일대일 매핑)
+- 원가요소 = GL 계정 (1차는 Primary Costs or Revenue, 2차는 Secondary Costs 유형)
 - 별도 KA01/KA06 불필요
 - ACDOCA에 자동 기록
 
@@ -179,12 +179,14 @@ Cost Element Category: 1 (Controlling Area 데이터)
 
 ### 각 원가요소의 성질
 
-| 원가요소 | 행동 | ECC 설정 | S/4 설정 |
+| 원가요소 | 일반적 행동 | ECC 원가요소 범주 | S/4 G/L 계정 유형 / 범주 |
 |---------|------|---------|---------|
-| 501000 (직재료비) | 변동 | Category 1 | Cost Type: V (Variable) |
-| 510000 (임금) | 혼합 | Category 1 | Cost Type: M (Mixed) |
-| 522000 (감가상각) | 고정 | Category 1 | Cost Type: F (Fixed) |
-| 621000 (배분비) | 배분 | Category 42 (Assessment) | Cost Type: S (Secondary) |
+| 501000 (직재료비) | 변동 | Category 1 | Primary Costs or Revenue / 1 |
+| 510000 (임금) | 혼합 | Category 1 | Primary Costs or Revenue / 1 |
+| 522000 (감가상각) | 고정 | Category 1 | Primary Costs or Revenue / 1 |
+| 621000 (배분비) | 배분 | Category 42 (Assessment) | Secondary Costs / 42 |
+
+변동/고정 구분은 원가요소 마스터의 속성이 아니다. 원가센터·활동유형 계획과 원가 분할(splitting)에서 정해진다.
 
 ---
 
@@ -192,16 +194,16 @@ Cost Element Category: 1 (Controlling Area 데이터)
 
 ### 원가센터 정의 (T-code: KS01)
 
-**SPRO 경로**: `SPRO → Controlling → Cost Center Accounting → Master Data → Cost Centers → Create`
+**메뉴**: KS01을 바로 실행한다 (애플리케이션 트랜잭션)
 
 ```
 T-code: KS01 실행
 
 Cost Center: 1001
 Name: 생산부 (제1공장)
-Controlling Area: KOR
+Controlling Area: KOR0
 Company Code: 1100
-Responsible Person: 부장 김과장
+Person Responsible: 생산부장
 ```
 
 **필드 설명**:
@@ -210,27 +212,26 @@ Responsible Person: 부장 김과장
 |------|------|-----|------|
 | Cost Center | 원가센터 코드 | 1001 | 고유 |
 | Name | 이름 | 생산부 | 조직 구조 반영 |
-| Controlling Area | 관리회계영역 | KOR | 필수 |
-| Company Code | 회사코드 | 1100 | OKKP에서 할당된 것 |
-| Cost Center Type | 유형 | S (Standard) | 또는 H (Hierarchy) |
-| Department | 부서 | DEP-001 | SAP HR 연계 (선택) |
+| Controlling Area | 관리회계영역 | KOR0 | 필수 |
+| Company Code | 회사코드 | 1100 | OX19에서 관리회계영역에 할당된 것 |
+| Cost Center Category | 원가센터 범주 | 예: 생산, 관리 | IMG에서 정의한 범주 중 선택 |
+| Hierarchy Area | 표준 계층 노드 | 예: 생산본부 | 필수 |
+| Department | 부서 | DEP-001 | 정보용 (선택) |
 
 ### 원가센터 계층 구조 (Hierarchy)
 
 ```
-생산부 (1001)
-  ├─ 1차 공정 (1010)
-  │   ├─ A 라인 (1011)
-  │   └─ B 라인 (1012)
+생산본부 (계층 노드)
+  ├─ 1차 공정 (계층 노드)
+  │   ├─ A 라인 (원가센터 1011)
+  │   └─ B 라인 (원가센터 1012)
   │
-  └─ 2차 공정 (1020)
-      ├─ 조립 (1021)
-      └─ 검사 (1022)
+  └─ 2차 공정 (계층 노드)
+      ├─ 조립 (원가센터 1021)
+      └─ 검사 (원가센터 1022)
 
-각 센터는:
-  - 독립적 기표 (거래 기록)
-  - 독립적 배분 (상위로 전가)
-  - 독립적 예산 (성과 측정)
+- 상위는 원가센터가 아니라 원가센터 그룹(노드)이다 (표준 계층 OKEON, 대체 그룹 KSH1)
+- 전기는 최하위 원가센터에만 하고, 노드는 합계를 보여준다
 ```
 
 ---
@@ -261,14 +262,13 @@ X = 거래 발생 불가능 (정책)
 
 ```
 예시 1: 생산부의 임금 지급
-Debit  510000 (임금) — Cost Element
-Debit  1001 (생산부) — Cost Center
+Debit  510000 (임금)  [계정 지정: 원가센터 1001 생산부]
 Credit 200000 (채무)
+→ 원가센터는 별도 차변이 아니라 비용 라인의 계정 지정이다
 
-예시 2: 간접비 배분
-Debit  2001 (관리부) — Cost Center
-Debit  621000 (배분비) — Cost Element
-Credit 1001 (생산부) — 상대 원가센터
+예시 2: 간접비 배분 (Assessment, 관리부 → 생산부)
+Credit 원가센터 2001 (관리부), 원가요소 621000 (배분비)
+Debit  원가센터 1001 (생산부), 원가요소 621000 (배분비)
 ```
 
 ---
@@ -280,9 +280,9 @@ Credit 1001 (생산부) — 상대 원가센터
 | **원가요소 정의** | KA01/KA06 (별도) | FS00 (GL) |
 | **원가센터** | KS01 (동일) | KS01 (동일) |
 | **관리회계영역** | OKKP (동일) | OKKP (동일) |
-| **통화** | 단일 | 다중 (글로벌 설정) |
+| **통화** | 관리회계영역·오브젝트·거래 통화 | ACDOCA에 원장별 통화 추가 가능 |
 | **회계연도변형** | OB29 공유 | OB29 공유 |
-| **실시간 조회** | 배치 기반 | ACDOCA 실시간 |
+| **저장 구조** | CO 별도 테이블 (COEP/COSP/COSS 등) | FI와 CO 실적을 ACDOCA에 통합 |
 
 ---
 
@@ -318,24 +318,24 @@ Credit 1001 (생산부) — 상대 원가센터
 ## 주의사항
 
 1. **관리회계영역과 회사코드 일관성**
-   - OKKP와 OX19가 일치해야 함
+   - OX19에서 회사코드가 관리회계영역에 할당되어 있어야 함
    - 누락된 회사코드는 CO 거래 불가
 
 2. **회계연도 변형 통일**
-   - OKKP의 회계연도 변형 = OB29의 변형
-   - 다를 경우 기간 불일치 (심각한 오류)
+   - 관리회계영역과 회사코드의 회계연도 변형은 정상 기간 수와 기간 구분이 같아야 함
+   - 특별기간 수는 달라도 됨 (예: K1과 K4)
 
 3. **원가요소 중복 생성 방지**
    - ECC는 KA01(1차)/KA06(2차), S/4는 FS00 사용
    - 1차 원가요소는 GL 계정과 같은 번호로 하나만 생성
 
-4. **거래처 필드 필수**
-   - 원가센터 생성 시 "Responsible Person" 지정 권장
+4. **담당자 필드 필수**
+   - 원가센터 생성 시 "Person Responsible"은 필수 입력
    - 나중에 보고서에서 담당자 추적 가능
 
 5. **S/4HANA 마이그레이션**
    - ECC의 원가요소(KA01/KA06) → S/4의 FS00 GL 계정으로 변환
-   - 자동 마이그레이션 도구 제공 (FI/CO 통합 프로세스)
+   - 시스템 전환 시 마이그레이션 단계에서 원가요소가 G/L 계정으로 자동 전환됨
 
 ---
 
@@ -358,8 +358,8 @@ Credit 1001 (생산부) — 상대 원가센터
 
 - [ ] OKKP: 관리회계영역 생성 완료
 - [ ] OX19: 전체 회사코드 할당 확인
-- [ ] 통화: 모든 회사코드 통화 일치 확인
-- [ ] 회계연도변형: OB29와 동일 확인
+- [ ] 통화: 관리회계영역 통화 유형과 회사코드 통화 관계 확인 (다른 통화면 통화 유형 10 이외 검토)
+- [ ] 회계연도변형: 회사코드와 기간 구분 일치 확인
 - [ ] 원가요소: KA01·KA06(ECC) 또는 FS00(S/4) 생성
 - [ ] 원가센터: KS01로 주요 센터 생성
 - [ ] 마스터: 테스트 거래 생성 후 검증

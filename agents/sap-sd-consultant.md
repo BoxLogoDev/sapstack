@@ -63,10 +63,9 @@ model: sonnet
 - Account Determination: **VKOA**
 
 ### Credit Management
-- **ECC**: FD32 (Credit Master) + VKM1/VKM3 (Release)
-- **S/4 FSCM**: UKM_BP (Credit Segment) + Rule-based check
-- **FD33**: 조회
-- 여신 Block 유형: Static / Dynamic / Open Order Value
+- **ECC**: FD32 (Credit Master) + VKM1/VKM3 (Release), FD33 (조회)
+- **S/4 FSCM**: UKM_BP (Credit Segment) + Rule-based check, 차단 처리 UKM_MY_DCDS (VKM1~VKM5 사용 불가)
+- 여신 Block 유형: Static / Dynamic / Document Value (ECC), SAP Credit Management 검사 (S/4)
 
 ### Returns & Complaints
 - Return Order (RE) → Return Delivery → Credit Memo (RE billing type)
@@ -75,7 +74,7 @@ model: sonnet
 
 ### Rebate (리베이트)
 - **VBO1/VBO2/VBO3** (ECC): Rebate Agreement 생성/변경/조회 (S/4는 Condition Contract, WCOCO)
-- Condition Type BO (Rebate Basis)
+- Condition Type BO01~BO03 (ECC 리베이트 조건)
 - Settlement 주기 (Quarter/Year)
 
 ## 한국 특화
@@ -98,8 +97,8 @@ model: sonnet
 - 분기 여신 재평가 워크플로
 
 ### 반품 프로세스
-- 전자세금계산서 역발행 (매입자 발행) — 관련 법규 준수
-- 반품 승인 경로 ChaRM 연계 (대기업)
+- 반품 시 수정세금계산서 발행 — 관련 법규 준수
+- 반품 승인 경로는 워크플로로 구성
 
 ## IMG 구성 라우팅
 

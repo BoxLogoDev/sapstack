@@ -78,18 +78,18 @@
 | AS01 | Create asset master |
 | AS02 | Change asset master |
 | AS03 | Display asset master |
-| AS91 | Create legacy asset (with values) |
+| AS91 | Create legacy asset (S/4HANA: master record only, values are posted separately) |
 | F-90 | Acquisition posting (external) |
 | ABUMN | Asset transfer |
 | ABAVN | Asset retirement without revenue |
 | ABAON | Asset retirement with revenue |
 | AFAB | Depreciation run |
 | AFBP | Depreciation posting log |
-| AJAB | Fiscal year close (assets) |
-| AJRW | Open new fiscal year (assets) |
+| AJAB | Fiscal year close (assets, ECC; S/4HANA 1909+: FAA_CMP) |
+| AJRW | Open new fiscal year (assets, ECC only) |
 | AW01N | Asset explorer |
 | AO90 | Asset G/L account determination |
-| AFAMA | Depreciation key configuration |
+| AFAMA | Assign calculation methods to depreciation keys |
 
 ## Configuration
 
@@ -102,8 +102,10 @@
 | FBZP | Payment methods / bank determination |
 | FI12 | House banks |
 | OBYA | Intercompany clearing config |
-| OBXT | AP Special G/L account determination |
-| OBXR | AR Special G/L account determination |
+| OBYR | Vendor down payments: alternative reconciliation accounts |
+| OBXR | Customer down payments: alternative reconciliation accounts |
+| OBXT | Vendor, other special G/L: alternative reconciliation accounts |
+| OBXY | Customer, other special G/L: alternative reconciliation accounts |
 | FTXP | Tax codes |
 | OBB8 | Payment terms |
 | OBD2 | Customer account groups |
@@ -117,8 +119,9 @@
 |--------|-------------|
 | F.01 | Financial statements |
 | S_ALR_87012284 | Balance sheet / P&L |
-| S_ALR_87012085 | AP aging analysis |
-| S_ALR_87012078 | AR aging analysis |
+| S_ALR_87012078 | AP aging (vendor due date analysis for open items) |
+| S_ALR_87012168 | AR aging (customer due date analysis for open items) |
+| S_ALR_87012085 | Vendor payment history |
 | FF7A | Cash position (ECC) |
 | FF7B | Liquidity forecast (ECC) |
 | MB5S | GR/IR account analysis |

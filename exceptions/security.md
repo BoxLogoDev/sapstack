@@ -1,153 +1,146 @@
 # Security Exceptions (권한/감사)
 
-> SAP 권한 및 보안 관련 예외 카탈로그
+> SAP 권한 및 보안 관련 오류 카탈로그
 
 ## 카테고리
 
-| 영역 | 주요 예외/메시지 |
+| 영역 | 화면이나 로그에서 보이는 것 |
 |------|----------------|
-| 권한 부여 | Authorization missing, SU53 dump |
-| 객체 권한 | S_TCODE, S_TABU_DIS, S_DEVELOP |
-| K-SOX | SoD violation, dual approval bypass |
-| 감사 | SM20 alerts, audit log gap |
+| 트랜잭션 권한 | `00 172`, SU53 결과 |
+| 업무 데이터 권한 | `F5 083`, `M7 120`, `TB 105` 등 모듈별 메시지 |
+| 프로그램 내 권한 | `CX_SY_AUTHORIZATION_ERROR` |
+| 로그온 | `00 152` |
+| K-SOX, 감사 | 메시지로 나오지 않음. 맨 아래 문서 참고 |
 
 ---
 
-## "No authorization for object [object_name]"
+## 00 172: 트랜잭션 실행 권한 없음
 
 **카테고리**: 권한 / Authorization missing
 
+**메시지**:
+```
+00 172  You are not authorized to use Transaction &
+00 149  No authorization for object &
+```
+
 **발생 조건**:
-- 사용자 역할(PFCG)에 필요 권한 객체 미할당
-- 권한 객체 값(field)이 부족 (특정 회사코드/플랜트만 허용 등)
+- 사용자 역할(PFCG)에 해당 T-code(S_TCODE)가 없음
+- 역할은 있지만 프로파일이 생성되지 않았거나 사용자 비교가 안 됨
+- 역할 배정의 유효기간이 지남
 
 **진단**:
-- T-code: **SU53** (해당 사용자의 마지막 권한 거부 표시)
+- T-code: **SU53** (해당 사용자의 최근 권한 점검 실패 표시)
+- T-code: **STAUTHTRACE** (SU53만으로 부족할 때 권한 추적)
 - T-code: **SUIM** (사용자 정보 시스템 — 역할/권한 분석)
-- T-code: **PFCG** (역할 변경)
+- T-code: **PFCG** (역할과 프로파일 상태 확인)
 
 **해결**:
-1. 사용자가 SU53 실행 → 권한 거부 정보 캡처
-2. 보안 담당이 PFCG에서 적정 역할에 권한 객체 추가
-3. **K-SOX 환경**: 권한 부여 워크플로 (요청-승인-부여-검증) 준수
-4. SU01로 사용자에게 역할 재할당
+1. 오류 직후 같은 사용자가 SU53 실행 → 결과 캡처
+2. 요청이 업무에 맞는지 확인하고 적정 역할을 배정하거나 보안 담당이 PFCG에서 역할을 보완
+3. **K-SOX 환경**: 권한 부여 워크플로(요청-승인-부여-검증) 준수
+4. 다시 로그온한 뒤 재확인
 
 **예방**:
 - 신규 사용자 온보딩 체크리스트
-- 분기별 사용자 권한 재인증 (User Access Review)
-- SoD 매트릭스 활용
+- 정기적인 사용자 권한 재인증 (User Access Review)
 
 **Note 검색**: SAP for Me에서 SU53에 나온 권한 객체명으로 검색 (컴포넌트 BC-SEC-AUT)
 
 ---
 
-## CX_SY_AUTH_CHECK_FAILED
+## F5 083 / M7 120 / TB 105: 데이터 범위 권한 없음
 
-**카테고리**: ABAP 런타임 / 권한 체크 실패
+**카테고리**: 권한 / 조직 단위, 문서 유형, 테이블
 
-**발생 조건**:
-- AUTHORITY-CHECK 명령 실패
-- 커스텀 프로그램에서 권한 객체 검증 실패
+트랜잭션은 열리지만 특정 회사코드, 플랜트, 테이블에서 막히는 경우입니다.
+
+| 메시지 | 문구 | 먼저 볼 권한 객체 |
+|--------|------|------------------|
+| `F5 083` | You have no authorization for posting in company code & | F_BKPF_BUK |
+| `F5 087` | You have no authorization for posting with document type & | F_BKPF_BLA |
+| `F5A 094` | No authorization for posting period & & | F_BKPF_BUP |
+| `M7 120` | You have no authorization for this transaction in plant & | M_MSEG_WWA, M_MSEG_WWE |
+| `M7 121` | You have no authorization for this transaction with movement type & | M_MSEG_BWA, M_MSEG_BWE |
+| `TB 105` | No display authorization for Table & | S_TABU_DIS, S_TABU_NAM |
 
 **진단**:
-- ST22 단기 덤프 분석
-- 호출된 권한 객체 식별
+- 실제로 실패한 객체와 값은 SU53 또는 STAUTHTRACE로 확인 (위 표는 출발점)
+
+**해결**:
+1. PFCG에서 역할의 조직 레벨(회사코드, 플랜트)이나 필드 값 확인
+2. 업무 범위에 맞으면 해당 조직의 파생 역할을 배정. 기존 역할에 `*`를 넣지 않음
+
+---
+
+## CX_SY_AUTHORIZATION_ERROR
+
+**카테고리**: ABAP 런타임 / 권한 체크 실패
+**SAP 클래스 계층**: CX_ROOT → CX_NO_CHECK → CX_SY_AUTHORIZATION_ERROR
+
+**발생 조건**:
+- 프로그램이 `CALL TRANSACTION ... WITH AUTHORITY-CHECK`로 다른 트랜잭션을 부르는데 사용자에게 권한이 없음
+- `AUTHORITY-CHECK OBJECT` 문은 예외를 내지 않음. 결과는 sy-subrc로만 나오므로, 확인하지 않으면 권한 없이도 그대로 진행됨
+
+**진단**:
+- ST22: 예외를 잡지 않았으면 덤프에서 호출한 프로그램과 트랜잭션 확인
+- SU53으로 실패한 권한 객체 확인
 
 **해결**:
 1. 정당한 사용 케이스: PFCG 역할 보강
-2. 부정한 접근 시도: SM20 감사 로그 검토 → 보안 인시던트
-3. 코드 수정 필요 시: ABAP developer에게 위임
+2. 코드 쪽: 예외를 잡아 사용자에게 권한 없음 메시지를 보여 주도록 수정
+3. 부정한 접근 시도로 보이면: 보안 감사 로그(SM20) 검토
+
+```abap
+TRY.
+    CALL TRANSACTION 'MM03' WITH AUTHORITY-CHECK AND SKIP FIRST SCREEN.
+  CATCH cx_sy_authorization_error.
+    MESSAGE e172(00) WITH 'MM03'.
+ENDTRY.
+```
 
 ---
 
-## "K-SOX SoD violation: User has conflicting roles"
+## 00 152: 로그온 실패
 
-**카테고리**: 한국 K-SOX / 직무 분리 위반
+**카테고리**: 로그온 / 사용자 상태
 
-**발생 조건**:
-- 한 사용자가 충돌 직무 동시 보유 (예: 공급업체 마스터 생성 + 지급 실행)
-- K-SOX 분기 통제 평가에서 발견
+**메시지**:
+```
+00 152  Name or password is incorrect (repeat logon)
+```
 
 **진단**:
-- T-code: **SUIM** > Where used → Roles
-- GRC Access Control (있을 시): SoD Risk Analysis
-- 자체 SoD 매트릭스 vs 사용자 역할 비교
+- T-code: **SU01**, **SUIM**에서 잠금 여부, 유효기간, 비밀번호 상태 확인
+- RFC/인터페이스 사용자면 SM59의 저장된 로그온 정보와 [abap-runtime.md](abap-runtime.md)의 RFC 항목 확인
+- 반복 실패는 SM20(보안 감사 로그)에서 어느 단말/시스템에서 오는지 확인
 
 **해결**:
-1. 즉시: 충돌 역할 중 하나 제거 (워크플로 승인)
-2. 완화 통제(Mitigating Control) 필요 시: 별도 모니터링 등록
-3. 외부 감사인에 보고 + 시정 조치 문서화
-
-**예방**:
-- 신규 역할 생성 시 SoD 사전 검증
-- 분기별 SoD 위반 보고서
-- 완화 통제 유효성 연간 검증
-
-**관련 docs**: `docs/best-practices/authorization-governance.md`
+1. 본인 확인 후 보안 담당이 잠금 해제 또는 비밀번호 초기화
+2. 통신 사용자는 옛 비밀번호를 쓰는 곳을 모두 고친 뒤 잠금을 풂 (그러지 않으면 다시 잠김)
 
 ---
 
-## "Critical T-code execution outside business hours"
+## 메시지로 나오지 않는 통제 항목
 
-**카테고리**: 감사 / 비정상 접근 패턴
+직무 분리(SoD) 충돌, 업무 시간 외 중요 T-code 실행, 감사 로그 누락은 SAP가 화면에 오류로 띄우지 않습니다. 정기 분석으로 찾습니다.
 
-**발생 조건**:
-- SE38, SE16, SU01 등 Critical T-code 야간/주말 실행
-- SM20 보안 감사 로그에 기록됨
-
-**진단**:
-- T-code: **SM20** (Security Audit Log)
-- T-code: **SM19** (감사 로그 설정)
-- 필터: 사용자 + T-code + 시간
-
-**해결**:
-1. 정당한 긴급 작업: 사후 승인 워크플로
-2. 부정 접근 의심: 보안팀 인시던트 대응
-3. 비밀번호 변경 + 세션 강제 종료 (SM04)
-
-**예방**:
-- Firefighter 계정 사용 의무화 (긴급 시)
-- 야간/주말 critical T-code 사용 시 Slack/Teams 자동 알림
-- 분기 검토: SM20 패턴 분석
+| 항목 | 확인 방법 | 문서 |
+|------|----------|------|
+| SoD 충돌 | SUIM, GRC Access Control이 있으면 Risk Analysis | `docs/best-practices/authorization-governance.md` |
+| 중요 T-code 실행 | SM20 (새 릴리스는 RSAU_READ_LOG) | `docs/compliance/audit-trail.md` |
+| 감사 로그 누락 | SM19 필터 설정, 로그 파일 용량과 외부 보관 | `docs/compliance/audit-trail.md` |
 
 **관련 SAP Note**: 539404 (FAQ: Answers to questions about the Security Audit Log)
-
----
-
-## "Audit Log gap detected (SM20 retention insufficient)"
-
-**카테고리**: K-SOX / 감사 추적 누락
-
-**발생 조건**:
-- SM20 보관 기간 부족으로 과거 감사 로그 손실
-- 외부 감사인 요청 시점에 데이터 부재
-
-**진단**:
-- SM19로 감사 로그 설정 확인
-- 파일 시스템 (rsau/local/file) 디스크 사용량
-
-**해결**:
-1. 즉시: 보관 기간 연장 (RZ10 → rsau/max_diskspace_per_file)
-2. 장기: 외부 SIEM 연동 (Splunk, ELK)
-3. K-SOX 의무: 최소 5년 보관
-
-**예방**:
-- 디스크 공간 자동 모니터링
-- 매일 어제 SM20 로그 외부 백업 (cron job)
-- 분기 감사 로그 무결성 점검
-
-**관련 docs**: `docs/compliance/audit-trail.md`
 
 ---
 
 ## 한국 특수 사항
 
 ### 망분리 환경 권한 처리
-- 인터넷망/업무망/개발망 별도 SAP 인스턴스
-- 사용자 계정도 망별 분리 (SSO 불가)
-- 망간 데이터 이동: 별도 승인 절차 필수
+- 망마다 SAP 시스템이나 계정이 따로 있으면 어느 시스템의 오류인지 먼저 구분
+- 망간 데이터 이동은 회사의 승인 절차를 따름
 
 ### 개인정보보호법 대응
-- 주민번호 등 PII 접근 시 별도 권한 객체
-- 접근 로그 5년 보관 의무
-- DLP (Data Loss Prevention) 솔루션 연동
+- 주민번호 등 고유식별정보는 접근 권한을 분리하고 화면에서 가림 처리
+- 개인정보처리시스템 접속기록은 1년 이상 보관. 고유식별정보나 민감정보를 처리하는 등 기준에 해당하면 2년 이상 (개인정보의 안전성 확보조치 기준 제8조)

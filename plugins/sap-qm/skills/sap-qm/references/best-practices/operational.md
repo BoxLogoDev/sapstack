@@ -17,9 +17,8 @@
   - 세부:
     ```
     QA33 필터:
-    - Status: '계획'(계획됨), '진행중'
-    - 검사 마감일: 오늘 또는 과기한(Overdue)
-    - 우선순위: 1(상) 필터링
+    - System status: REL 있음, UD 없음 (selection profile/ALV 필터)
+    - 검사 종료 예정일: 오늘 또는 지난 날짜(Overdue)
     ```
   - 조치:
     - Overdue 로트: 즉시 검사 또는 사용결정
@@ -32,16 +31,16 @@
   - 세부:
     ```
     QA32 필터:
-    - Status: '검사완료'(결과입력됨, 사용결정 대기중)
-    - 작업 소유자: 자신 또는 팀
+    - System status: RREC(결과 기록됨), UD 없음
+    - Plant, inspection lot origin
     ```
   - 조치:
     ```
-    각 로트별 사용결정:
-    - ACCEPT(승인): 재고 자동 해제 → PP/MM 반영
-    - REJECT(반품): 공급업체로 반품 처리
-    - SCRAP(폐기): 원가 감소 → 폐기비용 발생
-    - REWORK(재작업): 공정으로 재투입 (부분 합격)
+    각 로트별 사용결정 (코드는 회사 정의):
+    - 합격: 품질검사재고 → 사용가능재고 전기
+    - 반품: 공급업체로 return delivery
+    - 폐기: 재고 감소 + 스크랩 비용 발생
+    - 재작업: 차단재고로 옮긴 뒤 재작업 처리
     ```
 
 ### 품질통보 진행 현황
@@ -51,8 +50,8 @@
   - 세부:
     ```
     QM10 필터:
-    - Status: 'OPEN'(미해결)
-    - 중요도: 1(긴급), 2(높음)
+    - Notification status: Outstanding, In process
+    - Priority: 상위 우선순위
     ```
   - 추적:
     ```
@@ -69,9 +68,9 @@
   - 세부:
     ```
     공급업체별 품질지수:
-    - 합격률: ACCEPT / (ACCEPT+REJECT+SCRAP) × 100%
+    - 합격률: 합격 로트 / 사용결정 완료 로트 × 100%
       목표: 98% 이상
-    - 반품률: REJECT / (수입량) × 100%
+    - 반품률: 반품 수량 / 입고 수량 × 100%
       목표: 0.5% 이하
     - 불량 원인별 집계 → 파레토 분석
     
@@ -84,7 +83,7 @@
 ### 검사계획 유효성 검증
 - [ ] **검사계획 유효성** — T-code: QP03 (수정: QP02)
   - 왜: 불필요한 과잉 검사 제거 (비용 절감), 필요한 검사 보장
-  - 빈도: 월 1회(목요일)
+  - 빈도: 월 1회
   - 세부:
     ```
     평가항목:
@@ -94,7 +93,7 @@
       → 특별 검사 기준 설정
     ```
 
-### MIC(Measurable Inspection Characteristics) 적정성
+### MIC(Master Inspection Characteristics) 적정성
 - [ ] **검사특성 및 샘플링 검토** — T-code: QP02 / QP03
   - 왜: 측정 오류 최소화, 객관적 품질 판정
   - 빈도: 월 1회
@@ -103,7 +102,7 @@
     평가항목:
     - 치수 측정: 측정 장비 보정(Calibration) 여부 확인
     - 특성 샘플 크기: AQL(Acceptable Quality Level) 적절성
-      예: 부품 500개 입고 → AQL 0.65%, n=32 샘플 검사
+      예: 부품 500개 입고, AQL 1.0, ISO 2859-1 수준 II 보통검사 → n=50, Ac 1
     ```
 
 ### SPC(Statistical Process Control) 관리도 추이
@@ -141,14 +140,14 @@
 
 ## SAP T-Code 빠른 참조
 
-| T-Code | 영문명 | 용도 | 접근권 |
-|--------|--------|------|--------|
-| QA33 | Inspection Lots | 미결 검사 조회 | QM-IPT |
-| QA32 | Change Data for Inspection Lot | 사용결정 | QM-IPT |
-| QM10 | Quality Notifications | 품질통보 | QM-NOT |
-| QP03 | Display Inspection Plan | 검사 계획 | QM-IPT |
-| QP02 | Change Inspection Plan | 검사계획·특성 변경 | QM-IPT |
-| MCVC | QMIS: Vendor Analysis | 공급업체 품질 | QM-SCN |
+| T-Code | 영문명 | 용도 |
+|--------|--------|------|
+| QA33 | Inspection Lots | 미결 검사 조회 |
+| QA32 | Change Data for Inspection Lot | 사용결정 |
+| QM10 | Change List of Quality Notifications | 품질통보 |
+| QP03 | Display Inspection Plan | 검사 계획 |
+| QP02 | Change Inspection Plan | 검사계획·특성 변경 |
+| MCVC | QMIS: Vendor Analysis | 공급업체 품질 |
 
 ---
 
@@ -166,8 +165,8 @@
 ## 연계 프로세스
 
 - **MM**: QA32 사용결정 → 검사스톡 전기(가용/차단/폐기), 차단재고 폐기는 MIGO(이동유형 555)
-- **PP**: 부적합 로트 → MIGO 폐기 → 재생산오더 필요 여부 검토
-- **SD**: 완성품 검사 → FI 출고 인정(Billing)
+- **PP**: 부적합 로트 → 폐기 또는 재작업 → 추가 생산오더 필요 여부 검토
+- **SD**: 완성품 검사 합격 → 납품 출고(PGI) → 청구(Billing)
 
 ---
 

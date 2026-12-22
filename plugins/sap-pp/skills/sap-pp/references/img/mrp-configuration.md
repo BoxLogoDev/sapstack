@@ -1,31 +1,31 @@
 # MRP 구성(MRP Configuration) IMG 구성 가이드
 
 ## SPRO 경로
-`SPRO → Production Planning and Control (PP) → Master Planning → MRP`
+`SPRO → Production → Material Requirements Planning`
 
-Primary T-codes: **MM02** (자재 마스터 MRP View, 테이블 MARC), **OMIZ** (MRP Area), **MD01N/MD01** (MRP 실행)
+Primary T-codes: **MM02** (자재 마스터 MRP View, 테이블 MARC), **OMDQ** (MRP 유형), **OMDU** (MRP 활성화), **OMI8** (플랜트 파라미터), **OMIZ** (MRP Area), **MD01N/MD01** (MRP 실행)
 
 ## 필수 선행 구성
 - [ ] 자재 마스터 기본정보 (MM01)
 - [ ] 회사코드/플랜트 (OX10)
-- [ ] 평가클래스 (OMSK)
+- [ ] 플랜트 MRP 활성화 (OMDU)
+- [ ] MRP Controller 정의 (SPRO에서 "Define MRP Controllers" 검색, T024D)
+
+> 아래 자재 번호와 수량은 모두 예시입니다.
 
 ## 핵심 개념: MRP 유형 4가지
 
 ```
 MRP Type Selection (MARC-DISMM):
-├─ PD: Materials Planning (MRP)
-│  ├─ 재주문점(ROP) 또는 시간계획 선택
-│  └─ 자동으로 구매요청(PR) 또는 생산오더(PD) 생성
-├─ VB: Reorder Point Planning
-│  ├─ 재고 < Safety Stock → 주문 트리거
-│  └─ 표준편차 기반
+├─ PD: Deterministic MRP
+│  ├─ 판매오더·PIR·종속 소요량 기준
+│  └─ 부족분에 구매요청 또는 계획오더 생성
+├─ VB: Manual Reorder Point Planning
+│  └─ 가용 재고 < 재주문점(MINBE) → 보충 제안
 ├─ VV: Forecast-based Planning
-│  ├─ 판매예측 기반
-│  └─ 계절변동 고려
+│  └─ 자재 예측값을 소요량으로 사용
 └─ ND: No Planning
-   ├─ 수동 주문만
-   └─ 용역, 특수주문 자재
+   └─ MRP 대상 제외, 수동 조달
 ```
 
 ## 구성 단계
@@ -34,350 +34,141 @@ MRP Type Selection (MARC-DISMM):
 
 T-code: **MM01** 또는 **MM02** (Material Master)
 
-```
-자재: TEST-RM-001 (원자재)
+| 필드 | MARC | 의미 | 뷰 |
+|---|---|---|---|
+| MRP Type | DISMM | 계획 방식 (PD, VB, VV, ND …) | MRP 1 |
+| MRP Controller | DISPO | 담당자 코드 (번호 체계는 회사 정의) | MRP 1 |
+| Lot Sizing Procedure | DISLS | EX, FX, WB, MB, HB 등 | MRP 1 |
+| Reorder Point | MINBE | VB에서 사용 | MRP 1 |
+| Planning Time Fence | FXHOR | 자동 변경을 막는 기간. 확정 기능이 있는 MRP 유형(P1~P4 등)에서만 적용 | MRP 1 |
+| Fixed Lot Size | BSTFE | FX에서 사용 | MRP 1 |
+| Safety Stock | EISBE | 안전재고 | MRP 2 |
+| Safety Time | SHZET | 소요일을 앞당기는 일수 (안전시간 지시자와 함께) | MRP 2 |
+| Planned Delivery Time | PLIFZ | 외부 조달 납기 (달력일) | MRP 2 |
+| In-house Production Time | DZEIT | 자체 생산 시간 (작업일) | MRP 2 |
 
-화면:
-└─ MRP 1 View
-   ├─ MRP Type (DISMM): PD ← 선택
-   │  (다른 옵션: VB, VV, ND)
-   │
-   ├─ MRP Controller (DISPO): 001
-   │  └─ 1000번대 = 원자재
-   │  └─ 2000번대 = 중간제품
-   │
-   ├─ Lot Sizing (LOSFX): EX (Lot-for-Lot)
-   │  ├─ EX: 주문량 = 소비량
-   │  ├─ FX: 고정량 (예: 100 EA)
-   │  ├─ WB: 기간별 (예: 1주일치)
-   │  └─ ZP: 경제적 주문량(EOQ)
-   │
-   ├─ Safety Stock (EISBE): 50 EA
-   │  └─ Buffer Stock 레벨
-   │
-   ├─ Safety Time (SFETP): 5 days
-   │  └─ Lead Time 버퍼
-   │
-   ├─ Planned Delivery Time (DZEIT): 10 days
-   │  └─ 공급자 납기
-   │
-   └─ Planning Time Fence (PLFTZ): 3 days
-      └─ 이 기간 내 계획 고정
-```
+> 최적 로트 크기는 별도 키입니다: SP(part-period), WI(least unit cost), GR(Groff), DY(dynamic).
 
 ### 2단계: MRP 유형별 상세설정
 
 #### MRP Type PD (Materials Planning) — 권장
 
-```
-자재: TEST-RM-001
-
-설정:
-├─ MRP Type: PD
-├─ MRP Controller: 001
-├─ Lot Sizing Policy:
-│  ├─ EX (Lot-for-Lot): 주문량 = 소비량
-│  │  └─ 예: 일일소비 100 EA → 주문 100 EA
-│  ├─ FX (Fixed): 고정 주문량
-│  │  └─ 예: 항상 500 EA 주문
-│  └─ WB (Weekly): 1주일치 누적 주문
-│     └─ 예: Mon~Fri 합산 500 EA → Fri에 주문
-│
-├─ Safety Stock (EISBE): 50 EA
-│  ├─ 목적: 수요변동 시 부족 방지
-│  ├─ 계산: 일일소비 × 안전계수 (예: 5일×10EA = 50)
-│  └─ 비용: 과다보유 → 자금 부담
-│
-├─ Planned Delivery Time: 10 days
-│  ├─ 공급자 Lead Time
-│  └─ MRP 계산에 포함되어 미리 주문
-│
-├─ Safety Time: 5 days
-│  ├─ 추가 버퍼
-│  └─ 예: PD 10 + ST 5 = 15일 전 예약주문
-│
-└─ Planning Time Fence: 3 days
-   ├─ 3일 이내: 계획 고정 (변경 불가)
-   └─ 3일 이상: 계획 재계산 가능
-```
+- 로트 크기: EX는 부족분만큼, FX는 고정량, WB는 한 주 소요를 묶어 제안
+- 안전재고: 수요 변동 대비분. 과다 설정은 재고 자금 부담
+- 계획 납기 10일 + 구매 처리일·입고 처리일을 역산해 구매요청 릴리스일 결정
+- 기간 내 계획을 고정하려면 PD 대신 P1~P4 유형과 Planning Time Fence 사용
 
 #### MRP Type VB (Reorder Point Planning) — Steady Stock 자재용
 
 ```
-자재: TEST-FM-001 (자유로운 구매 자재)
-
-설정:
-├─ MRP Type: VB (Reorder Point)
-├─ Reorder Point (ROP): 100 EA
-│  ├─ Safety Stock: 50 EA (기본 보유)
-│  ├─ Normal Consumption: 30 EA/day
-│  ├─ Lead Time: 10 days → Normal use: 300 EA
-│  └─ ROP = Safety(50) + Normal(300) = 350 EA
-│     (실제 재고 < 350 → 자동 주문)
-│
-├─ Reorder Qty (ROQ): 500 EA
-│  ├─ 매번 주문액은 500 EA로 고정
-│  └─ 부족 시만 주문, 과다 보유 방지
-│
+자재: TEST-FM-001
 ├─ Safety Stock: 50 EA
-│  └─ 변동사항 대비
-│
-├─ Planned Delivery Time: 10 days
-│
-└─ MRP이 아닌 정적 모니터링
-   └─ MM/3(Inventory) 또는 MM/13 자동 조회
+├─ 일평균 소비 30 EA × 보충 리드타임 10일 = 300 EA
+├─ Reorder Point (MINBE) = 50 + 300 = 350 EA
+└─ Lot Size: FX, 고정 500 EA
+→ 가용 재고가 350 EA 미만이 되면 다음 MRP Run에서 500 EA 제안
 ```
+
+VB도 MRP Run이 있어야 제안이 생성됩니다. 자동 재주문점은 VM을 씁니다 (예측으로 재주문점·안전재고 계산).
 
 #### MRP Type VV (Forecast-based Planning) — 계절 상품용
 
-```
-자재: TEST-SEASON-001 (계절상품, 예: 에어컨)
-
-설정:
-├─ MRP Type: VV
-├─ Planned Independent Requirement (PIR)
-│  ├─ Demand Plan: January~June (0), Jul~Sep(1000/month), Oct~Dec(100/month)
-│  │  └─ 여름 성수기 vs 겨울 비수기
-│  └─ Forecast: MP30 (자재별 예측 실행, 또는 SOP의 MC87)
-│
-├─ Safety Stock: 200 EA
-│  ├─ 계절 변동성이 크므로 높음
-│  └─ July 대비 June 미리 준비
-│
-├─ Lot Sizing: WB (Weekly)
-│  └─ 주간별 누적 수요 기반
-│
-└─ Time Fence:
-   └─ 예측: 12개월 | 계획: 6개월 | 확정: 1개월
-```
+- 자재 마스터 Forecasting 뷰에 모델과 이력 기간 설정 → **MP30**으로 예측 실행
+- 예측값이 직접 소요량이 됩니다. PIR(MD61)로 수요를 관리한다면 PD를 사용
+- 기간별 로트(WB, MB)와 함께 쓰는 경우가 많음
 
 #### MRP Type ND (No Planning) — 용역/특수
 
-```
-자재: TEST-SERVICE-001 (용역 자재)
+- MRP가 제안을 만들지 않으므로 필요한 시점에 수동으로 구매요청(ME51N) 생성
+- 용역·비재고 품목, 단종 자재 등에 사용
 
-설정:
-├─ MRP Type: ND
-├─ Procurement:
-│  ├─ 자동주문 없음
-│  ├─ 판매오더별 수동 PR 생성
-│  └─ Backward Scheduling: 배송예정일 역계산
-│
-├─ 예시:
-│  ├─ Sales Order: Delivery due 2026-05-31
-│  ├─ Service Lead Time: 3 days
-│  └─ → PR due date: 2026-05-28 (수동 생성)
-│
-└─ 사용처:
-   ├─ 용역(Consulting)
-   ├─ 운송료(Freight)
-   └─ 외주 특수 작업
-```
-
-### 3단계: MRP Area 설정 (선택사항 — 대형사만)
+### 3단계: MRP Area 설정 (선택사항)
 
 T-code: **OMIZ** (MRP Area)
 
-MRP Area는 같은 플랜트를 여러 MRP 영역으로 분할:
-
-```
-예시: Plant 1000을 3개 영역으로 분리
-
-Plant 1000
-├─ MRP Area M1 (Prod Plant): PD자재 계획
-├─ MRP Area M2 (WH Area A): 창고 자재
-└─ MRP Area M3 (WH Area B): 분리 창고
-
-설정:
-└─ OMIZ: Plant 1000 → M1, M2, M3 정의
-   └─ MARC에서 각 자재의 MRP Area 지정
-```
+- 플랜트 MRP Area는 플랜트마다 자동 존재. 추가로 저장위치 MRP Area, 외주처(subcontractor) MRP Area를 정의
+- 자재별 배정은 자재 마스터 MRP 1 뷰의 MRP Area (테이블 MDMA)
+- ECC는 "Activate MRP for MRP Areas"로 활성화하고 "Convert Planning File Entries for MRP Areas"로 전환. 활성화는 되돌릴 수 없으므로 테스트 환경에서 먼저 검증
+- S/4HANA는 저장위치 MRP(저장위치 단위 제외/별도 계획) 대신 MRP Area를 사용
 
 ### 4단계: Scheduling Margin Key
 
-SPRO 활동: **Define Scheduling Margin Key** (Floats). 키는 자재 마스터 MRP 2 뷰에 지정
+SPRO 활동: **Define Floats (Scheduling Margin Key)** (테이블 T436A). 키는 자재 마스터 MRP 2 뷰(MARC-FHORI)에 지정
 
-생산 일정 계산 시 안전여유(Scheduling Margin) 설정:
-
-```
-화면:
-┌──────────────────────────────────┐
-│ Scheduling Margin Key            │
-├──────────────────────────────────┤
-│ Key 01:                          │
-│ ├─ In-house Production:          │
-│ │  ├─ Forward Margin: 5 days     │
-│ │  └─ Backward Margin: 3 days    │
-│ │                                │
-│ ├─ External (Subcontracting):    │
-│ │  ├─ Forward Margin: 10 days    │
-│ │  └─ Backward Margin: 5 days    │
-│ │                                │
-│ └─ 적용: 라우팅(CA01)의 제어키  │
-│    ├─ PP01(자제) → 5/3일        │
-│    └─ F(외주) → 10/5일          │
-└──────────────────────────────────┘
-```
+| 항목 | 의미 |
+|---|---|
+| Opening period | 계획오더를 전환하기 위한 여유 일수 |
+| Float before production | 생산 시작 전 여유 |
+| Float after production | 생산 종료 후 여유 |
+| Release period | 오더 릴리스 여유 일수 |
 
 ### 5단계: MRP Run 실행 (MD01 또는 MD01N)
 
-T-code: **MD01** (MRP Planning) 또는 **MD01N** (Live Planning)
+T-code: **MD01** (Classic MRP) 또는 **MD01N** (MRP Live)
+
+| MD01 파라미터 | 값 |
+|---|---|
+| Processing key | NETCH 순변경(전체 기간), NETPL 순변경(계획 기간), NEUPL 재생성 |
+| Create MRP list | MRP 목록(MD05/MD06) 생성 여부 |
+| Planning mode | 1 계획 데이터 조정, 2 BOM 재전개, 3 삭제 후 재생성 |
+| Scheduling | 기본 일자 또는 리드타임 일정계획 |
+
+MD01N은 범위(플랜트, 자재, MRP Controller 등)와 재생성 여부 중심으로 지정하며 MRP 목록을 만들지 않습니다. 두 T-code 모두 결과를 바로 저장하므로, 시험은 테스트 시스템이나 단일 자재(MD02)로 합니다.
+
+**결과 조회 (MD04) — 계산 예시:**
 
 ```
-화면:
-┌──────────────────────────────────┐
-│ Material Requirements Planning    │
-├──────────────────────────────────┤
-│ Planning Date: 2026-04-12        │
-│ Planning Run: 1 (번호)           │
-│ Plant: 1000                      │
-│ MRP Controller: 001              │
-│                                  │
-│ Planning Mode:                   │
-│ ├─ Net Change: ▲ (권장)          │
-│ │  (변경분만 재계산)             │
-│ ├─ Regenerative: ☐              │
-│ │  (전체 재계산 — 시간 걸림)     │
-│ └─ Repair: ☐                    │
-│    (손상된 계획 복구)            │
-│                                  │
-│ Execution:                       │
-│ ├─ [ Test Run ] → 예상 결과      │
-│ └─ [ Execute ] → 실행            │
-│    └─ 생성: PR(구매요청), PD(생산)|
-│       └─ 다음: MD04(결과 검토)  │
-└──────────────────────────────────┘
-```
-
-**MD01N 결과 조회 (MD04):**
-
-```
-T-code: MD04 (Display Material Requirements)
-├─ Material: TEST-RM-001
-├─ MRP Run: 1
-│
-└─ Planning Details:
-   ├─ Requirement (수요):
-   │  ├─ Planned Sales Order: 100 EA (due 2026-05-15)
-   │  └─ Planned Indep. Req: 50 EA (forecast)
-   │     → Total: 150 EA required
-   │
-   ├─ Supply (공급):
-   │  ├─ Current Stock: 40 EA (available)
-   │  ├─ Shortage: 150 - 40 = 110 EA
-   │  └─ Safety Stock: 50 EA (maintain)
-   │     → Need to Order: 110 + 50 = 160 EA
-   │
-   ├─ MRP Proposal:
-   │  └─ PR (구매요청) #5000001
-   │     ├─ Qty: 160 EA (Lot Sizing EX)
-   │     ├─ Vendor: (조건 테이블에서 조회)
-   │     └─ Delivery Date: 2026-05-05 (PD 10 days back)
-   │
-   └─ Accept?
-      ├─ Yes → PR 자동 생성
-      └─ No → 거부, 수정 후 재생성
+수요: 판매오더 100 EA + PIR 50 EA = 150 EA
+현재고 40 EA, 안전재고 50 EA
+순소요량 = 150 + 50 - 40 = 160 EA (EX → 160 EA 제안)
+구매요청 납기 = 소요일 기준, 릴리스일 = 납기에서 계획 납기 등을 역산
+공급업체 = 구매정보레코드 / Source List / 배분 규칙에서 결정
 ```
 
 ## 구성 검증
 
 ### 검증 1: MARC에서 MRP 설정 확인
-```
-T-code: MM02 (Change Material Master)
-├─ Material: TEST-RM-001
-├─ MRP 1 View
-│  ├─ MRP Type: PD ✓
-│  ├─ MRP Controller: 001 ✓
-│  ├─ Lot Sizing: EX ✓
-│  ├─ Safety Stock: 50 EA ✓
-│  └─ Planned Delivery Time: 10 days ✓
-```
+MM03 → MRP 1~4 뷰에서 유형, 로트 크기, 납기, Scheduling Margin Key 확인
 
 ### 검증 2: Scheduling Margin 확인
-```
-SPRO: Define Scheduling Margin Key
-├─ Scheduling Margin Key 01:
-│  ├─ In-house Prod: 5/3 days ✓
-│  └─ External Proc: 10/5 days ✓
-```
+SPRO "Define Floats (Scheduling Margin Key)"에서 플랜트별 키의 네 가지 여유값 확인
 
-### 검증 3: MD01N으로 테스트 MRP 실행
-```
-T-code: MD01N
-├─ Planning Date: 2026-04-12
-├─ Plant: 1000
-├─ MRP Controller: 001
-├─ [ Test Run ]
-│
-└─ Result:
-   ├─ Materials to be Ordered: 3개
-   │  ├─ TEST-RM-001: PR 5000001 (160 EA)
-   │  ├─ TEST-RM-002: PR 5000002 (200 EA)
-   │  └─ TEST-RM-003: PR 5000003 (80 EA)
-   │
-   ├─ Materials to be Produced: 2개
-   │  ├─ TEST-PD-001: PD order draft (50 EA)
-   │  └─ TEST-PD-002: PD order draft (100 EA)
-   │
-   └─ Confirm to Create? [Yes/No]
-```
+### 검증 3: 테스트 MRP 실행
+테스트 시스템에서 단일 자재로 실행 → 처리 자재 수, 오류 메시지 확인
 
 ### 검증 4: MD04로 상세 검증
-```
-T-code: MD04
-├─ Material: TEST-RM-001
-├─ MRP Run: 1
-│
-└─ Details:
-   ├─ Requirement: 150 EA ✓
-   ├─ Available Stock: 40 EA ✓
-   ├─ Safety Stock: 50 EA ✓
-   ├─ Ordered: 160 EA (PR#5000001) ✓
-   └─ Net Available After Order: 50 EA ✓
-```
+수요, 재고, 안전재고, 제안 수량과 예외 메시지가 위 계산과 맞는지 확인
 
 ## 주의사항
 
 ### 1. MRP Type 오선택 → 계획 미작동
-**문제**: 수시 주문 자재를 ND(No Planning)로 설정
-```
-결과: MD01 실행해도 주문 제안 없음 → 재고 부족
-```
-**해결**: 자재 특성별 MRP Type 정확히 선택 (PD or VB 권장)
+**문제**: 반복 소비 자재를 ND(No Planning)로 설정 → MRP를 돌려도 제안 없음
+**해결**: 자재 특성별 MRP Type 재검토 (PD 또는 VB)
 
-### 2. Safety Stock 너무 낮음 → 외상(Shortage) 발생
-**문제**: Safety Stock = 10 EA (일일소비 100 EA)
-```
-결과: 예상 외 수요 증가 → 즉시 부족
-```
-**해결**: Safety Stock = 일일소비 × 안전기간 (최소 5일)
+### 2. Safety Stock 너무 낮음 → 부족(Shortage) 발생
+**문제**: 수요 변동과 납기 변동에 비해 안전재고가 작음
+**해결**: 변동성과 목표 서비스 수준으로 산정하고 주기적으로 재검토
 
 ### 3. Planned Delivery Time 오입력 → 일정 오류
-**문제**: 공급자 납기 10일인데 DZEIT = 3일로 설정
-```
-결과: MD01 계획 → 3일 전 주문 → 배송 7일 지연
-```
-**해결**: 공급자 P/L 정확히 MARC-DZEIT에 입력
+**문제**: 공급자 납기 10일인데 PLIFZ = 3일 → 발주가 7일 늦어짐
+**해결**: 실제 납기 실적을 MARC-PLIFZ에 반영 (DZEIT는 자체 생산 시간이므로 혼동 주의)
 
 ### 4. Low-level Code 불일치 → MRP 순서 오류
-**문제**: BOM 대량 이관 등으로 Low-level Code가 실제 BOM 구조와 맞지 않음
-```
-결과: MD01 → 부품이 상위 제품보다 먼저 주문 → 계획 틀림
-```
+**문제**: BOM 대량 이관 등으로 Low-level Code가 실제 BOM 구조와 맞지 않음 → 부품이 상위 제품보다 먼저 계획
 **해결**: Low-level Code는 BOM 변경 시 자동 갱신됨. 불일치가 의심되면 DISCALC로 재계산
 
 ## ECC vs S/4HANA 차이점
 
-| 항목 | ECC | S/4HANA 2020+ |
+| 항목 | ECC | S/4HANA |
 |------|-----|-------------|
-| MRP Run | MD01/MD02 배치 | MD01N(Live) — 실시간 |
-| 실행 속도 | 시간대 | 분 단위 (HANA) |
-| Lot Sizing | 수동 선택 | 자동 최적화 |
-| Forecast | MP30 / SOP(MC87) | 머신러닝 기반 |
-| Supply Chain | MM-focused | End-to-End(SD+PP+MM) |
+| MRP Run | MD01/MD02 | MD01N(MRP Live) 권장, Classic MRP도 가능 |
+| MRP 목록 | MD05/MD06 | MRP Live는 생성 안 함 → MD04, Fiori MRP 앱 |
+| 조달원 | Source List 중심 | 구매정보레코드로 자동 결정 가능, 자체 생산은 생산버전 필수 |
+| 저장위치 MRP | 가능 | MRP Area로 대체 |
+| 예측 | MP30 / SOP(MC87) | MP30 유지, 수요 계획은 SAP IBP 권장 방향 |
 
 ## 참고 자료
 
-- **SAP 공식**: IMG → PP → Master Planning → MRP
+- **SAP 공식**: IMG → Production → Material Requirements Planning, S/4HANA Simplification List의 MRP 항목
 - **T-codes**: MM01/MM02(자재), MD01N(계획), MD04(검증), OMIZ(MRP Area)
 - **심화**: DISCALC(Low-level), MP30(Forecast), CM01(Capacity)

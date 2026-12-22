@@ -7,6 +7,8 @@
 
 ---
 
+> 비율, 금액, 기한은 예시다. 회사 정책에 맞게 정한다.
+
 ## 체크리스트
 
 ### 💳 일간 (Daily) 운영
@@ -17,7 +19,7 @@
   - 빈도: 일간 (오후, 영업일)
   - 담당: 은행/현금담당자
   - 절차:
-    1. 은행 EDI/파일로 명세서 수신 (SWIFT, MT940)
+    1. 은행 EDI/파일로 명세서 수신 (MT940, CAMT.053, 은행 포맷)
     2. T-code FF_5로 업로드 및 자동 매칭
     3. 미매칭 항목 조사 및 수동 매칭 (FEBAN)
     4. 이상 거래(대체, 수수료 오류) 플래그
@@ -28,7 +30,7 @@
 
 #### 현금 포지션 확인
 - [ ] **T-code FF7A — Cash Position(현금포지션 대시보드)**
-  - 왜: 실시간 유동성 상황 파악
+  - 왜: 당일 유동성 상황 파악 (전기된 전표와 메모 레코드 기준)
   - 빈도: 일간 (오전, 경영진 briefing용)
   - 담당: 재정담당자
   - 확인항목:
@@ -164,8 +166,8 @@
 ## 선행 조건 (Prerequisites)
 
 - **은행 마스터 설정** (T-code FI12): House Bank, Account ID, 통화
-- **자금 관리 설정** (T-code SPRO → TR → Define Cash Management): 포지션 정의
-- **은행 EDI 설정** (T-code WE20 파트너 프로파일, 수신 상태 확인은 BD87): 명세서 자동 수신 (SWIFT, EDI)
+- **자금 관리 설정** (SPRO에서 'Define Planning Levels', 'Define Planning Groups' 활동 검색): 계획 레벨·그룹 정의
+- **은행 명세서 수신 설정**: 파일이면 FF_5 / FEB_FILE_HANDLING, IDoc(FINSTA)이면 WE20 파트너 프로파일과 BD87 상태 확인
 
 ---
 

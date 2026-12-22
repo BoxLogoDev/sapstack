@@ -298,7 +298,7 @@ describe("Expanded MCP Tools — v1.7.0", () => {
   describe("get_master_data_rules", () => {
     it("should return required fields for vendor master data", async () => {
       const vendorRules = {
-        code: "LFA1",
+        code: "XK01",
         table: "LFA1",
         required_fields: ["LIFNR", "NAME1", "LAND1", "KTOKK"],
         business_key: "LIFNR",

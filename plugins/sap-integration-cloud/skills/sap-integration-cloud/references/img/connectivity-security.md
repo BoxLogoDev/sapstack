@@ -34,7 +34,7 @@ BTP cockpit → Security → Trust Configuration (SAML/OIDC)
 
 ### 3. Trust / SSO
 1. cockpit → Security → Trust Configuration (SAML/OIDC IdP)
-2. 소스 S/4: SAML2 트랜잭션에서 BTP/iFlow trust 등록
+2. 소스 S/4: SAML2 또는 OAuth2 설정에서 BTP trust 등록
 3. STRUST: 인증서 체인 + rotation 계획
 
 ### 4. 자격증명 수명주기
@@ -44,7 +44,7 @@ BTP cockpit → Security → Trust Configuration (SAML/OIDC)
 ## 구성 검증 (Verification)
 
 - [ ] Cloud Connector status GREEN, Access Control 경로 정확
-- [ ] Destination Check Connection 200 OK
+- [ ] Destination Check Connection 성공 (연결 확인이며 인증 성공까지 보장하지는 않음)
 - [ ] SICF 소스 노드 active
 - [ ] SSO 라운드트립 성공 (재인증 없음)
 - [ ] 인증서/secret 만료 모니터링 알림 동작
@@ -52,8 +52,8 @@ BTP cockpit → Security → Trust Configuration (SAML/OIDC)
 ## 한국 현장 체크
 
 - 망분리 환경: DMZ 경유 터널 + location ID 분리
-- 한국 공인/사설 인증서 갱신 주기 ↔ 연동 인증서 동기화
-- 카카오/네이버 커스텀 IdP를 Trust Configuration에 포함
+- 공동인증서·사설 인증서 갱신 주기 ↔ 연동 인증서 동기화
+- 카카오/네이버 로그인은 Identity Authentication(IAS)에 연결하고, IAS를 Trust Configuration에 등록
 
 ## 자주 마주치는 이슈
 

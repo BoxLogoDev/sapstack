@@ -52,14 +52,14 @@
 ## Deutsche Lokalisierung
 
 ### Arbeitsschutzrecht
-- Aufbewahrungspflicht für Anlagenprüfhistorie (Meldung = Prüfnachweis)
+- Aufbewahrung der Anlagenprüfhistorie: Fristen nach geltendem Recht prüfen
 - Betreiberverantwortung: verschärfte Anlagensicherheitspflicht
 - Gesetzliche Prüfzyklen in vorbeugende Wartungspläne aufnehmen
 
 ### Fertigungsanlagen-Management
-- MES-Integration: Echtzeit-Anlagenstatus → Auto-IW21
+- MES-Integration: Anlagenstatus → Meldung über eine Schnittstelle (Eigenentwicklung)
 - 3-Schicht-Betrieb: Schichtübergabe-Protokoll je Anlage
-- Fremdwartung: externe Serviceerfassung (z. B. PM10-Service)
+- Fremdwartung: externer Vorgang im Auftrag → Bestellung → Wareneingang oder Leistungserfassung (ML81N)
 
 ### KPI
 - MTBF (mittlere Betriebsdauer zwischen Ausfällen): höher = besser

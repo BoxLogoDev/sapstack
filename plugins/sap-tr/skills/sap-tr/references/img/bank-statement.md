@@ -1,190 +1,88 @@
 # 은행명세서 처리 IMG 구성 가이드
 
+> 계좌번호, G/L 계정, 금액은 예시다.
+
 ## SPRO 경로
 ```
-SPRO → Financial Accounting → Treasury
-    → Electronic Bank Statement → Statement Processing
+SPRO에서 'Make Global Settings for Electronic Bank Statement' 활동 검색 (T-code: OT83)
 ```
 
 ## 필수 선행 구성
 
-- [ ] FI12: 하우스뱅크 정의
-- [ ] FI13: 하우스뱅크 설정 확인
+- [ ] FI12: 하우스뱅크와 계좌 ID 정의 (은행 키와 계좌번호가 명세서와 일치해야 함)
+- [ ] FS00: 은행 계정과 은행 임시(clearing) 계정 생성
 - [ ] FBZP: 지급 프로그램 정의
 
 ## 은행명세서의 개념
 
 **Electronic Bank Statement (EBS)**: 은행에서 제공하는 전자 거래 명세서
 
-**포맷**:
-- MT940 (SWIFT 표준): 국제 거래
-- 국내 포맷: 각 은행별 (한국)
-- CAMT.053 (신 표준): 점진적 도입
-
 **흐름**:
 ```
-은행 (SFTP 서버)
-    ↓
-SAP 자동 다운로드 (또는 수동 업로드)
+은행 파일 수신 (SFTP, EBICS, SWIFT 등 — SAP 외부 또는 별도 솔루션)
     ↓
 FF_5 (명세서 임포트)
     ↓
-자동 거래 대사 (Matching)
+외부 거래 코드 → 전기 규칙 + 해석 알고리즘
     ↓
-GL 계정 조정
+자동 전기·반제
+    ↓
+FEBAN (자동 처리되지 않은 항목 후처리)
 ```
 
 ---
 
-## 은행명세서 포맷 선택 (T-code: FF_5)
+## 은행명세서 포맷 (T-code: FF_5)
 
-**SPRO 경로**: `SPRO → Financial Accounting → Treasury → Electronic Bank Statement → Make Global Settings for Electronic Bank Statement` (T-code: OT83)
-
-### 구성 단계 1: 명세서 포맷 확인
-
-```
-T-code: FF_5 실행
-
-Statement Format: MT940
-Description: SWIFT 표준 명세서
-Country: KR (한국) 또는 국제
-Format Type: SWIFT
-```
-
-**주요 명세서 포맷**:
-
-| 포맷 | 설명 | 사용 국가 | 특징 |
-|------|------|---------|------|
-| MT940 | SWIFT 표준 | 국제 | 거래 상세 + 잔액 |
-| CAMT.053 | ISO 신표준 | EU/아시아 | XML 기반 |
-| 은행 독점 | 국내 형식 | 한국 | 은행별 상이 |
-| BAI (국제) | 국제 표준 | 미국/EU | 상세 정보 |
+| 포맷 | 설명 | 특징 |
+|------|------|------|
+| MT940 | SWIFT 고객 명세서 | 텍스트, 거래 + 잔액 |
+| CAMT.053 | ISO 20022 명세서 | XML |
+| BAI2 | 미국에서 주로 사용 | 텍스트 |
+| 은행 고유 포맷 | 한국 은행 등 | 표준 포맷 또는 MultiCash로 변환하거나 별도 개발 |
 
 한국은 은행별로 포맷이 다르므로 거래 은행의 명세서 사양을 확인합니다.
 
-### 구성 단계 2: 명세서 라인 정의
-
-**MT940 표준 구조**:
+### MT940 구조
 
 ```
-Header (:20:)
-  Reference: STATEMENT-001
-
-Account (:25:)
-  Account Number: 123456789012
-
-Opening Balance (:60:)
-  Date: 2024-01-01
-  Amount: 50,000,000 KRW
-
-Transactions (:61:)
-  Date: 2024-01-15
-  Amount: -5,000,000 KRW
-  Type: DEBIT
-  Reference: CHK-001234
-  Description: Check Payment
-
-Closing Balance (:62:)
-  Date: 2024-01-31
-  Amount: 45,000,000 KRW
+:20:STMT240131                          참조 번호
+:25:123456789012                        계좌
+:28C:1/1                                명세서 번호/페이지
+:60F:C240101KRW50000000,                기초 잔액 (C=대변)
+:61:2401150115D5000000,NCHK001234       거래: 기산일, 전기일, D/C, 금액, 거래 유형, 참조
+:86:PAYMENT TO VENDOR                   비고 (Note to payee)
+:62F:C240131KRW45000000,                기말 잔액
 ```
 
-**필드 분석**:
-
-| 필드 | 설명 | 예시 | 용도 |
-|------|------|------|------|
-| Reference | 거래 참조 | CHK-001234 | 대사 기준 |
-| Amount | 거래액 | 5,000,000 | GL 계정 매핑 |
-| Type | 거래 유형 | DEBIT/CREDIT | 자동 대사 |
-| Description | 설명 | Check Payment | 상대방 식별 |
-| Bank Balance | 은행 잔액 | 45,000,000 | 조정용 |
+MT940에서 D/C는 은행 관점이다. D는 우리 계좌에서 출금된 것이다.
 
 ---
 
-## 자동 거래 대사 규칙 설정
+## 구성 단계: 자동 전기 규칙 설정 (T-code: OT83)
 
-### 외부 거래 유형 정의 (T-code: OT83)
+**OT83의 구성 항목**:
 
-**SPRO 경로**: `SPRO → Financial Accounting → Treasury → Electronic Bank Statement → Make Global Settings for Electronic Bank Statement → Assign External Transaction Types to Posting Rules`
+| 항목 | 내용 |
+|------|------|
+| Account symbols | 계정 기호와 G/L 계정 (예: BANK, 출금 임시 계정) |
+| Posting rules | 전기 규칙 키, 전표 유형, 전기 유형 (G/L 전기, 고객·공급업체 반제 등) |
+| Transaction types | 거래 유형 (같은 외부 코드 체계를 쓰는 은행의 묶음) |
+| External transaction types | **은행이 보내는 거래 코드** + 차/대 부호 → 전기 규칙 + 해석 알고리즘 |
+| Bank accounts → transaction type | 은행 키·계좌번호를 거래 유형에 할당 |
 
-```
-T-code: OT83 실행 → Assign External Transaction Types to Posting Rules
+외부 거래 코드는 SAP 표준값이 아니라 은행 명세서에 들어 있는 코드다. 은행 사양서를 받아 등록한다.
 
-External Trx Type: CHK (수표)
-Description: Check Debit
-Bank Debit/Credit: D (Debit)
-Posting Rule: 
-  └─ GL Account: 110000 (현금)
-  └─ Partner Bank: (수표 발행 은행)
+**설정 예시**:
 
-External Trx Type: DEP (입금)
-Description: Deposit
-Bank Debit/Credit: C (Credit)
-Posting Rule:
-  └─ GL Account: 110000
-  └─ Partner: (입금 출처)
-```
-
-**표준 외부 거래 유형**:
-
-| 코드 | 설명 | 차/대 | 대사 방식 |
+| 외부 코드 (은행 제공) | 차/대 | 전기 | 해석 알고리즘 |
 |------|------|------|---------|
-| CHK | 수표 | D | 수표 번호 |
-| DEP | 입금 | C | 거래처명 |
-| INT | 이자 | C | 자동 (금리) |
-| FEE | 수수료 | D | 자동 (은행 정책) |
-| EXC | 환율 | D/C | 자동 (환율 변동) |
-| TRF | 이체 | D/C | 거래처명 |
-| OTH | 기타 | D/C | 수동 |
+| 이체 출금 | - | 출금 임시 계정 / 은행 | 지급 전표번호 또는 참조로 검색 |
+| 고객 입금 | + | 은행 / 고객 반제 | 비고란에서 전표번호·참조번호 검색 (020, 021) |
+| 이자 입금 | + | 은행 / 이자수익 | 없음 |
+| 수수료 | - | 수수료 비용 / 은행 | 없음 |
 
-### 자동 대사 규칙 (T-code: OT83, 검색 문자열은 OTPM)
-
-**목적**: 은행명세서 거래 → SAP GL 거래 자동 매핑
-
-```
-T-code: OT83 실행
-
-Transaction Type: MT940 (은행 계좌에 할당)
-외부 거래 코드 → 전기 규칙 + 해석 알고리즘
-전기 규칙별 계정·전표유형 지정
-비고란 문자열로 찾을 때: OTPM에서 검색 문자열 정의
-```
-
-**대사 규칙 예시**:
-
-```
-Rule 1: 수표 대사
-  External Trx: CHK (은행명세서)
-  SAP Document Type: C (배분장)
-  Matching Key: Check Number
-  GL Account: 110000 (현금)
-  
-  효과: 
-    은행명세서의 CHK-001234
-    ↔ SAP의 Check Number 001234
-    → 자동 대사
-
-Rule 2: 입금 대사
-  External Trx: DEP (입금)
-  SAP Document Type: DZ (송장)
-  Matching Key: Payer Name + Amount
-  GL Account: 110000
-  
-  효과:
-    은행명세서: CUSTOMER ABC INC, 10,000,000
-    ↔ SAP: Customer CUST001, Invoice INV-123
-    → 자동 대사
-
-Rule 3: 이자 입금
-  External Trx: INT (이자)
-  SAP Document Type: (자동 생성)
-  Matching Key: Amount (금액만)
-  GL Account: 450100 (이자 수익)
-  
-  효과:
-    은행 이자: 50,000 KRW
-    → SAP: 전기 자동 생성
-```
+**검색 문자열 (T-code: OTPM)**: 비고란의 텍스트 패턴을 찾아 전표번호, 고객, 코스트센터 등으로 바꾼다.
 
 ---
 
@@ -192,141 +90,36 @@ Rule 3: 이자 입금
 
 ### 월중: 명세서 수령 및 로드
 
-**자동 임포트** (T-code: FEB_FILE_HANDLING, 또는 FF_5 배치 예약)
+- **자동 임포트** (T-code: FEB_FILE_HANDLING, 또는 FF_5 배치 예약): 은행에서 받은 파일이 저장되는 애플리케이션 서버 디렉터리에서 처리
+- **수동 임포트** (T-code: FF_5): 포맷과 파일을 지정하고 전기 방식(즉시 전기 / 배치 입력 / 전기 안 함) 선택
+
+같은 명세서를 두 번 임포트하면 중복 오류가 난다. 명세서 번호와 기초 잔액이 이어지는지 확인한다.
+
+### 월말: 후처리 및 대사
+
+**Step 1: 미처리 항목 후처리 (T-code: FEBAN)**
 
 ```
-T-code: FEB_FILE_HANDLING
-
-House Bank: HB-001
-Account ID: 1001
-Period: 202401
-파일 위치: 은행에서 받은 파일이 저장되는 애플리케이션 서버 디렉터리
-Result: 명세서 수령 완료
-```
-
-**수동 임포트** (T-code: FF_5)
-
-```
-T-code: FF_5
-
-1. 은행으로부터 MT940 파일 수령
-2. FF_5 → Import 클릭
-3. 파일 선택: statement_2024_01.txt
-4. Format 선택: MT940
-5. 실행 → 명세서 로드
-```
-
-### 월말: 자동 대사 및 조정
-
-**Step 1: 자동 대사 실행**
-
-```
-T-code: FF_5 (임포트와 함께 전기, 전기만 따로 할 때는 FEBP)
-
-Period: 202401
-전기 방식: 즉시 전기 또는 배치 입력 세션
-
-결과:
-  ├─ Matched Items: 85% (대사됨)
-  └─ Unmatched Items: 15% (미대사)
-```
-
-**Step 2: 미대사 항목 조사**
-
-```
-T-code: FEBAN (미처리 항목 후처리)
-
-미대사 사유:
-  ├─ Amount Difference (금액 차이): 수수료 미반영
-  ├─ Date Difference (날짜 차이): 은행 처리 지연
-  ├─ Missing SAP Document (미매칭): 자동 생성 필요
-  └─ Manual Review Required (수동): 특수 거래
+흔한 원인:
+  ├─ 외부 거래 코드가 OT83에 없음
+  ├─ 비고란에 전표번호가 없거나 형식이 다름
+  ├─ 금액 차이 (수수료 차감 등)
+  └─ 대상 전표가 아직 SAP에 없음
 
 조치:
-  - 자동 대사 불가: 수동 매칭
-  - 은행 오류: 은행 확인
-  - SAP 오류: 거래 정정 (FB03)
+  - FEBAN에서 계정·전표를 지정해 전기
+  - 잘못 전기된 전표: FB08로 역분개 (반제된 경우 FBRA로 반제 취소 후)
 ```
 
-### Step 3: 은행 조정 (T-code: FF_6, FBL3N)
-
-**목적**: SAP GL 계정 vs 은행명세서 최종 대사
+**Step 2: 잔액 대사 (T-code: FF_6, FBL3N)**
 
 ```
-T-code: FF_6 (명세서 잔액), FBL3N (G/L 은행 계정) 비교
+은행 최종 잔액 (명세서, FF_6)        45,000,000
+SAP 은행 계정 잔액 (FBL3N)          45,000,000
+차이                                         0
 
-House Bank: HB-001
-Account ID: 1001
-Statement Period: 202401
-
-조정 내역:
-  은행 최종 잔액 (명세서): 45,000,000 KRW
-  
-  SAP 기록:
-    Initial Balance: 50,000,000
-    Debits: -5,000,000 (지급)
-    Credits: 0
-    SAP Ending Balance: 45,000,000
-  
-  차이: 0 (일치) ✓
+은행 임시 계정의 미결 잔액 = 지급했지만 은행에서 아직 출금되지 않은 금액 등
 ```
-
-**조정 필드**:
-
-| 항목 | 값 | 설명 |
-|------|-----|------|
-| Bank Statement Balance | 45,000,000 | 은행 최종 잔액 |
-| Outstanding Payments | 0 | 미도착 지급 |
-| Outstanding Receipts | 0 | 미도착 입금 |
-| Bank Fees | 0 | 은행 수수료 |
-| Interest | 0 | 이자 |
-| Calculated SAP Balance | 45,000,000 | SAP 계산 잔액 |
-| Difference | 0 | 차이 |
-
-### Step 4: GL 확인 (T-code: FBL3N)
-
-```
-T-code: FBL3N (GL 항목 조회)
-
-GL Account: 110000 (현금)
-Period: 202401
-Balance: 45,000,000 KRW ✓
-
-거래 명세:
-  Opening Balance: 50,000,000
-  Checks: -5,000,000
-  Closing Balance: 45,000,000
-```
-
----
-
-## 국내외 은행명세서 처리 차이
-
-### 국제 (MT940 SWIFT)
-
-```
-장점:
-  - 표준화: 모든 국가 동일
-  - 상세: 거래 정보 완전
-  - 자동화: 대사 용이
-  
-포맷 예시:
-  :20:STATEMENT-001
-  :25:(계좌번호)
-  :60:D240101,KRW50000000,
-  :61:2401150101D5000000NDEBT001CHK001234,
-  :86:Check Payment to Vendor ABC
-  :62:D240131,KRW45000000,
-```
-
-### 국내 (은행별 포맷)
-
-거래 은행에 확인할 항목:
-
-- 포맷: 고정폭 txt, 은행 고유 포맷, 국제 표준 호환 여부
-- 전송 방식: SFTP / FTP
-- 인증 방식
-- 수수료
 
 ---
 
@@ -334,43 +127,28 @@ Balance: 45,000,000 KRW ✓
 
 | 항목 | ECC | S/4 |
 |------|-----|-----|
-| **명세서 로드** | FF_5 | FF_5, FEB_FILE_HANDLING (자동) |
-| **자동 대사** | OT83 규칙 | OT83 규칙 (동일) |
-| **은행 연결** | 수동 (FTP) | 자동 (API) |
-| **미대사 항목** | FEBAN | FEBAN 또는 Fiori 앱 |
-| **MT940 지원** | 기본 | 완전 |
-| **CAMT.053** | 미지원 | 지원 |
+| **명세서 로드** | FF_5 | FF_5, FEB_FILE_HANDLING |
+| **전기 규칙** | OT83 | OT83 (동일) |
+| **미처리 항목** | FEBAN | FEBAN 또는 Fiori 앱 |
+| **은행 연결** | 파일, 별도 솔루션 | 파일, SAP Multi-Bank Connectivity (별도 라이선스) |
+| **CAMT.053** | 릴리스·지원 패키지별 확인 | 지원 |
 
 ---
 
 ## 주의사항
 
-1. **명세서 포맷 일관성**
-   - 은행과 SAP 포맷 매칭 필수
-   - 포맷 변경 시 규칙 재설정
-
-2. **자동 대사 한계**
-   - 정확도 85~95% (산업 기준)
-   - 미대사 항목은 수동 처리 필수
-
-3. **시간차 거래 관리**
-   - 은행 처리: 1~3일 소요
-   - FEBAN 후처리와 FF_6·FBL3N 대사 필수
-
-4. **월말 마감 순서**
+1. **포맷 변경**: 은행이 포맷이나 거래 코드를 바꾸면 OT83·OTPM을 다시 확인한다
+2. **자동 처리율**: 비고란 품질과 거래 유형에 따라 다르다. 회사 실적을 기준으로 목표를 정한다
+3. **월말 마감 순서**
    ```
-   1. F110: 지급 배치 완료
-   2. 은행 명세서 수령 (다음 영업일)
-   3. FF_5: 자동 대사 실행
-   4. FEBAN: 미처리 항목 조정
+   1. F110: 지급 완료
+   2. 은행 명세서 수령
+   3. FF_5: 임포트·자동 전기
+   4. FEBAN: 미처리 항목 후처리
    5. 차이 조사
    6. OB52: 기간 잠금
    ```
-
-5. **환율 손실 반영**
-   - 외화 계좌: 환율 차이 발생
-   - FAGL_FC_VAL (ECC: F.05): 외화평가 실행 (계정은 OBA1)
-   - GL 조정 필수
+4. **외화 계좌**: 월말에 FAGL_FC_VAL (ECC: F.05)로 외화평가를 실행한다 (계정은 OBA1)
 
 ---
 
@@ -382,16 +160,16 @@ Balance: 45,000,000 KRW ✓
 | **OTPM** | 검색 문자열 정의 | 초기 설정 |
 | **FF_5** | 명세서 임포트 | 일상 |
 | **FEB_FILE_HANDLING** | 명세서 자동 임포트 | 일상 |
-| **FEBAN** | 미대사 항목 후처리 | 월말 |
+| **FEBAN** | 미처리 항목 후처리 | 일상·월말 |
 | **FF_6** | 명세서 조회 | 월말 |
 | **FBL3N** | GL 항목 조회 | 검증 |
-| **OB08** | 환율 정의 | 월말 |
+| **FB08** | 전표 역분개 | 필요시 |
 
 ## 체크리스트
 
-- [ ] FF_5: 명세서 포맷 확인 (MT940 또는 국내)
-- [ ] OT83: 외부 거래 유형·전기 규칙 정의
+- [ ] FF_5: 명세서 포맷 확인 (MT940, CAMT.053 또는 변환 필요 여부)
+- [ ] OT83: 은행 거래 코드별 전기 규칙 정의, 은행 계좌 할당
 - [ ] OTPM: 검색 문자열 설정 (필요 시)
-- [ ] 은행 연결: SFTP/FTP 자동 다운로드 테스트
-- [ ] 테스트: 샘플 명세서 자동 대사 검증
+- [ ] 은행 연결: 파일 수신 테스트
+- [ ] 테스트: 샘플 명세서 자동 전기 검증
 - [ ] 월말 프로세스: FF_5 → FEBAN → FBL3N 검증

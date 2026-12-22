@@ -6,9 +6,9 @@
 - SPRO (Customizing) → T-code로 설정 → Transport로 배포
 
 **Cloud PE:**
-- SPRO 없음 (수정 불가)
-- 대신 "Manage Your Solution" (Fiori 앱) → 제한된 설정만 가능
-- 기본 설정 대부분 제조/판매/회계 표준 프로세스에 맞춰 미리 구성됨
+- SPRO·SM30 접근 없음
+- 대신 **SAP Central Business Configuration(CBC)** 에서 범위(scope item)와 조직 구조를 정하고 구성 활동을 수행
+- 표준 프로세스는 SAP Best Practices 콘텐츠로 미리 구성됨
 
 ---
 
@@ -16,31 +16,26 @@
 
 Cloud PE에서는 classic IMG (SPRO) 개념이 없습니다. 대신:
 
-### 1. **Pre-Configured Settings** (SAP가 설정, 수정 불가)
-- Company code 정의
-- Chart of Accounts
-- Tax codes (국가별 기본값)
-- Product categories
-- Sales/Purchasing processes
+### 1. **Pre-Configured Settings** (SAP가 제공, 구조 변경 불가)
+- 표준 프로세스와 scope item
+- 국가 버전 콘텐츠 (세금 절차 등)
+- 표준 전기 로직
 
-→ 이들은 **Fit-to-Standard 워크숍에서 검토하지만 변경 불가**.
+→ **Fit-to-Standard 워크숍에서 검토하고, 활성화할 범위를 고릅니다**.
 
-### 2. **Customizable Settings** (고객이 설정 가능, "Manage Your Solution" 사용)
-- Cost center / Profit center 정의
-- User roles & authority (권한)
-- Period opening/closing (기간 제어)
-- Approval workflows (표준 워크플로우)
-- Report configuration
+### 2. **Customizable Settings** (고객이 구성)
+- 조직 구조: 회사코드, 플랜트, 판매조직, 구매조직 (CBC)
+- 세부 구성: 지급조건, 허용한도, 전표유형 등 CBC가 제공하는 구성 활동
+- 앱으로 관리하는 항목: 코스트 센터, 프로핏 센터, G/L 계정, 전기 기간, 환율, 플렉시블 워크플로우, business role
 
-→ 이들은 **Cloud PE에서 제한적으로 수정 가능**.
+→ **CBC 또는 해당 Fiori 앱에서 제공하는 활동 안에서만** 바꿀 수 있습니다.
 
 ### 3. **Non-Modifiable Items** (절대 수정 불가, Clean Core)
-- GL account master (추가만, 구조 변경 불가)
-- Customer/Vendor master fields (Custom Fields로 확장만 가능)
-- Standard tables (수정 불가)
-- Posting logic (SE38 / SMOD / CMOD 금지)
+- 표준 테이블과 표준 코드
+- 표준 필드 정의 (Custom Fields로 추가만 가능)
+- classic exit (SMOD / CMOD) 없음
 
-→ 이들은 **Fit-to-Standard 재설계 또는 Tier 1/2/3 커스텀만 가능**.
+→ **Fit-to-Standard 재설계 또는 Tier 1/2/3 확장으로만** 대응합니다.
 
 ---
 
@@ -49,15 +44,15 @@ Cloud PE에서는 classic IMG (SPRO) 개념이 없습니다. 대신:
 ### Phase 1: Pre-Go-Live (Fit-to-Standard 워크숍)
 
 ```
-1. SAP 표준 프로세스 검토 (Fiori: Manage Your Solution 데모)
+1. SAP 표준 프로세스 검토 (starter/trial 환경 데모)
    ↓
 2. 고객 현재 프로세스와 gap 분석 (Delta Design)
    ↓
-3. 결정: Fit (변경 없음) / Extend (커스텀) / Workaround (수동)
+3. 결정: Fit (변경 없음) / Extend (확장) / Workaround (수동)
    ↓
-4. 커스텀 필요한 항목만 개발 (Tier 1/2/3)
+4. CBC에서 scope·조직 구조·구성 활동 수행
    ↓
-5. 시스템 설정 (Manage Your Solution에서 제한된 범위)
+5. 확장이 필요한 항목만 개발 (Tier 1/2/3)
    ↓
 6. 테스트 및 Go-live
 ```
@@ -65,62 +60,60 @@ Cloud PE에서는 classic IMG (SPRO) 개념이 없습니다. 대신:
 ### Phase 2: Operations (Post Go-Live)
 
 ```
-Monthly Regression Test (Quarterly Release 대비)
+메이저 릴리스 일정 확인 (연 2회: 2월, 8월)
    ↓
-FSD (Feature Scope Description) 검토 (새 기능, deprecation, breaking changes)
+What's New / FSD (Feature Scope Description) 검토 (새 기능, deprecation, 변경)
    ↓
-Feature 활성화 여부 결정
+Test 시스템 업그레이드 (SAP 수행) → 회귀 테스트, 확장 점검
    ↓
-CSP (Custom Software Package) 재검증 (backward compatible인지)
+Production 시스템 업그레이드 (SAP 수행, 일정은 SAP 공지 기준)
    ↓
-Upgrade 실행 (SAP가 자동, UTC 자정경)
+새 기능 활성화 여부 결정
 ```
 
 ---
 
 ## 주요 설정 항목 (Cloud PE에서 변경 가능한 것)
 
+아래 표는 어디서 다루는지의 요약입니다. 앱 이름과 제공 범위는 릴리스마다 다르니 SAP Fiori Apps Reference Library와 CBC에서 확인하세요.
+
 ### Financial Accounting (FI)
 
-| 항목 | Fiori 앱 | 설정 가능? | 설명 |
-|------|----------|----------|------|
-| 회사코드 (Company Code) | Manage Company Code | △ 제한적 | 기본값 자동 설정, 명칭 정도만 수정 |
-| Cost Center | Manage Cost Center | ✓ | 신규 생성, 수정, 계층 구조 정의 |
-| Profit Center | Manage Profit Center | ✓ | 신규 생성, P&L 책임 배분 |
-| GL 계정 (General Ledger) | Manage GL Accounts | △ | 표준 계정은 수정 불가, 신규는 생성 가능 |
-| 기간 제어 | Period Opening/Closing | ✓ | 어느 기간까지 입력 가능한지 제어 |
-| 환율 (Exchange Rate) | Manage Exchange Rates | ✓ | Daily exchange rate 입력 (수동 또는 자동) |
-| 부가세 (Tax Code) | Tax Configuration | △ | 국가별 기본값 자동 설정, 커스텀 불가 |
-| 이중승인 (Dual Control) | Segregation of Duty Rules | ✓ | 권한 분리 (Create ≠ Approve ≠ Post) |
+| 항목 | 어디서 | 설명 |
+|------|----------|------|
+| 회사코드 (Company Code) | CBC 조직 구조 | 구성 확정 후에는 변경이 제한됨 |
+| Cost Center | Manage Cost Centers | 생성, 수정. 계층은 Manage Global Hierarchies |
+| Profit Center | Manage Profit Centers | 생성, 수정 |
+| GL 계정 (General Ledger) | Manage G/L Account Master Data | 신규 계정 생성, 계정 결정 연결 |
+| 기간 제어 | Manage Posting Periods | 전기 기간 열기·닫기 |
+| 환율 (Exchange Rate) | Currency Exchange Rates, 업로드 앱 | 수동 입력 또는 연동 |
+| 부가세 (Tax Code) | CBC 세금 구성 활동 | 국가 버전 콘텐츠 기반 |
+| 권한 분리 (SoD) | Maintain Business Roles | Create ≠ Approve ≠ Post로 role 설계 |
 
 ### Materials Management (MM)
 
-| 항목 | Fiori 앱 | 설정 가능? | 설명 |
-|------|----------|----------|------|
-| 구매 조직 (Purchasing Organization) | Manage Purchasing Org | △ | 기본값 자동, 수정 제한적 |
-| Material 분류 (Material Type) | Material Master | △ | 표준 분류만 사용 가능 |
-| 창고 (Warehouse) | Manage Warehouse | ✓ | 신규 생성, 로케이션 관리 |
-| 구매 방침 | Purchasing Policy | △ | 표준 정책 수정 불가, 신규 정책 제한적 |
-| 가격 조건 (Pricing Terms) | Manage Pricing | △ | 기본 조건 자동 설정 |
+| 항목 | 어디서 | 설명 |
+|------|----------|------|
+| 플랜트, 저장위치, 구매조직 | CBC 조직 구조 | |
+| 자재 마스터 | Manage Product Master Data | 자재 유형은 제공된 구성 활동 범위 |
+| 구매 승인 | Manage Workflows for Purchase Orders 등 | 플렉시블 워크플로우 |
+| 송장 허용한도 | CBC 구성 활동 | |
 
 ### Sales & Distribution (SD)
 
-| 항목 | Fiori 앱 | 설정 가능? | 설명 |
-|------|----------|----------|------|
-| 판매 조직 (Sales Organization) | Manage Sales Org | △ | 기본값 자동, 수정 제한적 |
-| 배송 지점 (Distribution Channel) | Manage Distribution Channel | △ | 표준만 사용 |
-| 납기 일정 (Delivery Schedule) | Shipping Configuration | △ | 표준 프로세스 수정 불가 |
-| 선적 조건 (Incoterms) | Manage Incoterms | ✓ | 신규 추가 가능 |
-| 배송비 규칙 (Freight Rules) | Shipping Rules | △ | 표준 규칙만 사용 |
+| 항목 | 어디서 | 설명 |
+|------|----------|------|
+| 판매조직, 유통경로 | CBC 조직 구조 | |
+| 가격 조건 | Manage Prices - Sales 및 조건 레코드 앱 | |
+| 인코텀즈, 출하 조건 | CBC 구성 활동 | |
 
 ### Planning & Production
 
-| 항목 | Fiori 앱 | 설정 가능? | 설명 |
-|------|----------|----------|------|
-| 수요 계획 | Demand Planning | ✓ | 예측 모델 설정, 파라미터 조정 |
-| 생산 계획 | Production Scheduling | △ | 표준 MRP 로직, 커스텀 불가 |
-| BOM (자재부스) | BOM Master | ✓ | BOM 신규 생성, 수정 |
-| 라우팅 (Routing) | Manufacturing Routing | ✓ | 라우팅 생성, 작업 공정 정의 |
+| 항목 | 어디서 | 설명 |
+|------|----------|------|
+| MRP | Monitor Material Coverage 등 MRP 앱 | MRP Live 기반 |
+| BOM | Maintain Bill of Material | 신규 생성, 수정 |
+| 라우팅 (Routing) | 라우팅 관리 앱 | 작업 공정 정의 |
 
 ---
 
@@ -131,9 +124,9 @@ Upgrade 실행 (SAP가 자동, UTC 자정경)
 - [ ] 회사코드 구조 (모회사 1개 vs. 자회사 여러 개)
 - [ ] 회계연도 변형 (calendar vs. fiscal year)
 - [ ] 통화 (단일 vs. multi-currency + parallel currency for reporting)
-- [ ] 부가세 구조 (K-VAT 3단계 vs. 단순세)
-- [ ] 원천세 (근로소득, 이자, 배당)
-- [ ] 자산회계 영역 (GAAP vs. K-IFRS, 1개 vs. 2개 영역)
+- [ ] 부가세 (과세 10%, 영세율, 면세, 불공제 매입세액)
+- [ ] 원천세 (공급업체 지급분)
+- [ ] 회계 원칙 (K-IFRS와 현지 기준 병행 시 parallel ledger)
 
 ### 2. Organizational Setup
 
@@ -148,68 +141,69 @@ Upgrade 실행 (SAP가 자동, UTC 자정경)
 - [ ] PO approval (1단 vs. 다단 승인)
 - [ ] Invoice approval (자동 vs. 수동)
 - [ ] PR (구매요청) 필수 vs. 선택
-- [ ] GR (재고입고) 자동 vs. 수동
-- [ ] AR/AP aging report 자동생성 여부
+- [ ] GR 기준 송장검증 여부
+- [ ] AR/AP aging 리포트 요건
 
 ### 4. Customization Needs (문제가 될 만한 것)
 
 - [ ] 현재 custom Z-tables (Customer-specific data model)
 - [ ] 현재 custom workflows (classic SWDD)
 - [ ] 현재 data validation (SMOD/CMOD exits)
-- [ ] External integrations (legacy systems, EDI/IDOCs)
+- [ ] External integrations (legacy systems, EDI/IDoc)
 - [ ] Special reporting (ABAP custom reports)
 
-→ 각각에 대해 **Fit (표준으로 해결) vs. Extend (Tier 1/2/3 커스텀)** 결정.
+→ 각각에 대해 **Fit (표준으로 해결) vs. Extend (Tier 1/2/3 확장)** 결정.
 
 ---
 
 ## Cloud ALM의 역할 (생명주기 관리)
 
-Cloud PE는 classic TMS (Transport Management) 대신 **Cloud ALM** (웹 기반 생명주기 관리)을 사용합니다.
+Cloud ALM은 구현(프로세스·과제·테스트 관리)과 운영(통합·잡·헬스 모니터링)을 다루는 도구입니다. 변경 자체는 시스템의 이관 도구로 움직입니다. Cloud PE 고객에게는 STMS가 없습니다.
 
 ### 구성 항목별 배포 방식
 
-| 변경 유형 | 배포 방식 | Approval |
-|---|---|---|
-| 표준 설정 (cost center, GL account) | Fiori 앱에서 직접 수정 (즉시 본 테넌트에 반영) | 일반 권한 |
-| Custom Field 추가 | Fiori 앱 (Manage Custom Fields) → 즉시 반영 | 해당 비즈니스 오너 |
-| Custom Logic (RAP / CDS) | ABAP Workbench → CSP Package → Cloud ALM 업로드 → 대상 테넌트 배포 | SAP Review (Tier 3만) + Tech Lead |
-| Custom UI / BTP 앱 | BTP console에서 직접 배포 | Dev/Test → Prod 프로모션 |
-| Quarterly Release (SAP) | SAP가 자동 적용 (zero downtime, UTC 자정) | 고객 No-Go 경우만 지연 가능 |
+| 변경 유형 | 배포 방식 |
+|---|---|
+| 마스터 데이터 (cost center, GL account) | Fiori 앱에서 직접 유지보수 (이관 대상 아님) |
+| 비즈니스 구성 | CBC → 개발 시스템 → 커스터마이징 트랜스포트로 Test → Production |
+| Key User 확장 (Custom Fields, Logic, CDS, CBO) | Export Software Collection → 다음 시스템에서 import → Production으로 전달 |
+| 개발자 확장 (Tier 3) | ADT에서 트랜스포트 요청 릴리즈 → Test import → Production |
+| BTP 앱 (Tier 2) | BTP CI/CD 또는 SAP Cloud Transport Management |
+| SAP 릴리스 | SAP가 일정에 따라 적용 (Test 먼저, Production 나중) |
 
 ---
 
 ## Cloud PE 멀티 테넌트 환경
 
-### 권장 테넌트 전략
+### 표준 랜드스케이프 (3-system landscape)
 
 ```
-DEV Tenant (개발, Custom Logic 작성)
-   ↓ CSP 배포
-TEST Tenant (기능테스트, 성능테스트, Quarterly Release 사전 검증)
-   ↓ CSP 배포
-PROD Tenant (운영, 실데이터)
+Development 시스템
+   ├─ customizing 테넌트 (비즈니스 구성, Key User 확장)
+   └─ development 테넌트 (개발자 확장)
+   ↓ 이관
+Test 시스템 (기능 테스트, 릴리스 업그레이드 사전 검증)
+   ↓ 이관
+Production 시스템 (운영, 실데이터)
 ```
 
-**비용 최적화 (선택사항):**
-- DEV 단독 보유 (PROD과 동일한 릴리즈 단계 사용)
-- TEST는 필요시만 provision (월 1회 Quarterly Release 검증 때)
+초기 고객 중에는 2-system landscape(Quality / Production)를 쓰는 곳도 있습니다. 개발자 확장은 3-system landscape가 전제입니다.
 
 ---
 
 ## 기간마감 자동화 (Korean Specific)
 
-Cloud PE에서 월마감은 자동화된 **CLOSE Process**를 사용할 수 있습니다 (Tier 1 추가 커스텀 불필요):
+Cloud PE의 월마감은 개별 Fiori 앱과 잡으로 수행합니다. 여러 회사코드의 마감 태스크를 묶어 관리하려면 별도 솔루션인 **SAP S/4HANA Cloud for advanced financial closing**을 검토하세요.
 
-| 마감 단계 | CLOSE Process | 소요시간 |
-|---|---|---|
-| 부가세 정산 (VAT settlement) | 자동 + 인계 계산 | 1시간 |
-| 외화평가 (FX revaluation) | 자동 (매일 실행 가능) | 30분 |
-| GR/IR 청소 | 자동 | 15분 |
-| P&L 이월 (carryforward) | 반자동 (검증 후 실행) | 1시간 |
-| Consolidation (연결결산) | 별도 Cloud Consolidation (옵션 모듈) | - |
+| 마감 단계 | Cloud PE에서 하는 방법 |
+|---|---|
+| 부가세 신고 자료 | 국가 버전의 신고 리포트 (SAP Document and Reporting Compliance 등 scope 확인) |
+| 외화평가 (FX revaluation) | Perform Foreign Currency Valuation 앱 (잡 예약 가능) |
+| GR/IR 정리 | Reconcile GR/IR Accounts 앱 |
+| 잔액 이월 (연 1회) | Carry Forward Balances 앱 |
+| Consolidation (연결결산) | Group Reporting (scope item) |
 
-→ 표준 Cloud PE만으로 월마감 D+5 달성 가능 (no custom code needed).
+소요시간과 마감 완료일은 회사 규모와 프로세스에 따라 다릅니다.
 
 ---
 
@@ -217,4 +211,4 @@ Cloud PE에서 월마감은 자동화된 **CLOSE Process**를 사용할 수 있�
 
 - 자세한 Tier 1/2/3 구현: `key-user-extensibility.md`
 - Fit-to-Standard 워크숍 진행: `fit-to-standard.md`
-- Quarterly Release 관리: `../../best-practices/governance.md`
+- 릴리스 관리: `../best-practices/governance.md`

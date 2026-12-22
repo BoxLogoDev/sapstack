@@ -90,9 +90,9 @@ SPRO → Financial Accounting (FI)
 |------|------|
 | **Chart of Accounts (CoA)** | GL 계정 차트 |
 | **Account Determination** | 거래 유형에 따른 자동 계정 결정 규칙 |
-| **Field Status Group** | 거래처/GL 계정별 필드 표시 설정 |
-| **Posting Key** | 거래 방향 제어(차변/대변) |
-| **Controlling Area** | 원가 관리 영역 (FI와 독립) |
+| **Field Status Group** | GL 계정별 전표 입력 필드 표시 설정 |
+| **Posting Key** | 차변/대변, 계정유형, 필드 상태 제어 |
+| **Controlling Area** | 원가 관리 영역 (회사코드를 할당) |
 | **Cost Center** | 원가센터 |
 | **Internal Order** | 내부오더 |
 
@@ -100,11 +100,11 @@ SPRO → Financial Accounting (FI)
 
 | 항목 | ECC | S/4 |
 |------|-----|-----|
-| **GL 구조** | 3단계 (차트-회사-실제) | 단일 계정원장 (ACDOCA) |
-| **자산회계** | AA (독립) | 자산 GL 계정으로 통합 |
+| **GL 구조** | 합계 테이블(GLT0 또는 FAGLFLEXT) + BSEG | Universal Journal (ACDOCA) 단일 라인 아이템 |
+| **자산회계** | Classic AA 또는 New AA | New AA만, 금액은 ACDOCA에 저장 |
 | **환율 조정** | F.05 / FAGL_FC_VAL (계정: OBA1) | FAGL_FC_VAL (계정: OBA1) |
-| **신총계정원장** | 선택 사항 | 필수 활성화 |
-| **채무계정** | AP 독립 | GL 통합 |
+| **신총계정원장** | 선택 사항 | 기본 구조 (전환 시 자동 활성화) |
+| **채권/채무 마스터** | 고객·공급업체 (XD01/XK01) | 비즈니스 파트너 (BP) |
 
 ## 체크리스트
 

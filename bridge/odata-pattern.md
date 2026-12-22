@@ -10,13 +10,13 @@
 |------|------|-----|
 | **프로토콜** | HTTP/REST | 바이너리 (SAP 전용) |
 | **표준** | OASIS 국제 표준 | SAP 독점 |
-| **대상 시스템** | S/4HANA (모든 버전), BTP | ERP/S4H (온프레미스) |
-| **보안** | OAuth 2.0, API 게이트웨이 | SNC 암호화 |
+| **대상 시스템** | S/4HANA, BTP, ERP (SAP Gateway 구성 시) | ERP/S4H (온프레미스) |
+| **보안** | TLS, OAuth 2.0, API 게이트웨이 | SNC 암호화 |
 | **방화벽 친화성** | ⭐⭐⭐ (HTTPS 표준) | ⭐ (전용 포트) |
 | **성능** | 중간 (JSON 파싱) | 빠름 (바이너리) |
 | **학습곡선** | 낮음 (REST 표준) | 높음 (SAP 특화) |
 
-**sapstack 권장**: **OData v4** (S/4HANA 2020+)
+**sapstack 권장**: 필요한 표준 서비스에 v4가 있으면 **OData v4**, 없으면 v2
 
 ---
 
@@ -36,7 +36,7 @@
         ↓
 ┌──────────────────────────────────────────────────────┐
 │ SAP Gateway / OData Service                         │
-│ T코드: /IWFND/MAINT_SERVICE                         │
+│ T코드: /IWFND/MAINT_SERVICE (v2)                    │
 │ /sap/opu/odata/sap/...                             │
 └──────────────────────────────────────────────────────┘
         ↓ (SAP 내부 호출)
@@ -56,16 +56,18 @@
 
 ### OData v2 vs OData v4
 
-| 기능 | v2 (구식) | v4 (권장) |
+| 기능 | v2 | v4 (권장) |
 |------|----------|----------|
-| **발표** | 2007 | 2014 |
-| **SAP 지원** | ERP/S4H (모두) | S/4HANA 1610+ |
+| **표준** | Microsoft 공개 규격 | OASIS 표준 (2014) |
+| **SAP 지원** | SAP Gateway (ERP/S4H) | SAP NetWeaver 7.50 SP04+ (S/4HANA 1610+) |
 | **형식** | XML/JSON | JSON (권장) |
-| **함수 지원** | 제한적 | 풍부 |
-| **성능** | 낮음 | 높음 |
-| **보안** | Basic Auth | OAuth, API Key |
+| **함수 지원** | Function Import | Function / Action, 서버 측 집계($apply) |
+| **날짜 필터** | `datetime'2026-04-01T00:00:00'` | `2026-04-01` (따옴표 없음) |
+| **응답 본문** | `d.results` | `value` |
 
-**마이그레이션**: OData v2 → v4 적극 권장 (쓰려는 서비스의 v4 제공 여부는 SAP Business Accelerator Hub에서 확인)
+인증 방식(Basic, OAuth 2.0, X.509)은 프로토콜 버전이 아니라 서버 설정으로 정해집니다.
+
+**마이그레이션**: 신규 연동은 v4 우선 검토 (쓰려는 서비스의 v4 제공 여부는 SAP Business Accelerator Hub에서 확인)
 
 ---
 
@@ -73,29 +75,27 @@
 
 ### 재무 (FI)
 
-| 서비스 | T코드 | 용도 |
+| 서비스 | 엔티티 | 용도 |
 |--------|------|------|
-| **GLM_POSTING_SRV** | ZFGL | 총계정원장 거래 |
-| **C_BUSINESSPARTNER** | BP | 업체 마스터 |
-| **C_JOURNAL_ENTRY** | JE | 분개 |
-| **C_VENDORINVOICE_SRV** | VI | 구매 송장 |
-| **C_SALESORDER** | SO | 판매 주문 |
+| **API_OPLACCTGDOCITEMCUBE_SRV** | A_OperationalAcctgDocItemCube | 회계 전표 항목 (입력 뷰, BSEG 기준) |
+| **API_JOURNALENTRYITEMBASIC_SRV** | A_JournalEntryItemBasic | 분개 항목 |
+| **API_BUSINESS_PARTNER** | A_BusinessPartner, A_Customer, A_Supplier | 비즈니스 파트너 마스터 |
+| **API_SALES_ORDER_SRV** | A_SalesOrder | 판매 주문 (SD) |
+| **API_PURCHASEORDER_PROCESS_SRV** | A_PurchaseOrder | 구매 오더 (MM) |
+
+릴리스마다 제공 여부와 후속 API가 다르므로 SAP Business Accelerator Hub에서 확인하세요.
 
 ### 원가 (CO)
 
-| 서비스 | 용도 |
-|--------|------|
-| **C_COSTCENTER** | 원가센터 |
-| **COEP_SRV** | 원가 요소 거래 |
-| **COSP_SRV** | 원가 대상별 거래 |
+| 서비스 | 엔티티 | 용도 |
+|--------|------|------|
+| **API_COSTCENTER_SRV** | A_CostCenter | 원가센터 마스터 |
+
+실적 라인 아이템은 위 회계 전표·분개 서비스에서 원가센터 필드로 조회합니다.
 
 ### 인사 (HCM)
 
-| 서비스 | 용도 |
-|--------|------|
-| **C_EMPLOYEE** | 직원 마스터 |
-| **C_PAYROLL** | 급여 정보 |
-| **C_LEAVE_REQUEST** | 휴가 신청 |
+S/4HANA 재무 API처럼 직원·급여·휴가를 통째로 여는 표준 서비스는 여기서 확인하지 못했습니다. SuccessFactors를 쓰면 SuccessFactors OData API를 사용합니다.
 
 ---
 
@@ -104,14 +104,14 @@
 ### Step 1: OData 서비스 활성화
 
 ```
-T코드: /IWFND/MAINT_SERVICE (OData Service Maintenance)
-  → 필요한 서비스 검색 및 활성화
+T코드: /IWFND/MAINT_SERVICE (v2 서비스 활성화 및 유지보수)
+  v4 서비스 그룹은 /IWFND/V4_ADMIN에서 게시(Publish)
   
-예시: GLM_POSTING_SRV 활성화
-  1. 서비스 검색: "GLM_POSTING"
-  2. 결과: /sap/opu/odata/sap/GLM_POSTING_SRV
-  3. "Activate" 클릭
-  4. 화이트리스트에 추가 (선택)
+예시: API_OPLACCTGDOCITEMCUBE_SRV 활성화
+  1. "Add Service" → 시스템 별칭 선택 → 서비스 검색
+  2. 서비스 선택 후 추가 (트포 필요)
+  3. ICF 노드 활성 상태 확인 (T코드: SICF)
+  4. 결과: /sap/opu/odata/sap/API_OPLACCTGDOCITEMCUBE_SRV
 ```
 
 ### Step 2: API 사용자 생성
@@ -122,9 +122,9 @@ T코드: SU01 (사용자 관리)
 
 설정:
   - User Name: API_USER
-  - User Type: Communication User
-  - Password: 강력한 비밀번호 (최소 12자)
-  - Authentication: OAuth 2.0 (권장) 또는 Basic Auth
+  - User Type: Communications Data 또는 System
+  - Password: 강력한 비밀번호 (예: 최소 12자)
+  - 인증 방식은 사용자 필드가 아니라 서비스와 클라이언트 설정으로 정함: OAuth 2.0 (권장) 또는 Basic Auth
 
 권한 할당 (T코드: PFCG):
   - 역할: Z_OData_READ
@@ -140,19 +140,25 @@ T코드: SOAUTH2 (OAuth 2.0 설정)
   → OAuth Client 생성
 
 필드:
-  - OAuth Client ID: sapstack-ai-tool
-  - Client Secret: (자동 생성 또는 수동 입력)
-  - Scope: SCLOUDPLATFORM (또는 커스텀)
-  - Redirect URI: https://ai-tool.company.com/callback
-  - Token Validity: 3600초 (1시간, 권장)
+  - OAuth Client ID: SU01에 미리 만든 사용자 (예: SAPSTACK_AI)
+  - Client 인증: 그 사용자의 비밀번호 또는 X.509 인증서
+  - Scope: OAuth를 켠 OData 서비스에 생성된 범위를 할당
+  - Redirect URI: Authorization Code 방식에서만 필요
+  - Token Lifetime: 예) 3600초
 
-토큰 발급:
-  POST /oauth/token
+Grant Type: Authorization Code, SAML 2.0 Bearer Assertion.
+Client Credentials는 릴리스에 따라 다르므로 SOAUTH2 화면에 선택지가 있는지 확인.
+
+토큰 발급 (AS ABAP 토큰 엔드포인트):
+  POST /sap/bc/sec/oauth2/token
   Content-Type: application/x-www-form-urlencoded
+  Authorization: Basic (Client ID와 비밀번호)
   
   grant_type=client_credentials
-  &client_id=sapstack-ai-tool
-  &client_secret=YOUR_SECRET
+  &scope=할당한_범위
+
+S/4HANA Cloud Public Edition은 SOAUTH2 대신 Communication Arrangement의
+"OAuth 2.0 Details"에 표시되는 Token Service URL을 사용
 ```
 
 ### Step 4: API 게이트웨이 (SAP BTP, 권장)
@@ -160,7 +166,7 @@ T코드: SOAUTH2 (OAuth 2.0 설정)
 ```
 SAP API Management (BTP의 일부):
   1. API 정책 생성
-  2. Rate Limiting: 1000 req/분
+  2. Rate Limiting: 예) 1000 req/분
   3. IP 화이트리스트: AI Tool IP
   4. 인증: OAuth 2.0 위임
   5. 모니터링: 모든 요청 기록
@@ -185,25 +191,26 @@ GET /sap/opu/odata/sap/SERVICE_NAME/EntitySet
 ### 예시 1: 모든 거래 조회
 
 ```
-GET /sap/opu/odata/sap/GLM_POSTING_SRV/PostingSet
-  ?$select=DocumentNumber,PostingDate,Amount,Currency
-  &$filter=CompanyCode eq '0001' and PostingDate ge '2026-04-01'
+GET /sap/opu/odata/sap/API_OPLACCTGDOCITEMCUBE_SRV/A_OperationalAcctgDocItemCube
+  ?$select=AccountingDocument,PostingDate,AmountInCompanyCodeCurrency,CompanyCodeCurrency
+  &$filter=CompanyCode eq '0001' and PostingDate ge datetime'2026-04-01T00:00:00'
   &$orderby=PostingDate desc
   &$top=100
 ```
 
-**응답**:
+회사코드 `0001`과 금액은 이 문서 전체에서 예시입니다. OData v2의 날짜 필터는 `datetime'...'` 형식을 씁니다.
+
+**응답** (v2 JSON의 날짜는 `/Date(밀리초)/` 형식):
 ```json
 {
   "d": {
     "results": [
       {
-        "DocumentNumber": "0000000001",
-        "PostingDate": "2026-04-15",
-        "Amount": "1000.00",
-        "Currency": "KRW"
-      },
-      ...
+        "AccountingDocument": "0000000001",
+        "PostingDate": "/Date(1776211200000)/",
+        "AmountInCompanyCodeCurrency": "1000",
+        "CompanyCodeCurrency": "KRW"
+      }
     ]
   }
 }
@@ -212,20 +219,20 @@ GET /sap/opu/odata/sap/GLM_POSTING_SRV/PostingSet
 ### 예시 2: 고객 정보 조회 (관계 포함)
 
 ```
-GET /sap/opu/odata/sap/C_BUSINESS_PARTNER/CustomerSet
-  ?$select=Customer,Name,City
-  &$expand=AddressInformation
-  &$filter=Country eq 'KR'
+GET /sap/opu/odata/sap/API_BUSINESS_PARTNER/A_BusinessPartner
+  ?$select=BusinessPartner,BusinessPartnerFullName,Customer,to_BusinessPartnerAddress
+  &$expand=to_BusinessPartnerAddress
+  &$filter=BusinessPartnerCategory eq '2'
   &$top=50
 ```
 
-### 예시 3: 원가 센터별 예산 조회
+### 예시 3: 원가 센터 마스터 조회
 
 ```
-GET /sap/opu/odata/sap/C_COSTCENTER/CostCenterSet
-  ?$select=CostCenter,CostCenterName,BudgetAmount,UtilizationPercent
-  &$filter=ControllingArea eq '0001' and BudgetAmount gt 0
-  &$orderby=UtilizationPercent desc
+GET /sap/opu/odata/sap/API_COSTCENTER_SRV/A_CostCenter
+  ?$select=ControllingArea,CostCenter,ValidityEndDate,CompanyCode,ProfitCenter
+  &$filter=ControllingArea eq '0001'
+  &$orderby=CostCenter asc
 ```
 
 ---
@@ -235,18 +242,22 @@ GET /sap/opu/odata/sap/C_COSTCENTER/CostCenterSet
 ### 기본 사용법
 
 ```javascript
-// 1. 토큰 획득 (OAuth 2.0)
+// 1. 토큰 획득 (OAuth 2.0 Client Credentials를 지원하는 환경)
+// TOKEN_URL: S/4HANA Cloud는 Communication Arrangement, API Management는 발급 화면에서 확인
+// 비밀값은 브라우저 코드에 넣지 말고 서버에서만 사용
+const TOKEN_URL = process.env.SAP_TOKEN_URL;
+
 async function getToken() {
-  const response = await fetch('https://sap.company.com/oauth/token', {
+  const basic = Buffer.from(
+    `${process.env.SAP_CLIENT_ID}:${process.env.SAP_CLIENT_SECRET}`
+  ).toString('base64');
+  const response = await fetch(TOKEN_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
+      'Authorization': `Basic ${basic}`,
     },
-    body: new URLSearchParams({
-      grant_type: 'client_credentials',
-      client_id: 'sapstack-ai-tool',
-      client_secret: 'YOUR_SECRET',
-    }),
+    body: new URLSearchParams({ grant_type: 'client_credentials' }),
   });
 
   const data = await response.json();
@@ -285,17 +296,17 @@ async function queryOData(service, entitySet, filters) {
 
 // 3. 사용 예시: VAT 거래 조회
 async function getVATTransactions(companyCode, periodStart, periodEnd) {
-  const filter = `CompanyCode eq '${companyCode}' and PostingDate ge '${periodStart}' and PostingDate le '${periodEnd}' and TaxCode ne ''`;
+  const filter = `CompanyCode eq '${companyCode}' and PostingDate ge datetime'${periodStart}T00:00:00' and PostingDate le datetime'${periodEnd}T00:00:00' and TaxCode ne ''`;
   
   const transactions = await queryOData(
-    'GLM_POSTING_SRV',
-    'PostingSet',
+    'API_OPLACCTGDOCITEMCUBE_SRV',
+    'A_OperationalAcctgDocItemCube',
     filter
   );
   
   console.log(`Found ${transactions.length} VAT transactions`);
   transactions.forEach(txn => {
-    console.log(`- Doc: ${txn.DocumentNumber}, Tax Code: ${txn.TaxCode}, Amount: ${txn.Amount}`);
+    console.log(`- Doc: ${txn.AccountingDocument}, Tax Code: ${txn.TaxCode}, Amount: ${txn.AmountInCompanyCodeCurrency}`);
   });
   
   return transactions;
@@ -314,9 +325,9 @@ async function collectVATEvidence(companyCode, period) {
   
   // 거래 수집
   const transactions = await queryOData(
-    'GLM_POSTING_SRV',
-    'PostingSet',
-    `CompanyCode eq '${companyCode}' and PostingDate ge '${periodStart}' and PostingDate le '${periodEnd}'`
+    'API_OPLACCTGDOCITEMCUBE_SRV',
+    'A_OperationalAcctgDocItemCube',
+    `CompanyCode eq '${companyCode}' and PostingDate ge datetime'${periodStart}T00:00:00' and PostingDate le datetime'${periodEnd}T00:00:00'`
   );
   
   // VAT 코드별 집계
@@ -326,7 +337,7 @@ async function collectVATEvidence(companyCode, period) {
       acc[taxCode] = { count: 0, amount: 0 };
     }
     acc[taxCode].count += 1;
-    acc[taxCode].amount += parseFloat(txn.Amount);
+    acc[taxCode].amount += parseFloat(txn.AmountInCompanyCodeCurrency);
     return acc;
   }, {});
   
@@ -348,12 +359,7 @@ async function collectVATEvidence(companyCode, period) {
 
 function saveEvidence(evidence) {
   const filename = `evidence_${evidence.companyCode}_${evidence.period.replace(/~/g, '_')}.json`;
-  const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
+  require('fs').writeFileSync(filename, JSON.stringify(evidence, null, 2));
 }
 ```
 
@@ -369,8 +375,9 @@ import json
 from datetime import datetime
 
 class ODataClient:
-    def __init__(self, host, client_id, client_secret):
+    def __init__(self, host, token_url, client_id, client_secret):
         self.host = host
+        self.token_url = token_url
         self.client_id = client_id
         self.client_secret = client_secret
         self.token = None
@@ -378,14 +385,11 @@ class ODataClient:
     
     def get_token(self):
         """OAuth 2.0 토큰 획득"""
-        url = f"https://{self.host}/oauth/token"
-        data = {
-            'grant_type': 'client_credentials',
-            'client_id': self.client_id,
-            'client_secret': self.client_secret,
-        }
-        
-        response = requests.post(url, data=data, verify=False)  # SSL 검증 비활성화 (테스트용)
+        response = requests.post(
+            self.token_url,
+            data={'grant_type': 'client_credentials'},
+            auth=(self.client_id, self.client_secret),
+        )
         
         if response.status_code == 200:
             result = response.json()
@@ -417,7 +421,7 @@ class ODataClient:
             'Accept': 'application/json',
         }
         
-        response = requests.get(url, params=params, headers=headers, verify=False)
+        response = requests.get(url, params=params, headers=headers)
         
         if response.status_code == 200:
             data = response.json()
@@ -428,20 +432,21 @@ class ODataClient:
 # 사용 예시
 client = ODataClient(
     host='sap.company.com',
+    token_url='YOUR_TOKEN_URL',
     client_id='sapstack-ai-tool',
     client_secret='YOUR_SECRET'
 )
 
 # VAT 거래 조회
 vat_transactions = client.query(
-    service='GLM_POSTING_SRV',
-    entity_set='PostingSet',
-    filters="CompanyCode eq '0001' and PostingDate ge '2026-04-01' and TaxCode ne ''",
-    select=['DocumentNumber', 'PostingDate', 'TaxCode', 'Amount']
+    service='API_OPLACCTGDOCITEMCUBE_SRV',
+    entity_set='A_OperationalAcctgDocItemCube',
+    filters="CompanyCode eq '0001' and PostingDate ge datetime'2026-04-01T00:00:00' and TaxCode ne ''",
+    select=['AccountingDocument', 'PostingDate', 'TaxCode', 'AmountInCompanyCodeCurrency']
 )
 
 for txn in vat_transactions:
-    print(f"Doc: {txn['DocumentNumber']}, Tax: {txn['TaxCode']}, Amount: {txn['Amount']}")
+    print(f"Doc: {txn['AccountingDocument']}, Tax: {txn['TaxCode']}, Amount: {txn['AmountInCompanyCodeCurrency']}")
 ```
 
 ---
@@ -454,25 +459,26 @@ for txn in vat_transactions:
 |---------|------|--------|
 | **400** | 잘못된 쿼리 | 필터 문법 확인, OData spec 참조 |
 | **401** | 인증 실패 | OAuth 토큰 갱신, 비밀번호 확인 |
-| **403** | 권한 부족 | 서비스 권한 할당 (PFCG) |
-| **404** | 서비스 없음 | 서비스명 확인 (/IWFND/MAINT_SERVICE) |
-| **500** | 서버 에러 | SAP 시스템 로그 확인, SAP 지원팀 문의 |
-| **503** | 서비스 불가 | SAP 시스템 재시작 대기 |
+| **403** | 권한 부족, 서비스 미등록·ICF 노드 비활성, 쓰기 요청에 CSRF 토큰 없음 | S_SERVICE 권한(PFCG, SU53), /IWFND/MAINT_SERVICE와 SICF 상태 확인, `X-CSRF-Token: Fetch`로 토큰 재발급 |
+| **404** | 경로 또는 엔티티·키 없음 | URL, 엔티티명($metadata), 키 값 확인 |
+| **500** | 서버 에러 | /IWFND/ERROR_LOG와 ST22 확인 |
+| **503** | 서비스 불가 | 시스템 기동·과부하 상태 확인 후 재시도 |
 
 ### 에러 응답 분석
+
+`code`는 HTTP 상태가 아니라 SAP 메시지 클래스/번호이거나 예외 ID입니다. `transactionid`로 /IWFND/ERROR_LOG에서 같은 요청을 찾습니다. (구조 예시)
 
 ```json
 {
   "error": {
-    "code": "400",
+    "code": "/IWFND/MED/170",
     "message": {
-      "lang": "ko",
-      "value": "$filter에서 'PostingDate' 필드를 찾을 수 없습니다"
+      "lang": "en",
+      "value": "No service found for namespace '', name 'SERVICE_NAME', version '0001'"
     },
     "innererror": {
       "transactionid": "xxx",
-      "timestamp": "2026-04-15T14:00:00Z",
-      "type": "http://www.sap.com/Protocols/SAPData/ODataDataServiceVersionV2/ODataMetadataError",
+      "timestamp": "20260415050000.0000000"
     }
   }
 }
@@ -486,11 +492,11 @@ for txn in vat_transactions:
 
 ```
 # ❌ 느림: 모든 필드 조회
-GET /sap/opu/odata/sap/GLM_POSTING_SRV/PostingSet?$top=10000
+GET /sap/opu/odata/sap/API_OPLACCTGDOCITEMCUBE_SRV/A_OperationalAcctgDocItemCube?$top=10000
 
 # ✅ 빠름: 필요한 필드만
-GET /sap/opu/odata/sap/GLM_POSTING_SRV/PostingSet
-  ?$select=DocumentNumber,PostingDate,Amount
+GET /sap/opu/odata/sap/API_OPLACCTGDOCITEMCUBE_SRV/A_OperationalAcctgDocItemCube
+  ?$select=AccountingDocument,PostingDate,AmountInCompanyCodeCurrency
   &$top=10000
 ```
 
@@ -498,41 +504,44 @@ GET /sap/opu/odata/sap/GLM_POSTING_SRV/PostingSet
 
 ```
 # ❌ 느림: 모든 거래 조회 후 클라이언트에서 필터
-GET /sap/opu/odata/sap/GLM_POSTING_SRV/PostingSet?$top=100000
+GET /sap/opu/odata/sap/API_OPLACCTGDOCITEMCUBE_SRV/A_OperationalAcctgDocItemCube?$top=100000
 
 # ✅ 빠름: 서버에서 필터
-GET /sap/opu/odata/sap/GLM_POSTING_SRV/PostingSet
-  ?$filter=CompanyCode eq '0001' and PostingDate ge '2026-04-01'
+GET /sap/opu/odata/sap/API_OPLACCTGDOCITEMCUBE_SRV/A_OperationalAcctgDocItemCube
+  ?$filter=CompanyCode eq '0001' and PostingDate ge datetime'2026-04-01T00:00:00'
   &$top=1000
 ```
 
 ### 3. 페이징 ($top + $skip)
 
 ```
-# 1000개씩 여러 번 조회
+# 1000개씩 여러 번 조회 (순서가 바뀌지 않도록 $orderby를 함께 지정)
 for page in range(0, 100000, 1000):
-    url = f"...?$top=1000&$skip={page}"
+    url = f"...?$orderby=AccountingDocument,AccountingDocumentItem&$top=1000&$skip={page}&$format=json"
     results.extend(requests.get(url).json()['d']['results'])
 ```
 
 ### 4. 배치 요청 (Batch Request)
 
+$batch는 서비스마다 따로 있으므로 한 배치에 다른 서비스를 섞을 수 없습니다. POST라서 CSRF 토큰이 필요합니다.
+
 ```
-POST /sap/opu/odata/sap/$batch
+POST /sap/opu/odata/sap/API_COSTCENTER_SRV/$batch
+X-CSRF-Token: 발급받은_토큰
 Content-Type: multipart/mixed; boundary=BATCH_BOUNDARY
 
 --BATCH_BOUNDARY
 Content-Type: application/http
 Content-Transfer-Encoding: binary
 
-GET /sap/opu/odata/sap/GLM_POSTING_SRV/PostingSet?$filter=CompanyCode eq '0001'
+GET A_CostCenter?$filter=ControllingArea%20eq%20'0001' HTTP/1.1
 Accept: application/json
 
 --BATCH_BOUNDARY
 Content-Type: application/http
 Content-Transfer-Encoding: binary
 
-GET /sap/opu/odata/sap/C_COSTCENTER/CostCenterSet?$filter=ControllingArea eq '0001'
+GET A_CostCenter?$filter=ControllingArea%20eq%20'0002' HTTP/1.1
 Accept: application/json
 
 --BATCH_BOUNDARY--
@@ -585,9 +594,8 @@ Accept: application/json
 ## 참고 자료
 
 - [OData 공식 스펙](https://www.odata.org/)
-- [SAP OData Service Playground](https://sap-odata-demo.herokuapp.com/)
-- [SAP API Hub](https://api.sap.com/)
-- [SAP S/4HANA OData Services](https://help.sap.com/docs/SAP_S4HANA_OP/40a32b7e6f5d404ab7ff01cdef0c4f66/500ae64e3c094cffaec69df1ff29ad6c.html)
+- [SAP Business Accelerator Hub (구 API Hub)](https://api.sap.com/)
+- [SAP S/4HANA 도움말](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE)
 
 ---
 

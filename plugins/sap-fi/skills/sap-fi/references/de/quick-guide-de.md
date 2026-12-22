@@ -32,21 +32,21 @@
 - Anzahlung: **F-37** (Anforderung), **F-29** (Buchung), **F-39** (Ausgleich)
 
 ### GL — Hauptbuchhaltung
-- Feldstatuskonflikt — drei Quellen: **OBC4** (Feldstatusgruppe, dem Sachkonto in **FS00** zugeordnet) + **OB41** (Buchungsschlüssel) + **OBD4** (Kontengruppe)
+- Feldstatuskonflikt bei der Belegerfassung — zwei Quellen: **OBC4** (Feldstatusgruppe, dem Sachkonto in **FS00** zugeordnet) + **OB41** (Buchungsschlüssel). Muss + ausgeblendet = Fehler. **OBD4** (Kontengruppe) steuert nur die Felder im Kontenstamm
 - Fremdwährungsbewertung — **FAGL_FC_VAL** (immer erst Testlauf)
 - Automatischer Ausgleich — **F.13** (Testlauf zuerst)
-- Saldovortrag — **F.16** (ECC) / **FAGLGVTR** (Neues HB)
+- Saldovortrag — **F.16** (ECC) / **FAGLGVTR** (Neues HB, S/4HANA)
 
 ### AA — Anlagenbuchhaltung
 - Abschreibungslauf — **AFAB**
 - Anlagentransfer — **ABUMN**
-- Jahresabschluss — **AJAB**
+- Jahresabschluss — **AJAB** (ab S/4HANA 1909: **FAA_CMP**)
 
 ## 🚨 Häufige Probleme
 
 ### "FB01 kann nicht auf Kreditor-Abstimmkonto buchen"
 - Ursache: LFB1-AKONT ist ein Abstimmkonto
-- Lösung: **FB60** (Kreditorenrechnung) oder Sonder-HB (F-47/F-48) verwenden. FB01 kann nicht direkt auf Abstimmkonten buchen.
+- Lösung: Auf den Kreditor buchen: **FB60** oder FB01 mit Kreditorennummer und Kreditoren-Buchungsschlüssel (z. B. 31). Ein Abstimmkonto lässt sich nicht als Sachkontenposition erfassen.
 
 ### "F110 wählt nichts aus"
 - Kreditor ohne Zahlweg (XK03 → LFB1.ZWELS leer)
@@ -79,18 +79,18 @@
 
 ## ECC vs S/4HANA Highlights
 
-- **HB**: BSEG/BKPF → ACDOCA (Universal Journal in S/4)
+- **HB**: ACDOCA (Universal Journal) ist in S/4 die zentrale Einzelpostentabelle; BKPF/BSEG werden weiter geschrieben
 - **AR-Kredit**: FD32 → UKM_BP (FSCM)
 - **AA**: klassische AA → Neue Anlagenbuchhaltung (in S/4 Pflicht)
-- **Bank**: FI12 → BAM (Bank Account Management)
+- **Bank**: FI12 → FI12 plus BAM (Bank Account Management) für Bankkontenstammdaten
 
 ## 🇩🇪 Deutsche Lokalisierung
 
-- **GoBD**: Grundsätze ordnungsmäßiger Buchführung — CDPOS/CDHDR-Aufbewahrung 10 Jahre
+- **GoBD**: Grundsätze ordnungsmäßiger Buchführung — Aufbewahrung nach § 147 AO: Bücher und Abschlüsse 10 Jahre, Buchungsbelege 8 Jahre (seit 2025). Änderungsbelege (CDHDR/CDPOS) in das Konzept einbeziehen
 - **SEPA**: SEPA-Lastschrift / -Überweisung — DMEE-Format
 - **DATEV**: Schnittstelle für Steuerberater (DATEV-Exportformat)
 - **VAT**: Umsatzsteuer-Meldepflicht monatlich/quartalsweise
-- **eIDAS**: Elektronische Signatur für Rechnungen (Verordnung 910/2014)
+- **E-Rechnung**: Im inländischen B2B-Geschäft müssen Unternehmen seit 2025 E-Rechnungen (EN 16931, z. B. XRechnung, ZUGFeRD) empfangen können; die Ausstellungspflicht folgt mit Übergangsfristen. Eine elektronische Signatur (eIDAS) ist dafür nicht vorgeschrieben
 - **E-Bilanz**: Elektronische Bilanz-Übermittlung an Finanzbehörde
 - **DSGVO**: Personenbezogene Daten — Stammdatenmaskierung wo nötig
 
@@ -105,5 +105,5 @@
 
 - `closing-checklist.md` — Monats-/Quartals-/Jahresabschluss-Checkliste
 - `tcode-reference.md` — Vollständige T-code-Liste
-- `../../../sap-co/skills/sap-co/SKILL.md` — Kostenrechnungsintegration
-- `../../../sap-tr/skills/sap-tr/SKILL.md` — Treasury-Integration
+- `../../../../../sap-co/skills/sap-co/SKILL.md` — Kostenrechnungsintegration
+- `../../../../../sap-tr/skills/sap-tr/SKILL.md` — Treasury-Integration

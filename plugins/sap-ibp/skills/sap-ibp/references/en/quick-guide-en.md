@@ -7,11 +7,11 @@
 ## 🔑 Environment Intake
 
 1. **IBP release** — quarterly (2402 / 2308 / 2305, etc.)
-2. **Deployment** — BTP SaaS only (no on-premise)
+2. **Deployment** — SaaS only (no on-premise)
 3. **Modules** — Demand / S&OP / Supply / Inventory / Response / Control Tower
-4. **Integration** — S/4HANA → CPI Integration Content, or BW
+4. **Integration** — CI-DS for time series, RTI/SDI for order-based planning
 5. **Excel UI version** — IBP Excel Add-In on the planner workstation
-6. **Planning Area** — standard (SAP7, SAPIBP1) or custom
+6. **Planning Area** — copy of an SAP sample (SAPIBP1, SAP7F, I_SAPIBP2) or custom
 
 ## 📚 Module Overview
 
@@ -21,13 +21,13 @@
 | **S&OP** | Sales & operations — demand/supply/finance integration |
 | **Supply** | Multi-level supply chain (heuristic/optimizer) |
 | **Inventory** | Safety stock · reorder optimization |
-| **Response & Supply** | ATP · allocation · gating |
+| **Response & Supply** | Order confirmation · allocation · gating |
 | **Control Tower** | KPI · anomaly detection |
 
 ## 🌍 Locale Considerations
 
 ### Demand forecast patterns
-- **Lunar holidays / regional peaks**: register in Time Event Master
+- **Lunar holidays / regional peaks**: dates move every year → model as an independent variable or adjust history
 - **Short-shelf-life items**: food/cosmetics/semiconductor → short horizon
 - **EOL/NPI**: explicit Product Lifecycle modeling
 - **Promotion split**: baseline vs event lift
@@ -44,7 +44,7 @@
 
 ## 🔧 Key UI / T-codes
 
-IBP is BTP SaaS — no SAP GUI T-codes. Instead:
+IBP is SaaS — no SAP GUI T-codes. Instead:
 
 | UI | Use |
 |---|---|
@@ -63,21 +63,21 @@ Integration-side S/4 T-codes:
 ### "Forecast not generated"
 - Cause: missing operator definition, insufficient history, master mapping error
 - Diagnose:
-  1. Planning Area Configuration → Forecast Model
+  1. Manage / Assign Forecast Models apps → model and assignment
   2. Planning Run log (Application Job Monitor)
   3. Master mapping (Product, Location)
 
 ### "Excel UI is slow"
 - Cause: Planning View too large, too many concurrent users
 - Fix:
-  1. Reduce Planning View (≤ 10K cells)
+  1. Reduce Planning View (filter periods and combinations)
   2. Use batch refresh
   3. Split views per module
 
 ### "CPI integration fails"
-- Cause: message mapping error, ID mismatch after S/4 master change
-- Diagnose: CPI tenant → Monitor → Messages → classify errors
-- Fix: IBP Configuration → External Codes remap
+- Cause: CI-DS/RTI mapping error, ID mismatch after S/4 master change
+- Diagnose: CI-DS task log and IBP Data Integration Jobs app → check rejected rows
+- Fix: correct the ID mapping in CI-DS and reload
 
 ## 🔄 Pairing with PP
 
@@ -95,8 +95,8 @@ When broken, trace which stage failed:
 
 - `references/forecast-models.md` — statistical model comparison (TBD)
 - `references/cpi-integration.md` — CPI message mapping (TBD)
-- `../../../sap-pp/skills/sap-pp/SKILL.md` — PP integration
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CPI guide
+- `../../../../../sap-pp/skills/sap-pp/SKILL.md` — PP integration
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CPI guide
 
 ## ⚠️ Out of Scope
 

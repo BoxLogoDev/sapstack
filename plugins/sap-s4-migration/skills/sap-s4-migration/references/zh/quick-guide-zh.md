@@ -23,8 +23,8 @@
 
 ### Brownfield
 - 大量自定义代码改造 (ACDOCA 适配)
-- 直接引用 BSEG 的 Z 程序 → 必须转向 ACDOCA
-- 国家特定 CVI 验证
+- 用 BSEG 汇总总账的 Z 程序 → 转向基于 ACDOCA 的视图
+- 验证 CVI (客户/供应商 → BP) 和国家版本定制
 
 ### Greenfield
 - 数据迁移范围与策略

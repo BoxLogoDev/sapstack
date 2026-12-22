@@ -99,4 +99,4 @@ Rule: if 2+ turns expected OR 2+ hypothesis candidates → sap-session.
 ## 📚 Further Reading
 - `references/turn-formats.md`, `references/evidence-bundle-guide.md`
 - `references/session-state-lifecycle.md`, `references/korean-field-language.md`
-- `../../../schemas/` — 5 JSON Schemas; `../../../CLAUDE.md` — Universal Rules
+- `../../../../../../schemas/` — 7 JSON Schemas; `../../../../../../CLAUDE.md` — Universal Rules

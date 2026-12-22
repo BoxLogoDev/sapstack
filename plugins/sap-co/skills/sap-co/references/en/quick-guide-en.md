@@ -30,7 +30,7 @@
 - **CK11N**: Create cost estimate
 - **CK24**: Price update (apply standard cost)
 - **KKS1/KKS2**: Variance analysis
-- **CKMLCP** (S/4): Actual Costing Run
+- **CKMLCP**: Actual costing run (based on Material Ledger, optional in S/4 as well)
 
 ### CO-PA (Profitability Analysis)
 - **KE30**: Run report

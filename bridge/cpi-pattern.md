@@ -15,11 +15,12 @@ CPI는 SAP의 **하이브리드 통합 플랫폼**으로, 클라우드/온프레
 
 ### Adapter
 - HTTPS, SFTP, OData, IDoc, SOAP, AMQP, JMS, AS2
-- ERP 연결: SAP S/4HANA OData, IDoc, RFC
+- ERP 연결: SAP S/4HANA OData, SOAP, IDoc, RFC(Receiver 전용)
 
 ### Mapping
-- Message Mapping (XSLT 기반)
-- Operation Mapping (Function Composition)
+- Message Mapping (그래픽 매핑, 표준/사용자 함수)
+- XSLT Mapping (XSLT 스타일시트)
+- Operation Mapping (SAP PI/PO에서 가져온 매핑 재사용)
 - Groovy / JavaScript 사용자 정의
 
 ### Security Material
@@ -29,30 +30,30 @@ CPI는 SAP의 **하이브리드 통합 플랫폼**으로, 클라우드/온프레
 
 ## 표준 시나리오
 
-### 1. S/4HANA → SuccessFactors 직원 동기화
-- Cron trigger (매시간)
-- S/4HANA OData 호출 (직원 변경 추출)
-- Mapping (S/4 schema → SF schema)
-- SF OData PUT
+### 1. SuccessFactors Employee Central → S/4HANA 직원 복제
+- Timer 시작 이벤트 (주기 실행)
+- CompoundEmployee API 호출 (직원 변경 추출)
+- Mapping (SF schema → S/4 schema)
+- S/4HANA로 송신
 
 ### 2. 외부 EDI → S/4HANA 판매 오더
-- AS2 receiver
+- AS2 Sender 어댑터로 수신
 - EDI X12/EDIFACT 변환
 - IDoc ORDERS05 생성
 - S/4HANA로 송신
 
 ### 3. SAP Concur → S/4HANA 비용 전기
-- Concur webhook receiver
+- 표준은 SAP Concur 네이티브 연동(SAP 쪽에서 전기 문서를 가져옴)이며, 아래는 커스텀 iFlow 예시
+- Concur 전기 데이터 수신
 - Mapping (Concur → FI document)
-- BAPI 호출 (BAPI_ACC_DOCUMENT_POST)
+- BAPI 호출 (BAPI_ACC_DOCUMENT_POST + BAPI_TRANSACTION_COMMIT)
 
 ## 진단 T-codes / Tools
 
 | Tool | 용도 |
 |------|------|
-| CPI Web UI > Monitor | 메시지 처리 모니터링 |
-| CPI Web UI > Design | iFlow 설계 |
-| CPI Web UI > Operations | 배포, 추적 |
+| CPI Web UI > Monitor | 메시지 처리, 배포된 iFlow, Security Material 관리 |
+| CPI Web UI > Design | iFlow 설계, 배포 |
 | BTP Cockpit > CPI Subscription | 인스턴스 관리 |
 | Cloud ALM | E2E 모니터링 |
 
@@ -77,10 +78,10 @@ CPI는 SAP의 **하이브리드 통합 플랫폼**으로, 클라우드/온프레
 
 ### "Connection refused" (Receiver Adapter)
 - 원인: 대상 시스템 다운 또는 방화벽
-- 해결: Receiver 시스템 health check, Connectivity Service 확인
+- 해결: Receiver 시스템 health check, 온프레미스 대상이면 Cloud Connector 연결 확인
 
 ### "Mapping error" (Message Mapping)
-- 원인: Source XML 구조 변경, XSLT 누락
+- 원인: Source XML 구조 변경, 필수 필드 누락
 - 해결: Trace 활성화 → 입출력 비교
 
 ### "Authentication failed" (OAuth)
@@ -96,14 +97,14 @@ CPI는 SAP의 **하이브리드 통합 플랫폼**으로, 클라우드/온프레
 - TLS 1.2+ 의무
 - 인증서 만료 모니터링 (자동 알림)
 - Sensitive data masking in logs
-- BTP 역할: Integration_Provisioner, Integration_Developer
+- BTP 역할 컬렉션: Integration_Provisioner(기능 활성화), PI_Administrator, PI_Integration_Developer, PI_Business_Expert, PI_Read_Only
 
 ## 한국 환경
 
 ### 망분리 시
-- CPI는 클라우드 → 온프레미스 SAP과 직접 연결 불가
-- 해결: BTP Connectivity Service Reverse Proxy
-- 또는: 별도 DMZ 구간 SAP 인스턴스
+- CPI(클라우드)에서 온프레미스 SAP으로 직접 연결 불가
+- 해결: Cloud Connector(SCC). 내부망에서 BTP로 나가는 터널을 열므로 아웃바운드 HTTPS 허용이 필요
+- 아웃바운드도 막힌 환경: DMZ 구간 중계 서버 또는 파일 연계
 
 ### 한국 SaaS 연동
 - 이카운트 (ECOUNT)

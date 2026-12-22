@@ -48,7 +48,7 @@ Top issues with T-code + table-level diagnosis:
 
 **Reconciliation account cannot be posted directly**
 - Root cause: LFB1-AKONT is a recon account (FS00 → recon account type = K)
-- Fix: use FB60 (vendor invoice) or Special G/L (F-47/F-48) — never FB01 direct
+- Fix: post to the vendor, not to the G/L account: FB60, or FB01 / F-43 with the vendor number and a vendor posting key (e.g. 31). The reconciliation account is then updated automatically
 
 ---
 
@@ -77,9 +77,10 @@ Top issues with T-code + table-level diagnosis:
 
 ## 4. GL — General Ledger
 
-**Field status conflict (most restrictive rule wins)**
-- Check three sources: G/L account field status group (assigned in FS00, defined in OBC4) + posting key (OB41) + G/L account group (OBD4)
-- Rule: Required > Optional > Suppressed — if any source requires, field is required
+**Field status conflict (document entry)**
+- Check two sources: field status group of the G/L account (assigned in FS00, defined in OBC4) + posting key (OB41)
+- Rule: required + optional = required; suppressed + optional = suppressed; required + suppressed = error — align one of the two
+- The G/L account group (OBD4) is not part of this: it controls the fields of the G/L master record in FS00
 
 **Posting period control**
 - OB52 → period variant → open/close periods per account type (A/D/K/M/S)
@@ -89,12 +90,12 @@ Top issues with T-code + table-level diagnosis:
 **Balance carryforward**
 - ECC: F.16 (carry forward P&L to retained earnings account)
 - S/4HANA: FAGLGVTR (Universal Journal carryforward)
-- Must run after all year-end postings are complete
+- Can run at the start of the new year; it does not have to wait for the last closing entry. With New G/L and S/4HANA, later postings to the old year update the carried-forward balances, and the run can be repeated
 
 **Foreign currency valuation**
 - ECC: F.05 → per valuation method, G/L account selection
 - S/4HANA: FAGL_FC_VAL → ledger-based, parallel currency support
-- Valuation method config: OB59 → exchange rate type, loss/gain accounts
+- Valuation method config: OB59 → exchange rate type, valuation procedure; gain/loss accounts: OBA1
 
 **Intercompany clearing**
 - OBYA → due-to / due-from clearing accounts per company code pair
@@ -106,16 +107,16 @@ Top issues with T-code + table-level diagnosis:
 
 | Type | Description | Vendor T-codes | Customer T-codes |
 |------|-------------|----------------|------------------|
-| A/F  | Down Payment Request | F-47 | F-37 |
-| F    | Down Payment | F-48 | F-29 |
+| F    | Down Payment Request (noted item) | F-47 | F-37 |
+| A    | Down Payment (other indicators possible, e.g. for fixed assets) | F-48 | F-29 |
 | —    | Down Payment Clearing | F-54 | F-39 |
-| B/G  | Guarantee (statistical) | F-55 | F-49 |
-| W/V  | Bills of Exchange | F-40 | F-36 |
+| G    | Guarantee (statistical) | F-55 | F-38 |
+| W    | Bills of Exchange | F-40 | F-36 |
 
 Configuration check path:
-- OBXT → AP Special G/L → automatic account determination
-- OBXR → AR Special G/L → automatic account determination
-- TBSLT → Special G/L indicator properties (noted item / statistical / free offsetting)
+- OBYR (vendor) / OBXR (customer) → alternative reconciliation accounts for down payments
+- OBXT (vendor) / OBXY (customer) → alternative reconciliation accounts for other special G/L transactions
+- T074U → Special G/L indicator properties (noted item / statistical / free offsetting); T074 → the accounts
 
 ---
 
@@ -132,16 +133,16 @@ Configuration check path:
 
 **Depreciation run (AFAB)**
 - ALWAYS run test mode first → review AFBP (depreciation posting log) for errors
-- Repeat run: if depreciation posted with errors → AFAB → repeat run for period
+- Run ended with errors: ECC → correct the cause, then AFAB with reason "Restart"; "Repeat" is for a period already posted whose values changed. S/4HANA has no reason for posting run: correct and execute AFAB again
 - Depreciation key config: AFAMA → period control method → base value
 
 **Year-end asset procedures**
-- AJAB: fiscal year close for asset accounting → prevents further postings to closed year
-- AJRW: open new fiscal year → required before any posting in new year
+- AJRW (ECC): fiscal year change → opens the new asset year. Not needed in S/4HANA: the balance carryforward (FAGLGVTR) opens it
+- AJAB (ECC): year-end closing → prevents further postings to the closed year. S/4HANA 1909 and later: FAA_CMP
 
 **S/4HANA difference**
 - New Asset Accounting only (classic AA not supported)
-- Parallel ledgers mandatory for multi-GAAP scenarios
+- Parallel valuation: ledger approach (SAP recommendation for new implementations) or accounts approach — not a mix of both
 - APC values stored in ACDOCA (Universal Journal) — not separate AA tables
 
 ---
@@ -152,10 +153,10 @@ Universal clearing process:
 
 1. **MB5S** → analyze GR/IR balances → identify aged / mismatched items
 2. **MR11** → automatic GR/IR clearing proposal (always simulate first — "test run")
-3. Manual reversal: if PO cancelled without GR → reverse GR document (MIGO 102)
-4. Month-end accrual: if GR posted but no invoice yet → accrue via FBS1 (reverse next period with F.81)
+3. Manual reversal: if a GR was posted in error and no invoice will come → cancel the GR (MIGO, movement type 102)
+4. Month-end: if GR posted but no invoice yet → the liability is already in GR/IR, so do not accrue it again. Regroup the balance for the balance sheet with F.19
 
-**S/4HANA**: GRIR Fiori app (Manage GR/IR Accounts) replaces MB5S for operational use
+**S/4HANA**: Fiori apps Reconcile GR/IR Accounts (F3302) and Monitor GR/IR Account Reconciliation (F3303) support this work; MB5S stays available on-premise
 
 ---
 
@@ -164,9 +165,9 @@ Universal clearing process:
 | Step | Activity | T-code | ECC | S/4HANA |
 |------|----------|--------|-----|---------|
 | 1 | Close MM period | MMPV | ✓ | ✓ |
-| 2 | AP aging review | S_ALR_87012085 | ✓ | ✓ |
-| 3 | AR aging review | S_ALR_87012078 | ✓ | ✓ |
-| 4 | GR/IR analysis | MB5S / MR11 | MB5S | GRIR Fiori |
+| 2 | AP aging review | S_ALR_87012078 | ✓ | ✓ |
+| 3 | AR aging review | S_ALR_87012168 | ✓ | ✓ |
+| 4 | GR/IR analysis | MB5S / MR11 | ✓ | ✓ (+ Fiori F3302) |
 | 5 | Open item clearing (simulate) | F.13 | ✓ | ✓ |
 | 6 | Open item clearing (actual) | F.13 | ✓ | ✓ |
 | 7 | FC valuation | F.05 / FAGL_FC_VAL | F.05 | FAGL_FC_VAL |
@@ -183,15 +184,15 @@ Universal clearing process:
 
 | Topic | ECC | S/4HANA |
 |-------|-----|---------|
-| GL line item tables | BSEG + BSID/BSAD/BSIK/BSAK | ACDOCA (Universal Journal) |
+| GL line item tables | BSEG + index tables (BSIS/BSAS, BSID/BSAD, BSIK/BSAK) | ACDOCA (Universal Journal); BKPF/BSEG are still written, the index tables are compatibility views |
 | Asset Accounting | Classic AA or New AA | New Asset Accounting only |
 | Credit management | FD32 | FSCM / UKM_BP |
 | Dunning | F150 | F150 (same) |
 | FC Valuation | F.05 | FAGL_FC_VAL |
 | Balance carryforward | F.16 | FAGLGVTR |
 | Material Ledger | Optional | Mandatory |
-| Profit Center | EC-PCA (optional) | Mandatory in Universal Journal |
-| GR/IR monitoring | MB5S | GRIR Fiori app |
+| Profit Center | EC-PCA or New G/L scenario | Part of the Universal Journal (ACDOCA) |
+| GR/IR monitoring | MB5S | MB5S + Fiori F3302 / F3303 |
 
 ---
 

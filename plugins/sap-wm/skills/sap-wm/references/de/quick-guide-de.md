@@ -7,8 +7,8 @@
 Vor SAP-WM-Arbeit (Warehouse Management) klären:
 
 ### 1. SAP-Release & Support
-- **ECC 6.0**: WM voll unterstützt
-- **S/4HANA**: WM ist **veraltet** — Zwangsumstieg auf EWM
+- **ECC 6.0**: WM unterstützt (EhP 6-8: Mainstream-Wartung bis Ende 2027, optional erweitert bis Ende 2030)
+- **S/4HANA**: WM (LE-WM) ist nicht die Zielarchitektur und war nur im Compatibility Scope enthalten. Nutzungsrechte: On-Premise bis Ende Mai 2026, Cloud-Subskriptionsverträge (z. B. RISE) bis Ende 2030. Alternativen: EWM oder Stock Room Management
 
 ### 2. WM-Konfigurationsmodus
 - **Standard WM**: Bestandsführung je Lagerplatz (Quants), Ein-/Auslagerungsstrategien
@@ -60,9 +60,9 @@ Ablauf: Lieferung → LT03 Kommissionier-TA (Druck mit LT31) → kommissionieren
 - Vormittag WE (MIGO) + Kommissionier-Vorbereitung (LT03) → Nachmittag Kommissionierung + WA (VL02N) → Abend Carrier-Abholung + Abschluss
 
 ### Barcode/RF-Betrieb
-- Barcode-Label Auto-Druck bei WE → an Bin anbringen
+- Barcode-Label-Druck bei WE (Ausgabe muss konfiguriert sein) → an der Ware anbringen; Platzetiketten separat drucken
 - RF-Terminal: Lager-Team Echtzeit-Kommissionier-/WA-Scan
-- Netzwerkzuverlässigkeit: schwache WiFi-Zonen ggf. Offline-Modus
+- Netzwerkzuverlässigkeit: Standard-RF-Transaktionen arbeiten nur online, schwache WiFi-Zonen abdecken
 
 ### Retourenabwicklung
 - Prozess: Kundenretoure → WE → Qualitätsprüfung → Wiederausgabe oder Verschrottung
@@ -73,13 +73,13 @@ Ablauf: Lieferung → LT03 Kommissionier-TA (Druck mit LT31) → kommissionieren
 
 | Element | WM (ECC) | EWM (S/4HANA) |
 |---------|---------|--------------|
-| Support | ✓ (ECC EOL ~2027) | ✓ (empfohlen) |
-| Skalierbarkeit | mittel | hoch (Multi-Lager) |
-| Barcode/RF | Basis | erweitert (DAS, mobil) |
-| Mobile App | begrenzt | voll |
-| Integration | MM/SD | MM/SD/TM voll |
+| Support | wie ECC 6.0 (EhP 6-8: Ende 2027, erweitert Ende 2030) | ✓ (empfohlen) |
+| Skalierbarkeit | mittel | hoch (hohes Volumen, Automatisierung) |
+| Barcode/RF | Basis | konfigurierbares RF-Framework |
+| Fiori-Apps | keine | verfügbar |
+| Integration | MM/SD/PP | lieferungsbasiert (MM/SD/PP/QM, TM) |
 
-Umstellung: ECC+WM → S/4HANA+EWM empfohlen (6-12 Monate, Team-Nachschulung).
+Umstellung: ECC+WM → S/4HANA+EWM empfohlen (Prozess-Redesign, Team-Nachschulung).
 
 ## Häufige Probleme
 
@@ -90,7 +90,7 @@ Umstellung: ECC+WM → S/4HANA+EWM empfohlen (6-12 Monate, Team-Nachschulung).
 | Barcode-Fehler | RF-Akku/Netz | Terminal-Log | WiFi prüfen, laden |
 | Bestandsdifferenz | nicht quittierte TAs | LX23 (IM vs WM), LX02 vs physisch | TAs quittieren, Cycle Count (LX26) |
 
-## 📊 KPI
+## 📊 KPI (Zielwerte sind Beispiele)
 - WE-Durchsatz (MIGO Tagesanzahl)
 - WA-Genauigkeit (VL02N Fehlerrate, Ziel < 1%)
 - Bestandsgenauigkeit (LX02 vs physisch, Ziel < 0,5%)
@@ -123,11 +123,11 @@ Abend: Carrier-Abholung + Abschluss
 S/4HANA-Umstellung:
 ```
 Jetzt: ECC 6.0 + WM
-Option 1: ECC behalten (bis ~2027 EOL) — Risiko: keine neue Technik
-Option 2: S/4HANA + EWM (empfohlen) — 6-12 Monate Projekt
+Option 1: ECC behalten (EhP 6-8: Mainstream bis Ende 2027, erweitert bis Ende 2030)
+Option 2: S/4HANA + EWM (empfohlen) — Dauer je nach Lager
 ```
 
 ## Verwandt
 - `../../SKILL.md` — vollständiger WM-Leitfaden
-- `docs/enterprise/wm-ewm-migration.md` — S/4HANA-Umstellung
-- `references/img/wm-configuration.md` — IMG-Setup
+- `../../SKILL.md` Abschnitt 10 — S/4HANA-Umstellung
+- `../img/overview.md` — IMG-Setup

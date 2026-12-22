@@ -16,15 +16,15 @@
 ### Integration Suite
 | コンポーネント | 用途 |
 |---|---|
-| **CPI** | クラウド統合 (旧 HCI) — iFlow メッセージルーティング/変換 |
+| **Cloud Integration** | クラウド統合 (旧 CPI / HCI) — iFlow メッセージルーティング/変換 |
 | **API Mgmt** | ゲートウェイ · throttling · セキュリティ |
 | **Event Mesh** | pub/sub メッセージング |
-| **Open Connectors** | 非 SAP プリビルトコネクタ |
+| **Open Connectors** | 非 SAP プリビルトコネクタ (契約更新の対象外, 提供可否を確認) |
 
 ### Datasphere
 - 旧 DWC (Data Warehouse Cloud)
 - Space (隔離) + Local Table + View + Federation
-- Data Provisioning Agent でオンプレ接続
+- オンプレ接続: remote table は Data Provisioning Agent, replication/data flow は Cloud Connector
 
 ## 🇯🇵 日本ローカル
 
@@ -36,7 +36,7 @@
 - **国税庁ポータル**: 専用 API + 認証
 
 #### 銀行連携
-- **MT940 パース**: 全銀標準 + 銀行別 dialect
+- **入出金明細**: 国内は全銀フォーマット, 海外銀行は MT940 / camt.053
 - **振込ファイル生成**: DMEE Japan 形式 + 銀行コード
 
 #### 社内統合
@@ -75,7 +75,7 @@
 
 ### 「Cloud Connector が接続できない」
 - アウトバウンド 443 ポートファイアウォール
-- リージョン endpoint (kr/eu/us)
+- subaccount のリージョン host (例: jp10, eu10)
 - Virtual Host マッピング (internal vs external)
 
 ## 🔧 推奨パターン
@@ -84,13 +84,13 @@
 1. S/4 ABAP CDS view 公開
 2. CPI iFlow: S/4 OData → mapping → SFSF OData
 3. SFSF write API
-4. Error → email/Slack 通知 + Reprocess
+4. Error → email/Slack 通知; 再処理用の JMS キュー/data store を設計
 
 ### MT940 銀行ファイルパース
 1. SFTP polling (Sender adapter)
-2. MT940 → XML (Standard adapter)
-3. Mapping → S/4 FF.5 input
-4. RFC call to S/4
+2. 完全性と文字コードを確認し原本を保管
+3. S/4 が読める場所へファイルを配置
+4. S/4 で FF_5 により import (MT940 形式)
 
 ### Datasphere → SAC
 1. Datasphere Space で分析モデル設計
@@ -101,12 +101,12 @@
 
 - `references/iflow-patterns.md` — iFlow デザインパターン (TBD)
 - `references/datasphere-modeling.md` — Datasphere モデリング (TBD)
-- `../../../sap-btp/skills/sap-btp/SKILL.md` — BTP 環境
-- `../../../sap-sac/skills/sap-sac/SKILL.md` — SAC 連携
-- `../../../sap-sfsf/skills/sap-sfsf/SKILL.md` — SFSF 統合
+- `../../../../../sap-btp/skills/sap-btp/SKILL.md` — BTP 環境
+- `../../../../../sap-sac/skills/sap-sac/SKILL.md` — SAC 連携
+- `../../../../../sap-sfsf/skills/sap-sfsf/SKILL.md` — SFSF 統合
 
 ## ⚠️ 対象外
 
 - BW/4HANA オンプレデータウェアハウス (BW)
 - 非 SAP iPaaS (Boomi, MuleSoft, Workato)
-- PO/PI (旧 SAP 統合 — 非推奨; CPI へ移行)
+- PO/PI (オンプレ世代 — メインストリーム保守は 2027 年末まで; Integration Suite への移行を計画)

@@ -13,7 +13,7 @@
 ## 📚 Lĩnh vực cốt lõi
 
 ### Compliance
-- **SPL Screening** — rà soát danh sách cấm vận
+- **SPL Screening** — rà soát danh sách bên bị trừng phạt
 - **Embargo Check** — quốc gia cấm vận
 - **Legal Control** — yêu cầu giấy phép
 
@@ -25,10 +25,10 @@
 ### Risk
 - **L/C Management** — thư tín dụng
 - **Preference** — xuất xứ / FTA
-- **Restitution** — hoàn thuế xuất khẩu
+- **Restitution** — hoàn trả xuất khẩu theo CAP của EU (không phải hoàn thuế Việt Nam)
 
 ## 🇻🇳 Bản địa hóa Việt Nam
-- **VNACCS/VCIS** (Hệ thống thông quan điện tử Tổng cục Hải quan)
+- **VNACCS/VCIS** (Hệ thống thông quan điện tử Cục Hải quan)
 - **Mã HS** — biểu thuế HS Việt Nam (8 chữ số)
 - **Quản lý hàng lưỡng dụng / kiểm soát xuất khẩu**
 - **Mạng FTA** — chứng nhận xuất xứ (C/O — nhiều hiệp định: CPTPP/EVFTA/RCEP...)
@@ -38,7 +38,7 @@
 - Ví dụ: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ Lưu ý
-- Đăng ký chứng thư CA (STRUST) bắt buộc
+- Quản lý hạn hiệu lực của chứng thư chữ ký số và chứng thư TLS (STRUST)
 - Sai mã HS → bị truy thu thuế
 - Tiêu chí xuất xứ khác nhau theo từng FTA
 

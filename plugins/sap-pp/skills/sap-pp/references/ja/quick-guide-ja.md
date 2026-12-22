@@ -16,17 +16,17 @@
 - **MD04**: Stock/Requirements リスト
 
 ### MRP
-- **MD01**: MRP Run (全社 — 一般的に非推奨)
-- **MD02**: MRP Run (単一資材マルチレベル)
-- **MD03**: MRP Run (単一資材シングルレベル)
+- **MD01**: MRP Run (プラント全体 — 運用時間中は非推奨)
+- **MD02**: MRP Run (単一品目マルチレベル)
+- **MD03**: MRP Run (単一品目シングルレベル)
 - **MD41/MD43**: MPS Run (単一品目マルチレベル / 対話型)
 - S/4HANA: **MRP Live** (CDS + HANA push-down)
 
 ### Production Orders
 - **CO01/CO02**: 製造オーダ作成/変更
-- **CO11N**: 確認 (Confirmation)
-- **CO13**: 確認取消
-- **COGI**: 自動 GR 失敗リスト処理
+- **CO11N**: 実績確認 (Confirmation)
+- **CO13**: 実績確認の取消
+- **COGI**: 自動在庫移動 (出庫・入庫) のエラー再処理
 
 ### Repetitive Manufacturing
 - **MFBF**: Backflush
@@ -38,5 +38,5 @@
 - **納入管理** 要求が厳格 (OEM サプライヤ標準)
 
 ## ⚠️ 注意
-- 全社 MRP (MD01) は **運用時間外のみ** 実行
+- プラント全体 MRP (MD01) は **運用時間外のみ** 実行
 - Low-level code は BOM 変更時に自動更新. 不整合があれば **DISCALC** で再計算

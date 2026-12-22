@@ -1,368 +1,310 @@
-# Financial Exception Classes (FI / 재무)
+# Financial Error Messages (FI / 재무)
 
-SAP Financial Accounting(FI)에서 발생하는 예외들. 전표 입력, 기간마감, 수정/삭제 차단, 계정 검증 등이 주요 영역입니다.
+SAP Financial Accounting(FI)에서 자주 만나는 오류들. FI 트랜잭션은 `CX_*` 예외 클래스가 아니라 T100 메시지(메시지 클래스 + 번호)를 띄웁니다. 전표 입력, 기간마감, 계정 검증, 중복 등이 주요 영역입니다.
+
+> 메시지 문구의 `&`는 실행할 때 값(회사코드, 계정 등)으로 바뀌는 자리입니다. 문구는 영문 로그온 기준이며 릴리스에 따라 조금 다를 수 있으니 번호로 찾으세요. 이 파일의 회사코드, 번호, 금액은 모두 예시입니다.
 
 ---
 
-## CX_FAGL_NUMBERRANGE_DEFINITION
-**카테고리**: FI / 전표 관리  
-**발생 버전**: ECC 5.0+ (S/4HANA 포함)
+## F5 150: 전표 번호범위 없음
+**카테고리**: FI / 전표 관리
+
+**메시지**:
+```
+F5 150  In company code &, the number range & is missing for the year &
+```
+같은 원인으로 `NR 751 For object &1 &2, number range interval &3 does not exist &4`가 나오기도 합니다. 구간을 다 썼으면 `F5 695 Number range &2 in year &3 has been used up for company code &1`입니다.
 
 **발생 조건**:
-- FB01/FB50 전표 입력 시 해당 전표유형의 번호범위 미정의
-- 회계연도 변경 후 신규 번호범위 미생성
-- 다중 회사코드 환경에서 특정 회사만 번호범위 누락
-
-**증상**:
-```
-Message Type: E (Error)
-Message ID: FAGL
-Message Code: 001
-Text: Number range not maintained for document type XX, fiscal year YYYY
-```
+- FB01/FB50 전표 입력 시 해당 전표유형의 번호범위 구간이 없음
+- 연도 의존 번호범위를 쓰는데 새 회계연도 구간을 만들지 않음
+- 새 회사코드에 번호범위를 만들지 않음
 
 **진단**:
 1. **T-code: FBN1** (전표 번호범위 정의)
-   - 조회: 회사코드 → 번호범위 번호, 회계연도(To Year), From/To 구간 확인
+   - 회사코드 → 번호범위 번호, 회계연도(To Year), From/To 구간 확인
    - 전표유형(BLART)에 어떤 번호범위 번호가 붙어 있는지는 **OBA7**(전표유형 정의)에서 확인
-   
+
 2. **SE16N: NRIV 테이블** (전문가용)
    - OBJECT = "RF_BELEG", SUBOBJECT = 회사코드
    - TOYEAR(회계연도), NRRANGENR(번호범위 번호) 필터로 확인
-
-**흔한 원인**:
-- [45%] 년도 말 마감 후 차년도 번호범위 사전 미생성
-- [30%] 신규 법인 개설 시 번호범위 설정 누락
-- [15%] 다중통화 시스템에서 특정 통화용 번호범위 미할당
-- [10%] 외부 번호 지정(수동) 시스템 도입 후 범위 정의 스킵
 
 **해결**:
 ```
 1. FBN1 진입
 2. 회사코드 입력 → 구간(Interval) 변경 → 다음 입력:
    - Number Range No.: 해당 전표유형에 지정된 번호 (OBA7에서 확인)
-   - To Year: 현재연도 + 차년도 (전년 구간 복사는 OBH2)
-   - From Number: 100000000
-   - To Number: 199999999
+   - To Year: 대상 회계연도 (전년 구간 복사는 OBH2, 다른 회사코드로 복사는 OBH1)
+   - From Number / To Number: 회사 기준에 맞는 구간 (예: 100000000 ~ 199999999)
 3. Save
 4. 번호범위는 저장해도 Transport에 자동 기록되지 않음 → 시스템별로 직접 등록하고 확인
 ```
 
 **예방**:
-- 년도 말(11월)에 차년도 모든 전표유형별 번호범위 일괄 생성
-- BC-CCM에 정기 모니터링: 번호범위 고갈률 추적
-- 분기 감사: NRIV에서 누락된 조합 확인
+- 연도 의존 번호범위를 쓰면 연말 전에 차년도 구간을 모든 회사코드에 생성
+- 구간별 현재 번호를 정기적으로 보고 소진 전에 확장
 
-**Note 검색**: SAP for Me에서 `FBN1`, `RF_BELEG`로 검색 (컴포넌트 FI-GL-GL)
+**Note 검색**: SAP for Me에서 `F5 150`, `RF_BELEG`로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 
-## CX_FAGL_PERIOD_CLOSED
-**카테고리**: FI / 기간마감  
-**발생 버전**: ECC 5.0+
+## F5 201: 전기 기간이 열려 있지 않음
+**카테고리**: FI / 기간마감
+
+**메시지**:
+```
+F5 201  Posting period & & is not open
+F5 286  Period &/& is not open for account type & and G/L &
+```
+- 권한 그룹 때문에 막히면 `F5A 094 No authorization for posting period & &`
+- 자재이동에서 MM 기간이 안 맞으면 `M7 053 Posting only possible in periods &1 and &2 in company code &3`. OB52가 아니라 MM 기간(MMRV 조회, MMPV 이월)을 봐야 합니다.
 
 **발생 조건**:
-- OB52에서 해당 기간을 마감한 후 전표 입력/수정/삭제 시도
-- 법정 폐쇄(Legal Close)와 관리 폐쇄(Management Close) 미구분
-- 권한(F_BKPF_BUK) 없이 폐쇄 기간 진입
-
-**증상**:
-```
-Message: Posting period [MM/YYYY] is closed for company [BUKRS]
-Message Type: E
-```
+- OB52에서 닫힌 기간으로 전기 시도 (전기일자를 잘못 입력한 경우 포함)
+- 전체(`+`) 행은 열었지만 해당 계정유형(A, D, K, M, S) 행이 닫혀 있음
+- 특수 기간(예: 13~16)을 열지 않고 결산 조정 전표를 입력
 
 **진단**:
-1. **T-code: OB52** (기간 폐쇄 상태 확인)
-   - Posting Period for Normal Postings: 마감 여부 확인
-   - Special Periods: 추가 게시 기간(예: 결산용) 활성화 여부
+1. **T-code: OB52** (기간 개폐 상태 확인)
+   - Posting Period Variant별로 `+` 행과 계정유형 행을 모두 확인
+   - 첫 번째 기간 구간에 권한 그룹이 있으면 F_BKPF_BUP 권한이 있는 사용자만 그 구간에 전기 가능
 
 2. **OBBP**: 회사코드별 Posting Period Variant 배정 확인
    - 같은 Variant를 쓰는 회사코드는 OB52에서 함께 열리고 닫힘
 
-**흔한 원인**:
-- [50%] 월 말 폐쇄 후 일상 거래(구매/판매) 전표 발생 → 월도 재개 필요
-- [30%] 특수 기간(13~16) 미활성화 → 결산 후 수정 불가
-- [20%] 권한 객체 부족: F_BKPF_BUK에서 해당 회사코드 미할당
+3. **SE16N: T001B** (OB52가 저장되는 테이블)
 
 **해결**:
 ```
-옵션 1) 월도 재개 (일상 거래)
-  - OB52: Posting Period For Normal Postings 재설정
-  - 예: 04 → 05 (4월 폐쇄 해제)
+옵션 1) 전기일자 수정
+  - 잘못 입력한 날짜면 열린 기간의 날짜로 고침
 
-옵션 2) 특수 기간 활용 (결산 후 수정)
-  - OB52에서 특수 기간(13~16) 활성화
-  - 예: Special Period 13 = 12월 마감 후 결산 조정용 (회계연도 변형이 12개월 + 특수 기간 4개일 때)
-  - 사용자에게: "Special Period 13" 기간 지정 후 전표 입력
+옵션 2) 기간 재개 (결산 책임자 승인 후)
+  - OB52: 해당 계정유형 행의 기간 구간을 조정하고, 전기가 끝나면 다시 닫음
 
-옵션 3) 권한 추가 (K-SOX 감시 대상)
-  - PFCG: 전기 담당 역할의 Authorization Object F_BKPF_BUK → BUKRS 추가
-  - SU01: 해당 사용자에게 역할 할당
+옵션 3) 특수 기간 활용 (연말 결산 조정)
+  - OB52에서 특수 기간을 열고, 전기일자는 마지막 정상 기간으로 두고 전표 헤더의 Period에 특수 기간 입력
+  - 예: 회계연도 변형이 12개월 + 특수 기간 4개면 13~16
+
+옵션 4) 권한 (K-SOX 감시 대상)
+  - PFCG: 결산 담당 역할의 F_BKPF_BUP(전기 기간 권한 그룹) 값 확인
 ```
 
 **예방**:
 - 월 폐쇄 프로세스: 일상 거래 cutoff → OB52 폐쇄 → 결산 작업 순서 정의
-- 특수 기간 사전 계획: 회계팀에서 필요한 특수 기간 미리 예약
-- 권한 정책: 월 폐쇄 권한과 특수 기간 권한 역할별 분리
+- OB52 변경 권한과 전표 입력 권한을 역할별로 분리
 
-**Note 검색**: SAP for Me에서 `OB52`, `posting period closed`로 검색 (컴포넌트 FI-GL-GL)
+**Note 검색**: SAP for Me에서 `F5 201`, `OB52`로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 
-## CX_FAGL_ACCOUNT_NOT_FOUND
-**카테고리**: FI / 계정(Account) 관리  
-**발생 버전**: ECC 5.0+
+## F5 506: G/L 계정이 회사코드에 없음
+**카테고리**: FI / 계정(Account) 관리
+
+**메시지**:
+```
+F5 506  G/L account & is not defined in company code &
+F5 507  G/L account & is not defined in chart of accounts &
+```
 
 **발생 조건**:
-- FB01에서 존재하지 않는 GL 계정(예: 999999) 입력
-- 계정이 회사코드에 할당되지 않음 (COA 할당 없음)
-- 차관(Sub-account) 미활성화 상태에서 차관 입력
-
-**증상**:
-```
-GL Account 999999 does not exist in chart of accounts XX
-Message Type: E
-```
+- 계정번호 오입력
+- 계정과목표 레벨에는 있지만(SKA1) 회사코드 레벨 데이터가 없음(SKB1) → F5 506
+- 계정과목표에도 없음 → F5 507
 
 **진단**:
 1. **T-code: FS00** (GL 계정 정의)
-   - Chart of Accounts (COA) 선택 → 계정번호 입력 → 존재 확인
+   - 계정번호 + 회사코드로 조회
 
 2. **FSS0**: 회사코드 레벨 GL 계정 데이터 확인
    - 계정번호 + Company Code (BUKRS) → 회사코드 데이터 존재 여부 조회
 
-**흔은 원인**:
-- [40%] 사용자가 계정번호 오입력 (3자리 ↔ 6자리 혼동)
-- [30%] 신규 계정 생성 후 회사코드별 할당 미흡
-- [20%] 레거시 시스템에서 이관 후 계정 매핑 누락
-- [10%] 차관(Sub-account) 미활성화 상태
+3. **OB62**: 회사코드에 배정된 계정과목표 확인
 
 **해결**:
 ```
-1. FS00: 올바른 계정번호 확인
-   - Chart of Accounts 선택 (예: INT)
-   - 계정 목록 조회: 예상 계정 검색
-
-2. FSS0: 회사코드 데이터 확인
-   - Company Code 선택 (예: 1000)
-   - 계정의 회사코드 데이터가 있는지 확인
-   - 없으면 FSS0 또는 FS00에서 회사코드 데이터 생성
-
-3. FB01 재입력
+1. 계정번호 오입력이면 올바른 번호로 다시 입력
+2. 회사코드 데이터가 없으면 계정 담당자가 FSS0 또는 FS00에서 생성
+3. 전표 재입력
 ```
 
 **예방**:
-- 계정번호 레퍼런스 카드: 주요 계정(매출, 매입, 자산) 한글명+번호 정리
-- FB01 입력 전 계정번호 validation: autocomplete 또는 드롭다운 활용
-- 분기 감사: FS00에서 "미사용 계정" 삭제 검토
+- 계정 신설 요청서에 사용할 회사코드를 함께 적음
+- 이관 전 계정 매핑표를 대상 회사코드의 SKB1과 대조
 
-**Note 검색**: SAP for Me에서 `FS00`, `G/L account master`로 검색 (컴포넌트 FI-GL-GL)
+**Note 검색**: SAP for Me에서 `F5 506`으로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 
-## CX_FAGL_DUPLICATE_HEADER
-**카테고리**: FI / 전표 중복  
-**발생 버전**: ECC 6.0+
+## F5 152 / F5 117: 전표 중복
+**카테고리**: FI / 전표 중복
+
+**메시지**:
+```
+F5 152  Document number & & & was already assigned
+F5 117  Check whether document has already been entered under number & & &
+M8 108  Check if invoice already entered under accounting doc. no. & &
+```
+- F5 152: 같은 회사코드, 전표번호, 회계연도의 전표가 이미 있음 (번호 중복)
+- F5 117(FI), M8 108(MM 송장): 같은 공급업체 송장이 이미 있는 것으로 보임 (이중 송장 점검)
 
 **발생 조건**:
-- FB01 저장 시 동일한 전표번호 + 회사코드 + 사용자 + 날짜 조합이 이미 존재
-- 동시 저장: 두 명이 같은 번호로 동일 시점에 입력
-- RFC/IDoc 자동 전표 입력 시 재전송 → 중복 생성
-
-**증상**:
-```
-Header already exists for document [BUKRS]-[BELNR]
-Cannot create duplicate header
-Message Type: E
-```
+- 외부 번호 지정 구간에서 이미 쓴 번호를 다시 입력하거나 인터페이스가 같은 번호를 보냄
+- 번호범위의 현재 번호가 이관 등으로 실제 전표보다 뒤로 돌아감
+- 인터페이스 재전송이나 배치 재실행으로 같은 송장이 두 번 들어옴
 
 **진단**:
-1. **SE16N: BKPF 테이블** (전표 헤더)
-   - BUKRS (회사), BELNR (전표번호) 필터
-   - 중복 레코드 확인
-
-2. **FB03**: 전표 조회 (FI Reporting)
-   - 범위: Company Code + Document Number
-   - 중복 여부 시각적 확인
-
-**흔은 원인**:
-- [45%] RFC/IDoc 재전송: 전송 중 실패 후 재시도 시 미체크
-- [30%] 동시 입력: 두 사용자가 FB01 동시 저장
-- [15%] 외부 번호 지정 번호범위(FBN1)에서 수동 입력 시 번호 중복
-- [10%] 야간 배치 스크립트 재실행
+1. **FB03**: 회사코드 + 전표번호 + 회계연도로 기존 전표 조회
+2. **FBN1**: 내부 번호 구간이면 현재 번호(Current Number)를 실제 마지막 전표번호와 비교
+3. **이중 송장 점검 설정**: 공급업체 마스터 회사코드 데이터의 이중 송장 표시(LFB1-REPRF), MM 송장은 OMRDC
+4. **WE05 / BD87**: IDoc으로 들어온 전표면 같은 데이터의 IDoc이 두 개인지 확인
 
 **해결**:
 ```
-옵션 1) 중복 전표 역분개 (전기된 전표는 삭제할 수 없음)
-  - FB08: 전표 역분개 (Audit Trail 남김)
-  - 절차: 중복 전표번호 + 회사코드 + 회계연도 → 역분개 사유 입력 → 저장
-  - FB04: 전표 변경 이력 조회 (조회 전용)
+옵션 1) 이미 이중으로 전기된 경우 (전기된 전표는 삭제할 수 없음)
+  - FB08: FI 전표 역분개. MIRO 송장은 MR8M으로 취소
+  - 이미 지급됐는지 먼저 확인
 
-옵션 2) 다른 번호로 재입력
-  - FB01: 새 번호로 입력 (외부 번호 지정 모드가 아닐 경우)
-  - 자동 번호 범위에서 다음 번호 할당됨
+옵션 2) 번호 중복 (F5 152)
+  - 외부 번호면 다른 번호로 재입력
+  - 내부 번호면 NRIV의 현재 번호 문제이므로 담당자가 원인을 확인한 뒤 조정
 
-옵션 3) RFC/IDoc 재전송 방지
-  - 전송 시스템에서 "idempotent key" 구현
-  - 예: Reference Key = 원거래번호 + 날짜 + 금액 조합
-  - 중복 감지 후 실패 반환 (재전송 X)
+옵션 3) 재전송 방지
+  - 인터페이스에서 원거래번호를 참조(XBLNR)에 넣고, 전기 전에 같은 참조가 있는지 확인
 ```
 
 **예방**:
-- RFC/IDoc 인터페이스: 멱등성(idempotency) 구현 필수
-- 배치 스크립트: 전표 생성 전 중복 check 로직 추가
-- 동시성 제어: DB 트랜잭션 레벨에서 unique constraint 확인
+- 인터페이스에 재전송 판별 키를 두고, 실패 건은 재전송 전에 전기 여부를 확인
+- 번호범위를 다른 시스템으로 이관하지 않음 (현재 번호가 덮임)
 
-**Note 검색**: SAP for Me에서 `duplicate FI document IDoc`로 검색 (컴포넌트 FI-GL-GL)
+**Note 검색**: SAP for Me에서 메시지 번호(`F5 152`, `F5 117`)로 검색 (컴포넌트 FI-GL-GL, FI-AP-AP)
 
 ---
 
-## CX_FAGL_POSTING_LOCK
-**카테고리**: FI / 계정 잠금  
-**발생 버전**: ECC 5.0+
+## F5 351: 전기 차단된 계정
+**카테고리**: FI / 계정 잠금
+
+**메시지**:
+```
+F5 351  Account & & is blocked for posting
+```
+자재이동이나 송장 자동전기에서는 `M7 161 G/L account & blocked for posting in company code &`, `M8 007 G/L account & blocked/flagged for deletion`으로 나옵니다. 조정계정을 직접 입력했으면 차단이 아니라 `F5 354 Account & in company code & cannot be directly posted to`입니다.
 
 **발생 조건**:
-- FS00에서 GL 계정을 "Blocked for Posting" (Field: XSPEB) 설정한 후 전표 입력
-- 회사코드 레벨 전기 잠금 (FSS0)
-- 계정과목표 레벨 전기 잠금 (FSP0)
-
-**증상**:
-```
-GL Account 4xxx Posting blocked
-Message Type: E
-```
+- 회사코드 레벨 전기 차단 (SKB1-XSPEB)
+- 계정과목표 레벨 전기 차단 (SKA1-XSPEB)
 
 **진단**:
-1. **FS00**: Posting Lock 확인
-   - GL Account → Block → Blocked for Posting (XSPEB)
-
-2. **FSP0 / FSS0**: 잠금 레벨 구분
-   - FSP0: 계정과목표 레벨 (모든 회사코드에 적용)
+1. **FS00**: 메뉴/버튼의 Block에서 차단 표시 확인
+2. **FSP0 / FSS0**: 차단 레벨 구분
+   - FSP0: 계정과목표 레벨 (그 계정과목표를 쓰는 모든 회사코드에 적용)
    - FSS0: 회사코드 레벨 (해당 회사코드만 적용)
-
-**흔은 원인**:
-- [50%] 결산용 계정의 일상 거래 입력 차단 → 설정 의도 맞음
-- [30%] 임시 계정을 실수로 잠금
-- [20%] 구형 계정 정리 중 활성 계정도 잠금
+3. **FS04**: 누가 언제 차단했는지 변경 이력 확인
 
 **해결**:
 ```
-1. FS00 진입 → Posting Lock 해제
-   - Posting Lock 필드 언체크
-   - Save
-
-2. FSP0 / FSS0: 두 레벨의 잠금이 모두 해제됐는지 재확인
+1. 의도한 차단인지 먼저 확인 (폐기 계정이면 대체 계정으로 입력)
+2. 의도하지 않은 차단이면 계정 담당자가 FS00에서 해제
+3. 두 레벨의 차단이 모두 풀렸는지 재확인
 ```
 
 **예방**:
-- FS00에서 Posting Lock 설정 전 승인 프로세스 필수
-- 분기 감사: 잠금된 계정 목록 리뷰 (불필요한 잠금 제거)
+- 차단/해제는 승인 후 처리하고, 차단 계정 목록을 정기적으로 검토
 
-**Note 검색**: SAP for Me에서 `G/L account blocked for posting`으로 검색 (컴포넌트 FI-GL-GL)
-
----
-
-## CX_FI_CUSTOMIZING_ERROR
-**카테고리**: FI / Customizing  
-**발생 버전**: ECC 5.0+
-
-**발생 조건**:
-- Customizing이 불완전한 상태 (예: 필수 회사코드 정의 없음)
-- 필드 길이 설정 오류 (예: 계정 3자리인데 4자리 입력)
-- 계정 유형(Account Type) 미지정
-
-**증상**:
-```
-Customizing for financial accounting incomplete
-Text Key: FAGL / 190
-Message Type: E
-```
-
-**진단**:
-1. **OBY6**: 회사코드 글로벌 파라미터
-2. **OB13**: 계정과목표(Chart of Accounts) 정의, **OB62**: 회사코드에 할당
-3. **SPRO**: Customizing IMG 검증
-
-**흔은 원인**:
-- [60%] Go-Live 전 Customizing 미완성
-- [40%] 신규 회사코드 추가 후 필수 설정값 누락
-
-**해결**:
-- Customizing Checklist 참조
-- 모든 필수 T-code 순차 실행
-
-**Note 검색**: 화면에 나온 메시지 ID와 번호로 SAP for Me에서 검색
+**Note 검색**: SAP for Me에서 `F5 351`로 검색 (컴포넌트 FI-GL-GL)
 
 ---
 
-## CX_FAGL_COST_CENTER_NOT_FOUND
-**카테고리**: FI / Cost Center  
-**발생 버전**: ECC 5.0+
+## M8 147: 자동 계정결정 누락
+**카테고리**: FI-MM / Customizing
+
+**메시지**:
+```
+M8 147  Account determination for entry & not possible
+```
 
 **발생 조건**:
-- FB01에서 존재하지 않는 원가센터(비용) 입력
-- Cost Center가 회계연도에 할당되지 않음
-- Cost Center Hierarchy 미정의
-
-**증상**:
-```
-Cost Center 9999 does not exist for period [MM/YYYY]
-Message Type: E
-```
+- MIGO, MIRO, 출고 전기에서 자동전기 계정을 찾지 못함
+- 새 플랜트(평가영역), 새 평가클래스, 새 이동유형을 쓰기 시작했는데 OBYC 설정이 빠짐
 
 **진단**:
-1. **KS01**: Cost Center 정의
-2. **OKEON**: Cost Center 표준 계층(Standard Hierarchy)
-3. **KS03**: Cost Center 유효기간(Valid From/To) 확인
+1. 메시지에 나온 키를 적어 둠: 계정과목표, 거래키(BSX, WRX, GBB 등), 평가그룹코드, 계정 수정자, 평가클래스
+2. **OBYC**: 그 키 조합의 행이 있는지 확인 (테이블 T030)
+3. **MM03**: 회계 뷰의 평가클래스(MBEW-BKLAS)가 맞는지 확인
+4. **OMWB**: 자재 + 플랜트 + 이동유형으로 계정결정 시뮬레이션
 
 **해결**:
 ```
-1. KS01: Cost Center 생성
-   - Cost Center (KOSTL): 4자리 (예: 3110)
-   - Name: 부서명
-   - Valid From/To: 회계연도 범위
-   - Controlling Area (KOKRS)
-
-2. FB01 재입력
+1. 평가클래스가 잘못됐으면 자재 마스터를 고침 (재고가 있으면 제약이 있으므로 담당자와 협의)
+2. 설정 누락이면 OBYC에 행 추가 → Transport로 이관
+3. 전기를 다시 시도
 ```
 
 **예방**:
-- Cost Center List: 보급 또는 Autocomplete 제공
-- 년초 Cost Center 활성화: KS01에서 유효기간 설정
+- 새 플랜트, 새 평가클래스 추가 체크리스트에 OBYC와 OMWB 시뮬레이션을 포함
 
-**Note 검색**: SAP for Me에서 `cost center does not exist`로 검색 (컴포넌트 CO-OM-CCA)
+**Note 검색**: SAP for Me에서 `M8 147`로 검색 (컴포넌트 MM-IV, MM-IM)
 
 ---
 
-## CX_FAGL_INTER_COMPANY_POSTING
-**카테고리**: FI / 회사간 거래  
-**발생 버전**: ECC 5.0+
+## KI 161 / KI 235: 원가센터 오류
+**카테고리**: FI-CO / 원가센터
+
+**메시지**:
+```
+KI 161  Cost center &/& does not exist on &.
+KI 235  Account & requires an assignment to a CO object
+KI 170  Cost center &1/&2 locked for primary postings at this time
+```
 
 **발생 조건**:
-- 회사간 거래 시 대상 회사가 정의되지 않음
-- CO(Controlling) 영역과 FI(회사) 매핑 오류
-- Group Ledger(FAGL) 설정 미흡
-
-**증상**:
-```
-Intercompany partner company not defined
-Message Type: E
-```
+- KI 161: 관리회계 영역에 원가센터가 없거나, 메시지에 나온 날짜가 유효기간 밖
+- KI 235: 비용 계정(원가요소)에 원가센터, 오더, WBS 같은 CO 객체를 넣지 않음
+- KI 170: 원가센터 마스터에 실제 1차 원가 차단 표시가 있음
 
 **진단**:
-1. **OBYA**: 회사코드 간 거래용 상계 계정 설정
-2. **OX15 / OBY6**: 거래 파트너 회사(Company) 정의와 회사코드 할당
-3. **OKKP**: 관리회계 영역과 회사코드 할당
+1. **KS03**: 원가센터의 유효기간(Valid From/To)과 Control 탭의 차단 표시 확인
+2. **KS13**: 원가센터 목록에서 번호 확인
+3. **OKKP**: 회사코드가 올바른 관리회계 영역에 배정됐는지 확인
+4. **OKB9**: 자동전기라 직접 입력할 수 없으면 기본 계정지정 확인
 
 **해결**:
-- OBYA에서 회사코드 쌍(Company Code Pair) 정의
-- 쌍마다 채권/채무 계정과 전기키 지정
+```
+1. 번호 오입력이면 다시 입력
+2. 유효기간 문제면 KS01/KS02로 해당 기간의 원가센터를 준비
+3. KI 235면 전표 항목에 CO 객체를 입력하거나 OKB9에 기본값을 설정
+```
 
-**Note 검색**: SAP for Me에서 `cross-company code OBYA`로 검색 (컴포넌트 FI-GL-GL)
+**예방**:
+- 조직개편 때 원가센터 유효기간과 표준 계층(OKEON)을 함께 정비
+
+**Note 검색**: SAP for Me에서 `KI 161`, `KI 235`로 검색 (컴포넌트 CO-OM-CCA)
 
 ---
 
-**Last Updated**: 2026-04-13  
-**Total Exceptions**: 9  
+## F5 730: 회사코드 간 거래 계정 없음
+**카테고리**: FI / 회사간 거래
+
+**메시지**:
+```
+F5 730  No accts maintained for company code clearing between comp.cds & and &.
+```
+
+**발생 조건**:
+- 한 전표에 두 회사코드를 입력했는데(FB01의 New Company Code 등) 그 쌍의 상계 계정이 없음
+
+**진단**:
+1. **OBYA**: 회사코드 쌍의 채권/채무 상계 계정과 전기키 확인
+2. **FS00**: 상계 계정이 두 회사코드에 모두 필요한 데이터로 있는지 확인
+3. **OX15 / OBY6**: 연결 목적의 거래 파트너 회사(Company) 정의와 회사코드 배정 (F5 730의 직접 원인은 아님)
+
+**해결**:
+- OBYA에서 회사코드 쌍을 정의하고 양쪽의 채권/채무 계정과 전기키를 지정
+
+**Note 검색**: SAP for Me에서 `F5 730`, `OBYA`로 검색 (컴포넌트 FI-GL-GL)
+
+---
+
+**Last Updated**: 2026-12-22  
+**Total Entries**: 8  
 **Maintenance Cycle**: Quarterly (SAP Note Updates)

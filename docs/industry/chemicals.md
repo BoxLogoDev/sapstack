@@ -27,7 +27,7 @@
 ## 3. Process Order 흐름
 
 ```
-1. Production Version (Recipe + Resource) → ME 생성
+1. Production Version (Recipe + Resource) 확인 (C223)
 2. Process Order (COR1) — Recipe 인용
 3. Material 발행 (MIGO 261)
 4. 공정 실행 (PI Sheet)
@@ -40,7 +40,7 @@
 ## 4. Batch 관리 핵심
 
 ### 4.1 Batch 마스터
-- **MSC1N**: Batch 생성·표시
+- **MSC1N**: Batch 생성
 - **MSC2N**: Batch 변경
 - **MSC3N**: Batch 표시 (display)
 - **Batch Class**: 특성 (CSV%, pH, 색상 등)
@@ -60,7 +60,7 @@
 - **전자 서명**: 모든 critical action에 두 단계 인증
 - **Audit Trail**: CDPOS/CDHDR + 별도 GxP 로깅
 - **Validation**: 시스템 IQ/OQ/PQ 의무
-- **데이터 무결성**: ALCOA+ (Attributable, Legible, Contemporaneous, Original, Accurate)
+- **데이터 무결성**: ALCOA+ (Attributable, Legible, Contemporaneous, Original, Accurate + Complete, Consistent, Enduring, Available)
 
 ### 5.2 한국 식약처
 - **KGMP**: 한국 GMP
@@ -85,13 +85,13 @@
 
 - UN Number / Hazmat Class / Packing Group
 - 운송 서류: DGD (Dangerous Goods Declaration)
-- 한국: 위험물 안전관리법 — 표준 운송증
+- 한국: 위험물안전관리법·화학물질관리법의 운반 기준 확인
 
 ## 8. 한국 시나리오
 
 ### 정밀화학 (예: 디스플레이 소재)
 - 짧은 유통기한 + 정밀 batch 관리
-- 고가 원료 (희토류·반도체 화학) — Lot 추적 의무
+- 고가 원료 (희토류·반도체 화학) — Lot 추적 필요
 - 일본·대만 수출: 원산지·기술 노출 통제
 
 ### 바이오·제약
@@ -107,12 +107,12 @@
 ## 9. 자주 마주치는 이슈
 
 ### Batch가 자동 선택 안 됨 (Determination)
-- 진단: VCH1에서 strategy 확인 → 후보 batch 매칭 규칙
-- 해결: Customer Hierarchy + Material × strategy 조합 점검
+- 진단: VCH3에서 search strategy 조건 레코드 확인 → 선택 클래스·특성값이 후보 batch와 맞는지 점검
+- 해결: 이동유형/오더유형/판매영역에 search procedure가 지정됐는지와 조건 레코드 키 조합 점검
 
 ### 유통기한 만료 batch 출고됨 (FEFO fail)
 - 원인: FEFO strategy 비활성 또는 우선순위 잘못
-- 해결: VCH1 → FEFO sort criteria 활성
+- 해결: VCH2 → strategy에 유통기한(SLED) 기준 sort sequence(CU70) 지정
 
 ### Process Order 실적 누락
 - 원인: PI Sheet 비활성 / Result Recording 입력 누락
@@ -120,7 +120,7 @@
 
 ### Quality Notification 처리 stuck
 - 원인: CAPA 워크플로우 stuck / Responsible 미할당
-- 해결: QM01 → Notification → Assignment → Status 변경
+- 해결: QM02 → Notification → Task/Responsible 지정 → Status 변경
 
 ## 10. 관련 SAP Note
 

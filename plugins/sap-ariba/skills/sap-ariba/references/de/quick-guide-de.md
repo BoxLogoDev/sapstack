@@ -7,7 +7,7 @@
 ## 🔑 Umgebungsabfrage
 
 1. **Ariba-Edition** — Sourcing / Procurement / SLP / Network?
-2. **S/4-Integration** — CIG (Cloud Integration Gateway)
+2. **S/4-Integration** — CIG (Cloud Integration Gateway; heute SAP Integration Suite, managed gateway)
 3. **Lieferanten-Ökosystem** — Anzahl Ariba-Network-verbundener Lieferanten
 4. **Szenario** — Sourcing-Event / Vertrag / PR-to-PO / Network-Messaging
 
@@ -41,7 +41,7 @@ S/4 PR (ME51N) → Ariba Sourcing (strategische Kategorie)
 ### Lokalisierte Integrationsthemen
 - **USt**: deutsche Steuerkennzeichen → Ariba Tax Mapping
 - **USt-IdNr / Handelsregister**: Custom-Feld im Ariba-Lieferantenstamm
-- **Bank/Zahlung**: deutsche Bankleitzahlen → DMEE-Format (SEPA)
+- **Bank/Zahlung**: IBAN/BIC → DMEE-Format (SEPA)
 
 ## 🚨 Häufige Probleme
 
@@ -67,23 +67,23 @@ S/4 PR (ME51N) → Ariba Sourcing (strategische Kategorie)
 ## 🔧 Integrationsdiagnose
 
 CIG (Cloud Integration Gateway) Fluss:
-1. S/4: ERP Integration Add-on for Ariba aktiv
-2. CIG Worker (Cloud Connector) GREEN
+1. S/4: Add-on SAP Ariba Cloud Integration Gateway installiert und konfiguriert
+2. Verbindungsart prüfen (Cloud-Connector-Status, falls genutzt)
 3. Ariba-Realm-Konfiguration
 4. Message-Mapping (Material, Lieferant, PR, PO)
 
 Bei Störung:
 - CIG Monitor → Messages → nach Status klassifizieren
-- S/4 SLG1 → Application Log → CIG-Namespace
-- Ariba Network → Buyer Login → System Updates
+- S/4 SRT_MONI (Web-Service-Nachrichten) / SLG1 (Anwendungslog)
+- Ariba Network → Buyer Login → Dokumentstatus
 
 ## 📚 Referenzen
 
 - `references/sourcing-event-types.md` — RFx-Typen (TBD)
 - `references/network-onboarding.md` — Lieferanten-Onboarding (TBD)
-- `../../../sap-mm/skills/sap-mm/SKILL.md` — MM-Integration
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — USt·Zahlung
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
+- `../../../../../sap-mm/skills/sap-mm/SKILL.md` — MM-Integration
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — USt·Zahlung
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
 
 ## ⚠️ Nicht im Umfang
 

@@ -13,7 +13,7 @@ IBP Web UI → Configuration → Planning Areas
 
 - [ ] Time Profile 정의 (예: 주/월/분기 레벨)
 - [ ] Attributes & Master Data Types (Product, Location, Customer)
-- [ ] Planning Area 베이스 결정 — 표준(SAPIBP1 Unified, SAP7 Sample) vs 커스텀
+- [ ] Planning Area 베이스 결정 — SAP 샘플 복사 (I_SAPIBP2 harmonized: 신규 구축 권장, SAPIBP1 unified, SAP7F order-based) vs 커스텀
 
 ## 구성 단계 (Configuration Steps)
 
@@ -28,7 +28,7 @@ IBP Web UI → Configuration → Planning Areas
 3. Compound Master Data (Product-Location 등) 정의
 
 ### 3. Planning Area 생성
-1. Configuration → Planning Areas → Copy from SAPIBP1 (권장) 또는 New
+1. Configuration → Planning Areas → SAP 샘플 복사 (권장) 또는 New
 2. Time Profile / Master Data Types / Attributes 할당
 3. **Key Figures** 정의 — base/calculated, aggregation/disaggregation 규칙
 4. Planning Levels 정의 (어느 attribute 조합에서 입력/표시)
@@ -47,14 +47,14 @@ IBP Web UI → Configuration → Planning Areas
 
 ## 한국 현장 체크
 
-- 추석/설 음력 이벤트 → Time Profile에 별도 marker 또는 Time Event Master
+- 추석/설 음력 이벤트 → 이벤트용 key figure(독립변수)로 반영
 - 다국가 모델(한국+베트남/중국) → Location attribute에 국가 코드 + 통화
-- 신제품(NPI)/단종(EOL) → Product lifecycle attribute 필수
+- 신제품(NPI)/단종(EOL) → Product lifecycle 정보(출시·단종 기간, 참조 제품) 관리
 
 ## 관련 T-code (연동 측 S/4)
 
 | T-code | 용도 |
 |---|---|
 | MD63 | 릴리스된 PIR 표시 (S/4) |
-| MD05 | MRP List 개별 표시 |
+| MD05 | MRP List 개별 표시 (MD01N은 MRP list를 만들지 않으므로 MD04 사용) |
 | MDBT | MRP 백그라운드 실행 |

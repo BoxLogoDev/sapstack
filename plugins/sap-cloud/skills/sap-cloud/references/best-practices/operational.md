@@ -1,223 +1,133 @@
 # Cloud PE 일상 운영 Best Practices
 
+점검 주기와 기준값(일수, 건수, %)은 예시입니다. 회사 기준으로 바꿔 쓰세요. Fiori 앱 이름과 제공 범위는 릴리스마다 다를 수 있습니다.
+
 ## 일일 운영 (Daily Operations)
 
-### 1. 아침 시작 체크리스트 (9:00 AM)
+### 1. 아침 시작 체크리스트
 
 **ERP 담당자 기준**
 
-- [ ] **시스템 헬스 체크** (5분)
-  - Cloud PE 대시보드 접속 (Fiori Launchpad)
-  - 어제 오류 알림 확인 (System notifications)
-  - 기간마감 모드 (period opening/closing status) 확인
+- [ ] **시스템 상태 체크**
+  - SAP for Me / 유지보수 공지 확인
+  - Cloud ALM 헬스·통합 모니터링 알림 확인
 
-- [ ] **미처리 프로세스 확인** (10분)
+- [ ] **미처리 프로세스 확인**
   - PR (구매요청) pending approval count
   - PO pending GR
-  - Invoice pending 3-way match
-  - Payment run ready status
+  - 차단된 송장 (Manage Supplier Invoices)
+  - 지급 제안 상태 (Manage Automatic Payments)
 
-- [ ] **기술 알림** (5분)
-  - 실패한 배치 작업 (scheduled jobs)
-  - 통합 에러 (Cloud ALM integration logs)
-  - 커스텀 코드 에러 (Custom Logic 실행 이력)
-
-**도구:**
-- SAP Fiori Launchpad (custom tiles for monitoring)
-- Manage Your Solution (configuration status)
-- Alert Management (Cloud ALM)
+- [ ] **기술 알림**
+  - 실패한 잡 (Application Jobs 앱)
+  - 통신 오류 (Message Dashboard 앱)
+  - 커스텀 확장 관련 오류
 
 ### 2. 주간 운영 (Weekly Operations)
 
-**월요일 (또는 회사 기간마감 다음날)**
-
-- PO 미완료 항목 정리 (60d old POs 확인)
-  - Fiori: Material Request → Purchase Order list
-  - Filter: Created date > 60 days ago, status ≠ closed
-  - Action: Clean up or deactivate obsolete POs
+- PO 미완료 항목 정리
+  - 앱: Monitor Purchase Order Items, Overdue Purchase Order Items
+  - Action: 불필요한 PO는 납품완료 표시 또는 삭제 표시
 
 - PR approval workflow 체크
-  - Pending approval count by approver
-  - Alert approvers if > 20 items pending
-  - Escalation if > 5 days old
+  - 승인자별 대기 건수, 장기 대기 건 에스컬레이션
 
 - 구매 contract management
-  - Contracts expiring next month
-  - Renewal required?
-  - 새 contract 계약 조건 확인
+  - 만료 예정 계약 확인, 갱신 여부
 
-**목요일**
+- Payment run 준비
+  - Open item과 지급 차단 확인
+  - Manage Automatic Payments에서 지급 제안 생성·검토
+  - 은행 정보와 지급방법 누락 확인
 
-- Payment run 준비 (Friday 지급 권장)
-  - Open invoices (not yet matched/cleared)
-  - F110 dry-run 실행 (test mode)
-  - Payment method verification (bank details, check stock)
-  - Due date calculation accuracy
-
-- Goods Receipt shortage check
-  - GR posted but Invoice not received (3-way mismatch)
-  - Follow up with vendors
-
-**금요일**
-
-- 주간 종합 보고서
-  - PO volume (# of new POs)
-  - Invoice volume & match rate
-  - Payment processed amount
-  - Approval SLA compliance (% approved within 2 days)
+- GR/IR 차이 체크
+  - GR은 있고 Invoice가 없는 건 확인 (Reconcile GR/IR Accounts)
 
 ### 3. 월간 운영 (Monthly Operations)
 
-**기간마감 준비 (Month-End -5 days, e.g., 25th for 30-day month)**
+**기간마감 준비**
 
-- [ ] GR/IV 정산 (Reconciliation)
-  - T-code: MB5S (GR/IR balance list), F.13 (automatic clearing)
-  - Select: company code, purchasing document, vendor
-  - Result: Identify unmatched GR without IV
-  - Action: Contact vendor or post accrual
+- [ ] GR/IR 정산 — Reconcile GR/IR Accounts 앱. 원인 확인 후 공급업체 문의 또는 정리 전기
+- [ ] 환율 — Currency Exchange Rates 앱 또는 업로드·연동으로 월말 환율 입력
+- [ ] Open Invoice Aging — 고객 연체 (Manage Dunning 관련 앱), 공급업체 지급 예정
+- [ ] Commitments vs. Actuals — PO 약정과 예산 비교
 
-- [ ] Foreign Currency Valuation
-  - Fiori: Manage Exchange Rates (update daily rates)
-  - T-code: FAGL_FC_VAL (if Cloud PE version supports)
-  - Revaluation method: Actual vs. Planned
-  - Run: Create FX gain/loss postings
+**기간마감 실행**
 
-- [ ] Open Invoice Aging
-  - AR: Customer invoices > 60 days past due
-  - Action: Initiate dunning (F150) or follow-up calls
-  - AP: Vendor invoices ready to pay (use F110)
+- [ ] **Period Control** — Manage Posting Periods에서 전월 통제
+- [ ] **정기 처리** — 감가상각, 외화평가(Perform Foreign Currency Valuation), 발생·이연 처리를 앱 또는 예약 잡으로 실행
+- [ ] **수동 조정** — Post General Journal Entries 앱
+- [ ] **Reporting & Review** — Trial Balance, Balance Sheet/Income Statement 앱, 재무 책임자 검토
+- [ ] **Final Close** — 전기 기간 닫기, 마감 승인 기록 보관
 
-- [ ] Commitments vs. Actuals
-  - PO commitments (not yet invoiced)
-  - Invoice not yet GR received
-  - Budget remaining vs. spent (compare to approved annual budget)
-
-**기간마감 실행 (Month-End, 1-3일)** — 한국 회사는 월 5~7일차
-
-- [ ] **Period Closing Start**
-  - Fiori: Manage Period Opening/Closing
-  - Lock previous period (prevent new postings to prior month)
-  - Open current period (for reversals/accruals only)
-
-- [ ] **Auto-Closings**
-  - CLOSE process execution (if configured):
-    - Accruals (payroll, utilities)
-    - Amortization (prepaid expenses)
-    - FX revaluation (if applicable)
-    - Intercompany settlements (if multi-company)
-
-- [ ] **Manual Adjustments**
-  - FB01 (document posting) for correction entries
-  - Examples:
-    - Write-off old receivables (AR)
-    - Accrual for services not yet invoiced
-    - Inventory adjustments (if applicable)
-
-- [ ] **Reporting & Review**
-  - Trial Balance (T-code: S_ALR_87012277)
-  - P&L statement (T-code: S_ALR_87012284 or Fiori Report)
-  - Balance Sheet
-  - Cash Flow
-  - Review with finance controller (sign-off)
-
-- [ ] **Final Close**
-  - Lock all posting periods (no further changes allowed)
-  - Document close sign-off (date, approver initials)
-  - Archive documentation (SAP DMS or local repository)
+상세는 `period-end.md`를 보세요.
 
 ---
 
 ## Cloud PE 특화 운영 포인트
 
-### 1. Quarterly Release 영향도 관리
+### 1. 릴리스 업그레이드 영향도 관리
 
-**Release 발표 받으면 (SAP에서 1개월 전 공지)**
+메이저 릴리스는 연 2회(2월, 8월)입니다. 날짜와 다운타임은 SAP의 Upgrade & Maintenance Schedule을 기준으로 합니다.
 
-- [ ] FSD (Feature Scope Description) 다운로드
-- [ ] 귀사에 영향을 줄 만한 변경사항 검토
+**업그레이드 전**
+
+- [ ] What's New와 FSD (Feature Scope Description) 검토
   - New features (activation needed?)
-  - Deprecations (우리가 쓰는 기능 deprecated?)
-  - Breaking changes (custom code 호환성?)
+  - Deprecations (우리가 쓰는 기능인가?)
+  - Changed/Deleted (확장·연동 영향?)
+- [ ] 확장 점검
+  - Tier 1 → 릴리즈된 BAdI·CDS 뷰의 deprecation 확인
+  - Tier 2 BTP apps → API 변경 확인
+  - Tier 3 on-stack ABAP → ATC 재실행, released API 확인
+- [ ] 회귀 테스트 계획과 담당자 확정
 
-- [ ] Custom code backward compatibility 검증
-  - Dev tenant에서 먼저 테스트
-  - Tier 1 custom logic (CDS Views) → 대부분 영향 없음
-  - Tier 2 BTP apps → API changes check
-  - Tier 3 on-stack ABAP → released APIs 재확인
+**Test 시스템 업그레이드 후**
 
-- [ ] Upgrade day 준비
-  - Test tenant에서 dry-run (기존 CSP 재배포)
-  - Regression test 계획 수립
-  - Backup 전략 확인 (SAP가 자동 backup)
-  - Rollback 계획 수립 (Cloud PE는 instant rollback 가능)
+- [ ] 회귀 테스트 수행 (Production 업그레이드 전에 완료)
+- [ ] 문제는 SAP 케이스로 접수, 확장은 수정 후 재이관
 
-**Release day (보통 첫 화요일)**
+**Production 업그레이드 후**
 
-- UTC 자정경 업그레이드 실행 (zero downtime)
-- 한국시간: 09:00 AM (다음날 아침)
-- 05:00~06:00 AM에 완료 (typically)
+- [ ] Smoke test: PO, GR, Invoice, Payment 각 1건, 커스텀 로직, 주요 리포트
+- [ ] User communication (변경 기능 공지)
+- [ ] 첫 업무 주기 동안 모니터링 강화
 
-**Release day +1 (다음날 아침)**
-
-- [ ] Smoke test (basic functionality)
-  - PO create, GR, Invoice, Payment 각 1건씩 테스트
-  - Custom logic 작동 확인
-  - Report 데이터 정확성 확인
-- [ ] User communication (release notes 공지)
-- [ ] Production 모니터링 강화 (일주일간)
+업그레이드는 고객이 되돌릴 수 없습니다. 확장의 되돌리기는 이전 상태의 새 버전을 이관하는 방식입니다.
 
 ### 2. Cloud PE 자동화 활용 (표준 기능)
 
-**기간마감 자동화 (CLOSE Process)**
-
-표준 SAP Cloud PE는 다음을 자동 실행 가능 (커스텀 불필요):
-
-- Accruals (payroll, utilities, interest)
-- Depreciation (고정자산 감가상각)
-- Currency revaluation (외화평가)
-- Intercompany clearing (연결결산 준비)
-
-**실행 방식:**
-- SPRO (on-prem) 대신 Fiori: Manage CLOSE Process
-- 실행 schedule: "월 말 22시" 자동 실행 가능
-- 결과: GL 자동 posting
+- **Application Jobs** 앱: 감가상각, 외화평가 등 정기 잡 예약
+- **플렉시블 워크플로우**: 구매·송장·전표 승인
+- 회사코드가 많으면 SAP S/4HANA Cloud for advanced financial closing (별도 솔루션) 검토
 
 ### 3. Cloud PE에서 불가능한 작업 (주의)
 
-❌ **Do NOT Try (불가능 또는 금지)**
+❌ **Do NOT Try (불가능)**
 
 - SE38 (classic ABAP program) 작성
 - SMOD / CMOD (function exit) 추가
-- SPRO 직접 접속 (read-only 모드만 허용)
-- TMS (transport request) 생성 (Cloud ALM 사용)
-- Direct table modification (Z-tables 포함)
-- IDOCs 또는 RFC 호출
-- Classic workflow (SWDD) 생성 — 표준 workflow 사용
+- SPRO / SM30 접속
+- STMS로 직접 이관 (software collection과 이관 앱 사용)
+- 표준 테이블 직접 수정, SE16N 편집
+- 릴리즈되지 않은 RFC·IDoc 호출 — 릴리즈된 communication scenario만 가능
+- Classic workflow (SWDD) 생성 — 플렉시블 워크플로우 사용
 
-### 4. 권한 관리 (Segregation of Duty, K-SOX 대비)
-
-Cloud PE에서 반드시 설정할 것:
+### 4. 권한 관리 (Segregation of Duty, 내부회계관리제도 대비)
 
 **이중 승인 (Dual Control)**
 
-- PO creation (구매팀) ≠ PO approval (관리팀) ≠ GR/IV posting (회계팀)
-- 같은 사람이 3개 모두 할 수 없음
+- PO creation (구매팀) ≠ PO approval (관리팀) ≠ GR/IV posting (창고·회계팀)
 
 **구현:**
-- Fiori: Manage Segregation of Duty Rules
-- 예: User cannot have "Create PO" + "Approve PO" simultaneously
-- System automatically enforces (prevents user assignment)
+- Maintain Business Roles, Maintain Business Users 앱에서 role을 나눠 설계
+- 상충 권한의 자동 점검이 필요하면 별도 솔루션(SAP Cloud Identity Access Governance) 검토
 
 **감사 추적 (Audit Trail)**
 
-- 모든 document 변경사항 자동 기록 (Change log)
-- 변경자, 변경일시, 변경 전/후 값 저장
-- 3년 보관 (법적 요구)
-
-조회:
-- Fiori: Manage Audit Logs
-- Filter: Document type, user, date range
-- Export: Excel (for audit reports)
+- 전표와 마스터 데이터의 변경 이력은 변경 문서로 남음 (각 앱의 변경 이력)
+- 전표는 삭제되지 않고 역분개로 정정
+- 보관 기간은 상법·세법과 회사 정책 기준으로 설정
 
 ---
 
@@ -228,118 +138,89 @@ Cloud PE에서 반드시 설정할 것:
 **증상:** "원가센터 (Cost Center)" 필드가 회색(disabled)
 
 **원인:**
-1. Field status configuration (OBC4 on-prem, Cloud PE: Manage Your Solution)
-   - 필드가 "Suppressed" 상태 (숨겨짐)
-2. User role 부족 (특정 필드 입력 권한 없음)
-3. Custom Logic validation (CDS rule이 필드 비활성화)
+1. 필드 상태 또는 계정지정 범주의 구성
+2. business role의 제한(restriction)
+3. Custom Logic이나 UI adaptation이 필드를 숨김 또는 읽기 전용으로 설정
+4. PO가 이미 후속 문서(GR, IV)를 가짐
 
 **해결:**
-1. 관리자: Manage Your Solution → PO (header) → Field Status → Cost Center
-   - 설정: "Optional" 또는 "Required"로 변경
-   - Save & activate
+1. 구성 담당자: CBC에서 해당 구성 활동 확인
+2. 사용자: 배정된 business role 확인
+3. 확장 담당자: UI adaptation과 구매 관련 BAdI 구현 확인
 
-2. User role 확인:
-   - User: Manage Your User → Check roles
-   - Look for: "PURCHASING_MASTER" 또는 유사 role
-   - Contact admin if missing
+### Issue 2: 송장 전기 실패 — 세금코드 오류
 
-3. Custom Logic 확인:
-   - ABAP 컨설턴트: CDS validation rule (ZC_PO_CUSTOM)에서 해당 필드 제약 있는지 체크
-   - 필요시 validation rule 수정 (CSP → Cloud ALM 배포)
-
-### Issue 2: Invoice posting (MIRO) 실패 — "Tax code not maintained"
-
-**증상:** Invoice post 시 에러: "Tax code XX not assigned to company code YY"
+**증상:** 송장 전기 시 세금코드가 유효하지 않다는 메시지
 
 **원인:**
-- Tax configuration 누락 (회사코드별 세금코드 할당 미완료)
+- 해당 국가의 세금 절차에 세금코드 없음 또는 비활성
+- 전기일 기준 세율 미정의
 
 **해결:**
-1. Fiori: Manage Tax Configuration
-2. Select: Company code, Country (KR for Korea)
-3. Assign tax codes (VAT standard, VAT zero, etc.)
-4. Retry invoice posting
+1. 세금코드 구성 확인 (CBC)
+2. 전기일·세금 기준일 확인 후 재전기
 
 **한국 특수:**
-- 부가세코드 3단계 (standard 10%, zero 0%, reversal -10%)
-- 원천세 포함 (근로소득 3%, 이자 14%, 배당 15%)
+- 과세 10%, 영세율, 면세, 불공제 매입세액을 세금코드로 구분
+- 공급업체 원천세는 부가세코드가 아니라 원천세 유형/코드로 관리
 
-### Issue 3: Payment run (F110) 실행되지 않음 — "No items selected"
+### Issue 3: 지급 제안에 항목 없음
 
-**증상:** F110 dry-run → "0 invoices processed"
-
-**원인:**
-1. Open invoices 없음 (모두 이미 지급됨)
-2. Payment method 미설정 (vendor master)
-3. House bank / account ID 미할당
-4. Due date 미도래 (payment date < due date)
-
-**해결:**
-1. 미지급 invoices 확인:
-   - Fiori: Manage Accounts Payable → Open Items
-   - Filter: Status = "Open", Date range = "last 60 days"
-
-2. Vendor 설정 확인:
-   - Fiori: Manage Vendor Master (XK02 equivalent)
-   - Tab: Purchasing Data → Payment Terms
-   - Check: "Payment Method" (ÜBW = bank transfer, SCHECK = check)
-
-3. House bank 할당:
-   - Fiori: Manage Purchasing Organization
-   - Assign: Default house bank + account ID for payment
-
-4. Retry F110
-
-### Issue 4: GR/IV 3-Way Match 실패 — Invoice과 GR qty 불일치
-
-**증상:** MIRO 화면에서 "Quantity variance: PO 100, GR 95, IV 100"
+**증상:** 지급 제안 결과가 비어 있거나 예외 목록에만 나옴
 
 **원인:**
-- Goods Receipt 누락 (partial GR만 post됨)
-- Over-invoicing (vendor invoice qty > GR qty)
+1. 만기 미도래 (다음 지급실행일 기준)
+2. 공급업체 마스터 또는 전표에 지급방법 없음
+3. 지급 차단
+4. House bank / 은행 결정 구성 누락
 
 **해결:**
-1. GR 확인 (MIGO):
-   - Check: GR posted for 95 units?
-   - Check: 나머지 5개는 "open" status (not yet received)?
+1. Manage Supplier Line Items에서 미결 항목, 만기일, 지급 차단 확인
+2. 비즈니스 파트너(공급업체 역할)의 회사코드 데이터에서 지급방법, 은행 계좌 확인
+3. 은행 결정 구성 확인
+4. 지급 제안 재생성
 
-2. Invoice 문제 해결:
-   - If over-invoicing: Contact vendor (invoice 수정 요청)
-   - If partial GR acceptable: Tolerance check
-     - Fiori: Manage Tolerance Keys (OMR6)
-     - Set: 금액/수량 tolerance % (e.g., ±5%)
+### Issue 4: 3-Way Match 차이 — Invoice과 GR qty 불일치
 
-3. Post invoice with tolerance override (if approved by finance controller)
+**증상:** "PO 100, GR 95, IV 100" 수량 차이로 송장이 차단됨
+
+**원인:**
+- 부분 입고 후 전체 수량으로 송장 접수
+- Over-invoicing
+
+**해결:**
+1. GR 확인: 나머지 5개의 입고 예정 확인
+2. 초과 청구면 공급업체에 수정 요청
+3. 허용한도 안의 차이인지 구성 확인
+4. 승인 후 차단 해제 (송장 관리 앱)
 
 ---
 
-## 분기별 운영 체크리스트
+## 정기 체크리스트
 
-**분기 초 (1월, 4월, 7월, 10월 초)**
+**메이저 릴리스마다 (연 2회)**
 
-- [ ] Quarterly release 영향도 분석 완료
-- [ ] Custom code 호환성 테스트 완료
-- [ ] DEV tenant에서 dry-run 완료
-- [ ] Release note 공지 (사용자 대상)
+- [ ] What's New 영향도 분석 완료
+- [ ] 확장 호환성 테스트 완료 (Test 시스템)
+- [ ] 변경 기능 공지 (사용자 대상)
 
-**분기 말 (3월, 6월, 9월, 12월 말 + 월마감)**
+**분기 말**
 
 - [ ] Period closing 성공 (all sign-offs)
-- [ ] Audit trail 검토 (재무감시, 부정거래)
-- [ ] Custom code 성능 검증 (CDS views, RAP logic)
-- [ ] Production 용량 모니터링 (storage, API quota)
+- [ ] 변경 이력·권한 검토
+- [ ] 용량 사용량 확인
 
-**연 1회 (12월)**
+**연 1회**
 
-- [ ] Fit-to-Standard 점검 (custom code footprint가 증가했는가?)
-- [ ] Disaster Recovery 테스트 (SAP-managed이지만, 귀사 복구 계획 확인)
-- [ ] Security review (Segregation of duty, audit logs)
+- [ ] Fit-to-Standard 점검 (확장 수가 증가했는가?)
+- [ ] 업무 연속성 계획 확인 (SAP의 DR 범위와 우리 절차)
+- [ ] Security review (Segregation of duty, 감사 로그)
 - [ ] Contract renewal (SLA, support plan)
 
 ---
 
 ## 참고
 
-- `fit-to-standard.md` — 초기 구현 best practice
+- `../img/fit-to-standard.md` — 초기 구현 best practice
 - `governance.md` — Release & extension 거버넌스
 - `period-end.md` — 기간마감 상세 절차

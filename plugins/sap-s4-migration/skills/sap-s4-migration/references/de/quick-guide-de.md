@@ -23,8 +23,8 @@
 
 ### Brownfield
 - Massive Custom-Code-Anpassung (ACDOCA-Konvertierung)
-- Z-Programme mit direkter BSEG-Referenz → Migration auf ACDOCA Pflicht
-- Länderspezifische CVI-Validierung
+- Z-Programme, die Hauptbuchwerte aus BSEG bilden → auf ACDOCA-basierte Views umstellen
+- CVI (Debitor/Kreditor → BP) und Länderversion validieren
 
 ### Greenfield
 - Datenmigrationsumfang und -strategie
@@ -45,7 +45,7 @@
 
 ## 🇩🇪 Deutsche Lokalisierungsrisiken
 
-- **GoBD-Konformität** — Belegunveränderbarkeit, 10-Jahre-Aufbewahrung erneut prüfen
+- **GoBD-Konformität** — Belegunveränderbarkeit, Aufbewahrungsfristen erneut prüfen (Bücher und Abschlüsse 10 Jahre, Buchungsbelege 8 Jahre seit 2025)
 - **Steuernummern in der CVI** — Steuertyp je Land zuordnen, ungültige Nummern stoppen die Übernahme
 - **Country Version Germany Note** — DE-spezifische Lokalisierungs-Notes
 - **DATEV-Schnittstelle** — Buchungsstapel-Format nach Migration revalidieren

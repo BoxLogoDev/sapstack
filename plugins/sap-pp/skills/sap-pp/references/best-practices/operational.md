@@ -14,26 +14,26 @@
 - [ ] **MD04 재고·소요량 분석** — T-code: MD04
   - 왜: 부품 부족으로 인한 생산 차질 예방, 외주 급발주 조기 포착
   - 빈도: 매일 08:00 경영진 보고 전
-  - 세부: 예외 그룹(Exception Group) 필터링 → Red Flag(음수) 부품 우선 처리
-  - S/4 TIP: IP(In Progress) 상태 필터로 MRP 실행 결과만 추출
+  - 세부: 예외 메시지 확인 → 가용 수량이 음수인 부품 우선 처리
+  - S/4 TIP: Fiori "Monitor Material Coverage" 앱으로 부족 자재만 조회
 
 ### MRP 실행 및 예외 메시지
 - [ ] **MD01N / MD01 MRP 일일 실행** — T-code: MD01N (S/4), MD01 (ECC)
   - 왜: 계획오더 자동 생성, 공급망 안정성 확보
   - 빈도: 06:00-07:00 야간 배치 또는 수동 실행
-  - 세부: 예외 메시지 검토(MD04 → 예외 그룹 버튼) → 수급 불일치 근원 파악
+  - 세부: 예외 메시지 검토(MD04, ECC는 MD06 예외 그룹 선택) → 수급 불일치 근원 파악
   - 주의: ECC는 MD01, S/4는 MD01N
 
 ### 생산오더 상태 점검
 - [ ] **CO11N 생산 실적 입력** — T-code: CO11N
   - 왜: 실시간 생산 진도 파악, WIP 정확성 유지
   - 빈도: 생산 종료 후 즉시 (보통 매시간)
-  - 세부: 작업 완료 여부, 원재료 투입량, 부산물 입력
-  - S/4 TIP: Fiori 앱 "확정 및 보고" 사용 권장
+  - 세부: 작업 완료 여부, 원재료 투입량, 부산물 입고(531) 확인
+  - S/4 TIP: Fiori 생산오더 확정 앱 사용 가능 (릴리스별 앱은 Fiori Apps Library 확인)
 
 ### 생산오더 확인 검사
 - [ ] **생산오더 완료 처리(TECO)** — T-code: COOIS, CO02 / COHV
-  - 왜: 생산 완료 로트 잠금, 원가 정산 준비
+  - 왜: 남은 소요량·계획 입고·용량 부하 제거, 원가 정산 준비
   - 빈도: 일일 1회(오후 15:00경)
   - 세부: COOIS로 최종 확정된 오더 필터링 → CO02(개별) 또는 COHV(일괄)로 TECO 실행. 잘못된 확정은 CO13으로 취소
   - 주의: 미확인 상태로 월말 월초 경계 넘지 않도록 주의
@@ -49,22 +49,22 @@
 - [ ] **COOIS 생산오더 조회** — T-code: COOIS
   - 왜: 미완료 오더, 미확인 오더 파악 → 다음날 우선순위 결정
   - 빈도: 매일 17:00 퇴근 전
-  - 세부: 상태별 필터(CRTD=생성, REL=릴리스, PROC=진행중, CNF=확인)
+  - 세부: 상태별 필터(CRTD=생성, REL=릴리스, PCNF=부분 확정, CNF=확정, TECO=기술 완료)
   - 보고: 미완료 목록 생산 주재자에게 회신
 
 ---
 
 ## SAP T-Code 빠른 참조
 
-| T-Code | 영문명 | 용도 | 접근권 |
+| T-Code | 영문명 | 용도 | 담당 |
 |--------|--------|------|--------|
-| MD04 | Stock Requirement List | 재고·소요량 분석 | PP-MRP |
-| MD01N | Material Planning (S/4) | MRP 실행 | PP-MRP |
-| CO11N | Confirm Production Order | 생산 실적 입력 | PP-DOC |
-| CO13 | Cancel Confirmation | 확정 취소 | PP-DOC |
-| COGI | Automatic Goods Movement Errors | 자동 이동 오류 처리 | PP-DOC |
-| MIGO | Goods Movement | 불량 폐기 (551) | MM-IM |
-| COOIS | Production Order Information System | 오더 조회 | PP-MRP |
+| MD04 | Stock Requirement List | 재고·소요량 분석 | 생산계획 |
+| MD01N | Material Planning (S/4) | MRP 실행 | 생산계획 |
+| CO11N | Confirm Production Order | 생산 실적 입력 | 생산현장 |
+| CO13 | Cancel Confirmation | 확정 취소 | 생산현장 |
+| COGI | Automatic Goods Movement Errors | 자동 이동 오류 처리 | 생산현장 |
+| MIGO | Goods Movement | 불량 폐기 (551) | 자재관리 |
+| COOIS | Production Order Information System | 오더 조회 | 생산계획 |
 
 ---
 
@@ -86,9 +86,11 @@
 
 ## KPI / 모니터링
 
+> 목표값은 예시입니다.
+
 | 지표 | 목표 | 측정 방법 |
 |-----|------|----------|
-| 계획 대비 실적 | 95% 이상 | 월말 KKAO (WIP 계산) 대비 |
+| 계획 대비 실적 | 95% 이상 | COOIS 계획 수량 대비 입고 수량 |
 | MD04 음수 부품 | 0개 | 일일 MD04 조회 |
 | 미확인 오더 | 0건(월초) | COOIS에서 CNF가 아닌 오더 |
 
@@ -97,7 +99,7 @@
 ## 연계 프로세스
 
 - **MM (자재관리)**: MD04 재고 부족 → 긴급 발주 (ME21N)
-- **QM (품질)**: CO11N 불량입력 → QA32로 사용결정 대기
+- **QM (품질)**: 생산 중 검사(03)·입고 검사(04) 로트 → QA32로 사용결정
 - **CO (원가)**: CO11N 실적 → KKAO로 WIP 계산
 
 ---

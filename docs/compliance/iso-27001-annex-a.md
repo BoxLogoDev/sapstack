@@ -2,9 +2,11 @@
 
 ## Overview
 
-**ISO 27001** is the international standard for Information Security Management Systems (ISMS). Annex A contains 93 controls across 14 control groups.
+**ISO 27001** is the international standard for Information Security Management Systems (ISMS). Annex A of the 2022 edition contains 93 controls in 4 themes (organizational, people, physical, technological).
 
-**sapstack scope**: sapstack addresses **8 critical controls** (A.5, A.9, A.12, A.14, A.16, A.18) relevant to data processing integrity and confidentiality. Organizations must implement the remaining controls (physical security, business continuity, etc.) independently.
+**Numbering**: This document uses the 2013 control numbers (A.5 to A.18), because many audit files still use them. 2022 equivalents: A.5.1 → 5.1, A.6.1.1 → 5.2, A.8.2 → 5.12/5.13, A.9.1 → 5.15, A.9.2 → 5.16/5.18, A.12.1.4 → 8.31, A.12.4 → 8.15, A.14.1 → 5.8/8.26, A.14.2.1 → 8.25, A.16.1 → 5.24 to 5.28 and 6.8, A.18.1 → 5.31, A.18.2 → 5.35/5.36.
+
+**sapstack scope**: sapstack addresses selected controls (A.5, A.6, A.8, A.9, A.12, A.14, A.16, A.18) relevant to data processing integrity and confidentiality. Organizations must implement the remaining controls (physical security, business continuity, etc.) independently.
 
 **Roadmap**: sapstack aims for ISO 27001 certification by 2027 H1 (third-party audit).
 
@@ -53,7 +55,7 @@ Configuration: config.yaml (policy enforcer)
 
 **Gap**: None — policy fully defined and enforced.
 
-### A.5.2 Information Security Roles & Responsibilities
+### A.6.1.1 Information Security Roles & Responsibilities
 
 **Requirement**: Define roles and responsibilities for information security.
 
@@ -165,7 +167,7 @@ user_provisioning:
 - Quarterly access review documentation
 - Deprovisioning records (termination → revocation timeline)
 
-### A.9.4 Information Classification
+### A.8.2 Information Classification
 
 **Requirement**: Information shall be classified and marked with its sensitivity level.
 
@@ -228,7 +230,7 @@ Example Evidence Bundle:
 - **Complete**: Every action logged (read, write, approve, deny)
 - **Traceable**: user, timestamp, action, result fields always present
 - **Searchable**: Query via timestamp, user, or action type
-- **Retained**: 5-7 year retention policy (K-SOX + legal hold)
+- **Retained**: Retention period set by your own policy (for example 5-7 years)
 
 **Evidence for Auditor**:
 - 12-month audit trail export (JSONL)
@@ -342,7 +344,7 @@ Enforced in CI/CD:
 - CI/CD pipeline output (audit, lint, test results)
 - Dependency audit report (no unremitted vulnerabilities)
 
-### A.14.2.5 Access Control in Development
+### A.12.1.4 Separation of Development, Test and Production
 
 **Requirement**: Development, test, and production environments shall be separated.
 
@@ -388,7 +390,7 @@ Evidence:
   - Release notes document fixes
 ```
 
-### A.16.1.1 Incident Response Plan
+### A.16.1.5 Response to Information Security Incidents
 
 **Requirement**: Incident response procedure shall exist and be tested.
 
@@ -423,7 +425,7 @@ Example: Command injection vulnerability in script
 **sapstack Implementation**:
 ```
 Compliance mapping:
-  - K-SOX (한국 기업 회계관리법) → docs/compliance/k-sox.md
+  - K-SOX (내부회계관리제도, 외부감사법) → docs/compliance/k-sox.md
   - SOC 2 (US service orgs) → docs/compliance/soc2-readiness.md
   - GDPR (EU data privacy) → docs/compliance/gdpr-article-32.md
   - ISO 27001 (global ISMS) → docs/compliance/iso-27001-annex-a.md
@@ -441,20 +443,20 @@ Data residency:
 **sapstack Evidence**:
 ```
 Identified legal requirements:
-  1. K-SOX (한국): Public companies must maintain ICFR controls
+  1. K-SOX (한국): Companies in scope of 외부감사법 must maintain ICFR controls
      sapstack contribution: Audit trail, access control, change management
      
   2. GDPR (EU): Data processors must provide technical safeguards (Article 32)
      sapstack contribution: PII scrubbing, encryption recommendations, audit trail
      
-  3. HIPAA (US): Healthcare data must be encrypted at rest/transit
+  3. HIPAA (US): Security Rule safeguards for ePHI (encryption is an addressable specification)
      sapstack contribution: Encryption recommendations (user implements)
      
   4. SOC 2 (US): Service orgs must demonstrate processing integrity + confidentiality
      sapstack contribution: Audit trail, error detection, access control
      
-  5. ISO 27001 (Global): ISMS certification requires 93 controls
-     sapstack contribution: A.5, A.9, A.12, A.14, A.16, A.18 (partial)
+  5. ISO 27001 (Global): ISMS certification assesses the 93 Annex A controls through a Statement of Applicability
+     sapstack contribution: A.5, A.6, A.8, A.9, A.12, A.14, A.16, A.18 (partial)
 
 For each:
   - Identified? ✓ (documented in compliance/ directory)
@@ -494,7 +496,7 @@ Audit evidence:
 - [ ] Document remediation plan
 
 ### Phase 2 (Q3 2026): Control Implementation
-- [ ] Implement missing controls (A.5.2 role certification, etc.)
+- [ ] Implement missing controls (A.6.1.1 role certification, etc.)
 - [ ] Document control design
 - [ ] Prepare evidence collection procedures
 
@@ -519,7 +521,7 @@ Audit evidence:
 ## FAQ
 
 **Q: Does sapstack mean we're ISO 27001 compliant?**
-A: No. sapstack implements 8 of 93 controls. You must implement the remaining 85 (physical security, BC/DR, etc.).
+A: No. sapstack supports only a few of the 93 controls. You must assess and implement the rest (physical security, BC/DR, etc.).
 
 **Q: What controls does sapstack NOT cover?**
 A: Physical security, business continuity, personnel security, supplier relationships, asset management, etc.

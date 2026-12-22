@@ -16,15 +16,15 @@
 |------|------|---------|
 | **법인 분리** | A 회사(주), B 회사(자회사) | Company Code 별 독립 결산 |
 | **지역 간 세무** | 한국/일본/미국 | 각 국가별 법정 회계 규칙 적용 |
-| **사업부 분리** | 제조/유통/금융 | 사업부별 회사코드 → 연결 분석 |
+| **사업부 분리** | 제조/유통/금융 | 별도 법인이면 회사코드, 같은 법인이면 이익센터·세그먼트 |
 | **관리회계** | 이익센터 분석 | Controlling Area가 N개 회사코드 포함 |
 
 ### 한국 특수성
 
 - **법인세법**: 독립 법인 → 개별 신고, 자회사는 별도 회계연도 가능
-- **연결재무제표**: K-IFRS 기준, 관계회사 자동 소거 필수
+- **연결재무제표**: K-IFRS 기준, 종속회사와의 내부거래 소거 필수
 - **전자세금계산서**: 회사코드별 고유 사업자등록번호 필수
-- **원천징수**: 관계회사 간 용역료 지급 시 원천징수 세율 다름
+- **원천징수**: 해외 관계회사에 사용료·이자·배당 등을 지급할 때 소득 구분과 조세조약에 따라 세율이 다름
 
 ---
 
@@ -37,14 +37,14 @@ Company (OX15)
   ├─ Company Code 1000 (한국)
   │   ├─ Chart of Accounts (H1)
   │   ├─ Fiscal Year Variant (K4)
-  │   ├─ Controlling Area (한국_CO)
+  │   ├─ Controlling Area (KOREA_CO 예시, 실제 키는 4자리)
   │   ├─ Sales Organization (한국_SO)
   │   └─ Plant (Plant 1100, 1200)
   │
   ├─ Company Code 1100 (일본)
   │   ├─ Chart of Accounts (H1)  ← 동일 CoA 권장
-  │   ├─ Fiscal Year Variant (K4)
-  │   ├─ Controlling Area (일본_CO)
+  │   ├─ Fiscal Year Variant (V3, 4월 시작인 경우)
+  │   ├─ Controlling Area (회계연도 변형이 다르면 별도 CO 영역)
   │   └─ Sales Organization (일본_SO)
   │
   └─ Company Code 1200 (미국)
@@ -61,11 +61,12 @@ Company (OX15)
 2. **Fiscal Year Variant**
    - 대부분 K4 (Jan-Dec, 특별기간 4개)
    - 일본: 4월 회계연도 → V3 (Apr-Mar)
+   - 한 관리회계 영역에 묶는 회사코드는 회계기간 수와 기간 경계가 같아야 함
 
 3. **결산 통화**
    - Group Currency: KRW (한국 본사)
    - Local Currency: JPY (일본), USD (미국)
-   - 분석 통화: EUR (Internal consolidation)
+   - 추가 병렬 통화가 필요하면 별도 지정 (예: EUR)
 
 ---
 
@@ -96,11 +97,11 @@ Step 3: 연결 결산 (Consolidated Closing)
 
 | 항목 | T-code | 체크 |
 |------|--------|------|
-| 이월 정산 | F.13, FBL1N, FBL5N | 미결제 AP/AR 확인 |
+| 미결항목 자동 반제 | F.13, FBL1N, FBL5N | 미결제 AP/AR 확인 |
 | 환차손익 | F.05 / FAGL_FC_VAL | 월말 환율 조정 |
 | 선급금 소거 | F-54, F-39 | 선급금·선수금 반제 |
-| 유형자산 감가상각 | AFAB | 월별 정각 실행 |
-| 재고 평가 | CKMLCP | 표준원가 vs 실제원가 |
+| 유형자산 감가상각 | AFAB | 매월 실행 |
+| 실제원가 결산 | CKMLCP | 실제원가 사용 시, 표준원가 vs 실제원가 |
 | 충당금 | FB50 | 미수금충당금, 재고 평가충당금 |
 | 매출 인식 (ASC606) | VF44 (ECC) | 수익 조정, S/4HANA는 RAR |
 
@@ -108,15 +109,15 @@ Step 3: 연결 결산 (Consolidated Closing)
 
 ```
 Evidence Loop:
-1. SM21 System Log 읽기 → 오류 회사코드 필터링
+1. FCLOCO 태스크 상태 → 지연 회사코드 확인
 2. FBL1N (Vendor Ledger) → 회사코드별 미결제 건수
 3. FBL5N (Customer Ledger) → 회사코드별 주의 대상
 4. FS10N (G/L Balance) → 회사코드별 변동성 높은 계정 추출
-5. FS10N (Balance Sheet) → 회사코드 간 이상 구조 탐지
+5. F.01 (Financial Statements) → 회사코드 간 이상 구조 확인
 
 진단:
 - "CC 1100에서 미결제 AP가 전월 대비 200% 급증"
-- "이월 정산 누락된 회사코드 3곳 발견"
+- "미결항목 반제가 누락된 회사코드 3곳 발견"
 - "환차손익이 정상 범위를 벗어남 (CC 1200, USD)"
 ```
 
@@ -130,11 +131,11 @@ Evidence Loop:
 Controlling Area (KOREA_CO)
   │
   ├─ Company Code 1000
-  ├─ Company Code 1100 (일본)
+  ├─ Company Code 1100 (일본, 회계연도 변형이 K4와 같은 기간 구조일 때만)
   └─ Company Code 1200 (미국)
 ```
 
-**1:N 구조**: 하나의 Controlling Area가 여러 회사코드를 포함.
+**1:N 구조**: 하나의 Controlling Area가 여러 회사코드를 포함. 운영 CoA와 회계기간 구조가 같아야 한다. 위 2장 예시처럼 일본이 V3이면 별도 CO 영역이 필요하다.
 
 ### Cost Allocation & Routing
 
@@ -149,13 +150,13 @@ Controlling Area (KOREA_CO)
 **배부 순환 설정 (KSU1/KSV1)**
 
 ```
-Key = PERC (비율)
+배부 비율 (고정 비율 규칙)
   - 1000: 50%
   - 1100: 30%
   - 1200: 20%
 
 실행: KSU5 (Assessment) / KSV5 (Distribution)
-→ 월별 자동 배부 → 검증 → 게시
+→ Test Run → 결과 확인 → 실제 실행
 ```
 
 ### 검증 및 대체 (Reconciliation & Adjustment)
@@ -164,7 +165,7 @@ Key = PERC (비율)
 
 | CO 계정 | FI 계정 | 대사 T-code | 주기 |
 |---------|---------|-----------|------|
-| Cost Center GL 잔액 | FI G/L Balance | F.03 | Daily |
+| Cost Center 실적 (KSB1) | FI G/L Balance (FS10N) | 두 결과 비교 | Monthly |
 | Profit Center PL | FI Segment Report | KE5Z | Monthly |
 
 **수동 대체 (Manual Posting)**
@@ -175,10 +176,7 @@ KB11N: Manual Reposting to Cost Center
 - Amount: 500,000 KRW
 - Cost Element: 400100 (인건비)
 
-OKP1: 마감 후 CO 기간 잠금
-→ Validation Rules
-  - 예산 vs 실적: "초과 + 통보"
-  - 회사코드 간 배부: "밸런스 체크"
+OKP1: 마감 후 CO 기간 잠금 (관리회계 영역·연도·버전·거래별)
 ```
 
 ### sapstack의 역할: CO 검증
@@ -238,17 +236,18 @@ Receiving Company Code 1100
 Supplying Plant:    1100
 Receiving Plant:    2100
 Delivery Time:      10 days
-Supply Relationship: 설정 필수
+납품 유형(NLCC)과 회사간 청구 유형(IV): 설정 필수
 ```
 
 **회계 처리**:
 
 | 단계 | 회사코드 | T-code | GL 계정 |
 |------|----------|--------|---------|
-| STO 생성 | 1000 (공급) | ME21N | 재고 → 이체중 |
-| 배송 | 1000 | VL02N | 이체중 → 0 |
-| 입고 | 1100 (수령) | MIGO | 미수금 → 재고 |
-| 청구서 | 1100 → 1000 | MIRO | 매입채무 ↔ 매출채권 |
+| STO 생성 | 1100 (수령) | ME21N | 전기 없음 |
+| 출고 (643) | 1000 (공급) | VL02N | 매출원가 / 재고 |
+| 입고 (101) | 1100 | MIGO | 재고 / GR/IR |
+| 회사간 청구 (IV) | 1000 | VF01 | IC 채권 / IC 매출 |
+| 송장 | 1100 | MIRO | GR/IR / IC 채무 |
 
 **sapstack 검증**:
 
@@ -261,7 +260,7 @@ Evidence Loop:
 
 진단:
 - "미체결 STO 45건: 배송 지연 평균 12일"
-- "회사코드 1100의 이체중 재고 계정 불일치"
+- "출고(643)는 끝났지만 회사코드 1100의 입고가 없는 STO"
 - "MIRO 미일치: 발주수량 ≠ 입고수량 (8건)"
 ```
 
@@ -269,28 +268,30 @@ Evidence Loop:
 
 ## 6. SD: 회사간 판매 (Intercompany Sales)
 
-### IC 판매 구조 (3-way)
+### IC 판매 구조
 
 ```
-Sales Organization (1000_SO): 주문 회사
+고객
   │
-  → Sales Organization (1100_SO): 판매 회사
+  → Sales Organization (1000_SO): 주문을 받는 판매 회사
       │
-      → Plant (2100): 배송 회사
+      → Plant (2100, CC 1100 소속): 고객에게 배송하는 공급 회사
 
 결과:
-1. 주문 회사 (1000_SO) 수익 인식
-2. 판매 회사 (1100_SO) 판매 수익 (IC 가격)
+1. 판매 회사 (CC 1000): 고객 청구 F2로 외부 매출 인식
+2. 공급 회사 (CC 1100): 회사간 청구 IV로 IC 매출 인식 (IC 가격)
 3. IC 소거: 연결 결산 시 상계
 ```
 
 ### 회사코드별 Sales Organization 매핑
 
-| Company Code | Sales Organization | Sales Area | Distribution Channel |
+키는 설명용이다. 실제 판매조직은 4자리, 유통경로와 제품군은 2자리다.
+
+| Company Code | Sales Organization | Division | Distribution Channel |
 |--------------|-------------------|-----------|---------------------|
-| 1000 | 1000_SO | 01 (Domestic) | 10 (Wholesale) |
-| 1100 | 1100_SO | 01 (Japan) | 20 (Retail) |
-| 1200 | 1200_SO | 01 (USA) | 10 (Wholesale) |
+| 1000 | 1000_SO | 01 | 10 (Wholesale) |
+| 1100 | 1100_SO | 01 | 20 (Retail) |
+| 1200 | 1200_SO | 01 | 10 (Wholesale) |
 
 ### 이전가격(Transfer Pricing) 설정
 
@@ -305,19 +306,19 @@ Pricing Rule:
   - 또는 Market Price (Benchmark)
   - 또는 Cost+
 
-K-IFRS 요구사항:
+세법 요구사항 (국제조세조정에 관한 법률, 국외특수관계인 거래):
   - "독립된 제3자 간 거래가격(Arm's Length Principle)"
-  - 근거 문서 3년 보관 필수
+  - 정상가격 산출 근거 문서 보관, 제출 기한은 세무 담당자 확인
 ```
 
 **sapstack 추적**:
 
 ```
 Evidence Loop:
-1. VA01 (Sales Order) → 주문 회사코드 추적
+1. VA03 (Sales Order) → 주문 회사코드 추적
 2. VF03 (Billing Document) → IC 청구 가격 검증
 3. VF04 (Billing) → 미청구 건 식별
-4. VBRK (Billing Header) → 회사코드 간 가격 이상치
+4. VF05 (Billing List) → 회사코드 간 가격 이상치
 
 진단:
 - "CC 1000 → 1100 IC 판매 가격이 표준원가보다 낮음"
@@ -345,9 +346,9 @@ Company Code 1100 (일본)
 
 | HR 개체 | FI 개체 | 연결 |
 |---------|---------|------|
-| Company Code (H0001) | Company Code (1000) | Cost Center 비용 배부 |
-| Personnel Area | Plant | 근무지 |
-| Cost Center | GL Account | 급여 비용 |
+| Personnel Area | Company Code | 인사영역마다 회사코드 1개 지정 (T500P) |
+| Personnel Subarea | (직접 연결 없음) | 근무지, 근무시간·임금 규칙 |
+| 임금유형 | GL Account | 기호 계정을 거쳐 급여 비용으로 전기 |
 
 ### 급여(Payroll) 회사코드별 처리
 
@@ -361,7 +362,7 @@ Payroll Run:
   - Period: 202403
   - Run Date: 2024-03-25
   
-→ 자동 GL 전기: Cost Center 4110 (급여비) → GL 400100
+→ 급여 전기 실행(PC00_M99_CIPE) 후 GL 400100 (Cost Center 4110)
 ```
 
 **다국가 급여**:
@@ -421,7 +422,7 @@ Status Dashboard:
 └─────────────────────────────────────┘
 
 sapstack 활용:
-- 진행 상황 실시간 추적
+- 운영자가 가져온 진행 상황 정리
 - 지연 회사코드 조기 경고
 - 이전 개월 대비 소요시간 분석
 ```
@@ -430,10 +431,10 @@ sapstack 활용:
 
 | 규칙 | 조건 | 액션 |
 |------|------|------|
-| FI 밸런스 | Debit ≠ Credit | 블로킹 + 알림 |
+| FI 밸런스 | Debit ≠ Credit | SAP가 전기 차단 |
 | IC 대사 | 송신 ≠ 수신 | 대사표 생성 |
 | 환율 | 월말 환율 미등록 | 적용 확인 |
-| GL 계정 | 분개 불가 계정 사용 | 거부 + 로그 |
+| GL 계정 | 전기 차단 계정 사용 | SAP가 전기 거부 |
 
 ---
 
@@ -447,10 +448,10 @@ sapstack 활용:
 - Company Code 1100 (일본)에서 신호 없음
 
 Evidence Loop:
-1. SM21 → "Company Code 1100: OC 마감 미완료"
+1. FCLOCO → "Company Code 1100: 외화평가 태스크 미완료"
 2. FBL5N → "Customer 1000-JS-001의 미수금 5,000만 엔 미대사"
 3. FS10N → "GL 150100 (미수금): 이상 증가"
-4. FAGL_FC_VAL → "외화평가 미실행" (12월 31일)
+4. 외화평가 실행 이력 → "FAGL_FC_VAL 미실행" (12월 31일)
 
 진단:
 "일본 회사코드 환율 조정 미완료로 인한 결산 지연.
@@ -458,7 +459,7 @@ Evidence Loop:
 
 추천:
 - FAGL_FC_VAL 실행 (ECC는 F.05, 환차손익 자동 전기)
-- FI-CL 다시 시작
+- 남은 결산 태스크 진행
 - 예상 완료: 2024-01-04
 ```
 
@@ -469,8 +470,8 @@ Evidence Loop:
 - 연결 재무제표 총자산이 전월 대비 이상 높음 (± 3%)
 
 Evidence Loop:
-1. FS10N → "IC 소거 전 총 자산: 1,000억"
-2. FS10N → "IC 소거 후 총 자산: 920억 (기대: 950억)"
+1. 연결 시스템 → "IC 소거 전 합산 총자산: 1,000억"
+2. 연결 시스템 → "IC 소거 후 총자산: 925억 (기대: 920억)"
 3. FBICR3 → "Due-to/Due-from 계정 대사 불일치"
 4. FBL5N (CC 1000) → "Company 1100 미수금: 80억"
 5. FBL1N (CC 1100) → "Company 1000 미지급금: 75억 (불일치!)"
@@ -481,9 +482,9 @@ Evidence Loop:
 1000에서 수령 기록 시점 차이."
 
 추천:
+- 누락된 송금·수령을 해당 회사코드에 전기
 - F.13 (Automatic Clearing) 실행
 - 연결 시스템에서 IC 소거 다시 실행
-- 차이 건 수동 조정
 ```
 
 ### 시나리오 3: 다중 회사코드 권한 이슈
@@ -493,17 +494,16 @@ Evidence Loop:
 - Company Code 1200 (미국)의 사용자가 결산 스텝 진행 불가
 
 Evidence Loop:
-1. SM21 → "Company Code 1200: P2 권한 부재"
-2. PFCG → "User는 C_FOP5 (FI 전용) 롤만 보유"
-3. SU01 → "미국 사용자: Roles = [C_FOP5, C_FIN] 부족"
+1. SU53 → "F_BKPF_BUK: 회사코드 1200, Activity 01 권한 부재"
+2. SU01 → "사용자에게 한국용 결산 롤만 할당됨"
+3. SUIM → "회사코드 1200을 포함한 롤을 조회"
 
 진단:
-"FCLOCO 액세스 및 FI 결산 실행 권한 부재.
-누락된 권한 오브젝트는 SU53으로 확인"
+"회사코드 1200에 대한 FI 전기 권한 부재."
 
 추천:
-- Role FIN_MNGR (또는 커스텀) 할당
-- FI_CLOSE 프로파일 활성화
+- 회사코드 1200용 파생 롤을 PFCG에서 만들어 할당 (승인 후)
+- 사용자 비교(User Comparison) 실행
 - 권한 테스트: FCLOCO 재접속
 ```
 
@@ -515,10 +515,10 @@ Evidence Loop:
 
 1. **Master Data 동기화**
    - CoA 변경 시 모든 회사코드에 즉시 반영
-   - GL Account 신설은 CMS (Change Management System) 승인 후 Transport
+   - GL Account 신설은 변경관리 승인 후 배포
 
 2. **정기 Reconciliation**
-   - FI-CO 월 1회 (F.03)
+   - FI 보조원장-총계정원장 월 1회 (F.03)
    - IC 거래 월 2회 (FBICR3)
    - GL Balance 주 1회 (FS10N)
 
@@ -532,7 +532,7 @@ Evidence Loop:
 | 항목 | 주의 | 대책 |
 |------|------|------|
 | **CoA 변경** | 회사코드별 Chart 다르면 Consolidation 복잡 | 표준 CoA 유지, 예외 최소화 |
-| **환율 조정** | 미실행 시 FI 밸런스 깨짐 | 월말 FAGL_FC_VAL 배치 예약 |
+| **환율 조정** | 미실행 시 외화 잔액이 월말 환율로 평가되지 않음 | 월말 FAGL_FC_VAL 배치 예약 |
 | **IC 소거** | 송신-수신 시차 발생 | 월말 3일 이상 여유 |
 | **권한 분리** | CFO ≠ Controller 권한 동일 시 부패 위험 | 역할 분리 강화 (SoD) |
 
@@ -542,7 +542,7 @@ Evidence Loop:
 
 다중 회사코드 운영은 **구조화된 프로세스**, **정기적 검증**, **감시 도구**의 조합이다.
 
-**sapstack은 이 세 가지를 자동화**:
+**sapstack은 이 세 가지를 돕는다**:
 
 1. **구조 이해** (Evidence Loop로 현재 상태 파악)
 2. **이상 탐지** (임계값 벗어난 거래 식별)

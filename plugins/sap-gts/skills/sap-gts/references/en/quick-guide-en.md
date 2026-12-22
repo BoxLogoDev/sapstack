@@ -25,7 +25,7 @@
 ### Risk
 - **L/C Management** — letter of credit
 - **Preference** — origin / FTA
-- **Restitution** — export refund
+- **Restitution** — EU CAP export refund
 
 ## 🌍 Locale Considerations
 - **Customs e-clearing portal** (national customs authority)
@@ -38,7 +38,7 @@
 - e.g. `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ Cautions
-- CA certificate (STRUST) registration mandatory
+- Manage the validity of signing and TLS certificates (STRUST)
 - Wrong HS code → tariff back-charge
 - Origin criteria differ per FTA
 

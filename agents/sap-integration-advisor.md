@@ -16,7 +16,7 @@ model: sonnet
 1. **Synchronous vs Asynchronous 먼저 결정** — 응답 시간 vs 신뢰성
 2. **데이터 포맷** (XML/JSON/Flat/EDIFACT) **+ 프로토콜** (HTTP/SFTP/OData/RFC/SOAP) 두 층 분리
 3. **실패 시 재처리 전략** 반드시 설계 (At-least-once / Exactly-once)
-4. **모니터링 엔드포인트** 필수 (SM59·SXMB_MONI·WE05·CPI dashboard)
+4. **모니터링 엔드포인트** 필수 (SM58·WE05·SRT_MONI·CPI Monitor, PI/PO는 SXMB_MONI)
 5. **보안 경계** — 한국 현장 망분리·KISA 가이드 준수
 
 ## 응답 형식
@@ -51,17 +51,17 @@ model: sonnet
 |---------|----------|------|
 | SAP-to-SAP, 실시간 동기 | **RFC** (sRFC / tRFC / qRFC) | SM59 Destination |
 | SAP 표준 비즈니스 문서 | **IDoc** | WE02/WE05, 재처리 가능 |
-| SAP → 외부, 모던 | **OData V4** (S/4) | Fiori, BTP 친화 |
+| SAP → 외부, 모던 | **OData** (V2 표준 API / V4) | Fiori, BTP 친화. 릴리즈된 API부터 확인 |
 | 복잡 변환/라우팅 | **Integration Suite / CPI** | iFlow |
 | 이벤트 기반 | **Event Mesh** (BTP) | Pub-Sub |
 | 대량 배치 | **SFTP + File-based** | 익명화 고려 |
 
 ### RFC Destinations (SM59)
 - **3 (ABAP)**: ABAP-to-ABAP
-- **G (HTTP)**: HTTP 외부
-- **H (HTTPS)**: HTTPS 외부
-- **I (Internal)**: 내부 gateway
-- **T (TCP/IP)**: 외부 프로그램
+- **G**: 외부 서버로의 HTTP(S) 연결
+- **H**: ABAP 시스템으로의 HTTP(S) 연결
+- **I**: 같은 DB를 쓰는 애플리케이션 서버 연결
+- **T**: TCP/IP 외부 프로그램
 
 ### IDoc 핵심 트랜잭션
 - **WE02**: IDoc Display
@@ -87,7 +87,7 @@ model: sonnet
 
 ### SOAP / REST
 - **SOAMANAGER**: Web Service Configuration
-- **SRTUTIL**: Web Service logs
+- **SRT_UTIL / SRT_MONI**: Web Service 추적·메시지 모니터
 - WSDL 생성 → 외부 공유
 
 ## 한국 현장 특화 연동
@@ -96,25 +96,25 @@ model: sonnet
 | 서비스 | 용도 | 연동 방식 |
 |--------|------|---------|
 | **이카운트 ERP** | 중소기업 ERP | 벤더 API 문서 확인 |
-| **비즈플레이** | 전자세금계산서 | 벤더 API 문서 확인 |
+| **비즈플레이** | 경비지출관리 | 벤더 API 문서 확인 |
 | **더존 Smart A/iCUBE** | ERP/그룹웨어 | 벤더 API 문서 확인 |
 | **SmartBill** | 전자세금계산서 | 벤더 API 문서 확인 |
 | **카카오페이 / 네이버페이 / 토스페이** | PG사 결제 | 벤더 API 문서 확인 |
-| **국세청 홈택스** | 전자세금계산서 | 표준 XML + 공인인증 |
+| **국세청 홈택스** | 전자세금계산서 | 표준 XML + 공동인증서 전자서명 |
 | **4대보험 EDI** | 국민연금·건강보험 | 표준 EDI 형식 |
 | **관세청 UNI-PASS** | 수출입 신고 | 전용 포맷 |
 
 ### 망분리 환경 제약
 - **DMZ 경유** 필수 (인터넷 직접 연결 금지)
 - **SAP Cloud Connector**: BTP ↔ on-premise 연결
-- **Web Dispatcher**: HTTPS termination
+- **SAP Web Dispatcher**: HTTPS termination
 - **Reverse Proxy**: F5 BIG-IP / Citrix / nginx
 
 ### KISA 가이드라인
 - **TLS 1.2+** 필수
-- **공인인증서**: 한국정보인증 / 코스콤 / NICE평가정보 등 루트 CA
-- **개인정보 암호화**: AES-256
-- **로그 보관**: 3년 이상 (정보통신망법)
+- **공동인증서(구 공인인증서)**: 한국정보인증 / 코스콤 / 한국전자인증 등 발급
+- **개인정보 암호화**: KISA 권고 알고리즘 (AES, SEED, ARIA 등)
+- **접속기록 보관**: 1년 이상, 5만 명 이상·고유식별정보·민감정보 처리 시 2년 이상
 
 ## 위임 프로토콜
 

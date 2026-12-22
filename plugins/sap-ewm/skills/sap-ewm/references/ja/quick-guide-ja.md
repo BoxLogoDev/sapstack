@@ -4,16 +4,16 @@
 
 ## 🔑 環境ヒアリング
 
-SAP EWM (Enhanced Warehouse Management) 作業前に確認:
+SAP EWM (Extended Warehouse Management) 作業前に確認:
 
 ### 1. SAP プラットフォームとデプロイ
-- **S/4HANA On-Premise**: EWM 2020+ 推奨
-- **RISE (Private Cloud)**: 完全 EWM + 自動更新
-- **Cloud Public Edition**: 制限 EWM (基本のみ)
+- **S/4HANA On-Premise**: Embedded EWM は 1610 から, S/4HANA ベースの分散 EWM は 1809 FPS 以降
+- **RISE (Private Cloud)**: EWM 利用可, アップグレード時期は顧客が決定
+- **Cloud Public Edition**: 倉庫管理の範囲が異なる (スコープアイテムで確認)
 
 ### 2. EWM デプロイアーキテクチャ
-- **Embedded**: S/4HANA 同一インスタンス (中小)
-- **Decentralized**: 独立インスタンス + RFC (大規模, > 5,000 行/日推奨)
+- **Embedded**: S/4HANA 同一インスタンス
+- **Decentralized**: 独立インスタンス + RFC/ALE (独立運用や大量処理向け)
 
 ### 3. DC 規模と複雑度
 - 日次処理量 (入出庫行)
@@ -22,7 +22,7 @@ SAP EWM (Enhanced Warehouse Management) 作業前に確認:
 
 ### 4. ローカル要件
 - **EC**: 当日/翌日配送 → 自動ピッキング/仕分け
-- **規制**: 配送先暗号化、電子受領証 (配送業者連携)
+- **規制**: 配送先情報の保護、電子受領証 (配送業者連携)
 - **運用**: 夜間/24h → システム安定性 critical
 
 ## 📚 主要 T-code と役割
@@ -40,7 +40,7 @@ SAP EWM (Enhanced Warehouse Management) 作業前に確認:
 | **/SCWM/TODLV_I** | 格納用倉庫タスク登録 |
 | **/SCWM/TO_CONF** | 倉庫タスク確認 (デスクトップ) |
 
-フロー: MM PO → EWM → /SCWM/PRDI inbound delivery → スキャン + QC → /SCWM/TODLV_I 自動 bin → RF 確認。
+フロー: MM PO → 入荷伝票 → EWM (/SCWM/PRDI) → スキャン + QC → /SCWM/TODLV_I 自動 bin → RF 確認。
 
 ### 出庫
 | T-code | 機能 |
@@ -50,7 +50,7 @@ SAP EWM (Enhanced Warehouse Management) 作業前に確認:
 | **/SCWM/PACK** | パッキング・ラベル |
 | **/SCWM/PRDO** | 出荷指図, 出庫転記 |
 
-フロー: SD SO → EWM → /SCWM/WAVE グループ化 → /SCWM/RFUI (バーコード) → /SCWM/PACK 箱サイズ提案 → /SCWM/PRDO 出庫転記 → 配送業者受領証。
+フロー: SD SO → 出荷伝票 → EWM → /SCWM/WAVE グループ化 → /SCWM/RFUI (バーコード) → /SCWM/PACK 梱包 → /SCWM/PRDO 出庫転記 → 配送業者受領証。
 
 ### RF / モバイル
 | T-code | 機能 |
@@ -67,47 +67,46 @@ SAP EWM (Enhanced Warehouse Management) 作業前に確認:
 
 ## 🇯🇵 日本ローカル
 
-### オンラインフルフィルメントセンター日常運用
+### オンラインフルフィルメントセンター日常運用 (数値は例)
 - 午前(06-12): 入庫集中 — /SCWM/PRDI + /SCWM/TODLV_I (目標: 受領→bin < 2h)
 - 正午(12-17): ピッキング集中 — /SCWM/WAVE を 3-4 ウェーブ分割, 並行 /SCWM/RFUI + /SCWM/PACK (300-500 行/h)
 - 夕方(17-22): 配送業者集荷 — /SCWM/PRDO + VLPOD (受領証 API → 顧客追跡)
 
 ### 自動化統合
-- Sorter: /SCWM/PACK ソータ出口指示
-- AS/RS: /SCWM/TODLV_I 自動 bin 割当
+- ソータ, コンベヤ, AS/RS: Material Flow System (PLC 接続) または WCS インターフェース
 
 ### 返品センター
 - /SCWM/PRDI (返品ゾーン専用 bin) → QC → 再出庫 or 廃棄
 - EC 返品率高 (セール後) → 専用追跡必須
 
 ### 住所プライバシー
-- 配送先暗号化; ピッキングチームは受領証番号のみ閲覧
+- 配送先情報を保護; ピッキング担当ロールには住所の参照権限を付与しない
 - 保管期間経過後に住所削除
 
 ## ⚠️ Embedded vs Decentralized
 
 | | Embedded | Decentralized |
 |---|---|---|
-| 利点 | シンプル, 低コスト | 高スループット, 独立, 拡張容易 |
-| 欠点 | システム負荷高, 拡張制限 | 構成複雑, RFC 管理 |
-| 推奨 | DC < 2,000 行/日 | DC > 5,000 行/日 |
+| 利点 | シンプル, マスタ複製不要 | 高スループット, 独立, 拡張容易 |
+| 欠点 | ERP とリソース・停止時間を共有 | 構成複雑, インターフェース監視 |
+| 推奨 | ERP と一緒に運用できる倉庫 | 24h 運用, 複数 ERP, 大量処理 (サイジングで判断) |
 
-参照アーキ: S/4HANA (Core) → RFC/OData → EWM (Decentralized) → API/EDI → TM → Sorter/RF/配送業者システム。
+参照アーキ: S/4HANA (Core) → qRFC (deliveries) / ALE, DRF (master data) → EWM (Decentralized) → API/EDI → TM → Sorter/RF/配送業者システム。
 
 ## よくある問題
 
 | 症状 | 原因 | 診断 | 解決 |
 |-----|------|------|-----|
-| ピッキング遅延 (ウェーブ滞留) | bin 不足/アイテム配置 | /SCWM/MON | 格納最適化 (FIFO) |
+| ピッキング遅延 (ウェーブ滞留) | bin 不足/アイテム配置 | /SCWM/MON | 補充 (/SCWM/REPL) と保管タイプ探索を確認 |
 | 受領証未連携 | 出庫未転記/配送 API | /SCWM/PRDO, VLPOD | 配送 API 確認 |
 | RF エラー (品目なし) | スキャンデータ不一致 | RF ログ | バーコード再確認 |
 | 在庫不一致 | 未確認入出庫 | /SCWM/ERP_STOCKCHECK (EWM vs ERP) | 未処理入出庫を転記, 循環棚卸 |
 | 性能低下 | 量 > 容量 | /SCWM/MON, ST03N | ウェーブ調整/増設 |
 
-## 📊 KPI
+## 📊 KPI (目標値は例)
 - 入庫スループット (100-200/h)
 - ピッキング精度 (/SCWM/MON エラー < 0.5%)
-- 配送時間 (受注→受領証 < 30 分)
+- 配送時間 (受注登録→送り状印刷 < 30 分)
 - 在庫精度 (> 99.5%)
 - システム可用度 (99.9% SLA)
 
@@ -115,18 +114,18 @@ SAP EWM (Enhanced Warehouse Management) 作業前に確認:
 
 Inbound:
 ```
-MM PO → EWM 自動転送
-/SCWM/PRDI: inbound delivery 登録
+MM PO → 入荷伝票 → EWM へ配信
+/SCWM/PRDI: 入荷伝票確認, 入庫転記
 スキャン + QC → 異常時は返品指示
 /SCWM/TODLV_I: 自動 bin 割当 → RF 確認
 ```
 
 Outbound:
 ```
-SD SO → EWM 自動転送
+SD SO → 出荷伝票 → EWM へ配信
 /SCWM/WAVE: 3-4 ウェーブに分割
 /SCWM/RFUI: ピッキング (バーコード) → RF スキャン確認
-/SCWM/PACK 箱サイズ提案 → /SCWM/PRDO 出庫転記 → 配送業者受領証
+/SCWM/PACK 梱包 → /SCWM/PRDO 出庫転記 → 配送業者受領証
 ```
 
 RF 作業:
@@ -146,7 +145,7 @@ RF 作業:
 
 参照アーキテクチャ:
 ```
-S/4HANA (Core) → RFC/OData
+S/4HANA (Core) → qRFC (deliveries) / ALE, DRF (master data)
   → EWM (Decentralized) → API/EDI
   → TM → Sorter / RF / 配送業者システム
 ```
@@ -160,5 +159,5 @@ QC → 良品: 再出庫 / 不良: 廃棄またはメーカ返送
 
 ## 関連
 - `../../SKILL.md` — 完全 EWM ガイド
-- `references/img/ewm-configuration.md` — IMG 設定
-- `docs/enterprise/ewm-operations-korea.md` — 運用ガイド
+- `../img/overview.md` — IMG 設定
+- `../best-practices/operational.md` — 運用ガイド

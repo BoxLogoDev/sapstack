@@ -2,7 +2,7 @@
 
 # sap-btp Hướng dẫn nhanh (Tiếng Việt)
 
-> Tham khảo nhanh cho SAP Business Technology Platform. Chi tiết đầy đủ ở `SKILL.md` và `references/cap-patterns.md`.
+> Tham khảo nhanh cho SAP Business Technology Platform. Chi tiết đầy đủ ở `SKILL.md` và `references/ko/SKILL-ko.md`.
 
 ## 🔑 Thu thập thông tin môi trường
 
@@ -25,7 +25,7 @@
 - Hỗ trợ i18n qua resource bundle
 
 ### Integration Suite
-- **Thiết kế iFlow** — Open Connectors, Cloud Integration
+- **Thiết kế iFlow** — Cloud Integration (Open Connectors không còn trong gia hạn; kiểm tra tính khả dụng)
 - Adapter chính: HTTP/REST, SFTP, SOAP, OData, IDoc
 - **API Management** — giới hạn tốc độ, áp dụng policy
 
@@ -36,9 +36,9 @@
 
 ## 🇻🇳 Bản địa hóa Việt Nam
 
-- **Khu vực Singapore (APJ)** — độ trễ tới user VN khoảng 30~60ms
-- **Bảo vệ dữ liệu cá nhân (NĐ 13/2023)** — phân loại dữ liệu nhạy cảm trong BTP
-- **Tích hợp Zalo / VNeID** — XSUAA custom IdP
+- **Khu vực Singapore (ap11, ap21)** — gần nhất với user VN; đo độ trễ thực tế
+- **Bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15, hiệu lực 01/01/2026)** — phân loại dữ liệu nhạy cảm trong BTP
+- **Tích hợp Zalo / VNeID** — qua Identity Authentication (IAS)
 - **Cổng thanh toán VN (VNPay, MoMo, ZaloPay)** — iFlow tùy chỉnh trong Integration Suite
 
 ## 🤖 Quy trình phát triển
@@ -49,9 +49,9 @@
 
 ## ⚠️ Lưu ý
 - Phân tách **Cloud Foundry Space** — Dev/Test/Prod
-- Bật mã hóa khi lưu credential trong **Destination**
+- Không ghi credential của **Destination** vào source code; ưu tiên chứng chỉ hoặc OAuth
 - Thay đổi **XSUAA xs-security.json** yêu cầu redeploy
 
 ## 📖 Tham khảo
-- `../cap-patterns.md`
-- `../btp-security.md`
+- `../../SKILL.md`
+- `../ko/SKILL-ko.md`

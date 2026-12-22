@@ -24,7 +24,7 @@
 | 원가센터 | **Cost Center** (KOSTL) | CO 원가 수집 |
 | 이익센터 | **Profit Center** (PRCTR) | PCA 수익성 단위 |
 | 관리영역 | **Controlling Area** (KOKRS) | CO 최상위 |
-| 평가영역 (FI-AA) | Valuation Area (BEREI) | 자산 평가 |
+| 감가상각 영역 (FI-AA) | Depreciation Area (AFABE) | 자산 평가 |
 | 감가상각영역 | **Depreciation Area** | 자산 감가상각 |
 
 ---
@@ -37,7 +37,7 @@
 | 채권 | **Accounts Receivable** (AR) | 고객 채권 |
 | 채무 | **Accounts Payable** (AP) | 벤더 채무 |
 | 자산회계 | **Asset Accounting** (AA/FI-AA) | 유형자산 |
-| 재무제표 | Financial Statements | F.01/F.08 |
+| 재무제표 | Financial Statements | F.01 |
 | 재무상태표 | **Balance Sheet** | 자산·부채·자본 |
 | 손익계산서 | **P&L Statement** / Income Statement | 수익·비용 |
 | 원가요소 | Cost Element | 원가 분류 |
@@ -75,7 +75,7 @@
 | 분배 사이클 | **Distribution Cycle** | KSV5 |
 | 내부주문 정산 | **Internal Order Settlement** | KO88 |
 | 표준원가 | Standard Cost | CK24로 업데이트 |
-| 실제원가 | Actual Cost / Actual Costing | S/4 필수 (Material Ledger) |
+| 실제원가 | Actual Cost / Actual Costing | S/4에서도 선택 (Material Ledger는 필수) |
 | 차이 | **Variance** | KKS1 |
 | 자재원장 | **Material Ledger** | S/4 필수 |
 | 활동유형 | **Activity Type** | KL01 |

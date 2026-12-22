@@ -7,11 +7,11 @@
 ## 🔑 环境信息收集
 
 1. **IBP 版本** — 季度发布 (2402 / 2308 / 2305 等)
-2. **部署** — 仅 BTP SaaS (无本地部署)
+2. **部署** — 仅 SaaS (无本地部署)
 3. **模块** — Demand / S&OP / Supply / Inventory / Response / Control Tower
-4. **集成** — S/4HANA → CPI Integration Content, 或 BW
+4. **集成** — 时间序列用 CI-DS，基于订单的计划用 RTI/SDI
 5. **Excel UI 版本** — 计划员工作站的 IBP Excel Add-In
-6. **Planning Area** — 标准 (SAP7, SAPIBP1) 或自定义
+6. **Planning Area** — 复制 SAP 示例 (SAPIBP1, SAP7F, I_SAPIBP2) 或自定义
 
 ## 📚 模块概览
 
@@ -21,13 +21,13 @@
 | **S&OP** | 销售运营 — 需求/供应/财务整合 |
 | **Supply** | 多级供应链 (heuristic/optimizer) |
 | **Inventory** | 安全库存 · 再订货优化 |
-| **Response & Supply** | ATP · 分配 · gating |
+| **Response & Supply** | 订单确认 · 分配 · gating |
 | **Control Tower** | KPI · 异常检测 |
 
 ## 🇨🇳 中国本地化
 
 ### 需求预测模式
-- **农历节日 (春节/中秋) 与电商大促 (618/双11)**: 注册到 Time Event Master
+- **农历节日 (春节/中秋) 与电商大促 (618/双11)**: 日期每年变动 → 用自变量或历史修正反映
 - **短保质期品类**: 食品/化妆品/半导体 → 短 horizon
 - **停产/新品导入**: 显式 Product Lifecycle (NPI/EOL)
 - **促销影响分离**: baseline vs event lift
@@ -44,7 +44,7 @@
 
 ## 🔧 关键 UI / T-code
 
-IBP 是 BTP SaaS — 无 SAP GUI T-code。改用:
+IBP 是 SaaS — 无 SAP GUI T-code。改用:
 
 | UI | 用途 |
 |---|---|
@@ -63,21 +63,21 @@ IBP 是 BTP SaaS — 无 SAP GUI T-code。改用:
 ### "预测出不来"
 - 原因: 算子定义缺失, 历史不足, 主数据映射错误
 - 诊断:
-  1. Planning Area Configuration → Forecast Model
+  1. 在 Manage / Assign Forecast Models 应用中检查模型与分配
   2. Planning Run 日志 (Application Job Monitor)
   3. 主数据映射 (Product, Location)
 
 ### "Excel UI 很慢"
 - 原因: Planning View 太大, 并发用户多
 - 解决:
-  1. 缩小 Planning View (≤ 10K cells)
+  1. 缩小 Planning View (筛选期间与组合)
   2. 使用 batch refresh
   3. 按模块拆分视图
 
 ### "CPI 集成失败"
-- 原因: 消息映射错误, S/4 主数据变更后 ID mismatch
-- 诊断: CPI tenant → Monitor → Messages → 分类错误
-- 解决: IBP Configuration → External Codes 重新映射
+- 原因: CI-DS/RTI 映射错误, S/4 主数据变更后 ID mismatch
+- 诊断: 在 CI-DS task log 和 IBP Data Integration Jobs 应用中检查被拒绝的行
+- 解决: 修正 CI-DS 转换规则 (ID 映射) 后重新加载
 
 ## 🔄 与 PP 配对
 
@@ -95,8 +95,8 @@ S/4 PP 执行 IBP 制定的计划:
 
 - `references/forecast-models.md` — 统计模型对比 (TBD)
 - `references/cpi-integration.md` — CPI 消息映射 (TBD)
-- `../../../sap-pp/skills/sap-pp/SKILL.md` — PP 集成
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CPI 指南
+- `../../../../../sap-pp/skills/sap-pp/SKILL.md` — PP 集成
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CPI 指南
 
 ## ⚠️ 非目标
 

@@ -4,7 +4,7 @@
 
 sapstack의 운영 워크플로를 자동화하기 위한 훅(Hooks) 시스템입니다.
 
-Claude Code의 [PostToolUse/PreToolUse 훅](https://claude.com/hooks)과 유사하게, sapstack은 **Evidence 수집 → 분석 → 처방 → 실행** 단계에서 자동화된 액션을 실행합니다.
+Claude Code의 [PostToolUse/PreToolUse 훅](https://code.claude.com/docs/en/hooks)과 유사하게, sapstack은 **Evidence 수집 → 분석 → 처방 → 실행** 단계에서 자동화된 액션을 실행합니다.
 
 ---
 
@@ -183,7 +183,7 @@ hooks/
 ├── period-end-guard.md                 (월말/기간마감 자동화)
 ├── transport-validator.md              (Transport 검증)
 ├── sample-hooks.json                   (실제 사용 예시)
-└── scripts/
+└── scripts/                            (예정: 저장소에 아직 없음, 구현 예시는 각 문서 참조)
     ├── pii-scan.sh                     (PII 마스킹)
     ├── exception-matcher.sh             (Exception 감지)
     ├── log-analyzer.js                 (로그 분석)
@@ -208,8 +208,8 @@ hooks/
 ### Exception Pattern
 ```json
 {
-  "matcher": "exception:CX_FAGL_*",
-  "description": "FI 관련 예외"
+  "matcher": "exception:CX_SY_*",
+  "description": "ABAP 런타임 예외"
 }
 ```
 
@@ -234,7 +234,7 @@ hooks/
 ## Matcher 우선순위
 
 1. **Exact match**: `verdict:RCA_COMPLETE` (가장 높음)
-2. **Pattern match**: `exception:CX_FAGL_*`
+2. **Pattern match**: `exception:CX_SY_*`
 3. **Glob**: `*.sap_error`
 4. **Wildcard**: `*` (가장 낮음)
 
@@ -264,7 +264,7 @@ SAPSTACK_EVIDENCE_TYPE       # Evidence 타입 (screenshot, log, etc.)
 SAPSTACK_CLASSIFICATION      # 분류 결과 (json)
 
 # 진단 정보
-SAPSTACK_EXCEPTION_MATCHED   # 감지된 exception class name
+SAPSTACK_EXCEPTION_MATCHED   # 감지된 메시지 번호 또는 예외 클래스
 SAPSTACK_DIAGNOSIS_RESULT    # 진단 결과 (json)
 SAPSTACK_RCA                 # RCA 텍스트
 
@@ -322,11 +322,11 @@ log_hook() {
 log_hook "Starting PII scan on $SAPSTACK_EVIDENCE_FILE"
 
 # PII 마스킹 로직
-if grep -Eq '[0-9]{3}-[0-9]{2}-[0-9]{4}|주민번호|사원번호' "$SAPSTACK_EVIDENCE_FILE"; then
+if grep -Eq '[0-9]{6}-[0-9]{7}|사원번호' "$SAPSTACK_EVIDENCE_FILE"; then
     log_hook "PII detected, applying mask"
     
     # 마스킹 수행 (in-place)
-    sed -i 's/[0-9]\{3\}-[0-9]\{2\}-[0-9]\{4\}/***-**-****/g' "$SAPSTACK_EVIDENCE_FILE"
+    sed -i 's/[0-9]\{6\}-[0-9]\{7\}/******-*******/g' "$SAPSTACK_EVIDENCE_FILE"
     sed -i 's/사원번호: [^ ]*/사원번호: *****/g' "$SAPSTACK_EVIDENCE_FILE"
     
     log_hook "PII masked successfully"
@@ -369,7 +369,7 @@ const options = {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json',
-        'Content-Length': data.length
+        'Content-Length': Buffer.byteLength(data)
     }
 };
 
@@ -438,7 +438,7 @@ sapstack hooks disable --all
 ## 참고 자료
 
 - `.sapstack/hooks.json` — 실제 설정 파일
-- `hooks/scripts/` — 훅 스크립트 구현
+- `hooks/scripts/` — 훅 스크립트 (예정)
 - `hooks/sample-hooks.json` — 설정 예시
 
 ---

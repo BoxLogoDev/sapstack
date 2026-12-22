@@ -1,7 +1,7 @@
 # BOM & 라우팅(Bills of Materials & Routings) IMG 구성 가이드
 
 ## SPRO 경로
-`SPRO → Production Planning and Control (PP) → Master Data → Bills of Materials & Routings`
+`SPRO → Production → Basic Data → Bill of Material` / `SPRO → Production → Basic Data → Routing`
 
 Primary T-codes: **CS01** (BOM 생성), **CA01** (라우팅 생성), **C223** (Production Versions)
 
@@ -9,485 +9,176 @@ Primary T-codes: **CS01** (BOM 생성), **CA01** (라우팅 생성), **C223** (P
 - [ ] 자재 마스터 (MM01)
 - [ ] Work Center (CR01)
 
+> 아래 자재 번호, 시간, 수량은 모두 예시입니다.
+
 ## 핵심 개념: BOM과 Routing의 역할
 
 ```
 자재: TEST-PD-001 (최종제품)
-├─ BOM (CS01)
-│  ├─ 부품 구성 (What to make)
-│  ├─ 자재: TEST-RM-001 + TEST-RM-002
-│  └─ 수량: 2 EA + 1 EA
+├─ BOM (CS01): 무엇으로 만드는가
+│  └─ TEST-RM-001 2 EA + TEST-RM-002 1 EA
 │
-└─ Routing (CA01)
-   ├─ 생산 공정 (How to make it)
-   ├─ Operation 1: Cutting (15분)
-   ├─ Operation 2: Assembly (30분)
-   └─ Operation 3: Testing (10분)
-   → 총 55분 (1시간)
+└─ Routing (CA01): 어떻게 만드는가
+   ├─ Operation 10: Cutting
+   ├─ Operation 20: Assembly
+   └─ Operation 30: Testing
 ```
 
 ## 구성 단계
 
-### 1단계: BOM Type 및 Usage 이해
+### 1단계: BOM Category 및 Usage 이해
 
-#### BOM Type (STPO-STLTY)
+#### BOM Category (STKO/STPO-STLTY)
 
-| BOM Type | 코드 | 용도 | 예시 |
-|---|---|---|---|
-| **Material BOM** | M | 최종 제품 구성 | 완제품 (자동차, 냉장고) |
-| **Sales BOM** | Z | 판매 구성품 | 번들 상품 |
-| **Configurable BOM** | X | 고객맞춤형 | 커스텀 PC 구성 |
-| **Network BOM** | N | 프로젝트 구조 | 건설 프로젝트 |
-| **Equipment BOM** | D | 설비 구성 | 기계 부품 리스트 |
+| 코드 | Category | 용도 |
+|---|---|---|
+| **M** | Material BOM | 제품·반제품 구성 (생산 기본) |
+| **K** | Sales Order BOM | 특정 판매오더 전용 구성 |
+| **E** | Equipment BOM | 설비 부품 |
+| **T** | Functional Location BOM | 기능위치 부품 |
+| **D** | Document Structure | 문서 구조 |
+| **P** | WBS BOM | 프로젝트 전용 구성 |
 
-**권장: Material BOM(M) — 생산용**
+Category는 어떤 T-code로 만들었는지에 따라 정해집니다 (CS01 → M). 구성 가능(Configurable) BOM은 별도 Category가 아니라 구성 가능 자재의 M BOM입니다.
 
-#### BOM Usage (STPO-STLAL)
+#### BOM Usage (MAST-STLAN)
 
-| Usage | 번호 | 용도 | 선택 | 
-|---|---|---|---|
-| **Production** | 1 | 생산오더(CO01) 기본 | ✓ |
-| **Engineering** | 2 | 설계 문서 | ☐ |
-| **Sales** | 3 | 판매 카탈로그 | ☐ |
-| **Costing** | 4 | 원가계산용 | ✓ |
-| **Inspection** | 5 | QM 검사 대상 | ☐ |
-| **Spare Parts** | 6 | 부품 구성표 | ☐ |
+| Usage | 번호 |
+|---|---|
+| **Production** | 1 |
+| **Engineering/Design** | 2 |
+| **Universal** | 3 |
+| **Plant Maintenance** | 4 |
+| **Sales and Distribution** | 5 |
+| **Costing** | 6 |
 
-**권장: Usage 1(생산) + Usage 4(원가) 설정**
+어떤 용도를 어떤 순서로 찾을지는 BOM Application의 우선순위로 정합니다 (SPRO 활동 "Define BOM Usages", "Define Priorities for BOM Usages"). 생산용 BOM 하나로 원가계산까지 하는 구성이 흔하므로 Usage 6은 필요할 때만 만듭니다.
 
 ### 2단계: BOM 생성 (CS01)
 
-T-code: **CS01** (Create Bill of Material)
+T-code: **CS01** (Create Material BOM)
 
-```
-화면:
-┌─────────────────────────────────┐
-│ Create Bill of Material         │
-├─────────────────────────────────┤
-│ Material: TEST-PD-001           │
-│ Plant: 1000 (Berlin)            │
-│ BOM Type: M (Material)          │
-│ BOM Usage: 1 (Production)       │
-│                                 │
-│ Header Data:                    │
-│ ├─ BOM Number: (자동)           │
-│ ├─ Valid From: 2026-01-01       │
-│ ├─ Valid To: 2026-12-31         │
-│ ├─ Status: 1(Active)            │
-│ ├─ Engineering Change #: (선택) │
-│ └─ Description: "Assembly BOM"  │
-│                                 │
-│ BOM Items (부품 목록):          │
-│ ├─ Item 1:                      │
-│ │  ├─ Material: TEST-RM-001     │
-│ │  ├─ Qty: 2 EA                 │
-│ │  ├─ Unit: EA                  │
-│ │  ├─ Component Scrap (%): 5%   │
-│ │  ├─ Lead Time: 3 days         │
-│ │  └─ Supplier: SUPP-001        │
-│ │                               │
-│ ├─ Item 2:                      │
-│ │  ├─ Material: TEST-RM-002     │
-│ │  ├─ Qty: 1 EA                 │
-│ │  ├─ Unit: EA                  │
-│ │  ├─ Component Scrap: 0%       │
-│ │  └─ Lead Time: 2 days         │
-│ │                               │
-│ └─ Item 3:                      │
-│    ├─ Material: TEST-RM-003     │
-│    ├─ Qty: 10 ML (packaging)    │
-│    ├─ Unit: ML                  │
-│    ├─ Lead Time: 1 day          │
-│    └─ (Packaging/Label material)│
-│                                 │
-│ [ Create ] → BOM #00001         │
-└─────────────────────────────────┘
-```
+- 초기 화면: 자재, 플랜트, BOM Usage(1), 유효 시작일 또는 변경 번호
+- 헤더: 기준 수량(Base Quantity), BOM Status(SPRO 활동 "Define BOM Status")
+- 항목: 품목 범주, 구성품, 수량, 단위
 
 #### CS01 상세 설정 — 항목(Item) 레벨
 
-**Item 1: 주요부품**
+| 필드 | 설명 |
+|---|---|
+| Item Category | L 재고품목, N 비재고품목, R 가변크기품목, D 문서품목, T 텍스트품목 |
+| Component Scrap (%) | STPO-AUSCH. 5% 지정 시 소요 100 EA → 105 EA |
+| Lead-time Offset | 상위 오더 기준 소요일 보정. 구성품 납기는 자재 마스터(PLIFZ/DZEIT)에서 관리 |
+| Alternative Item Group | 대체 품목 그룹, 우선순위, 사용 확률 |
+| Co-Product / 음수 수량 | 연산품 지시자 / 부산물은 음수 수량으로 등록 |
 
-```
-Item 100: TEST-RM-001 (원자재)
-├─ Item Number: 100 (순서)
-├─ Material: TEST-RM-001
-├─ Qty Per Unit (기본수량): 2 EA
-│  └─ 최종제품 1개 = 부품 2개 필요
-├─ Unit: EA
-├─ Component Scrap (%): 5%
-│  └─ 손실율 5% → MRP 시 106.25개 주문
-├─ Lead Time: 3 days
-│  └─ BOM-Routing: 3일 전 주문
-├─ Supplier: SUPP-001 (선호 공급자)
-├─ Validity:
-│  ├─ Valid From: 2026-01-01
-│  └─ Valid To: 2026-12-31
-├─ Alternative Material: (선택)
-│  ├─ TEST-RM-001A (대체부품)
-│  └─ Qty: 2 EA (동일)
-└─ Document Information:
-   ├─ Reference Document: (설계도면)
-   └─ Remark: "Core component"
-```
-
-**Item 2: 소량부품**
-
-```
-Item 200: TEST-RM-002 (소부품)
-├─ Material: TEST-RM-002
-├─ Qty Per Unit: 1 EA
-├─ Unit: EA
-├─ Component Scrap: 0% (정확)
-├─ Lead Time: 2 days
-└─ Supplier: SUPP-002
-```
-
-**Item 3: Packaging (선택항목)**
-
-```
-Item 300: TEST-RM-003 (포장재)
-├─ Material: TEST-RM-003
-├─ Qty Per Unit: 10 ML
-├─ Unit: ML (밀리리터 — 액체)
-├─ Component Scrap: 2%
-├─ Lead Time: 1 day
-├─ Item Type: ☐ (기본 부품)
-│              ☑ (Packaging/Label)
-│              ☐ (Byproduct)
-└─ (포장은 자동 추출용)
-```
+공급업체와 조달 납기는 BOM이 아니라 구매정보레코드와 자재 마스터에서 관리합니다 (비재고품목 N은 항목에 구매 데이터 입력).
 
 ### 3단계: 라우팅 생성 (CA01)
 
 T-code: **CA01** (Create Routing)
 
-```
-화면:
-┌─────────────────────────────────┐
-│ Create Routing                  │
-├─────────────────────────────────┤
-│ Material: TEST-PD-001           │
-│ Plant: 1000                     │
-│ Routing Type: N (Normal)        │
-│                                 │
-│ Header:                         │
-│ ├─ Routing Number: (자동)       │
-│ ├─ Valid From: 2026-01-01       │
-│ ├─ Valid To: 2026-12-31         │
-│ ├─ Status: Active               │
-│ └─ Lot Size Range:              │
-│    └─ From 1 to 999999 EA       │
-│                                 │
-│ Operations:                     │
-│ ├─ Op 10: Cutting              │
-│ │  ├─ Work Center: WC-101      │
-│ │  ├─ Control Key: PP01        │
-│ │  ├─ Description: "Cutting"   │
-│ │  ├─ Std Time (minutes): 15   │
-│ │  ├─ Machine Time: 10         │
-│ │  └─ Labor Time: 5            │
-│ │                               │
-│ ├─ Op 20: Assembly             │
-│ │  ├─ Work Center: WC-102      │
-│ │  ├─ Control Key: PP01        │
-│ │  ├─ Description: "Assemble"  │
-│ │  ├─ Std Time: 30 minutes     │
-│ │  ├─ Machine Time: 0 (수작업) │
-│ │  └─ Labor Time: 30           │
-│ │                               │
-│ └─ Op 30: Testing              │
-│    ├─ Work Center: WC-103      │
-│    ├─ Control Key: PP01        │
-│    ├─ Description: "QC Test"   │
-│    ├─ Std Time: 10 minutes     │
-│    └─ Labor Time: 10           │
-│                                 │
-│ [ Create ] → Routing #00002    │
-└─────────────────────────────────┘
-```
+- 라우팅은 자재에 배정된 작업목록(Task list type **N**)이며 배정은 MAPL, 헤더는 PLKO, 공정은 PLPO에 저장
+- 헤더: 용도(Usage, 1 = Production), 상태(4 = Released general), 로트 크기 범위
+- 공정: Work Center, Control Key, 기준 수량, 표준값
 
 #### CA01 상세 설정 — Operation 레벨
 
-**Operation 10: Cutting**
+**Operation 10/20: 자체 공정**
 
 ```
-Sequence: 10 (선행순서)
-├─ Work Center: WC-101
-│  ├─ Category: 001 (Machine)
-│  ├─ Capacity: 480 minutes/day
-│  └─ Shift: 2 shifts (16시간)
-├─ Control Key: PP01 (자체 생산)
-├─ Description: "Cutting Machine"
-├─ Standard Times:
-│  ├─ Setup (사전준비): 5 minutes
-│  │  └─ 라인 초기화 한 번만
-│  ├─ Process Time (단위당): 10 minutes
-│  │  └─ 1개 제품당 10분
-│  ├─ Teardown (정소): 2 minutes
-│  │  └─ 작업 후 정리
-│  └─ Total per Batch (100 EA):
-│     = 5 + (100 × 10) + 2 = 1007 minutes
-│
-├─ Inspection (검사):
-│  ├─ Inspection Type: Standard
-│  └─ (QM 통합 시 자동)
-│
-├─ Printing:
-│  ├─ Print Routing: ☑ (작업지시서)
-│  └─ Work Instructions: Auto-generate
-│
-└─ Capacity Requirement:
-   ├─ Auto-calc: ☑
-   └─ Bottleneck: ☐ (병목공정 아님)
+Control Key: PP01 (자체 생산)
+표준값 (Work Center의 Standard Value Key에 따름):
+├─ Setup: 5분 (로트당)
+├─ Machine: 10분 / 1 EA
+└─ Labor: 5분 / 1 EA
+100 EA 기계 시간 = 5 + (100 × 10) = 1,005분
 ```
 
-**Operation 20: Assembly**
+공정은 기본적으로 순차입니다. 겹쳐 진행하려면 Overlapping, 나눠 진행하려면 Splitting을 공정 데이터에 지정하고, 병렬 라인은 Parallel sequence를 씁니다. 임률은 라우팅이 아니라 원가센터·액티비티 유형의 단가(KP26)에서 옵니다.
+
+**Operation 30: 외부 공정**
 
 ```
-Sequence: 20 (Cutting 다음)
-├─ Work Center: WC-102
-│  ├─ Category: 002 (Labor)
-│  ├─ Available Workers: 5명
-│  └─ Shift: 1 shift (8시간)
-├─ Control Key: PP01
-├─ Description: "Manual Assembly"
-├─ Standard Times:
-│  ├─ Setup: 0 minutes (없음)
-│  ├─ Process Time: 30 minutes/unit
-│  └─ Teardown: 0 minutes
-│
-├─ Labor Assignment:
-│  ├─ Worker Class: Semi-skilled
-│  ├─ Hourly Rate: 25 EUR
-│  └─ (Cost Collection: 자동)
-│
-└─ Dependent on Prior Op:
-   ├─ Op 10 (Cutting)은 100% 완료
-   ├─ 병렬 불가능 (Sequential)
-   └─ Start: Op 10 완료 다음 날
+Control Key: PP02 (외부 가공)
+외부 공정 데이터: 구매정보레코드 또는 공급업체, 가격, 자재 그룹, 구매 그룹, 원가요소, 계획 납기
+오더 저장/릴리스 → 구매요청(PR) 생성 → ME21N으로 발주 → MIGO 입고
 ```
 
-**Operation 30: Testing (외주)**
-
-```
-Sequence: 30 (마지막)
-├─ Work Center: WC-EXT-001 (외주사)
-│  ├─ Category: Subcontractor
-│  ├─ Location: External Lab
-│  └─ (배송 필요)
-├─ Control Key: F (External Processing)
-│  └─ (PO 자동생성, 배송 → 외주비)
-├─ Description: "Third-party QC Lab"
-├─ Standard Times:
-│  ├─ Lead Time: 5 days
-│  │  └─ 외주사 회송 포함
-│  ├─ Processing: 120 minutes (Lab)
-│  └─ Transport: 2 days (Courier)
-│
-├─ Subcontractor:
-│  ├─ Supplier: TEST-LAB-001
-│  ├─ Cost per Unit: 8 EUR
-│  └─ PO Auto-create: ☑
-│
-├─ Quality Gate:
-│  ├─ Mandatory Inspection: ☑
-│  ├─ QM Inspection Plan: Q001
-│  └─ Pass/Fail: Blocks SO receipt
-│
-└─ Scheduling:
-   ├─ Start: Op 20 완료 + 1 day
-   └─ Finish: 배송 + 처리
-```
+Control Key의 속성(일정, 용량, 원가, 확정, 외부 가공, 자동 GR)은 T430에 있으며 SPRO 활동 "Define Control Keys"에서 확인합니다.
 
 ### 4단계: Production Versions (C223) — Lot-Size-Dependent BOM/Routing
 
-T-code: **C223** (Production Version: Mass Processing)
+T-code: **C223** (Maintain Production Versions, 테이블 MKAL)
 
-복수의 BOM/Routing을 로트 크기별로 관리:
+| Version | 로트 크기 | BOM Alternative | Routing Group/Counter |
+|---|---|---|---|
+| 0001 | 1 ~ 500 | 1 (표준) | 그룹 A / 1 |
+| 0002 | 501 이상 | 2 (자동화 라인용) | 그룹 A / 2 |
 
-```
-Material: TEST-PD-001
-
-Version 1: Small Batch (1~50 EA)
-├─ BOM: #00001 (기본)
-├─ Routing: #00002 (기본)
-├─ Valid Qty: From 1 To 50
-└─ (표준 부품, 표준 공정)
-
-Version 2: Medium Batch (51~500 EA)
-├─ BOM: #00001-A (일부 부품 변경)
-│  └─ TEST-RM-002 (원가 낮은 대체품)
-├─ Routing: #00002-A (병렬 조립 가능)
-│  └─ Op 20 Parallel with Op 10
-├─ Valid Qty: From 51 To 500
-└─ (대량 할인 부품 사용)
-
-Version 3: Large Batch (501~999999 EA)
-├─ BOM: #00001-B (전자동 부품)
-│  └─ TEST-RM-002-AUTO (자동화용)
-├─ Routing: #00002-B (자동화 공정)
-│  ├─ Op 10: Automatic Cutting Machine
-│  ├─ Op 20: Robotic Assembly
-│  ├─ Op 30: Automated Test
-│  └─ Std Time: 5 minutes (극도로 감소)
-├─ Valid Qty: From 501 To 999999
-└─ (자동화 라인, 낮은 단가)
-
-MRP/CO01 동작:
-├─ Demand Qty: 300 EA
-├─ MD01/CO01에서 자동으로 Version 2 선택
-└─ BOM #00001-A + Routing #00002-A 적용
-```
+유효 기간도 함께 지정합니다. S/4HANA에서는 BOM 선택이 생산버전으로만 이루어지므로 생산버전이 없는 자체 생산 자재는 BOM이 전개되지 않습니다.
 
 ## Low-Level Code 점검 (DISCALC)
 
-Low-Level Code는 BOM을 저장할 때 시스템이 자동으로 갱신합니다. 대량 이관 등으로 불일치가 의심될 때 **DISCALC** (Calculation of Low-Level Codes)로 재계산합니다.
+Low-Level Code(MARA-DISST)는 BOM을 저장할 때 시스템이 자동으로 갱신합니다. 대량 이관 등으로 불일치가 의심될 때 **DISCALC** (Calculation of Low-Level Codes)로 재계산합니다.
 
 ```
-시나리오:
-자재계층:
-├─ Level 0: TEST-PD-001 (최종제품)
-├─ Level 1: TEST-RM-001, TEST-RM-002
-├─ Level 2: (없음)
-└─ Level 3: (없음)
-
-BOM 변경: TEST-RM-001이 TEST-PD-001의 부품에서 → TEST-RM-002의 부품으로 변경
-
-변경 후:
-├─ Level 0: TEST-PD-001 (최종제품)
-├─ Level 1: TEST-RM-002
-├─ Level 2: TEST-RM-001 ← 레벨 상향 (BOM 저장 시 자동 갱신)
-└─ Level 3: (없음)
-
-DISCALC 실행:
-└─ System recalculates all low-level codes
-   ├─ Before: TEST-RM-001 = Level 1
-   ├─ After: TEST-RM-001 = Level 2 ✓
-   └─ MRP 순서: TEST-RM-002 먼저 → TEST-RM-001 나중
+변경 전: TEST-PD-001 (0) → TEST-RM-001 (1), TEST-RM-002 (1)
+변경: TEST-RM-001을 TEST-RM-002의 부품으로 이동
+변경 후: TEST-PD-001 (0) → TEST-RM-002 (1) → TEST-RM-001 (2)
+MRP 순서: 코드가 작은 자재부터 → TEST-RM-002, 그다음 TEST-RM-001
 ```
 
-**DISCALC 실행 방법:**
-
-```
-T-code: DISCALC
-├─ [Execute] (업무 시간 외 실행 권장)
-│
-└─ 확인:
-   └─ MARA-DISST (Low-Level Code) 값이 BOM 구조와 일치 ✓
-```
+DISCALC는 업무 시간 외에 실행합니다.
 
 ## 구성 검증
 
 ### 검증 1: CS03에서 BOM 확인
-```
-T-code: CS03 (Display BOM)
-├─ Material: TEST-PD-001
-├─ Plant: 1000
-├─ BOM Type: M ✓
-├─ BOM Usage: 1 (Production) ✓
-├─ Valid From: 2026-01-01 ✓
-│
-└─ Items:
-   ├─ Item 100: TEST-RM-001, Qty 2 ✓
-   ├─ Item 200: TEST-RM-002, Qty 1 ✓
-   └─ Item 300: TEST-RM-003, Qty 10 ML ✓
-```
+자재·플랜트·Usage 1로 조회 → 항목, 수량, 유효일, 상태 확인. CS11/CS12로 전개 확인
 
 ### 검증 2: CA03에서 Routing 확인
-```
-T-code: CA03 (Display Routing)
-├─ Material: TEST-PD-001
-├─ Plant: 1000
-│
-└─ Operations:
-   ├─ Op 10: Cutting (WC-101) ✓
-   │  ├─ Std Time: 15 min ✓
-   │  └─ Setup: 5 min ✓
-   ├─ Op 20: Assembly (WC-102) ✓
-   │  ├─ Std Time: 30 min ✓
-   │  └─ Labor: 30 min ✓
-   └─ Op 30: Testing (WC-EXT) ✓
-      ├─ Control Key: F (외주) ✓
-      └─ Lead Time: 5 days ✓
-```
+공정 순서, Work Center, Control Key, 표준값, 상태 확인
 
 ### 검증 3: Low-Level Code 확인
-```
-MARA-DISST 조회 (SE16N)
-└─ Result:
-   └─ BOM 구조와 비교
-      ├─ TEST-PD-001: Level 0 ✓
-      ├─ TEST-RM-001: Level 1 ✓
-      ├─ TEST-RM-002: Level 1 ✓
-      └─ TEST-RM-003: Level 1 ✓
-```
+MARA-DISST 조회 (SE16N) → 여러 BOM에 쓰이는 자재는 가장 낮은 단계의 코드가 저장됨
 
 ### 검증 4: 생산오더로 테스트 (CO01)
 ```
-T-code: CO01 (Create Production Order)
-├─ Order Type: PP01
-├─ Material: TEST-PD-001
-├─ Qty: 100 EA
-├─ [Create]
-│
-└─ System:
-   ├─ BOM 자동 로드: ✓
-   │  ├─ TEST-RM-001: 200 EA
-   │  ├─ TEST-RM-002: 100 EA
-   │  └─ TEST-RM-003: 1000 ML
-   ├─ Routing 자동 로드: ✓
-   │  ├─ Op 10~30 모두 포함
-   │  └─ Standard Times 계산: 55 minutes/unit
-   └─ Capacity Requirement: ✓
-      └─ WC-101, 102, EXT의 자동 할당
+Order Type PP01, TEST-PD-001, 100 EA
+├─ 구성품: TEST-RM-001 200 EA (Component Scrap 5%면 210 EA), TEST-RM-002 100 EA
+├─ 공정: Op 10~30 복사
+└─ 외부 공정: 구매요청 번호 생성
 ```
 
 ## 주의사항
 
-### 1. BOM 없이 Routing만 존재 → MRP 혼란
-**문제**: Routing #00002는 생성했으나 BOM #00001 누락
-```
-결과: MD01 실행 → 부품 주문 정보 없음 → 자재 계획 불가능
-```
-**해결**: BOM과 Routing은 항상 쌍으로 생성
+### 1. BOM 없이 Routing만 존재 → 구성품 누락
+**문제**: Routing만 있고 BOM이 없음 → 종속 소요량이 생기지 않아 부품 계획 불가
+**해결**: BOM과 Routing을 함께 만들고 생산버전으로 연결
 
-### 2. Component Scrap 미설정 → 원가 오류
-**문제**: BOM Item에서 Component Scrap = 0% (손실 무시)
-```
-결과: MRP 계획 200 EA, 실제 배송 189 EA (5% 손실)
-      → 부품 부족
-```
-**해결**: Component Scrap을 현실적으로 설정 (보통 2~10%)
+### 2. Component Scrap 미설정 → 자재 부족
+**문제**: 실제 손실이 있는데 Component Scrap = 0%
+**해결**: 실적 손실률로 설정. 완제품 불량은 Assembly Scrap(자재 마스터 MRP 1), 공정 손실은 Operation Scrap과 구분
 
 ### 3. Low-level Code 불일치 → MRP 순서 오류
 **문제**: BOM 대량 이관 등으로 Low-level Code가 실제 BOM 구조와 맞지 않음
-```
-결과: MD01 → TEST-RM-001이 TEST-RM-002보다 먼저 주문
-      (사실은 역순이어야 함) → 일정 틀림
-```
 **해결**: DISCALC로 재계산한 뒤 MRP 재실행
 
-### 4. Control Key F(외주)를 CR01 Work Center가 아닌 자료로 설정
-**문제**: Op 30에서 Control Key = F, 하지만 WC-EXT-001이 외주 Work Center 아님
-```
-결과: CO01에서 외주 PO 미자동생성 → 수동 발주 필요
-```
-**해결**: CA01 Op 30 Control Key = F + CR01에서 WC-EXT-001을 외주로 분류
+### 4. 외부 공정 Control Key 누락
+**문제**: 외부 공정에 자체 생산용 Control Key(PP01)를 지정 → 구매요청이 생성되지 않음
+**해결**: 외부 가공이 켜진 Control Key(PP02)로 변경하고 외부 공정 데이터 입력
 
 ## ECC vs S/4HANA 차이점
 
-| 항목 | ECC | S/4HANA 2020+ |
+| 항목 | ECC | S/4HANA |
 |------|-----|-------------|
-| BOM 저장 | MFHH(Header) + STPO(Item) | BILLOFMATERIAL(통합) |
-| Routing | PLKO(Header) + PLPO(Op) | ROUTING(통합) |
-| Production Version | C223 | C223 (강화) |
+| BOM 저장 | MAST + STKO + STPO | 동일 |
+| Routing 저장 | MAPL + PLKO + PLPO | 동일 |
+| Production Version | 선택 사항 | 조달원 결정에 필수 |
 | Low-level Code | BOM 저장 시 자동 갱신 | 동일 |
-| BOM Variants | 수동 생성 | AI 자동 생성 (향후) |
-| 3D Visualization | 없음 | (Add-on 가능) |
 
 ## 참고 자료
 
-- **SAP 공식**: IMG → PP → Master Data → BOM & Routing
+- **SAP 공식**: IMG → Production → Basic Data
 - **T-codes**: CS01(BOM), CA01(Routing), C223(Version), DISCALC(Low-level)
 - **심화**: CK11N(원가계산), CO01(생산오더)

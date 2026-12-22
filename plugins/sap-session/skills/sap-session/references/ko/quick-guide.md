@@ -139,5 +139,5 @@ sap-session이 **하지 않는** 것:
 - `references/followup-authoring.md` — AI가 Follow-up을 작성할 때 품질 기준
 - `references/session-state-lifecycle.md` — 세션 상태 전이·재개 규약
 - `references/korean-field-language.md` — 한국 SAP 현장체 작성 규약
-- `../../../schemas/` — 5개 JSON Schema (계약 정의)
-- `../../../CLAUDE.md` — Universal Rules
+- `../../../../../../schemas/` — 7개 JSON Schema (계약 정의)
+- `../../../../../../CLAUDE.md` — Universal Rules

@@ -25,7 +25,7 @@
 ### Risk
 - **L/C Management** — 信用证
 - **Preference** — 原产地 / FTA
-- **Restitution** — 出口退税
+- **Restitution** — 欧盟 CAP 出口补贴返还 (不是中国出口退税)
 
 ## 🇨🇳 中国本地化
 - **中国电子口岸 / 海关单一窗口** (海关总署电子通关)
@@ -38,7 +38,7 @@
 - 例: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ 注意
-- CA 证书 (STRUST) 注册必须
+- 管理电子签名证书和 TLS 证书 (STRUST) 的有效期
 - HS 编码错误 → 关税追征
 - 各 FTA 原产地标准不同
 

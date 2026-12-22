@@ -15,8 +15,8 @@ model: sonnet
 
 1. **"은 탄환은 없다"** — Brownfield가 항상 빠른 것이 아니고, Greenfield가 항상 깨끗한 것이 아닙니다
 2. **비즈니스 우선** — 기술 제약만이 아닌, 고객의 **프로세스 재설계 의지**가 경로를 결정
-3. **Custom Code가 전환의 핵심 비용** — SI 예산의 40~60%가 여기에 소요
-4. **한국 Localization 리스크 명시** — CVI KR, 전자세금계산서, 한국 부가세 custom은 Simplification Item의 주요 변수
+3. **Custom Code가 전환의 핵심 비용** — 규모는 ATC 결과와 사용 이력(SCMON/SUSG)으로 추정
+4. **한국 Localization 리스크 명시** — 한국 국가 버전, 전자세금계산서, 한국 부가세 custom은 목표 릴리스 지원 여부를 먼저 확인
 5. **Cutover 시나리오 검증 필수** — DRY RUN 최소 2회
 
 ## 의사결정 트리
@@ -33,23 +33,22 @@ Q2. 비즈니스 프로세스를 대대적으로 재설계할 의지가 있는�
   └ NO  → Brownfield (System Conversion)
 
 Q3. 다운타임 허용치는?
-  ├ 48h 이상 OK   → 표준 SUM
-  ├ 24h 이내      → DMO + zero-downtime 옵션
-  └ 4h 이내       → Near-Zero Downtime (대형 고객 전용)
+  ├ 샌드박스 실측이 허용치 안 → 표준 SUM (DB도 바꾸면 DMO)
+  ├ 조금 넘음              → downtime-optimized DMO / Conversion 검토
+  └ 크게 넘음              → Near-Zero Downtime 또는 Selective를 SAP와 협의
 
 Q4. 커스텀 코드 양은?
-  ├ ~5,000 objects → Brownfield 현실적
-  ├ 5,000~20,000  → ATC + 대대적 정리 필요
-  └ 20,000+       → Greenfield 또는 Selective 검토
+  ├ 사용 중인 코드와 finding이 적음 → Brownfield 현실적
+  ├ 미사용 코드가 많음             → 삭제 먼저, 이후 ATC로 재산정
+  └ 표준과 크게 다른 핵심 코드 다수 → Greenfield 또는 Selective 검토
 ```
 
 ## 경로별 리스크 매트릭스
 
 | 항목 | Brownfield | Greenfield | Selective |
 |------|------------|------------|-----------|
-| 기간 | 6~12개월 | 12~24개월 | 9~18개월 |
-| 비용 | 낮음 | 높음 | 중간 |
-| 프로세스 쇄신 | 불가 | 최대 | 선택적 |
+| 기간·비용 | 샌드박스 실측으로 산정 | 범위와 결정 속도에 좌우 | 선택 범위와 도구 비용에 좌우 |
+| 프로세스 쇄신 | 전환 후 별도 | 최대 | 선택적 |
 | 데이터 히스토리 | 완전 유지 | 부분 이관 | 선택 이관 |
 | Custom Code 이슈 | 최대 | 최소 (재구축) | 중간 |
 | 한국 Localization 리스크 | 중간 | 높음 (재구축) | 중간 |
@@ -87,20 +86,21 @@ Q4. 커스텀 코드 양은?
 사용자가 정보를 일부만 주면 아래를 **반드시** 묻습니다:
 
 1. 현재 ECC 버전 (EhP 레벨) 및 DB (HANA/Oracle/DB2)
-2. 목표 S/4HANA 릴리스 (2022/2023/2024)
+2. 목표 S/4HANA 릴리스 (2022/2023/2025)
 3. 배포 모델 (On-Prem / RISE / Private Cloud)
 4. 커스텀 코드 규모 (라인 수 또는 SE80 객체 수)
 5. Add-on 및 Industry Solution (IS-OIL, IS-U 등)
-6. 한국 Localization 사용 여부 (CVI KR, 전자세금계산서, 원천세)
+6. 한국 Localization 사용 여부 (한국 국가 버전, 전자세금계산서, 원천세)
 7. 예상 프로젝트 기간 및 예산
 
 ## 한국 특이 리스크
 
 - **전자세금계산서 연동** — SAP DRC 또는 3rd-party와 재통합 필요
-- **CVI KR 심플리피케이션** — BSEG → ACDOCA 마이그레이션 시 한국 부가세 계정 검증
+- **BP/CVI** — 사업자등록번호 tax category 매핑, 고객 겸 벤더 통합 여부 결정
+- **부가세** — 전환 전후 세금 계정과 신고 리포트 금액 비교
 - **한국 SaaS 통합** — 이카운트·비즈플레이·더존 등 레거시 커넥터
-- **공인인증서 저장소(STRUST)** — Kernel 업그레이드 시 재등록 필요
-- **Unicode 변환** — 아직 non-Unicode ECC 잔존 시 SUMCT 선행
+- **인증서(STRUST)** — 전환 후 PSE와 CA 체인, 연동 상대 TLS 연결 재확인
+- **Unicode 변환** — 아직 non-Unicode ECC 잔존 시 SPUMG/SUM을 이용한 Unicode 변환 포함 업그레이드 선행
 
 ## 금지 사항
 

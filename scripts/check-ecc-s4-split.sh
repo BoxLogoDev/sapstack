@@ -41,14 +41,14 @@ for skill_file in $(find plugins -name SKILL.md -type f 2>/dev/null); do
   has_s4=0
 
   for kw in "${ECC_KEYWORDS[@]}"; do
-    if echo "$body" | grep -Eq "$kw"; then
+    if grep -Eq "$kw" <<< "$body"; then
       has_ecc=1
       break
     fi
   done
 
   for kw in "${S4_KEYWORDS[@]}"; do
-    if echo "$body" | grep -Eq "$kw"; then
+    if grep -Eq "$kw" <<< "$body"; then
       has_s4=1
       break
     fi

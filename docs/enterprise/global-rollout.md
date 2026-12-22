@@ -25,15 +25,15 @@ Phase 1: Core Template 수립 (3개월)
      └─ Configuration: CoA (H1), Chart, Period Logic
      
   Template Output:
-    ├─ "SAP_TEMPLATE_2024_KR.trp" (Transport Package)
-    ├─ Master Data (Vendor, Material, Customer)
+    ├─ Transport Request (예: DEVK900001, 파일은 K900001.DEV / R900001.DEV)
+    ├─ Master Data (Vendor, Material, Customer — Transport가 아니라 마이그레이션·ALE·MDG로 배포)
     └─ Configuration (Tax Rules, Pricing Logic, GL Account)
 
 Phase 2: Regional Extensions (1개월/지역)
   └─ Japan Instance
      ├─ Template Import (Core Template)
      ├─ Local Extensions
-     │   ├─ Tax Rules (Japan-specific: 소비세 8%)
+     │   ├─ Tax Rules (Japan-specific: 소비세 10%, 경감세율 8%)
      │   ├─ Bank Code (일본 은행 마스터)
      │   ├─ GL Account (일본 회계기준)
      │   └─ Payroll (일본 급여규칙)
@@ -116,8 +116,8 @@ Wave 4 (Month 9): Analytics & Integration
 ```
 VAT (부가세):
   ├─ Standard Rate: 10%
-  ├─ Reduced Rate: 0% (식품 등)
-  ├─ Tax Code Setup (T-code FTXP):
+  ├─ 영세율 0%: 수출 등 / 면세: 미가공식료품 등
+  ├─ Tax Code Setup (T-code FTXP, 코드 이름은 예시):
   │   ├─ Code A0: 10% (일반)
   │   ├─ Code A1: 0% (면세)
   │   └─ Code A2: 0% (영세)
@@ -125,17 +125,17 @@ VAT (부가세):
   └─ e-Invoice (전자세금계산서):
       ├─ Format: XML (NTS 표준)
       ├─ Submission: T-code EDOC_COCKPIT
-      └─ Deadline: 발행일 + 3일
+      └─ Deadline: 발급은 공급월의 다음 달 10일까지, 국세청 전송은 발급일 다음 날까지
 
 Income Tax (소득세):
-  ├─ Corporate Rate: 10-25% (매출 기준)
-  ├─ Withholding Tax: 3-20% (거래 유형별)
-  └─ Filing: Annual (부가가치세 신고와 동시)
+  ├─ Corporate Rate: 과세표준 구간별 10-25% (2026-01-01 이후 개시 사업연도, 이전 9-24%)
+  ├─ Withholding Tax: 소득 유형별 (예: 사업소득 3%, 지방소득세 별도)
+  └─ Filing: 사업연도 종료 후 3개월 이내 (부가가치세 신고와 별개)
 
 Social Insurance (사회보험):
-  ├─ National Pension: 9% (회사 + 직원 4.5%)
-  ├─ Health Insurance: 7% (회사 + 직원 3.5%)
-  ├─ Employment Insurance: 0.9% (회사)
+  ├─ National Pension: 9.5% (2026년, 회사 + 직원 반반)
+  ├─ Health Insurance: 7.19% (2026년, 회사 + 직원 반반) + 장기요양보험료(건강보험료의 13.14%)
+  ├─ Employment Insurance: 실업급여는 회사 + 직원 반반, 고용안정 부담금은 회사 (매년 고시 확인)
   └─ SAP Configuration (급여 Customizing, 인포타입은 PA30):
       └─ Payroll Rules로 자동 계산
 ```
@@ -175,7 +175,7 @@ GL Structure (H1):
 T-code: FBZP (Payment Program 설정)
 ├─ Bank Setup (T-code: FI12):
 │   ├─ Bank Name: 은행 A, 은행 B, 은행 C
-│   ├─ Account Format: 12-digit 계좌번호
+│   ├─ Account Format: 은행마다 자릿수가 다른 계좌번호
 │   └─ Payment Method: Domestic Wire, Check, Bill of Exchange
 │
 └─ Domestic Wire (국내 송금):
@@ -192,17 +192,17 @@ T-code: FBZP (Payment Program 설정)
 Consumption Tax (소비세):
   ├─ Standard Rate: 10%
   ├─ Reduced Rate: 8% (식품)
-  ├─ Registration: 매출 3,000만 엔 이상
+  ├─ Registration: 기준기간 과세매출 1,000만 엔 초과면 과세사업자
 
 Income Tax (법인税):
   ├─ Central Rate: 23.2%
-  ├─ Local Allocation Tax: 12.6% (지자체별 변동)
-  └─ Total Effective: 約 36%
+  ├─ 지방세: 법인주민세·법인사업세 (지자체별 변동)
+  └─ Total Effective: 약 30-34% (규모·지역별)
 
 Social Insurance (社会保険):
-  ├─ Employees' Pension Insurance: 9.15% (회사 + 직원 반반)
-  ├─ Health Insurance: 10% (회사 + 직원 반반)
-  └─ Employment Insurance: 0.95% (회사)
+  ├─ Employees' Pension Insurance: 18.3% (회사 + 직원 각 9.15%)
+  ├─ Health Insurance: 약 10% (회사 + 직원 반반, 지역·조합별)
+  └─ Employment Insurance: 회사 + 직원 부담 (매년 요율 확인)
 ```
 
 **Chart of Accounts (일본 회계기준)**:
@@ -227,7 +227,7 @@ T-code: PA30 (Employee Master)
 ├─ Bonus: 夏季・冬季・決算賞与 (3회/연)
 └─ Overtime: 割増賃金 (1.25x, 1.5x)
 
-T-code: PC00_M22 (Payroll Japan)
+T-code: PC00_M22 (Payroll Japan 메뉴)
 ├─ Payroll Period: 毎月1日～月末
 ├─ Payment: 毎月25日（銀行振込）
 └─ GL Posting: 自動（給与費用）
@@ -240,18 +240,18 @@ T-code: PC00_M22 (Payroll Japan)
 ```
 Sales Tax (판매세):
   ├─ Federal: 없음
-  ├─ State: 0-10% (주별 상이)
-  │   ├─ California: 7.25%-8.75%
-  │   ├─ New York: 4%-8.875%
-  │   └─ Texas: 6.25%-8.25%
+  ├─ State: 0-7.25% (주별 상이)
+  │   ├─ California: 7.25% + 지방세
+  │   ├─ New York: 4% + 지방세
+  │   └─ Texas: 6.25% + 지방세 (합계 최대 8.25%)
   ├─ Local: City/County 추가 세금
-  └─ Nexus 판정: 온라인 판매도 가우디함
+  └─ Nexus 판정: 온라인 판매도 주별 기준을 넘으면 해당
 
 Income Tax (소득세):
   ├─ Federal: 21% (Corporate)
-  ├─ State: 0-13.3% (주별)
+  ├─ State: 주별 상이
   │   └─ California: 8.84% (기업)
-  │   └─ Texas: 0% (경쟁 유리)
+  │   └─ Texas: 법인소득세 없음 (Franchise Tax 별도)
   └─ Local: 도시별 추가
 
 Payroll Specifics:
@@ -262,7 +262,7 @@ Payroll Specifics:
   │   └─ Medicare Surtax: 0.9% (고소득층)
   │
   ├─ State Income Tax: 주별 상이 (또는 없음)
-  └─ Unemployment Tax (FUTA): 0.6-6% (회사 부담)
+  └─ Unemployment Tax (FUTA): 6.0% (주 실업세 공제 시 통상 0.6%, 회사 부담)
 ```
 
 ---
@@ -281,13 +281,13 @@ GL Account (Chart of Accounts):
   ├─ Rule: "Core GL은 수정 불가, Local Extensions만 허용"
   ├─ Number Range:
   │   ├─ 1xxxx-3xxxx: Global (Core)
-  │   ├─ 4xxxx-9xxxx: Global (Core)
-  │   └─ 91xx-99xx: Local (Region-specific) ← 허용
+  │   ├─ 4xxxx-8xxxx: Global (Core)
+  │   └─ 9xxxx: Local (Region-specific, 예: 91xxx 한국) ← 허용
   │
   └─ Change Process:
       ├─ Local Request → Region Finance Manager
       ├─ Approval → Global CoE (Center of Excellence)
-      ├─ Transport → All Instances (표준화)
+      ├─ 배포 → All Instances (ALE 또는 MDG 복제, 표준화)
       └─ Communication → All Users (영향도 전파)
 
 Vendor Master (공급업체):
@@ -303,7 +303,7 @@ Vendor Master (공급업체):
   └─ Data Quality Rules:
       ├─ Duplicate Check (같은 세금ID, 이름): 차단
       ├─ Mandatory Validation: 자동
-      └─ Annual Cleanup (SAP JobScheduler): 비활성 벤더 검증
+      └─ Annual Cleanup (SM36 배치): 비활성 벤더 검증
 
 Material Master:
   ├─ Ownership: Shared
@@ -315,7 +315,7 @@ Material Master:
   │   ├─ Material ID (Global Sync)
   │   ├─ Description (Local Language OK)
   │   ├─ Unit of Measure (로컬 기준)
-  │   ├─ GL Account (로컬 선택, Core GL만)
+  │   ├─ Valuation Class (GL 계정은 OBYC 계정결정으로 도출)
   │   └─ Pricing (각 지역 입력)
   │
   └─ Conflict Resolution:
@@ -351,7 +351,7 @@ GL Account:
   ├─ Frequency: Weekly (목요일 22:00)
   ├─ Conflict: Reject Change (로컬 수정 차단)
   └─ Manual Extension:
-      └─ "91xx-99xx 범위는 로컬 자유 추가"
+      └─ "9xxxx 범위는 로컬 자유 추가"
 
 Vendor:
   ├─ Rule: "Sync ± Allow Local Extension"
@@ -374,27 +374,27 @@ Conflict Detection:
 
 ### 4.1 Global Template Transport
 
-**Single Transport Package**:
+**Template 배포 단위** (개수는 예시):
 
 ```
-Transport Package: SAP_GLOBAL_TEMPLATE_2024
+Global Template 2024
 
 Contents:
-├─ Customizing Objects
+├─ Customizing Objects (Transport Request로 이송)
 │   ├─ OBA7 (Document Types)
 │   ├─ OBD4 (G/L Account Group)
 │   ├─ OKKP (Controlling Area)
 │   ├─ FTXP (Tax Code)
 │   └─ V/08 (Pricing Procedure)
 │
-├─ Master Data
+├─ Master Data (Transport가 아니라 마이그레이션 도구·ALE·MDG로 배포)
 │   ├─ GL Accounts (H1): 2000개
 │   ├─ Vendor Master (Baseline): 100개 (공급사)
 │   ├─ Customer Master (Baseline): 50개 (핵심 고객)
 │   ├─ Material Master (Baseline): 500개 (핵심 상품)
-│   └─ Plant Master: 10개 (모든 지역 플랜트)
+│   └─ Plant: 10개 (플랜트 정의 자체는 Customizing)
 │
-└─ Transport Layer Protection:
+└─ 변경 통제 정책 (SAP 자동 기능이 아니라 SCC4·권한·승인 절차로 지킴):
     ├─ "Core Objects" (Document Type, GL Account): READ-ONLY
     │   └─ Regional Instances에서 변경 불가
     │
@@ -471,19 +471,19 @@ Phase 4: Production Deployment (Week 5)
 ```
 Regional Transport (별도 경로):
 
-QAS-Asia (Local Customization)
-  ├─ Request: ASQK900001 (Japan Tax Rules)
-  │   └─ Contents: Consumption Tax 8% Config
+DEV-Asia (Local Customization)
+  ├─ Request: ASDK900001 (Japan Tax Rules)
+  │   └─ Contents: Consumption Tax 10%/8% Config
   │
   └─ Forward to:
-      └─ PRD-Asia (Japan Instance)
+      └─ QAS-Asia → PRD-Asia (Japan Instance)
 
 이 경로는 Global Template Transport와 독립적으로 실행됨.
 
 Protection:
-  ├─ Core GL Account (1xxxx-9xxxx): "Block Change" (Global 보호)
-  ├─ Tax Code (Local): "Allow Create" (91xx 범위 허용)
-  └─ Validation: Regional transport는 로컬 GL만 수정 가능
+  ├─ Core GL Account (1xxxx-8xxxx): 권한과 승인 절차로 변경 제한
+  ├─ Tax Code (Local): 국가별 코드(2자리) 생성 허용
+  └─ Validation: Transport 승인 때 로컬 범위만 바뀌는지 확인
 ```
 
 ---
@@ -528,7 +528,7 @@ Scope:
 
 1. Menu Items (메뉴)
    ├─ Original (English): "Accounts Receivable"
-   ├─ Korean: "외상금관리"
+   ├─ Korean: "외상매출금 관리"
    ├─ Japanese: "売掛金管理"
    └─ German: "Forderungsverwaltung"
 
@@ -549,7 +549,7 @@ Scope:
 
 4. Reports (보고서)
    ├─ "Balance Sheet"
-   │   → "재무제표"
+   │   → "재무상태표"
    │   → "貸借対照表"
    │
    └─ "Profit & Loss"
@@ -631,6 +631,8 @@ Implementation:
 
 ### 7.1 Master Data Quality Check (Pre-Rollout)
 
+아래 7장의 수치와 화면은 모두 예시다. sapstack은 SAP에 접속하지 않으며, 운영자가 가져온 조회 결과를 읽는다.
+
 ```
 Evidence Loop:
 
@@ -643,7 +645,7 @@ Evidence Loop:
    │
    ├─ Mandatory Field Validation:
    │   ├─ Vendor Name: 100% ✓
-   │   ├─ Country: 99.8% (150건 미흡)
+   │   ├─ Country: 99.7% (150건 미흡)
    │   ├─ Payment Terms: 85% (7,500건 미흡) ⚠️
    │   └─ Tax ID: 80% (10,000건 미흡) 🔴
    │
@@ -655,9 +657,9 @@ Evidence Loop:
    ├─ GL Accounts Created: 2,000개 (기대값)
    ├─ Posting Enabled: 99% (20개 비활성)
    └─ Regional Extensions:
-       ├─ Korea (91xx-91zz): 150개 생성
-       ├─ Japan (92xx-92zz): 120개 생성
-       └─ USA (93xx-93zz): 100개 생성
+       ├─ Korea (91xxx): 150개 생성
+       ├─ Japan (92xxx): 120개 생성
+       └─ USA (93xxx): 100개 생성
 
 3. Master Data Consistency
    ├─ Material Master (MARA)
@@ -668,13 +670,13 @@ Evidence Loop:
    └─ Plant Master (T001W)
        ├─ Total Plants: 50
        ├─ Company Code Assignment: 100% ✓
-       └─ Storage Location: 85% (15개 누락)
+       └─ Storage Location: 70% (15개 누락)
 ```
 
 ### 7.2 Transport Monitoring (Rollout Phase)
 
 ```
-Real-time Transport Status Dashboard
+Transport Status 정리 예시 (STMS Import 이력을 사람이 옮긴 것)
 
 ┌─────────────────────────────────────────────────────┐
 │        Global SAP Rollout Transport Status          │
@@ -799,7 +801,7 @@ Expected Outcome: 4주 후 안정화 (예상 실제 결과율 98% 이상)
 
 **sapstack의 역할**:
 
-1. **Template 보호** → Core Configuration Read-Only 강제, Regional Extension만 허용
+1. **Template 보호** → Core Configuration 변경 여부 점검, Regional Extension만 허용
 2. **Master Data 일관성** → Pre-rollout Cleanse, Post-rollout Validation
 3. **Transport 병렬 실행** → Multi-region Monitoring, Timeline 추적
 4. **Localization 검증** → Tax Code, GL Account, Payroll Rule 지역별 정합성

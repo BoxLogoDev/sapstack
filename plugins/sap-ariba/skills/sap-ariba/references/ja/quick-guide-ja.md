@@ -7,7 +7,7 @@
 ## 🔑 環境ヒアリング
 
 1. **Ariba エディション** — Sourcing / Procurement / SLP / Network?
-2. **S/4 連携** — CIG (Cloud Integration Gateway)
+2. **S/4 連携** — CIG (Cloud Integration Gateway; 現在の名称は SAP Integration Suite, managed gateway)
 3. **サプライヤエコシステム** — Ariba Network 接続サプライヤ数
 4. **シナリオ** — ソーシングイベント / 契約 / PR-to-PO / Network 通信
 
@@ -41,7 +41,7 @@ S/4 PR (ME51N) → Ariba ソーシング (戦略カテゴリ)
 ### ローカル統合の論点
 - **消費税**: 日本税コード → Ariba tax mapping
 - **法人番号**: Ariba サプライヤマスタにカスタム項目追加
-- **銀行/支払**: 全銀フォーマット → DMEE Japan 形式
+- **銀行/支払**: 全銀フォーマット → 日本向け DMEE 支払媒体形式
 
 ## 🚨 よくある問題
 
@@ -67,23 +67,23 @@ S/4 PR (ME51N) → Ariba ソーシング (戦略カテゴリ)
 ## 🔧 統合診断
 
 CIG (Cloud Integration Gateway) フロー:
-1. S/4: ERP Integration Add-on for Ariba 有効
-2. CIG Worker (Cloud Connector) GREEN
+1. S/4: SAP Ariba Cloud Integration Gateway アドオンの導入・設定
+2. 接続方式の確認 (Cloud Connector 使用時は接続状態)
 3. Ariba Realm 設定
 4. メッセージ mapping (Material, Vendor, PR, PO)
 
 障害時:
 - CIG monitor → Messages → ステータス別分類
-- S/4 SLG1 → Application Log → CIG namespace
-- Ariba Network → Buyer login → System Updates
+- S/4 SRT_MONI (Web サービスメッセージ) / SLG1 (アプリケーションログ)
+- Ariba Network → Buyer login → 文書ステータス
 
 ## 📚 参照
 
 - `references/sourcing-event-types.md` — RFx タイプ (TBD)
 - `references/network-onboarding.md` — サプライヤ onboarding (TBD)
-- `../../../sap-mm/skills/sap-mm/SKILL.md` — MM 連携
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — 消費税·支払
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
+- `../../../../../sap-mm/skills/sap-mm/SKILL.md` — MM 連携
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — 消費税·支払
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
 
 ## ⚠️ 対象外
 

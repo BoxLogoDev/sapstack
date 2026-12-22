@@ -13,7 +13,7 @@
 ### CCA (Cost Center Accounting)
 - **KS01/KS02**: 原価センタ作成/変更
 - **KSU5**: Assessment (配賦)
-- **KSV5**: Distribution (配分)
+- **KSV5**: Distribution (付替)
 - Planning: **KP06** (原価要素別), **KP26** (活動タイプ)
 
 ### PCA (Profit Center Accounting)
@@ -30,7 +30,7 @@
 - **CK11N**: 原価見積作成
 - **CK24**: 価格更新 (標準原価反映)
 - **KKS1/KKS2**: 差異分析
-- **CKMLCP** (S/4): 実際原価計算ラン
+- **CKMLCP**: 実際原価計算ラン (Material Ledger ベース、S/4 でも任意)
 
 ### CO-PA (Profitability Analysis)
 - **KE30**: レポート実行

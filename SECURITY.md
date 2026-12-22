@@ -71,9 +71,8 @@ Evidence Bundles are **automatically scrubbed** of Korean personal identifiers b
 - Contractual requirement: If client explicitly requests unmasked data for audit, apply additional encryption + role-based controls
 
 **Legal Basis:**
-- 개인정보보호법 (PIPA) Article 15 — Safe storage of personal data
-- 정보통신망법 (IMNSA) Article 29 — User data protection
-- 신용정보보호법 (CCPA) Article 21 — Technical safeguards
+- 개인정보보호법 (PIPA) Article 29 — Duty of safety measures (안전조치의무)
+- 신용정보법 (Credit Information Act) Article 19 — Security of credit information systems
 
 ---
 
@@ -132,7 +131,7 @@ All session state is **local-only** in air-gapped mode:
 # .sapstack/sessions/{session-id}/state.yaml
 session_id: "sess_abc123..."
 created_at: "2026-04-13T10:00:00Z"
-environment: "ECC 6.0 (SAP Basis 7.52)"
+environment: "ECC 6.0 (SAP Basis 7.50)"
 evidence_bundle:
   classification: [INTERNAL, CONFIDENTIAL]
   scrubbed_at: "2026-04-13T10:05:00Z"
@@ -335,13 +334,13 @@ sapstack provides **guidance** for integrators building compliant SAP solutions.
 
 | Criterion | sapstack Contribution |
 |-----------|------------------------|
-| **CC1.1** Access Control Architecture | MCP server access via stdio (no external auth); session state role metadata |
-| **CC1.2** Preventive/Detective Controls | Audit trail (append-only JSONL); PII masking |
-| **CC6.1** Logical Segregation | Evidence bundles isolated by session_id |
-| **CC6.2** Resource Protection | Recommended encryption for evidence storage |
-| **CC7.1** System Change Review | Transport request required for config changes |
+| **CC6.1** Logical Access Security | MCP server access via stdio (no external auth); session state role metadata |
+| **CC5.1** Control Activities | Audit trail (append-only JSONL); PII masking |
+| **CC6.3** Role-Based Access / Segregation | Evidence bundles isolated by session_id |
+| **CC6.1** Encryption of Stored Data | Recommended encryption for evidence storage |
+| **CC8.1** Change Management | Transport request required for config changes |
 | **CC7.2** System Monitoring | Session audit_trail captures who/what/when |
-| **C1.3** Confidentiality Protection | PII scrubbing (auto); classification metadata |
+| **C1.1** Confidential Information Protection | PII scrubbing (auto); classification metadata |
 
 **Roadmap**: SOC 2 Type II certification (2026 H2) — awaiting third-party audit scope clarification.
 
@@ -349,18 +348,20 @@ See `docs/compliance/soc2-readiness.md` for full mapping.
 
 ### ISO 27001 Annex A (Information Security)
 
+Control numbers follow the 2013 edition. The 2022 edition renumbers them.
+
 | Control | sapstack Implementation |
 |---------|------------------------|
-| **A.5.1** Access Control Policy | Session roles (operator/auditor/admin) in state.yaml |
-| **A.9.1** Access Control | Evidence bundles read-only except by session owner |
-| **A.9.4** Information Classification | Classification metadata in Evidence Bundle headers |
+| **A.9.1.1** Access Control Policy | Session roles (operator/auditor/admin) in state.yaml |
+| **A.9.4.1** Information Access Restriction | Evidence bundles read-only except by session owner |
+| **A.8.2** Information Classification | Classification metadata in Evidence Bundle headers |
 | **A.12.4.1** Event Logging | Audit trail (JSONL format, tamper-evident) |
 | **A.14.1.1** Information Security Req. | PII scrubbing + encryption recommendations |
-| **A.16.1.1** Event Detection | Anomaly detection framework (roadmap v2.0) |
+| **A.16.1** Security Incident Management | Anomaly detection framework (roadmap v2.0) |
 
 See `docs/compliance/iso-27001-annex-a.md` for full mapping.
 
-### K-SOX (한국 기업 회계관리법)
+### K-SOX (내부회계관리제도, 외부감사법)
 
 | ITGC Area | sapstack Control |
 |-----------|-----------------|

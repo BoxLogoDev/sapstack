@@ -21,18 +21,18 @@
 
 ### Bestellung (PO)
 - **ME21N / ME22N / ME23N** — Anlegen / Ändern / Anzeigen
-- PO-Typen: NB (Standard), FO (Rahmenvertrag), UB (Umlagerung), RA (Retoure)
+- PO-Typen: NB (Standard), FO (Rahmenbestellung), UB (Umlagerung); Retouren über das Retourenkennzeichen in der Bestellposition
 - Output (Druck/Mail): ME9F → manuell, NACE (Customizing)
 
 ### Wareneingang (WE)
 - **MIGO** — Bewegungsart 101 (WE), 102 (Storno), 161 (Retoure)
-- Anlieferung (mit EWM): VL31N → VL32N → MIGO
+- Anlieferung: VL31N → Wareneingang in VL32N oder MIGO; bei EWM-verwaltetem Lagerort wird der Wareneingang in EWM gebucht
 - Bestandsarten: frei verwendbar, Qualität (Q), gesperrt (S)
 
 ### Rechnungsprüfung (RE)
 - **MIRO** — Rechnungseingang (3-Wege-Abgleich: PO/WE/RE)
 - Toleranzen: OMR6 (pro Buchungskreis)
-- Sperre: Zahlungssperre auf Position → freigeben MRBR
+- Sperre: Zahlungssperre im Kopf → freigeben MRBR
 
 ### Stammdaten
 - **MM01/MM02/MM03** — Materialstamm
@@ -44,7 +44,7 @@
 
 ### "MIGO Buchung schlägt fehl — M7-Fehler"
 - Periode geschlossen (MMRV / MMPV)
-- Buchungssperre auf Material (MM02 → Werksdaten)
+- Werksspezifischer Materialstatus sperrt die Buchung (MM02 → Sicht Disposition 1 / Einkauf)
 - Kontenfindung fehlt (OBYC)
 - Sonderbestand (E/Q/K) Anforderungen
 
@@ -70,20 +70,20 @@
 | Bestand | MMBE, MB52, MB5B, MB5T (in Transit) |
 | Stamm | MM01/02/03, XK01/02/03 (ECC), BP (S/4) |
 | Infosatz | ME11/12/13 |
-| Bezugsquellenliste | ME01 |
+| Orderbuch | ME01 |
 | Rahmenvertrag | ME31K (Kontrakt), ME31L (Lieferplan) |
 
 ## ECC vs S/4HANA
 
 - **Lieferant**: XK → BP (Business Partner vereinheitlicht)
-- **Material**: MM01-03 gleich, MARA-Struktur vereinfacht
+- **Material**: MM01-03 gleich; Materialnummer bis 40 Stellen; Materialbelege in MATDOC
 - **EWM-Integration**: tiefer in S/4 (embedded EWM)
 - **Zentrales Sourcing**: nur in S/4
 
 ## 🇩🇪 Deutsche Lokalisierung
 
 - **USt (Umsatzsteuer)**: 19% Normal, 7% reduziert — FTXP-Konfiguration
-- **GoBD**: ordnungsgemäße Buchführung — Stammdaten- und Bewegungs-Aufbewahrung 10 Jahre
+- **GoBD**: ordnungsgemäße Buchführung — Aufbewahrung: Bücher und Abschlüsse 10 Jahre, Buchungsbelege 8 Jahre
 - **DSGVO**: Personenbezogene Lieferantendaten (Einzelunternehmer) maskieren
 - **Intrastat**: EU-Binnenhandelsmeldung — Zollkonfiguration
 - **VOB (Vergabe- und Vertragsordnung für Bauleistungen)**: für Bau-Beschaffung
@@ -99,5 +99,5 @@
 ## 📚 Verweise
 
 - `references/img/account-determination.md` — OBYC-Konfiguration
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — Rechnungsbuchungsintegration
-- `../../../sap-ariba/skills/sap-ariba/SKILL.md` — strategischer Einkauf
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — Rechnungsbuchungsintegration
+- `../../../../../sap-ariba/skills/sap-ariba/SKILL.md` — strategischer Einkauf

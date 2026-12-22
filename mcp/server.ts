@@ -735,22 +735,24 @@ async function getMasterDataRules(args: { master_type: string }) {
   // Reference data for common master types
   const rules: Record<string, any> = {
     "vendor": {
-      code: "LFA1",
+      code: "XK01",
       table: "LFA1",
       required_fields: ["LIFNR", "NAME1", "LAND1", "KTOKK"],
       business_key: "LIFNR",
-      localization: { kr: ["NAMEK", "NAMEK2"] },
+      localization: { kr: ["STCD2"] },
     },
     "customer": {
       code: "FD01",
       table: "KNA1",
+      other_tables: { BUKRS: "KNB1" },
       required_fields: ["KUNNR", "NAME1", "LAND1", "BUKRS"],
       business_key: "KUNNR",
-      localization: { kr: ["NAMEK"] },
+      localization: { kr: ["STCD2"] },
     },
     "material": {
       code: "MM01",
       table: "MARA",
+      other_tables: { MAKTX: "MAKT" },
       required_fields: ["MATNR", "MTART", "MEINS"],
       business_key: "MATNR",
       localization: { kr: ["MAKTX"] },
@@ -758,6 +760,7 @@ async function getMasterDataRules(args: { master_type: string }) {
     "cost-center": {
       code: "KS01",
       table: "CSKS",
+      other_tables: { KTEXT: "CSKT" },
       required_fields: ["KOKRS", "KOSTL", "KTEXT"],
       business_key: "KOSTL",
       localization: { kr: ["KTEXT"] },
@@ -765,6 +768,7 @@ async function getMasterDataRules(args: { master_type: string }) {
     "gl-account": {
       code: "FS00",
       table: "SKA1",
+      other_tables: { TXT50: "SKAT" },
       required_fields: ["KTOPL", "SAKNR", "XBILK"],
       business_key: "SAKNR",
       localization: { kr: ["TXT50"] },
@@ -1742,7 +1746,7 @@ Your role is to:
 
 Examples:
 - "원가센터" → "코스트 센터 (원가센터, KOSTL)"
-- "미지급금" → "미고 (미지급금)"
+- "미지급금" → "AP (미지급금)"
 - "구매발주" → "PO (Purchase Order)"
 
 Provide translations maintaining accuracy while sounding natural to Korean SAP operators.`;

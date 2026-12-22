@@ -23,7 +23,7 @@
 - `FOR ALL ENTRIES` の注意点:
   - 使用前に空テーブルチェック
   - `SORT ... DELETE ADJACENT DUPLICATES` で重複排除
-  - 小規模 lookup → **JOIN** を推奨
+  - 通常は DB 結合の方が有利 → **JOIN** を使用. `FOR ALL ENTRIES` は重複行も除去する
 - **Push-down** — CDS View, AMDP で HANA に処理委譲
 
 ### CDS Views

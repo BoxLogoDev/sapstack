@@ -23,8 +23,8 @@
 
 ### Brownfield
 - カスタムコード大量改修 (ACDOCA 対応)
-- BSEG 直接参照の Z プログラム → ACDOCA への移行必須
-- 日本 CVI カスタム再検証
+- BSEG から G/L を集計する Z プログラム → ACDOCA ベースのビューへ移行
+- CVI (得意先/仕入先 → BP) と日本国別バージョンのカスタム再検証
 
 ### Greenfield
 - データ移行範囲と戦略

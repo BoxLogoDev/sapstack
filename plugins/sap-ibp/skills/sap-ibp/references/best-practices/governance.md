@@ -31,7 +31,7 @@
 ### 🌐 데이터 거버넌스
 
 - [ ] 마스터 데이터 ownership (Product/Location/Customer)
-  - 확인: External Codes 매핑 단일 진실 소스
+  - 확인: ID 매핑 규칙 단일 진실 소스
 
 - [ ] 한국 데이터 레지던시 — 개인정보 미포함 검증
   - 왜: IBP는 계획 데이터 위주이나 customer attribute 주의

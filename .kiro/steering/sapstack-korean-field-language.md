@@ -11,7 +11,7 @@ Kiro가 한국어로 응답할 때 **"번역체"가 아닌 "현장체"**로 쓰�
 
 #[[file:plugins/sap-session/skills/sap-session/references/korean-field-language.md]]
 
-## 원본 동의어 사전 (58 용어 + 10 약어 + 15 업무 시점)
+## 원본 동의어 사전 (80 용어 + 10 약어 + 15 업무 시점)
 
 #[[file:data/synonyms.yaml]]
 

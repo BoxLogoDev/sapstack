@@ -1,7 +1,7 @@
 # EWM 일간 운영 Best Practice
 
 ## 적용 범위
-- S/4HANA: ✓ | ECC: 별도 추가 모듈(deprecated)
+- S/4HANA: ✓ | ECC: 별도 EWM 시스템(SAP EWM 9.x 또는 분산 EWM) 연결 시
 
 ## 개요
 고급 창고 관리의 일일 점검 체크리스트. Warehouse Order(WO) 처리, Wave 관리, 자동화 시스템 모니터링을 포함합니다.
@@ -23,7 +23,7 @@
     - Orders Processed: 시간당 처리된 주문 수
     - Average Cycle Time: 평균 사이클 타임(분)
     ```
-  - 임계값:
+  - 임계값 (예시):
     ```
     - WO Backlog > 500건 → 병목 발생 신호
     - Resource Utilization < 60% → 유휴 자원
@@ -43,7 +43,7 @@
     ```
   - 조치:
     ```
-    Priority별 처리:
+    Priority별 처리 (예시):
     - Level 1(긴급): 2시간 이내 완료 목표
     - Level 2(높음): 4시간 이내
     - Level 3(보통): 당일 완료
@@ -57,12 +57,12 @@
     ```
     Wave 프로세스:
     1. Wave Creation: 고객 주문 그룹화 (지역별, 운송사별)
-    2. Wave Planning: 픽 경로 최적화, 자원 할당
+    2. Wave Planning: 컷오프와 용량에 맞춰 품목 조정
     3. Wave Release: 픽 작업 창고에 전달
     4. Wave Execution: 현장 작업 진행 모니터링
-    5. Wave Close: 완료 확인 → 배송
+    5. 완료 확인 → 포장·출고 전기
     
-    목표:
+    목표 (예시):
     - Wave당 주문수: 30~50개 (규모에 따라)
     - Wave 완료 시간: 4~6시간
     ```
@@ -79,12 +79,12 @@
     - 함께 자주 주문되는 부품: 인접 배치
     
     작업:
-    1. 시스템 분석: 지난 1개월 픽 데이터 분석
-    2. 최적 배치안 산출
+    1. 슬로팅(/SCWM/SLOT)으로 제품별 적정 저장타입·섹션 산출
+    2. /SCWM/REAR에서 현재 위치와 비교, 이동 작업 생성
     3. 사람/자동화로 물품 이동
     4. 효율성 재검증 (이동 거리 %)
     
-    기대 효과: 픽 시간 20~30% 단축
+    효과: 재배치 전후 픽 시간을 측정해 비교
     ```
 
 ### Resource(자원) 활용률 모니터링
@@ -113,10 +113,10 @@
     정의:
     Pick Accuracy = (정확한 픽 건수 / 전체 픽 건수) × 100%
     
-    목표: 99.5% 이상
+    목표 (예시): 99.5% 이상
     
     오류 분류:
-    - 수량 오류: 지정 수량 < 픽 수량
+    - 수량 오류: 지정 수량 ≠ 픽 수량
     - 품목 오류: 잘못된 부품 픽
     - 주소 오류: 잘못된 빈에서 픽
     
@@ -138,7 +138,7 @@
     - 폐기(Scrap) 재고: 처리 예정인가?
     
     불일치 시:
-    1. 원인 파악: LPN(License Plate Number) 추적, 전송 큐 확인(SMQ1/SMQ2)
+    1. 원인 파악: HU(Handling Unit) 추적, 전송 큐 확인(SMQ1/SMQ2)
     2. 조정: 재고실사 후 /SCWM/DIFF_ANALYZER로 차이 전기
     ```
 
@@ -168,20 +168,20 @@
 
 ## SAP T-Code 빠른 참조
 
-| T-Code | 영문명 | 용도 | 접근권 |
+| T-Code | 영문명 | 용도 | 역할 (예시) |
 |--------|--------|------|--------|
-| /SCWM/MON | EWM Monitor | 운영 대시보드 | EWM-MNT |
-| /SCWM/TO_CONF | Confirm Warehouse Task | WT 확인 처리 | EWM-OPS |
-| /SCWM/WAVE | Wave Management | 웨이브 관리 | EWM-OPS |
-| /SCWM/REAR | Bin Rearrangement | 빈 최적화 | EWM-PLN |
-| /SCWM/RSRC | Maintain Resource | 자원 관리 | EWM-OPS |
-| /SCWM/QINSP | Quality Inspection and Count | 품질 검사 | EWM-QC |
-| /SCWM/ERP_STOCKCHECK | Stock Comparison ERP | EWM-ERP 재고 비교 | EWM-INV |
-| /SCWM/DIFF_ANALYZER | Difference Analyzer | 재고 차이 분석·전기 | EWM-INV |
+| /SCWM/MON | EWM Monitor | 운영 대시보드 | 감독자 |
+| /SCWM/TO_CONF | Confirm Warehouse Task | WT 확인 처리 | 작업자/감독자 |
+| /SCWM/WAVE | Wave Management | 웨이브 관리 | 작업자/감독자 |
+| /SCWM/REAR | Bin Rearrangement | 빈 최적화 | 계획 담당 |
+| /SCWM/RSRC | Maintain Resource | 자원 관리 | 작업자/감독자 |
+| /SCWM/QINSP | Quality Inspection and Count | 품질 검사 | 품질 담당 |
+| /SCWM/ERP_STOCKCHECK | Stock Comparison ERP | EWM-ERP 재고 비교 | 재고 담당 |
+| /SCWM/DIFF_ANALYZER | Difference Analyzer | 재고 차이 분석·전기 | 재고 담당 |
 
 ---
 
-## 운영 목표치
+## 운영 목표치 (예시)
 
 | 메트릭 | 목표 | 빈도 |
 |--------|------|------|
@@ -194,7 +194,7 @@
 
 ## 연계 프로세스
 
-- **ERP(MM/SD)**: WO 자동 생성 → 출고 처리 연계
+- **ERP(MM/SD)**: 납품 배분 → EWM 창고작업, 출고 전기 → ERP 납품 갱신
 - **배송**: Wave Complete → TMS(Transport Management) 연계
 - **품질**: Pick 오류 → QA 통보
 

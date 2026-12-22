@@ -14,13 +14,13 @@ allowed-tools: Read, Grep
 
 ## 1. Environment Intake (Critical)
 
-**S/4HANA Mandatory**: EWM only runs on S/4HANA (on-premise, RISE, or Cloud PE).
-- **Embedded EWM**: Integrated in same S/4HANA instance (typical for manufacturing)
-- **Decentralized EWM**: Separate EWM system, multiple S/4HANA instances (complex networks)
+**Platform**: This skill targets EWM on S/4HANA. The older SAP EWM 9.x runs on NetWeaver/SCM and can still be found connected to ECC.
+- **Embedded EWM**: Integrated in same S/4HANA instance (since 1610)
+- **Decentralized EWM**: Separate EWM system connected to one or more ERP systems (S/4HANA-based from 1809 FPS)
 
 **Questions to ask user**:
 1. Embedded or Decentralized EWM?
-2. S/4HANA release year? (1909, 2020, 2021, 2022+?)
+2. S/4HANA release (e.g. 1909, 2020, 2021, 2022, 2023) or EWM 9.x?
 3. Warehouse network complexity? (single, multi-plant, 3PL outsourced?)
 4. RF capability? (web-based, native app, mobile device?)
 5. Current pain point: inbound process, picking speed, wave management, resource allocation, yard?
@@ -53,14 +53,14 @@ Post goods receipt/issue in EWM → delivery and material document updated in MM
 
 ### Decentralized EWM (complex networks)
 
-Separate EWM system (own database, own S/4HANA or legacy) manages warehouse. Multiple plants connect.
+Separate EWM system (own database; S/4HANA-based or EWM 9.x) manages warehouse. Multiple plants connect.
 
 **Use when**: 
 - 3PL outsourced warehouse (external operator)
 - Multi-region distribution (each region own WH system)
 - Existing legacy warehouse system to preserve
 
-**Challenge**: ALE/IDocs for MM/SD ↔ EWM synchronization
+**Challenge**: Master data goes through ALE/IDoc or DRF, deliveries and stock changes through queued RFC — both need monitoring (SMQ1/SMQ2, WE02)
 
 ---
 
@@ -81,13 +81,13 @@ Separate EWM system (own database, own S/4HANA or legacy) manages warehouse. Mul
 
 | Aspect | ECC WM | S/4HANA EWM |
 |--------|--------|-----------|
-| **Bin address** | Fixed 9-char (ST-SEC-BIN) | Flexible identifier |
-| **Quant structure** | Simple (material + location) | Rich (batch, serial, shelf-life) |
-| **Resource mgmt** | NOT built-in | Built-in (workers, equipment, capacity) |
-| **Yard mgmt** | NOT available | Built-in (vehicle queue, gate management) |
-| **Wave picking** | NOT standard | Standard feature |
-| **RF technology** | Classic WM RF (LM00) | Web-based (HTML5) + native app |
-| **Integration** | TR/TO intermediate | Direct order integration |
+| **Bin address** | Up to 10 chars, unique per storage type | Up to 18 chars, unique per warehouse number |
+| **Stock attributes** | Batch, stock category, special stock, shelf-life date | Additionally owner, party entitled to dispose, stock type; stock also on resources and in HUs |
+| **Resource mgmt** | Separate component (LE-TRM) | Built-in (users, equipment, queues) |
+| **Yard mgmt** | Separate component | Built-in (checkpoint, doors, yard bins) |
+| **Wave picking** | Waves of deliveries (LE) | Waves of delivery items with templates |
+| **RF** | LM00 | RF framework (/SCWM/RFUI) |
+| **Integration** | TR/TO, linked to material document or delivery | Delivery-based (warehouse request) |
 
 ---
 
@@ -98,7 +98,7 @@ Separate EWM system (own database, own S/4HANA or legacy) manages warehouse. Mul
 ```
 1. Purchase Order (ME21N) confirmed
 2. ASN (Advanced Ship Notice) sent by vendor
-   - Optional but recommended (enables automatic dock assignment)
+   - Optional but recommended (goods receipt can be prepared before arrival)
 3. Create Inbound Delivery in ERP (VL31N, or from the ASN) → distributed to EWM
 4. Goods arrive → check the inbound delivery in EWM (/SCWM/PRDI)
    - Optional: truck check-in at the checkpoint (/SCWM/CICO)
@@ -107,7 +107,7 @@ Separate EWM system (own database, own S/4HANA or legacy) manages warehouse. Mul
 6. Post goods receipt (/SCWM/GR or /SCWM/PRDI) → stock in the GR zone
 7. Putaway warehouse tasks created (automatic or /SCWM/TODLV_I)
 8. RF worker confirms putaway (/SCWM/RFUI, desktop: /SCWM/TO_CONF)
-9. Stock available for picking (same or next day)
+9. Stock available for picking
 ```
 
 ### Key Transactions
@@ -136,11 +136,13 @@ Separate EWM system (own database, own S/4HANA or legacy) manages warehouse. Mul
 Unlike WM (strategy per storage type), EWM combines **storage type search** with a **putaway rule** per storage type (BAdIs available for custom logic).
 
 **Standard putaway logic**:
-1. **Fixed bin**: High-value A-items (configured in material master)
-2. **Slotting**: /SCWM/SLOT proposes storage type, section and bin type from product data (demand, size)
-3. **FIFO/LIFO**: Material master setting (FIFO typical for perishables)
-4. **Consolidation**: Add to existing partial quantity if space allows
-5. **Next empty**: Default fallback
+1. **Fixed bin**: Fast pick areas (bin assigned in the EWM warehouse product data, not in the ERP material master)
+2. **Slotting**: /SCWM/SLOT determines putaway control data (storage type search, section, bin type) from product data (demand, size)
+3. **Addition to existing stock**: Add to a bin that already holds the product if capacity allows
+4. **Empty bin**: Next empty bin in the sort sequence
+5. **Bulk / pallet / general storage, near fixed picking bin**: per storage type
+
+FIFO, LIFO and shelf-life sequence belong to the **stock removal rule** (Goods Issue Process → Strategies), not to putaway.
 
 **Configuration**: SPRO → SCM Extended Warehouse Management → Extended Warehouse Management → Goods Receipt Process → Strategies
 
@@ -234,24 +236,23 @@ Handling Unit (container)
 
 ## 6. RF Framework (/SCWM/RFUI)
 
-EWM uses **Web-based RF** (HTML5), replacing the legacy proprietary RF in WM.
+EWM uses a configurable **RF framework**. Screens run on browser devices through ITSmobile, on character-based devices through SAPConsole, or in SAP GUI.
 
-### Key Advantages
+### Key Differences
 
 | Feature | EWM RF | WM RF (LM00) |
 |---------|--------|------------|
-| **Technology** | Web/Mobile browser | Proprietary (device-specific) |
-| **Retraining** | Minimal (familiar UI) | Device-specific learning |
-| **Devices** | Any mobile, tablet, handheld | Specific terminals (Zebra, Symbol) |
-| **Real-time sync** | Network-based | Batch reconciliation |
-| **Barcode/RFID** | Both supported | Barcode primary |
-| **Offline mode** | Limited (local queue) | Robust (offline queue) |
+| **Screens** | Logical transactions and steps, changeable in Customizing | Fixed dynpros, changed through user exits/variants |
+| **Menus** | RF Menu Manager, per profile | Menu per user (LRFMD) |
+| **Work assignment** | Queues and resource groups | Queues |
+| **Devices** | ITSmobile, SAPConsole, SAP GUI | ITSmobile, SAPConsole, SAP GUI |
+| **Offline mode** | Not in the standard RF transactions | Not in the standard RF transactions |
 
 ### RF Transaction Types
 
 | T-code / Menu | Function | Worker Input |
 |---|---|---|
-| **/SCWM/RFUI** | Main RF menu (entry point) | Worker ID, password |
+| **/SCWM/RFUI** | RF logon (entry point) | Warehouse, resource, presentation device |
 | **Putaway RF** | Receive bin location, scan, confirm | Scan item barcode → bin location |
 | **Picking RF** | Pick items per order, scan confirms | Scan item → qty → confirm |
 | **Packing RF** | Scan items into HU, verify weight | Scan item → HU ID → confirm |
@@ -261,8 +262,8 @@ EWM uses **Web-based RF** (HTML5), replacing the legacy proprietary RF in WM.
 ### Configuration
 
 **RF Customizing** (SPRO → Extended Warehouse Management → Mobile Data Entry; resources in /SCWM/RSRC):
-- **Verification profile**: Strictness of scanning (batch/serial required? etc.)
-- **RF menu and user authorization**: Which RF transactions available per worker role
+- **Verification control**: Which fields (bin, product, HU, quantity) must be scanned
+- **RF menu and personalization profile**: Which RF transactions available per worker role
 - **Queues and resource groups**: Automatic (system-guided) vs manual selection
 
 ### Issue: "RF worker can't see assigned task"
@@ -304,10 +305,9 @@ Counting is spread over the year. Counts can also be triggered during daily work
 
 | Aspect | EWM | WM |
 |--------|-----|-----|
-| **Batch/Serial** | Full detail, shelf-life included | Batch-level only |
-| **Quant matching** | Lot attributes compared | Basic location match |
-| **Root-cause analysis** | System tracks variance by dimension (batch, shelf-life) | Manual investigation |
-| **Shelf-life expiry** | Automatic flagging, removal recommendations | Manual review |
+| **Scope** | Bin-specific or product-specific documents | Bin-specific (quants) |
+| **Handling units** | Counted with their contents, nested HUs possible | Storage units |
+| **Posting** | Post in EWM, then to ERP with the Difference Analyzer | LI20 (WM), then LI21 (IM) |
 
 ### Issue: "PI shows significant variance, batch split across bins"
 
@@ -317,7 +317,7 @@ Counting is spread over the year. Counts can also be triggered during daily work
 - /SCWM/DIFF_ANALYZER → check differences by product/batch
 
 **Fix**:
-1. Consolidate the batch into one bin (/SCWM/REAR rearrangement or a manual internal warehouse task)
+1. Consolidate the batch into one bin with a manual internal warehouse task
 2. Update putaway rule to consolidate same batch
 3. Re-run cycle count
 
@@ -325,7 +325,7 @@ Counting is spread over the year. Counts can also be triggered during daily work
 
 ## 8. Resource Management (Workers, Equipment, Labor)
 
-EWM includes **labor allocation** & **capacity planning** — not available in WM.
+EWM includes resource management and **Labor Management** (workload, engineered labor standards). In WM, resource management was the separate LE-TRM component.
 
 ### Resource Types
 
@@ -341,7 +341,7 @@ EWM includes **labor allocation** & **capacity planning** — not available in W
 Track actual vs planned labor hours.
 
 **Use cases**:
-- Forecast labor need (peak season: 20 workers, normal: 12)
+- Forecast labor need (peak season vs normal)
 - Monitor productivity (items per worker per hour)
 - Adjust task assignment (prioritize fast-movers to experienced workers)
 
@@ -396,13 +396,13 @@ Freight orders are planned and tracked on the TM side (Freight Order Management)
 
 | Aspect | Embedded EWM | Decentralized EWM | ECC WM |
 |--------|---|---|---|
-| **Platform** | S/4HANA (same instance) | Separate EWM system | ECC 6.0 only |
-| **Scope** | Single warehouse | Multi-plant, 3PL networks | Single plant |
-| **Integration** | Direct DB (real-time) | ALE/IDocs (async) | TR/TO intermediate |
+| **Platform** | S/4HANA (same instance) | Separate system (S/4HANA-based, or EWM 9.x) | ECC 6.0 (S/4HANA only under the compatibility scope) |
+| **Scope** | One or more warehouses | One or more warehouses, one or more ERP systems | One or more warehouses |
+| **Integration** | Same system, no master data replication | qRFC for deliveries, ALE/DRF for master data | TR/TO in the same system |
 | **Complexity** | HIGH (learning curve) | VERY HIGH (sync complexity) | MEDIUM |
-| **Maintenance** | Standard SAP support | Vendor-specific (if external) | Extended to 2025 |
-| **RF** | Web-based | Web-based | Classic (LM00) |
-| **Resource mgmt** | Built-in | Built-in | None |
+| **Maintenance** | With S/4HANA | With its own system release | With ECC 6.0: EhP 6-8 until end of 2027, optional extended until end of 2030 |
+| **RF** | /SCWM/RFUI | /SCWM/RFUI | LM00 |
+| **Resource mgmt** | Built-in | Built-in | LE-TRM (separate) |
 | **Best for** | Manufacturing, distribution | 3PL, multi-region networks | Legacy (sunset) |
 
 ---
@@ -413,10 +413,10 @@ Freight orders are planned and tracked on the TM side (Freight Order Management)
 
 - [ ] Document warehouse structure (zones, bins, resources, capacity)
 - [ ] Audit WM customizations (ABAP exits, reports) → map to EWM equivalents
-- [ ] Plan RF terminal strategy (web-based rollout, device selection)
+- [ ] Plan RF terminal strategy (ITSmobile or SAPConsole, device selection)
 - [ ] Prepare data migration (quants, batch/serial records)
 - [ ] Design putaway/picking rules in EWM (NOT 1:1 from WM)
-- [ ] Identify process changes (wave picking, yard management new)
+- [ ] Identify process changes (wave templates, warehouse order creation, yard management)
 - [ ] Budget for retraining (WM staff → EWM operators)
 
 ### Key Warnings
@@ -426,17 +426,17 @@ Freight orders are planned and tracked on the TM side (Freight Order Management)
 - EWM: Warehouse Orders auto-created, wave consolidation expected
 
 **RF retraining**:
-- WM: Device-specific (Symbol, Zebra proprietary menus)
-- EWM: Web-based (same UI across all devices, but new workflows)
+- WM: LM00 menus and screens
+- EWM: /SCWM/RFUI menus, screens and exception codes are different, even on the same devices
 
 **Custom code**:
 - WM programs using LQUA, LTAK, LTAP must rewrite for /SCWM/* tables
 - Custom code calling WM function modules (e.g., L_TO_CREATE_SINGLE, L_TO_CONFIRM) has no 1:1 EWM equivalent
 
 **Fallback plan**:
-- Parallel run 1-2 months (both WM and EWM active, separate ware houses)
+- Parallel run 1-2 months only with separate warehouses (one warehouse cannot be managed in WM and EWM at the same time)
 - Cutover date: freeze WM, go-live EWM
-- Rollback: keep WM DB snapshot, revert if critical issues
+- Rollback: define the point of no return; after goods movements in EWM a simple switch back is not possible
 
 ---
 
@@ -448,12 +448,12 @@ Freight orders are planned and tracked on the TM side (Freight Order Management)
 1. **Automated Sortation System (Sorter)**: Integrates with EWM picking
 2. **Conveyor belt**: Item movement between zones (putaway, pick, pack)
 3. **Barcode/RFID**: Universal (all items labeled before warehouse entry)
-4. **RF+Web hybrid**: Worker app on personal phone + warehouse display system
+4. **RF+Web hybrid**: Handheld RF + work center screens
 
 ### Example: Korean Fulfillment Center
 
 ```
-Warehouse "WH01" (Fulfillment Center):
+Warehouse "WH01" (Fulfillment Center, sample values):
 
 Inbound Zone (receipt):
   ├─ Gate 1, 2, 3 (truck dock)
@@ -486,10 +486,10 @@ Integration:
   └─ Reporting: Real-time KPI (items/hour, accuracy%, variance%)
 ```
 
-**한국 고유 규정**:
-- **개인정보보호 (개인정보보호법)**: 배송 정보 암호화 필수 → RF시스템 보안 설정
+**한국 현장 고려사항**:
+- **개인정보보호 (개인정보보호법)**: 배송지는 개인정보 → 접근 권한 최소화, 전송 구간 보호, 보유 기간 후 파기 (암호화 대상 항목은 현행 고시로 확인)
 - **택배 추적**: TM 연동으로 고객에게 실시간 배송 상태 제공
-- **아이템 추적성 (Traceability)**: 배송 시 각 item barcode 스캔 필수 (분실 방지)
+- **아이템 추적성 (Traceability)**: 배송 시 각 item barcode 스캔 권장 (분실 방지)
 - **반품/교환**: 별도 반품센터 with separate EWM warehouse (same instance, different warehouse)
 
 ---
@@ -502,7 +502,7 @@ For EWM questions, use **Quick Advisory** mode:
 
 **Example**:
 
-> **Issue**: "Putaway RF task shows zero picks available"
+> **Issue**: "No putaway task shown on the RF device"
 >
 > **Root Cause**: Goods receipt not posted, putaway tasks not created, OR stock still in quality inspection
 >
@@ -549,7 +549,7 @@ For EWM questions, use **Quick Advisory** mode:
 - Goods Receipt Process → Strategies (storage type search, putaway rules)
 - Goods Issue Process → Strategies / Wave Management
 - Cross-Process Settings → Warehouse Task → Define Warehouse Process Type
-- Mobile Data Entry → RF Framework, RF Menu Manager, Verification Control
+- Mobile Data Entry → Radio Frequency (RF) Framework, RF Menu Manager, Verification Control
 
 **SAP Resources**:
 - SAP Help Portal: help.sap.com (EWM 2020+)
@@ -565,12 +565,12 @@ For EWM questions, use **Quick Advisory** mode:
 |-------|--------|---|---|
 | Task not visible in RF | /SCWM/MON | Task not assigned to resource | Manually assign in /SCWM/MON |
 | Picking qty mismatch | /SCWM/MON | Batch split, insufficient qty | Consolidate stock via transfer |
-| HU weight rejected | /SCWM/PACK | Tare variance > 10% | Override if acceptable, or recount |
+| HU weight rejected | /SCWM/PACK | Weight variance above the configured tolerance | Override if acceptable, or recount |
 | Inbound stuck in QC | /SCWM/QINSP | Inspection not completed | QC enters result |
 | Wave not triggering | /SCWM/WAVE | No wave template found, or automatic release off | Check wave template and assignment, release manually |
 | RF disconnects, task lost | /SCWM/MON | Session lost, order still assigned to the resource | Log on again (/SCWM/RFUI) and recover, or unassign the order in the monitor |
 
 ---
 
-**Last Updated**: 2025 | **Platform**: S/4HANA only | **ECC WM**: See sap-wm skill (sunset 2025)
+**Platform**: S/4HANA (embedded or decentralized) | **ECC WM**: See sap-wm skill
 

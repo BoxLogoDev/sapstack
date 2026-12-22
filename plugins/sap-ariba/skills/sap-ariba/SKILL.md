@@ -70,9 +70,11 @@ allowed-tools: Read, Grep, Glob
 | Supplier → Ariba | Invoice (Network) | Ariba Network |
 | Ariba → S/4 | Invoices (via Invoicing) | CIG |
 
+CIG is now named **SAP Integration Suite, managed gateway for spend management and SAP Business Network**. Ariba Network is now SAP Business Network. The old names stay in use in many projects.
+
 Common integration issues:
 - **Master data mapping** — material/vendor ID mismatch
-- **CIG channel down** — check CIG Worker (Cloud Connector)
+- **CIG channel down** — check the gateway transaction monitor and, if used, Cloud Connector status
 - **Invoice posting fail** — tax code mapping, vendor account group
 
 ## 5. Critical Operational Issues
@@ -98,10 +100,10 @@ Common integration issues:
 ## 6. Korean Context
 
 - **Ariba Network 한국 supplier base** — 글로벌 대비 적음. 한국 자회사 → 글로벌 시너지 위해 Ariba 도입
-- **한국 조달법 (국가계약법)**: 공공기관은 KISTI g2b 우선; 민간 → Ariba
+- **한국 조달법 (국가계약법)**: 공공기관은 조달청 나라장터(G2B) 우선; 민간 → Ariba
 - **부가세 처리**: 한국 부가세 코드 Ariba mapping 필요
 - **언어**: Ariba UI 한국어 일부 지원 (Sourcing/Buying)
-- **결제**: 한국 은행 코드 → DMEE Korea 매핑
+- **결제**: 한국 은행 코드 → 한국용 DMEE 지급매체 형식 매핑
 
 ## 7. Cross-module Routing
 

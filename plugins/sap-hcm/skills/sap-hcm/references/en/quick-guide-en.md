@@ -14,11 +14,11 @@
 - **PA40**: Personnel actions (hire/leave/promotion)
 - Key infotypes:
   - 0001 (org assignment), 0002 (personal data), 0006 (address)
-  - 0008 (basic pay), 0014 (recurring deduction), 0015 (one-time)
+  - 0008 (basic pay), 0014 (recurring payments/deductions), 0015 (one-time payments)
 
 ### Time Management
 - **PT60**: Time evaluation
-- **PT01**: Work schedule rule
+- **PT01**: Create monthly work schedules
 - **CAT2**: Time entry
 
 ### Payroll (country-specific)

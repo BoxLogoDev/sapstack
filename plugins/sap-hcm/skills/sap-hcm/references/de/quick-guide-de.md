@@ -14,11 +14,11 @@
 - **PA40**: Personalmaßnahmen (Einstellung/Austritt/Beförderung)
 - Wichtige Infotypen:
   - 0001 (Org-Zuordnung), 0002 (Personaldaten), 0006 (Anschrift)
-  - 0008 (Grundbezüge), 0014 (wiederk. Abzug), 0015 (einmalig)
+  - 0008 (Grundbezüge), 0014 (wiederk. Be-/Abzüge), 0015 (einmalige Zahlungen)
 
 ### Zeitwirtschaft
 - **PT60**: Zeitauswertung
-- **PT01**: Arbeitszeitplanregel
+- **PT01**: Monatsarbeitszeitpläne generieren
 - **CAT2**: Zeiterfassung
 
 ### Payroll (länderspezifisch)
@@ -32,7 +32,7 @@
 
 ## 🇩🇪 Deutsche Lokalisierung
 - **Personenbezogene Daten** maskieren (DSGVO)
-- **Sozialversicherung** (Renten-/Kranken-/Arbeitslosen-/Unfallversicherung) Auto-Berechnung
+- **Sozialversicherung** (Renten-/Kranken-/Pflege-/Arbeitslosenversicherung) Auto-Berechnung; Unfallversicherung trägt allein der Arbeitgeber
 - **Lohnsteuerjahresausgleich / ELStAM** — deutscher Payroll-Standardprozess
 - **Lohnsteuertabellen** nach Finanzverwaltungs-Zeitplan aktualisiert
 - **Betriebliche Altersvorsorge** (bAV — DB/DC) Handhabung

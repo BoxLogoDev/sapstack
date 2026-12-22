@@ -18,9 +18,9 @@ Ask before answering:
 - Controlling area (KOKRS) — single or cross-company code?
 - Company code assignment to controlling area: OX19
 - Controlling area currency vs company code currency
-- Fiscal year variant (must match FI)
+- Fiscal year variant (same posting periods as FI; only the number of special periods may differ)
 - CO-PA activated? If yes: costing-based, account-based, or both?
-- Material Ledger active? (mandatory in S/4HANA)
+- Material Ledger active? (mandatory in S/4HANA; actual costing on top of it is optional, activated per plant)
 
 ---
 
@@ -30,9 +30,12 @@ Ask before answering:
 
 1. Repost FI → CO if needed: KB11N (manual reposting) / KB15N (manual cost allocation)
 2. Enter statistical key figures: KB31N (required for assessment/distribution bases)
-3. Assessment cycles (actual): **KSU5** → cycle/segment → sender cost centers → receivers
-4. Distribution cycles (actual): **KSV5** → distribute primary costs (preserves cost element)
+3. Distribution cycles (actual): **KSV5** → distribute primary costs (preserves cost element)
+4. Assessment cycles (actual): **KSU5** → cycle/segment → sender cost centers → receivers (posts under an assessment cost element)
 5. Indirect activity allocation: KSC5 (if applicable)
+
+SAP does not force an order for steps 3–5. It follows from the allocation design: distribution cannot move costs that arrived through assessment, because it only takes primary costs. Fix one order and keep it every month.
+
 6. Variance analysis: S_ALR_87013611
 
 ### Cycle Configuration
@@ -40,7 +43,7 @@ Ask before answering:
 - KSU1 / KSV1 (create), KSU2 / KSV2 (change) → cycle → segments → sender/receiver rules
 - Sender: cost center + cost element range
 - Receiver: cost center / order / WBS / cost objects
-- Receiver rule: fixed amounts / fixed percentages / variable percentages / statistical key figures
+- Receiver rule: variable portions (e.g. statistical key figures, actual costs) / fixed amounts / fixed percentages / fixed portions
 
 ### Common Errors
 
@@ -48,7 +51,7 @@ Ask before answering:
 |-------|-----------|-----|
 | "No valid receiver found" | Receiver in cycle not active or no postings | Check cycle segment receiver list: KSU3 (display) / KSU2 (change) |
 | "Period already closed for CO" | CO period locked | OKP1 → open period for controlling area |
-| "CO document not generated" | FI-CO reconciliation gap | ECC: KALC → reconciliation ledger update. S/4HANA: FI and CO share ACDOCA, no KALC |
+| "CO document not generated" | FI account is not a cost element, or CO is not active for the company code / fiscal year | ECC: check KA03 and the CO account assignment. S/4HANA: check the G/L account type in FS00. KALC (ECC) only posts cross-company CO flows back to FI |
 | "Sender has no costs" | Nothing posted to sender cost center | KB11N or check primary cost posting |
 
 ---
@@ -66,9 +69,9 @@ Ask before answering:
 
 ### Profit Center Derivation
 
-- Substitution rule: OKB9 → G/L account → profit center (default)
-- Material master → Costing 2 view → profit center
-- Sales order → profit center from customer / material / org
+- Default account assignment: OKB9 → cost element → cost center / order / profit center (default)
+- Material master → Costing 1 view (also Sales: General/Plant) → profit center
+- Sales order item → profit center from the material master (plant level), or by substitution
 - Manual override: document entry → profit center field
 
 ---
@@ -129,7 +132,7 @@ CK24                     → Mark (set as future std cost) → Release (activate
 | "No valid price found" | Missing purchase info record or activity rate | ME11 (info record) or KP26 (activity price) |
 | "BOM not found" | BOM not created or not assigned to plant | CS01 / CS03 → check usage = 1 (production) |
 | "Routing not found" | No routing for material/plant | CA01 → create routing |
-| "Costing variant not assigned" | Plant not assigned to costing variant | OKKN → costing variant → valuation |
+| "Costing variant" missing or incomplete | Costing variant or its valuation variant not maintained | OKKN → costing variant → valuation variant |
 
 ---
 
@@ -138,7 +141,7 @@ CK24                     → Mark (set as future std cost) → Release (activate
 ### Types
 
 - **Account-based PA**: uses G/L accounts directly → S/4HANA default → ACDOCA
-- **Costing-based PA**: uses value fields → mapping from SD conditions → COPA tables
+- **Costing-based PA**: uses value fields → mapping from SD conditions → separate CO-PA tables (CE1–CE4)
 
 ### Key Configuration
 
@@ -164,12 +167,12 @@ CK24                     → Mark (set as future std cost) → Release (activate
 
 | Topic | ECC | S/4HANA |
 |-------|-----|---------|
-| Primary cost tables | COSP / COSS | ACDOCA |
+| Cost totals tables | COSP (primary) / COSS (secondary) | Actuals in ACDOCA; COSP / COSS remain as compatibility views |
 | Profit center accounting | GLPCT / GLPCA | ACDOCA |
-| Profit center mandatory | No | Yes — mandatory on every posting |
+| Profit center | EC-PCA optional | Integrated in ACDOCA; plan a profit center on every cost center and material |
 | Segment reporting | FAGLFLEXT | ACDOCA |
 | Material Ledger | Optional | Mandatory |
-| Actual costing | CKMLCP optional | CKMLCP mandatory |
+| Actual costing (CKMLCP) | Optional | Optional — activated per plant, separate from the Material Ledger |
 | CO-PA (account-based) | Optional | Default / primary |
 
 ---

@@ -8,7 +8,7 @@
 
 1. **Tenant region** — kr/eu/us/ap?
 2. **Edition** — BI / Planning / Smart Predict?
-3. **Connection type** — Live (HANA · S4 CDS) vs Import (Datasphere · files)
+3. **Connection type** — Live (HANA · BW · S/4 · Datasphere) vs Import (files · non-SAP DB)
 4. **Data source** — S/4HANA / BW / Datasphere / external DB
 5. **Use case** — Story / Analytic App / Planning / Predict
 
@@ -19,7 +19,7 @@
 | Live Connection | Real-time query (no data copy) |
 | Import Connection | Periodic load (copy retained) |
 | Story | Dashboard (drag & drop) |
-| Analytic Application | Scriptable app (JS) |
+| Analytic Application | Scriptable app (JS); classic feature, use an Optimized Story for new work |
 | Planning Model | Input-enabled · versioned · allocation |
 | Predictive Model | Regression · classification · time-series |
 
@@ -47,12 +47,12 @@
 ### "Numbers don't match S/4"
 - Live vs Import difference (cache timing)
 - Currency/unit conversion
-- Fiscal year variant (K4 vs K1)
+- Fiscal year variant (e.g. K4 calendar year vs V3 April–March)
 
 ### "Live connection fails"
-- Cloud Connector GREEN
-- TLS certificate (STRUST) expiry
-- BTP destination config
+- Direct type: CORS allowlist, S/4 reachable from the browser
+- Tunnel type: Cloud Connector status and exposed resources
+- SICF `/sap/bw/ina` active, TLS certificate (STRUST) expiry
 
 ### "Planning won't save"
 - Version state (Public Locked?)
@@ -62,10 +62,10 @@
 ## 🔧 Recommended Patterns
 
 ### S/4 → SAC integration
-1. S/4: expose Released CDS Views (`I_*`)
-2. BTP Cloud Connector setup
-3. SAC: Live Connection → Cloud Connector
-4. Create Model from CDS View in Story
+1. S/4: provide analytical query CDS views (analytic query, not plain `I_*` interface views)
+2. Set up Direct (CORS) or Tunnel (Cloud Connector)
+3. SAC: create the Live Connection (chosen type)
+4. Create a live Model on the analytical query → use it in a Story
 
 ### Data modeling
 - Time Dimension: quarter/month/week/day hierarchy
@@ -76,8 +76,8 @@
 
 - `references/connectivity-guide.md` — connection patterns (TBD)
 - `references/planning-best-practices.md` — planning best practices (TBD)
-- `../../../sap-btp/skills/sap-btp/SKILL.md` — BTP environment
-- `../../../sap-cloud/skills/sap-cloud/SKILL.md` — Cloud PE integration
+- `../../../../../sap-btp/skills/sap-btp/SKILL.md` — BTP environment
+- `../../../../../sap-cloud/skills/sap-cloud/SKILL.md` — Cloud PE integration
 
 ## ⚠️ Out of Scope
 

@@ -16,7 +16,7 @@
 ```
 SAP GTS ──EDI─→ UNI-PASS
    │
-   └─ 공인인증서 서명
+   └─ 공동인증서(옛 공인인증서) 서명
    └─ HTTPS (TLS 1.2+)
 ```
 
@@ -39,22 +39,19 @@ SAP GTS ──RFC/EDI─→ 관세사 시스템 ──EDI─→ UNI-PASS
 
 ## EDI 메시지 표준
 
-UNI-PASS는 한국 자체 EDI 포맷을 사용합니다 (UN/EDIFACT 기반 변형):
+전자문서 코드와 항목 규격은 관세청과 중계사업자가 제공하는 최신 규격서에서 확인합니다. 주요 문서 종류:
 
 ### 수출
-- **EDIKD1** — 수출신고서
-- **EDIKD2** — 수출신고 정정
-- **EDIKD3** — 수출신고 취소
+- 수출신고서
+- 수출신고 정정·취하
 
 ### 수입
-- **EDIIM1** — 수입신고서
-- **EDIIM2** — 수입신고 정정
-- **EDIIMC** — 수입신고 취소
+- 수입신고서
+- 수입신고 정정·취하
 
 ### 기타
-- **EDIKAE** — 적하목록
-- **EDIKCO** — 원산지증명서
-- **EDIKBL** — 선하증권
+- 적하목록
+- 원산지증명 관련 문서
 
 ---
 
@@ -95,7 +92,7 @@ UNI-PASS는 한국 자체 EDI 포맷을 사용합니다 (UN/EDIFACT 기반 변�
 
 ### 3. UNI-PASS Interface
 - **SOAMANAGER** or **CPI iFlow**
-- 전자서명 인증서 (STRUST)
+- 전자서명 인증서 (서명 모듈) / TLS 인증서 (STRUST)
 - EDI 메시지 템플릿
 
 ### 4. Number Ranges
@@ -104,23 +101,23 @@ UNI-PASS는 한국 자체 EDI 포맷을 사용합니다 (UN/EDIFACT 기반 변�
 
 ---
 
-## 공인인증서 관리
+## 인증서 관리
 
 ### 등록
-1. **한국 CA 선택**: 한국정보인증 / 코스콤 / NICE평가정보
-2. **STRUST** 열기
-3. SSL Client (Standard) 또는 전용 PSE
-4. Import certificate
-5. 유효 기간 주의 (연 1회 갱신)
+인증서는 두 종류를 구분합니다.
+
+1. **전자서명용 공동인증서**: 한국정보인증 / 코스콤 / 한국전자인증 / 한국무역정보통신 등에서 발급, 서명 모듈 또는 연동 솔루션에 등록
+2. **TLS용 인증서**: **STRUST** → SSL Client (Standard) 또는 전용 PSE에 서버 인증서 체인 Import
+3. 유효 기간 주의 (공동인증서는 보통 1년마다 갱신)
 
 ### 갱신
 - 만료 30일 전 알림 설정
 - 갱신 절차는 CA별 상이
-- 갱신 후 STRUST 재등록
+- 갱신 후 서명 모듈 또는 STRUST에 재등록
 - 테스트 환경에서 검증 후 PRD
 
 ### 문제 해결
-- 인증서 만료 → 신고 실패
+- 서명 인증서 만료 → 신고 실패
 - 루트 CA 누락 → SSL handshake 실패
 - 개인키 비밀번호 → 정보보호팀 관리
 
@@ -143,10 +140,10 @@ UNI-PASS는 한국 자체 EDI 포맷을 사용합니다 (UN/EDIFACT 기반 변�
 - **원인**: HSK 10자리 형식 아님, 무효 코드
 - **해결**: 관세청 HSK 검색으로 검증
 
-### 2. 공인인증서 만료
-- **증상**: SSL handshake 실패, 신고 전송 불가
+### 2. 인증서 만료
+- **증상**: 전자서명 오류(서명 인증서) 또는 SSL handshake 실패(TLS 인증서)
 - **원인**: 인증서 만료
-- **해결**: 새 인증서 STRUST 등록
+- **해결**: 서명 인증서는 서명 모듈에, TLS 인증서는 STRUST에 새로 등록
 
 ### 3. 가격 평가 오류
 - **증상**: 수입 관세 계산 차이
@@ -196,11 +193,11 @@ UNI-PASS는 한국 자체 EDI 포맷을 사용합니다 (UN/EDIFACT 기반 변�
 
 - **관세법** (Customs Act)
 - **대외무역법** (Foreign Trade Act)
-- **전자금융거래법** (전자 서명)
-- **개인정보보호법** (사업자등록번호 취급)
+- **전자서명법** (전자 서명)
+- **개인정보보호법** (담당자·개인사업자 정보 취급)
 
 ## 관련 문서
 - SKILL.md — GTS 전반
 - `ko/SKILL-ko.md` — 한국어 전문 가이드
-- `/plugins/sap-bc/skills/sap-bc/SKILL.md` — 공인인증서 STRUST
+- `/plugins/sap-bc/skills/sap-bc/SKILL.md` — 인증서 STRUST
 - `/agents/sap-integration-advisor.md` — RFC/EDI 연동 아키텍처

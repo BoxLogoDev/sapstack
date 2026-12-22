@@ -49,7 +49,7 @@ VS Code에서 Copilot Chat 패널 열고:
 " - Clean Core: 표준 SAP 객체 수정 금지
 " - 한국 개인정보 로그 출력 금지
 
-SELECT matnr, maktx, mtart  " ✓ 필요 필드만 (Copilot이 * 대신 제안)
+SELECT matnr, matkl, mtart  " ✓ 필요 필드만 (Copilot이 * 대신 제안)
   FROM mara
   INTO TABLE @DATA(lt_mara)
   WHERE mtart = @lv_type.
@@ -87,7 +87,6 @@ MIRO 포스팅 시 세금코드(MWSKZ) 자동 결정 실패
 
 ## 🛡 Prevention
 - Info Record EINE.MWSKZ 기본 세금코드
-- Info Record 필수 조건
 
 ## 📖 SAP Note
 - 등록된 Note 없음. SAP for Me에서 `MIRO tax code default` 검색 (컴포넌트 MM-IV)

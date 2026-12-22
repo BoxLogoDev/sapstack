@@ -25,7 +25,7 @@
 ### Risk
 - **L/C Management** — Akkreditiv
 - **Preference** — Ursprung / FTA
-- **Restitution** — Ausfuhrerstattung
+- **Restitution** — Ausfuhrerstattung (EU-Agrarpolitik)
 
 ## 🇩🇪 Deutsche Lokalisierung
 - **ATLAS** (Automatisiertes Tarif- und Lokales Zoll-Abwicklungssystem — Zoll-E-Clearing)
@@ -38,7 +38,7 @@
 - z. B. `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ Hinweise
-- CA-Zertifikat (STRUST) Registrierung verpflichtend
+- Gültigkeit von Signatur- und TLS-Zertifikaten (STRUST) überwachen
 - Falscher HS-Code → Zollnachforderung
 - Ursprungskriterien je FTA unterschiedlich
 

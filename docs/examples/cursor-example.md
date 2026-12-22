@@ -87,18 +87,18 @@ node_modules/
 F110 Payment 단계에서 DME 파일 미생성 — 은행 전용 포맷
 
 ## 🧠 Root Cause (Top 5)
-1. DMEE Tree 설정 누락 — Payment Method에 포맷 미할당
+1. DMEE Tree 설정 누락 — 국가별 지급방법에 포맷 미할당
 2. 은행 포맷 스펙 변경
 3. 하우스뱅크 Account ID 연결 끊김 (FBZP Bank Determination)
-4. 파일 출력 경로 권한 (/usr/sap/<SID>/DATA/)
-5. 공인인증서 만료 (STRUST)
+4. 파일 출력 경로 권한 (파일 시스템으로 내보내는 경우)
+5. 은행 연동 인증서 만료 (STRUST, 직접 전송하는 경우)
 
 ## ✅ Check
-1. FBZP → Bank Determination → 은행 그룹
+1. FBZP → Payment Methods in Country → 포맷 / Bank Determination → 하우스뱅크
 2. DMEE → 은행 포맷 트리 활성화 상태 (Active/Inactive)
 3. SM37 → F110 실행 Job 로그
-4. STRUST → 공인인증서 유효기간
-5. OS: `/usr/sap/<SID>/DATA/` 디렉토리 쓰기 권한
+4. STRUST → 인증서 유효기간
+5. FDTA → 지급매체 생성 여부, AL11 → 출력 디렉토리 확인
 
 ## 🛠 Fix
 (단계별 - Case A/B/C/D/E)

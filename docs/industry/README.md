@@ -157,7 +157,7 @@
 2. **버전 차이**: SAP ECC 6.0과 S/4HANA 간 기능 차이가 있을 수 있습니다. 자세한 내용은 [SAP Notes](https://support.sap.com)를 참고하세요.
 
 3. **법규 변경**: 한국 법규(산업안전보건법, K-IFRS, 금융감시)는 수시로 개정됩니다. 최신 정보는 공식 기관을 확인하세요.
-   - 산업안전보건청: www.kosha.or.kr
+   - 한국산업안전보건공단: www.kosha.or.kr
    - 금융감독원: www.fss.or.kr
    - 개인정보보호위원회: www.pipc.go.kr
 

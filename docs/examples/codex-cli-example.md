@@ -62,7 +62,7 @@ F110 지급실행 실패 — 구체적 오류 메시지 확인 필요
 ## 🧠 Root Cause (확률 순)
 1. 하우스뱅크 결정 실패 (FBZP Bank Determination)
 2. 벤더 마스터 지급방법 미설정 (LFB1.ZWELS)
-3. DME 포맷 미할당 (Payment Method → DMEE tree)
+3. DME 포맷 미할당 (국가별 지급방법 → Payment Medium Workbench 포맷)
 
 ## ✅ Check
 1. F110 → Status 탭 — 진행 단계 확인

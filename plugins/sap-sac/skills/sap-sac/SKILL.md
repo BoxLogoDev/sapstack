@@ -17,9 +17,9 @@ allowed-tools: Read, Grep, Glob
 
 ## 1. Environment Intake Checklist
 
-1. **SAC tenant region** — eu10 / us10 / kr-canary 등?
+1. **SAC tenant region** — 테넌트 URL로 확인 (예: eu10 / us10)
 2. **Edition** — SAC for BI / Planning / Smart Predict / Augmented Analytics?
-3. **Connection type** — Live (HANA, BW, S/4) vs. Import (Datasphere, Files)?
+3. **Connection type** — Live (HANA, BW, S/4, Datasphere) vs. Import (Files, non-SAP DB)?
 4. **Underlying data source** — S/4HANA Cloud / On-Premise / BW / Datasphere / non-SAP?
 5. **Use case** — BI Story, Analytic App, Planning, Predictive scenario?
 6. **User role** — Story creator, Modeler, Planning user, Admin?
@@ -27,8 +27,8 @@ allowed-tools: Read, Grep, Glob
 ## 2. Core Concepts
 
 ### 2.1 Connection Models
-- **Live Connection** — real-time query, no data copy. HANA, BW, S/4 CDS views.
-- **Import Connection** — periodic data load. Files, Datasphere, non-SAP DBs.
+- **Live Connection** — real-time query, no data copy. HANA, BW queries, S/4 analytical queries (CDS), Datasphere.
+- **Import Connection** — periodic data load. Files, SAP sources, non-SAP DBs.
 
 ### 2.2 Models
 - **Analytic Model** — flexible, dimension/measure-based, for BI Story
@@ -37,7 +37,7 @@ allowed-tools: Read, Grep, Glob
 
 ### 2.3 Stories vs. Analytic Applications
 - **Story** — drag-drop dashboards, smart insight, easy for business users
-- **Analytic Application** — scriptable (JS), customizable UI, for app developers
+- **Analytic Application** — scriptable (JS), customizable UI, for app developers. Belongs to the classic experience, which SAP is retiring; for new work use a story in the Optimized Story Experience (scripting included) and check the current deadline in the SAP notices
 
 ## 3. Typical Issues
 
@@ -47,7 +47,7 @@ allowed-tools: Read, Grep, Glob
 - "Hierarchy missing" — refresh hierarchy in connection, check role mapping
 
 ### Performance
-- Story slow → live query optimization (CDS views, indexes), reduce visible measures, use story-level filters
+- Story slow → live query optimization (CDS query design, aggregation, filters pushed to the source), reduce visible measures, use story-level filters
 - Live BW: check BW query performance, OLAP cache
 
 ### Planning
@@ -63,17 +63,17 @@ allowed-tools: Read, Grep, Glob
 
 | Source | Connection | Notes |
 |---|---|---|
-| **S/4HANA Cloud PE** | Live via Cloud Connector | use Released CDS views (`I_*` / `C_*`) |
-| **S/4HANA On-Prem** | Live via Cloud Connector + Reverse Proxy | mandatory HANA 2.0+ |
-| **BW/4HANA** | Live, via BW Bridge or InA | use BW Queries |
-| **Datasphere** | Live (Spaces) or Import | preferred for cloud BI |
+| **S/4HANA Cloud PE** | Live: Direct (CORS) or Tunnel (Cloud Connector) | needs analytical queries (CDS with analytic query), not plain interface views (`I_*`) |
+| **S/4HANA On-Prem** | Live: Direct (CORS) or Tunnel (Cloud Connector) | InA service `/sap/bw/ina` active in SICF |
+| **BW/4HANA** | Live via InA: Direct (CORS) or Tunnel | use BW Queries |
+| **Datasphere** | Live (Spaces) | preferred for cloud BI; BW Bridge is a Datasphere option, not an SAC connection |
 | **HANA Cloud** | Live | direct |
 | **Non-SAP DB** | Import via OData/JDBC | Datasphere as bridge recommended |
 
 ## 5. Korean Context
 
-- **한국 데이터 위치**: SAC tenant region이 ap-southeast-1 (싱가포르) 또는 kr-canary
-- **공공기관 컴플라이언스**: K-ISMS, 망분리 환경에서 SAC 사용은 Private Cloud 검토
+- **한국 데이터 위치**: SAC 테넌트의 데이터센터 위치는 계약과 테넌트 URL로 확인
+- **공공기관 컴플라이언스**: K-ISMS, 망분리 환경에서는 SaaS 이용 가능 여부와 인증 요건을 먼저 확인
 - **한국어 UI**: SAC Story Title/Label 한국어 OK; 데이터 dimension name은 영문 권장
 - **다국가 자회사 통합 보고**: 한국 본사 SAC tenant에 자회사 데이터 통합 (consolidation)
 

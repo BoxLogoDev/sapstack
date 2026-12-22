@@ -1,7 +1,7 @@
 # WM 일간 운영 Best Practice
 
 ## 적용 범위
-- ECC: ✓ | S/4HANA: EWM 권장 (WM deprecated)
+- ECC: ✓ | S/4HANA: EWM 권장 (WM은 목표 아키텍처가 아님)
 
 ## 개요
 창고 관리의 일일 점검 체크리스트. Transfer Order(TO) 처리, 재고 관리, 저장유형 관리를 포함합니다.
@@ -55,10 +55,9 @@
     ```
     분석:
     - 각 저장유형별 사용 가능 용량
-    - 현재 사용 용량 = (적재 유형 × 수량) / 총 용량
     - 점유율 = 사용 용량 / 사용 가능 용량 × 100%
     
-    목표: 70~80% (높을수록 좋지만 과적 방지)
+    목표 예시: 70~80% (빈 보충과 재배치 여유 확보)
     
     문제:
     - 점유율 < 50%: 불용 저장유형 존재 → 정리 필요
@@ -87,10 +86,11 @@
 - [ ] **S/4HANA EWM 전환 로드맵 추적**
   - 정책: 
     ```
-    ECC WM은 deprecated → S/4HANA로 마이그레이션 필수
-    예상 시간: 6~12개월 (프로젝트 규모에 따라)
+    S/4HANA에서 WM(LE-WM)은 호환 범위로만 제공 → 전환 시 EWM 또는 Stock Room Management 검토
+    사용권 기한: on-premise 2026년 5월 말, 클라우드 구독 계약(RISE 등) 2030년 말
+    ECC에 남는 동안은 ECC 유지보수 기한을 따름 (EhP 6~8: 2027년 말, 연장 2030년 말)
     ```
-  - 준비 단계:
+  - 준비 단계 (기간은 예시):
     ```
     Phase 1 (3개월):
     - EWM 이해 교육 (WM 담당자)
@@ -100,40 +100,40 @@
     Phase 2 (3개월):
     - EWM Sandbox 환경 구축
     - EWM 설정 수행
-    - 마스터 데이터(부품, 저장유형) 마이그레이션
+    - 마스터 데이터(자재 창고 데이터, 빈)와 재고 마이그레이션
     
     Phase 3 (3개월):
     - User Acceptance Testing (UAT)
-    - WM → EWM 병렬 운영(2주)
-    - Go-live 실행
+    - 컷오버 리허설 (같은 재고를 WM과 EWM에서 동시에 관리할 수 없음)
+    - Go-live 실행 (창고 단위 전환)
     ```
-  - 영향: TO 프로세스 변경 최소 (사용 인터페이스는 유사)
+  - 영향: TO → Warehouse Task/Order로 바뀌고 화면과 RF 메뉴도 달라짐. 프로세스 재설계와 교육 필요
 
 ---
 
 ## SAP T-Code 빠른 참조
 
-| T-Code | 영문명 | 용도 | 접근권 |
+| T-Code | 영문명 | 용도 | 역할 (예시) |
 |--------|--------|------|--------|
-| LT22 | Display TO by Storage Type | 저장유형별 TO 조회 | WM-MOV |
-| LT23 | Display TOs by Numbers | TO 목록 조회 | WM-MOV |
-| LT12 | Confirm Transfer Order | TO 확인 | WM-MOV |
-| LT15 | Cancel Transfer Order | TO 취소 | WM-MOV |
-| LX04 | Capacity Load Utilization | 빈 점유율 | WM-BAT |
-| LX02 | Stock List | 저장유형별 재고 | WM-BAT |
-| LX23 | Stock Comparison IM - WM | IM-WM 재고 대사 | WM-BAT |
-| MMBE | Stock Overview (MM) | MM 재고 조회 | MM-IM |
+| LT22 | Display TO by Storage Type | 저장유형별 TO 조회 | 창고 담당 |
+| LT23 | Display TOs by Numbers | TO 목록 조회 | 창고 담당 |
+| LT12 | Confirm Transfer Order | TO 확인 | 창고 담당 |
+| LT15 | Cancel Transfer Order | TO 취소 | 창고 담당 |
+| LX04 | Capacity Load Utilization | 빈 점유율 | 재고 담당 |
+| LX02 | Stock List | 저장유형별 재고 | 재고 담당 |
+| LX23 | Stock Comparison IM - WM | IM-WM 재고 대사 | 재고 담당 |
+| MMBE | Stock Overview (MM) | MM 재고 조회 | 재고 담당 |
 
 ---
 
-## 저장유형 관리 체계
+## 저장유형 관리 체계 (번호와 목표는 예시)
 
 | 저장유형 | 용도 | 점유율 목표 | 주기 |
 |---------|------|-----------|------|
-| 01 | 원재료 입고 대기 | 60~70% | 일간 |
-| 02 | 원재료 보관 | 80~85% | 주간 |
-| 03 | 완성품 보관 | 75~80% | 일간 |
-| 04 | WIP 중간 보관 | 70~75% | 주간 |
+| 001 | 원재료 입고 대기 | 60~70% | 일간 |
+| 002 | 원재료 보관 | 80~85% | 주간 |
+| 003 | 완성품 보관 | 75~80% | 일간 |
+| 004 | WIP 중간 보관 | 70~75% | 주간 |
 
 ---
 
@@ -151,7 +151,7 @@
 
 ---
 
-## KPI / 모니터링
+## KPI / 모니터링 (목표값은 예시)
 
 | 지표 | 목표 | 측정 방법 |
 |-----|------|----------|

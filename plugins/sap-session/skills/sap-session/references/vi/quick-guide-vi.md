@@ -99,4 +99,4 @@ Quy tắc: dự kiến 2+ lượt HOẶC 2+ ứng viên giả thuyết → sap-s
 ## 📚 Đọc thêm
 - `references/turn-formats.md`, `references/evidence-bundle-guide.md`
 - `references/session-state-lifecycle.md`, `references/korean-field-language.md`
-- `../../../schemas/` — 5 JSON Schema; `../../../CLAUDE.md` — Universal Rules
+- `../../../../../../schemas/` — 7 JSON Schema; `../../../../../../CLAUDE.md` — Universal Rules

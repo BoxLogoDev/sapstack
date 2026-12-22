@@ -36,7 +36,7 @@ symptoms:
       - "페이먼트런 벤더 하나만 에러"
       - "페이런 돌렸는데 벤더 안 잡혀요"
     symptom_en: "F110 fails with 'No valid payment method found for vendor'"
-    symptom_de: "F110 schlägt fehl mit 'Keine gültige Zahlungsmethode für Lieferant gefunden'"
+    symptom_de: "F110 schlägt fehl mit 'Kein gültiger Zahlweg für Lieferant gefunden'"
     symptom_zh: "F110运行时某供应商出现'未找到有效付款方式'错误"
     symptom_ja: "F110実行時に特定仕入先で「有効な支払方法が見つかりません」エラー"
     likely_modules: [FI, TR]
@@ -76,8 +76,8 @@ symptoms:
       - "에프백십 돌렸는데 아무것도 안 잡혀요"
     symptom_en: "F110 Proposal runs but selects no items"
     symptom_zh: "F110 提案运行但未选中任何项目"
-    symptom_ja: "F110 提案実行時に対象項目がゼロ件"
-    symptom_de: "F110 Proposal wird ausgeführt, wählt aber keine Positionen aus"
+    symptom_ja: "F110 支払提案の実行時に対象明細がゼロ件"
+    symptom_de: "F110 Zahlungsvorschlag läuft, wählt aber keine Posten aus"
     symptom_vi: "F110 Proposal chạy nhưng không chọn bất kỳ mục nào"
     likely_modules: [FI]
     first_check_tcodes: [F110, FBL1N, XK03, FBZP]
@@ -131,7 +131,7 @@ symptoms:
       - "입고 잡는데 에러 뜨네요"
       - "MIGO M7 뜨는데 원인이 뭐죠"
     symptom_en: "MIGO goods receipt posting fails with M7 message"
-    symptom_de: "MIGO Warenannahme-Buchung schlägt fehl mit M7-Nachricht"
+    symptom_de: "MIGO Wareneingangsbuchung schlägt fehl mit M7-Meldung"
     symptom_zh: "MIGO入库时出现M7错误，无法过账"
     symptom_ja: "MIGO入庫計上時にM7エラーで過账失敗"
     likely_modules: [MM, FI]
@@ -198,8 +198,8 @@ symptoms:
       - "인보이스 VAT 튕겨요"
     symptom_en: "MIRO invoice verification shows tax code mismatch"
     symptom_zh: "MIRO发票验证中税码不匹配"
-    symptom_ja: "MIRO送状検証時に税コードが不一致"
-    symptom_de: "MIRO Rechnungsprüfung zeigt Steuerkode-Nichtübereinstimmung"
+    symptom_ja: "MIRO請求書照合時に税コードが不一致"
+    symptom_de: "MIRO Rechnungsprüfung zeigt abweichendes Steuerkennzeichen"
     symptom_vi: "Xác minh hóa đơn MIRO cho thấy mã thuế không phù hợp"
     likely_modules: [MM, FI]
     first_check_tcodes: [MIRO, FTXP, OBCL]
@@ -232,8 +232,8 @@ symptoms:
       - "마감 D+3인데 이전달 전표 튕겨요"
     symptom_en: "Period close issue — postings allowed/blocked in wrong period"
     symptom_zh: "月结后，凭证无法正常过账到相应期间"
-    symptom_ja: "月次決算後、伝票が正期間に過账されない"
-    symptom_de: "Periodenschluss-Problem — Postierungen in falscher Periode erlaubt/gesperrt"
+    symptom_ja: "月次決算後、伝票が正しい期間に転記されない"
+    symptom_de: "Periodenabschluss-Problem — Buchungen in falscher Periode erlaubt/gesperrt"
     symptom_vi: "Vấn đề đóng kỳ — các bút toán được phép/bị chặn trong kỳ sai"
     likely_modules: [FI]
     first_check_tcodes: [OB52, FBL3N, SE16N]
@@ -284,9 +284,9 @@ symptoms:
       - "청구서 안 완성됨"
       - "빌링 도큐 상태 이상"
     symptom_en: "VF01 billing document saved as incomplete"
-    symptom_zh: "VF01 生成的账单文件以不完整状态保存"
+    symptom_zh: "VF01 生成的发票凭证以不完整状态保存"
     symptom_ja: "VF01で生成した請求書が未完成状態で保存される"
-    symptom_de: "VF01 Rechnungsdokument wird als unvollständig gespeichert"
+    symptom_de: "VF01 Faktura wird als unvollständig gespeichert"
     symptom_vi: "Tài liệu hóa đơn VF01 được lưu ở trạng thái không hoàn chỉnh"
     likely_modules: [SD, FI]
     first_check_tcodes: [VF01, VF03, VA02, OVA2]
@@ -310,8 +310,8 @@ symptoms:
       - "여신한도 넘어서 블록"
     symptom_en: "VA01 sales order blocked by credit check"
     symptom_zh: "VA01 销售订单被信用检查阻止"
-    symptom_ja: "VA01の販売注文が信用チェックでブロックされている"
-    symptom_de: "VA01 Auftrag durch Bonitätsprüfung blockiert"
+    symptom_ja: "VA01の受注が信用チェックでブロックされている"
+    symptom_de: "VA01 Auftrag durch Kreditprüfung gesperrt"
     symptom_vi: "Đơn hàng bán VA01 bị chặn bởi kiểm tra tín dụng"
     likely_modules: [SD, FI]
     first_check_tcodes: [VA01, FD32, VKM1, OVA8]
@@ -364,7 +364,7 @@ symptoms:
     symptom_zh: "TSV_TNEW_PAGE_ALLOC_FAILED 转储反复出现"
     symptom_ja: "TSV_TNEW_PAGE_ALLOC_FAILED ダンプの繰り返し発生"
     symptom_de: "Wiederholte TSV_TNEW_PAGE_ALLOC_FAILED Dumps"
-    symptom_vi: "Các bản lưu TSV_TNEW_PAGE_ALLOC_FAILED lặp lại"
+    symptom_vi: "Lỗi dump TSV_TNEW_PAGE_ALLOC_FAILED lặp lại nhiều lần"
     likely_modules: [ABAP, BASIS]
     first_check_tcodes: [ST22, ST06, SM50, RZ10]
     typical_causes:
@@ -394,7 +394,7 @@ symptoms:
     symptom_zh: "STMS 传输导入失败 (RC=8 或 12)"
     symptom_ja: "STMS トランスポートインポート失敗 (RC=8 または 12)"
     symptom_de: "STMS Transportimport fehlgeschlagen (RC=8 oder 12)"
-    symptom_vi: "Nhập vận chuyển STMS thất bại (RC=8 hoặc 12)"
+    symptom_vi: "Import transport STMS thất bại (RC=8 hoặc 12)"
     likely_modules: [BASIS, ABAP]
     first_check_tcodes: [STMS, SE09, SE10]
     typical_causes:
@@ -427,7 +427,7 @@ symptoms:
       - "롤(PFCG)에 S_TCODE 오브젝트가 안 들어있음"
       - "컴포짓 롤(Composite Role)에서 서브롤 할당 누락"
       - "Organizational Level(회사코드, 플랜트 등) 값이 안 맞음"
-      - "SU01에서 사용자 유효기간 만료"
+      - "사용자에게 배정된 롤의 유효기간 만료 또는 사용자 비교(User Comparison) 미수행"
     evidence_needed:
       - { type: screenshot, target: "SU53 after error", priority: critical }
       - { type: screenshot, target: "PFCG role assignment", priority: high }
@@ -503,7 +503,7 @@ symptoms:
       - "세금계산서 승인번호 안 떨어짐"
     symptom_en: "Korean e-Tax Invoice submission to NTS failed"
     symptom_zh: "韩国电子税务发票提交到国税厅失败"
-    symptom_ja: "韓国電子税務インボイス提出先の国税庁への失敗"
+    symptom_ja: "韓国の電子税金計算書の国税庁への送信に失敗"
     symptom_de: "Koreanische elektronische Steuerrechnung konnte nicht an NTS übermittelt werden"
     symptom_vi: "Không thể gửi hóa đơn điện tử Hàn Quốc tới Cơ quan Thuế Quốc gia"
     likely_modules: [FI, BC]
@@ -512,15 +512,15 @@ symptoms:
       - "STRUST 인증서 만료 또는 체인 누락"
       - "SM59 RFC 데스티네이션 접속 실패 — 국세청 Hometax 쪽"
       - "세금계산서 포맷 불일치 (승인번호 체계 바뀐 경우)"
-      - "공인인증서 갱신하고 사설 키(PSE) 전환 안 된 경우"
+      - "공동인증서(구 공인인증서) 갱신하고 사설 키(PSE) 전환 안 된 경우"
     evidence_needed:
       - { type: screenshot, target: "EDOC_COCKPIT error detail", priority: critical }
       - { type: transaction_log, target: "SLG1 EDOC_KR logs", priority: critical }
       - { type: screenshot, target: "STRUST certificate chain", priority: high }
     localized_checks:
       kr:
-        - "국세청 Hometax 점검 시간 (일 03:00-04:00 KST) 확인"
-        - "사업자등록번호 (STCD1) 10자리 유효성"
+        - "국세청 Hometax 점검 공지 확인"
+        - "사업자등록번호 (STCD2) 10자리 유효성"
         - "RFC Destination 사설 키 경로 (PSE) 확인"
     severity: critical
     recurrence: occasional
@@ -545,10 +545,10 @@ symptoms:
     likely_modules: [BASIS, FI, SD, MM]
     first_check_tcodes: [WE02, WE19, BD87, SM58]
     typical_causes:
-      - "파트너 프로파일(WE20) 세팅 누락"
       - "수신 쪽 마스터 데이터 부재 — 벤더·자재·고객 등록 확인"
-      - "포트(WE21) 설정 오류"
-      - "커스텀 펑션 모듈 런타임 에러"
+      - "기간 마감·필수 필드 누락 등 애플리케이션 전기 조건 불충족 — 상태 레코드 메시지 확인"
+      - "커스텀 펑션 모듈 로직 오류"
+      - "파트너 프로파일(WE20) 누락은 보통 51이 아닌 56으로 표시됨 — 상태 코드 구분"
     evidence_needed:
       - { type: screenshot, target: "WE02 error detail", priority: critical }
       - { type: transaction_log, target: "Affected IDoc XML", priority: critical }
@@ -567,15 +567,15 @@ symptoms:
       - "배부 순환 오류"
       - "KSU5 에러"
     symptom_en: "KSU5 assessment cycle error (sender/receiver mismatch)"
-    symptom_zh: "KSU5评估周期错误（发送方/接收方不匹配）"
-    symptom_ja: "KSU5評価サイクルエラー（送信者/受信者の不一致）"
-    symptom_de: "KSU5 Bewertungszyklus Fehler (Sender/Empfänger Nichtübereinstimmung)"
-    symptom_vi: "Lỗi chu kỳ đánh giá KSU5 (Không phù hợp giữa Người gửi/Người nhận)"
+    symptom_zh: "KSU5分摊循环错误（发送方/接收方不匹配）"
+    symptom_ja: "KSU5配賦サイクルエラー（センダ/レシーバの不一致）"
+    symptom_de: "KSU5 Fehler im Umlagezyklus (Sender/Empfänger stimmen nicht überein)"
+    symptom_vi: "Lỗi chu trình phân bổ (assessment) KSU5 (Không phù hợp giữa Người gửi/Người nhận)"
     likely_modules: [CO]
     first_check_tcodes: [KSU5, KSU2, KSU3, KS03]
     typical_causes:
       - "배부 순환(Cycle)에 정의된 Sender/Receiver가 실제 코스트 센터와 불일치"
-      - "순환(Cycle)이 동시에 2개 버전으로 활성화돼 있음"
+      - "순환(Cycle)의 유효기간이 해당 기간을 포함하지 않음"
       - "원가요소 할당 구조가 순환과 맞지 않음"
     evidence_needed:
       - { type: screenshot, target: "KSU5 error detail", priority: critical }
@@ -592,8 +592,8 @@ symptoms:
       - "오더 세틀먼트 안 돼요"
     symptom_en: "KO88 internal order settlement fails"
     symptom_zh: "KO88内部订单结算失败"
-    symptom_ja: "KO88内部注文決済失敗"
-    symptom_de: "KO88 Interne Bestellabrechnung schlägt fehl"
+    symptom_ja: "KO88内部指図決済失敗"
+    symptom_de: "KO88 Innenauftragsabrechnung schlägt fehl"
     symptom_vi: "Thanh toán đơn hàng nội bộ KO88 thất bại"
     likely_modules: [CO]
     first_check_tcodes: [KO88, KO01, KO02, KOB1]
@@ -617,8 +617,8 @@ symptoms:
     symptom_en: "CO-PA profitability analysis variance mismatch"
     symptom_zh: "CO-PA利润分析差异不一致"
     symptom_ja: "CO-PA収益性分析の差異が不一致"
-    symptom_de: "CO-PA Rentabilitätsanalyse-Varianzabweichung"
-    symptom_vi: "Không phù hợp phương sai phân tích lợi nhuận CO-PA"
+    symptom_de: "CO-PA Ergebnisrechnung: Abweichungen stimmen nicht überein"
+    symptom_vi: "Chênh lệch không khớp trong phân tích lợi nhuận CO-PA"
     likely_modules: [CO]
     first_check_tcodes: [KE30, KE24, KEU5, KEAT]
     typical_causes:
@@ -640,8 +640,8 @@ symptoms:
       - "비용 항목 미등록"
     symptom_en: "Cost element not created automatically"
     symptom_zh: "成本要素未自动创建"
-    symptom_ja: "コスト要素が自動的に作成されない"
-    symptom_de: "Kostenelement wird nicht automatisch erstellt"
+    symptom_ja: "原価要素が自動的に作成されない"
+    symptom_de: "Kostenart wird nicht automatisch angelegt"
     symptom_vi: "Phần tử chi phí không được tạo tự động"
     likely_modules: [CO, FI]
     first_check_tcodes: [KA01, KA03, FS00, OKB9]
@@ -664,8 +664,8 @@ symptoms:
       - "CO 기간 컨트롤 막혔어요"
     symptom_en: "OKP1 CO period lock prevents posting"
     symptom_zh: "OKP1 CO期间锁定阻止过账"
-    symptom_ja: "OKP1 CO期間ロックで過账が阻止される"
-    symptom_de: "OKP1 CO-Periodesperre verhindert Buchung"
+    symptom_ja: "OKP1 CO期間ロックで転記が阻止される"
+    symptom_de: "OKP1 CO-Periodensperre verhindert Buchung"
     symptom_vi: "Khóa kỳ CO OKP1 ngăn chặn việc ghi sổ"
     likely_modules: [CO]
     first_check_tcodes: [OKP1, OKP2, OB52]
@@ -698,9 +698,9 @@ symptoms:
     likely_modules: [PP, MM]
     first_check_tcodes: [MD04, MD05, MD02, MM02]
     typical_causes:
-      - "MRP 타입이 'Forecast'로 설정돼 있음 (자동 계획 불가)"
+      - "MRP 타입이 ND(계획 제외)로 설정돼 제안이 생성되지 않음"
       - "Safety Stock이나 Reorder Point 설정이 부족"
-      - "MRP 요소(MRP Element)가 비활성화되거나 결과가 누적되지 않음"
+      - "수요 일자·수량 변경으로 기존 입고 일정이 소요와 어긋남 (10 앞당김, 15 늦춤, 20 취소, 25 초과 재고)"
     evidence_needed:
       - { type: screenshot, target: "MD04 exception list", priority: critical }
       - { type: table_export, target: "MARC for MRP type", priority: high }
@@ -716,15 +716,15 @@ symptoms:
       - "시간 기입 오류"
     symptom_en: "CO11N production confirmation fails"
     symptom_zh: "CO11N生产确认失败"
-    symptom_ja: "CO11N生産確認失敗"
-    symptom_de: "CO11N Produktionsbestätigung schlägt fehl"
+    symptom_ja: "CO11N実績確認（製造指図）の登録失敗"
+    symptom_de: "CO11N Rückmeldung zum Fertigungsauftrag schlägt fehl"
     symptom_vi: "Xác nhận sản xuất CO11N thất bại"
     likely_modules: [PP]
     first_check_tcodes: [CO11N, CO03, CO13, CO14]
     typical_causes:
-      - "작업(Operation)의 상태가 이미 'Confirmed' 또는 'Completed'"
+      - "작업(Operation)의 상태가 이미 최종 확정(CNF)이거나 오더가 미릴리스·TECO"
       - "생산량(Actual Quantity)이 작업 계획량을 초과"
-      - "활동 타입(Activity Type)에 계획된 인원·시간이 없음"
+      - "액티비티 타입(Activity Type) 단가(KP26)가 해당 기간에 없음"
     evidence_needed:
       - { type: screenshot, target: "CO11N error detail", priority: critical }
       - { type: table_export, target: "AFVC/JEST for operation status", priority: high }
@@ -739,10 +739,10 @@ symptoms:
       - "설비 과부하"
       - "캐퍼시티 부족"
     symptom_en: "CM25 capacity overload warning"
-    symptom_zh: "CM25容量过载警告"
-    symptom_ja: "CM25容量オーバーロード警告"
-    symptom_de: "CM25 Kapazitätsüberlastungswarnung"
-    symptom_vi: "Cảnh báo quá tải dung lượng CM25"
+    symptom_zh: "CM25产能过载警告"
+    symptom_ja: "CM25能力過負荷警告"
+    symptom_de: "CM25 Warnung: Kapazitätsüberlast"
+    symptom_vi: "Cảnh báo quá tải năng lực CM25"
     likely_modules: [PP]
     first_check_tcodes: [CM25, CM01, CR02, CR12]
     typical_causes:
@@ -765,14 +765,14 @@ symptoms:
     symptom_en: "CS13 BOM explosion fails"
     symptom_zh: "CS13 BOM展开失败"
     symptom_ja: "CS13 BOM展開失敗"
-    symptom_de: "CS13 BOM-Zerlegung schlägt fehl"
+    symptom_de: "CS13 Stücklistenauflösung schlägt fehl"
     symptom_vi: "Khai triển BOM CS13 thất bại"
     likely_modules: [PP, MM]
     first_check_tcodes: [CS13, CS01, CS02, CS03]
     typical_causes:
-      - "BOM 구성 요소(Component)에 원재료가 존재하지 않음"
+      - "해당 플랜트에 BOM이 없거나 구성 요소(Component) 자재가 플랜트에 확장되지 않음"
       - "BOM의 유효일자(Validity Date) 범위가 해당 기간을 포함하지 않음"
-      - "선택항목(Alternative Item)이 BOM에 설정되어 있으나 선택되지 않음"
+      - "BOM 용도(Usage)·대체 BOM·상태가 선택 조건과 맞지 않음"
     evidence_needed:
       - { type: screenshot, target: "CS13 error detail", priority: critical }
       - { type: table_export, target: "STPO for component", priority: high }
@@ -791,8 +791,8 @@ symptoms:
     first_check_tcodes: [COGI, CO01, MIGO, OMJJ]
     typical_causes:
       - "Confirmation 수량이 자재 스탁과 매칭 안 됨"
-      - "무브먼트 타입(BWART) 설정이 자동 이동을 지원하지 않음"
-      - "어카운트 어사인먼트 카테고리(AAC) 누락"
+      - "구성품의 저장위치·배치 미지정 또는 자재 잠금"
+      - "MM 기간 마감·계정결정 누락 등으로 자재문서 전기 불가"
     evidence_needed:
       - { type: transaction_log, target: "COGI execution log", priority: critical }
       - { type: screenshot, target: "MIGO after COGI attempt", priority: high }
@@ -816,7 +816,7 @@ symptoms:
     typical_causes:
       - "필수 조건 데이터(조건·배송·청구 주소 등) 누락"
       - "자재 결정(Material Determination) 미완료"
-      - "신용 체크에 'Block with incomplete' 설정돼있음"
+      - "불완전 프로시저(OVA2)에서 해당 필드가 저장·후속 처리 차단으로 설정됨"
     evidence_needed:
       - { type: screenshot, target: "VA02 incomplete list", priority: critical }
       - { type: table_export, target: "VBUK/VBUV order status and incompletion (S/4HANA: VBAK, VBUV)", priority: high }
@@ -855,7 +855,7 @@ symptoms:
     first_check_tcodes: [VF01, VF03, NACE, VV33]
     typical_causes:
       - "청구서 출력 타입(Output Type) 정의 누락 또는 미활성화"
-      - "고객 마스터(KNA1)에서 출력 방식이 '보류중(Pending)'으로 설정"
+      - "고객·판매조직에 맞는 출력 조건 레코드 없음 (VV33에서 확인)"
       - "스풀 요청(Spool Request)이 실패했으나 에러 메시지가 숨겨짐"
     evidence_needed:
       - { type: screenshot, target: "VF03 output tab", priority: high }
@@ -874,7 +874,7 @@ symptoms:
     likely_modules: [SD, FI]
     first_check_tcodes: [VKM1, FD32, UKM_CASE, FD10N]
     typical_causes:
-      - "Credit Management 시스템(S/4HANA)에서 여신 결정(Credit Decision)이 '반거절'로 기록됨"
+      - "Credit Management 시스템(S/4HANA)에서 문서화된 여신 결정(Documented Credit Decision) 케이스가 미결 상태"
       - "여신한도 할당량이 부족하고, 해제 권한이 없는 사용자"
       - "고객 신용 평가 점수(Credit Score) 기준 미충족"
     evidence_needed:
@@ -894,9 +894,9 @@ symptoms:
     likely_modules: [SD]
     first_check_tcodes: [VL01N, VL03N, VA03, VTLA]
     typical_causes:
-      - "배송 분할 규칙(Delivery Split Profile)이 자동 분할 설정"
-      - "제품 특성(Part-of) 또는 스토리지 위치가 다름"
-      - "나라별 배송 규칙(Route, Country) 차이"
+      - "카피 컨트롤(VTLA)의 데이터 이관 루틴이 분할 조건을 만듦"
+      - "품목별 출하지점·납품처·납품일이 다름"
+      - "품목별 경로(Route)·인코텀즈 등 헤더 값 차이"
     evidence_needed:
       - { type: screenshot, target: "VL01N shipment overview", priority: high }
       - { type: table_export, target: "LIKP for multiple deliveries", priority: high }
@@ -908,22 +908,22 @@ symptoms:
   # ═══════════════════════════════════════════════════════════════
 
   - id: sym-hcm-payroll-error
-    symptom_ko: "PC00_M99 급여 실행 오류 (wage type reject)"
+    symptom_ko: "PC00_M41_CALC 급여 실행 오류 (wage type reject)"
     symptom_ko_variants:
       - "급여 계산 에러"
       - "페이롤 실행 실패"
       - "임금 타입 거부"
       - "PC00 wage type 에러"
-    symptom_en: "PC00_M99 payroll run error (wage type rejected)"
+    symptom_en: "PC00_M41_CALC payroll run error (wage type rejected)"
     likely_modules: [HCM]
-    first_check_tcodes: [PC00_M99, PC_PAYRESULT, PE01, PA20]
+    first_check_tcodes: [PC00_M41_CALC, PC_PAYRESULT, PE01, PA20]
     typical_causes:
       - "임금 타입(Wage Type)에 필요한 기본 데이터(급여 구성·공제·세금) 누락"
       - "급여 규칙(Payroll Rules) 국가별(KR/DE/US) 미설정"
-      - "고용 형태(Employment Type)와 임금 스키마(Wage Schema) 미매칭"
+      - "고용 형태(Employment Type)와 급여 스키마(Payroll Schema) 분기 조건 미매칭"
     evidence_needed:
-      - { type: screenshot, target: "PC00_M99 error log", priority: critical }
-      - { type: table_export, target: "T511K wage type schema", priority: high }
+      - { type: screenshot, target: "PC00_M41_CALC payroll log", priority: critical }
+      - { type: table_export, target: "T512W wage type valuation", priority: high }
     severity: high
     recurrence: occasional
 
@@ -958,7 +958,7 @@ symptoms:
     likely_modules: [HCM]
     first_check_tcodes: [PA30, PA20, PO13, PPOSE]
     typical_causes:
-      - "조직 단위(Org Unit), 직책(Job) 정의가 유효 기간 범위를 벗어남"
+      - "조직 단위(Org Unit), 포지션(Position) 정의가 유효 기간 범위를 벗어남"
       - "인사 이동 기록(PA30 IT0001) 중 생략된 기간 발견"
       - "다중 할당(Multiple Assignment) 설정 충돌"
     evidence_needed:
@@ -976,14 +976,14 @@ symptoms:
       - "4대보험 차이"
     symptom_en: "Four social insurances (Korea) notification amount mismatch"
     likely_modules: [HCM]
-    first_check_tcodes: [PC00_M99, PC_PAYRESULT, PA20, PE01]
+    first_check_tcodes: [PC00_M41_CALC, PC_PAYRESULT, PA20, PE01]
     typical_causes:
       - "급여 계산 중 사회보험료 공제(Health/Pension/Employment/Industrial Injury Insurance) 비율 오류"
       - "근로자 구분(Regular/Temporary) 오류로 인한 보험 미적용"
-      - "최저보증금액(Minimum Wage) 미적용"
+      - "국민연금 기준소득월액·건강보험 보수월액의 상·하한 미반영"
     evidence_needed:
       - { type: screenshot, target: "Payroll insurance detail line", priority: critical }
-      - { type: table_export, target: "T511T tax/insurance master", priority: high }
+      - { type: table_export, target: "T7KRIC social insurance contribution, infotypes 0543/0544", priority: high }
     severity: high
     recurrence: occasional
 
@@ -1004,7 +1004,7 @@ symptoms:
     typical_causes:
       - "보전 오더(Maintenance Order) 상태가 Settlement 불가 (이미 정산됨 또는 삭제 예정)"
       - "PM 오더 정산 규칙(Settlement) 정의 미설정"
-      - "실제 비용(Actual Cost)이 계획 비용(Plan Cost)과 심하게 차이남"
+      - "정산 수신처(원가센터 등)가 잠겼거나 유효기간 밖"
     evidence_needed:
       - { type: transaction_log, target: "KO88 settlement log", priority: critical }
       - { type: table_export, target: "AUFK PM order status", priority: high }
@@ -1104,7 +1104,7 @@ symptoms:
     typical_causes:
       - "서비스 구매 오더(Service PO) 항목의 수량 또는 금액이 입력 시트와 불일치"
       - "부외처리(External Service) 설정이 안 돼있음"
-      - "송장(Invoice) 번호가 중복으로 입력됨"
+      - "PO 서비스 한도(Limit)·예상 금액 초과"
     evidence_needed:
       - { type: screenshot, target: "ML81N entry detail", priority: critical }
       - { type: table_export, target: "ESSR/ESLL service entry sheet", priority: high }
@@ -1127,8 +1127,8 @@ symptoms:
     first_check_tcodes: [QA03, QA32, QE51N, QA11]
     typical_causes:
       - "검사 특성(Inspection Characteristic)의 평가 결과가 '검사 중단' 상태"
-      - "부적합(Non-Conformance) 통보(Quality Notification)가 open 상태"
-      - "사용 결정(Usage Decision, UD)이 정의되지 않았으나 필수로 설정"
+      - "필수 특성의 결과가 입력되지 않았거나 특성이 종료(Close)되지 않음"
+      - "사용결정(Usage Decision, UD)이 아직 입력되지 않음"
     evidence_needed:
       - { type: screenshot, target: "QA03 status detail", priority: critical }
       - { type: table_export, target: "QALS inspection lot, QAMR results", priority: high }
@@ -1146,7 +1146,7 @@ symptoms:
     likely_modules: [QM, MM]
     first_check_tcodes: [QA11, QA03, QA32, MB51]
     typical_causes:
-      - "사용 결정(Usage Decision)이 '격리'(Blocked) 상태로 설정됨"
+      - "사용 결정(Usage Decision)이 재고 전기 제안이 차단(Blocked) 재고로 설정됨"
       - "스탁 전환(Stock Transfer) 매개변수(Parameter) 미정의"
       - "재고 이동(Movement Type) 자동화 설정 누락"
     evidence_needed:
@@ -1191,7 +1191,7 @@ symptoms:
       - "검사 로트 생성(Lot Creation) 규칙에서 자동 할당이 비활성화됨"
     evidence_needed:
       - { type: screenshot, target: "QA01 plan search result", priority: high }
-      - { type: table_export, target: "QPLA inspection plan header", priority: high }
+      - { type: table_export, target: "MAPL material assignment, PLKO inspection plan header", priority: high }
     severity: medium
     recurrence: common
 
@@ -1356,7 +1356,7 @@ symptoms:
     typical_causes:
       - "현금 흐름(Cash Flow) 예측 매개변수 설정 오류"
       - "외화(Foreign Currency) 환율 업데이트 지연"
-      - "신용한도(Credit Limit) 정의 누락"
+      - "거래처·계정의 계획 그룹(Planning Group)·계획 레벨 할당 누락"
     evidence_needed:
       - { type: screenshot, target: "FF7B forecast result", priority: high }
       - { type: table_export, target: "T035 planning groups", priority: high }
@@ -1399,7 +1399,7 @@ symptoms:
     first_check_tcodes: [SM58, SM59, RZ10, RZ11]
     typical_causes:
       - "RFC Destination(SM59) 연결 대상 시스템이 다운되거나 느림"
-      - "RFC 타임아웃 값(rdmsr02, rdmsr03) 설정이 너무 짧음"
+      - "타임아웃 값(gw/cpic_timeout, rdisp/max_wprun_time 등) 설정이 너무 짧음"
       - "네트워크 지연 또는 방화벽 설정 문제"
     evidence_needed:
       - { type: screenshot, target: "SM58 failed RFC", priority: critical }
@@ -1416,14 +1416,14 @@ symptoms:
       - "OData Gateway Error"
     symptom_en: "OData service authentication fails (403/401)"
     likely_modules: [BC, BASIS]
-    first_check_tcodes: [SEGW, SICF, SU53, SM59]
+    first_check_tcodes: ["/IWFND/ERROR_LOG", SICF, SU53, SU01]
     typical_causes:
-      - "OData 서비스에 할당된 권한이 없음 (401)"
-      - "OData 서비스가 비활성화 상태이거나 존재하지 않음 (403)"
+      - "로그온 실패 — 비밀번호 만료·사용자 잠금·토큰 오류 (401)"
+      - "서비스 권한 부족, CSRF 토큰 누락, ICF 서비스 비활성 (403)"
       - "SSL 인증서 오류 또는 만료"
     evidence_needed:
       - { type: screenshot, target: "OData error response", priority: critical }
-      - { type: transaction_log, target: "SEGW service metadata", priority: high }
+      - { type: transaction_log, target: "/IWFND/ERROR_LOG entry", priority: high }
     severity: high
     recurrence: occasional
 
@@ -1460,14 +1460,14 @@ symptoms:
       - "보험 정산 불일치"
     symptom_en: "Korean four social insurances settlement amount error"
     likely_modules: [HCM, FI]
-    first_check_tcodes: [PC00_M99, PC_PAYRESULT, PA20, PE01]
+    first_check_tcodes: [PC00_M41_CALC, PC_PAYRESULT, PA20, PE01]
     typical_causes:
-      - "건강보험(Health Insurance) 보험료 계산 기준 오류 (최저보증금액 미반영)"
+      - "건강보험(Health Insurance) 보험료 계산 기준 오류 (보수월액 상·하한 미반영)"
       - "고용보험(Employment Insurance) 사업주 부담금 누락"
       - "산재보험(Industrial Injury) 업종 코드 오류"
     evidence_needed:
       - { type: screenshot, target: "Payroll insurance calculation detail", priority: critical }
-      - { type: table_export, target: "T511T insurance master", priority: high }
+      - { type: table_export, target: "T7KRIC social insurance contribution, infotypes 0543/0544", priority: high }
     severity: high
     recurrence: occasional
 
@@ -1484,7 +1484,7 @@ symptoms:
     typical_causes:
       - "수출신고 필수 항목(상품 설명, HS code, Origin Country) 누락"
       - "UNI-PASS 연동 인증서(Certificate) 만료 또는 오류"
-      - "관세청 시스템 점검시간 (야간 시간대) 재전송 필요"
+      - "관세청 시스템 점검 중 전송 — 점검 공지 확인 후 재전송"
     evidence_needed:
       - { type: screenshot, target: "UNI-PASS error response", priority: critical }
       - { type: transaction_log, target: "SLG1 UNIPASS interface log", priority: high }
@@ -1495,7 +1495,7 @@ symptoms:
     symptom_ko: "전략물자 허가 연계 오류"
     symptom_ko_variants:
       - "전략물자 수출 허가"
-      - "TTBK 연동 오류"
+      - "예스트레이드 연동 오류"
       - "전자통관"
       - "Strategic Material Export Control"
     symptom_en: "Korea strategic material export license linkage error"
@@ -1503,11 +1503,11 @@ symptoms:
     first_check_tcodes: [SM59, STRUST, VF01, EDOC_COCKPIT]
     typical_causes:
       - "전략물자 수출 허가번호 입력 누락 (VF01 빌링 시)"
-      - "TTBK(기술거래·비금속광물수출협회) 시스템 연동 미설정"
+      - "전략물자관리시스템(YESTRADE, 무역안보관리원) 판정·허가 정보 연계 누락"
       - "수출 승인 기간 만료 후 재신청 필요"
     evidence_needed:
       - { type: screenshot, target: "Strategic material export detail", priority: critical }
-      - { type: transaction_log, target: "EDOC/TTBK interface log", priority: high }
+      - { type: transaction_log, target: "customs/export license interface log", priority: high }
     severity: high
     recurrence: occasional
 
@@ -1535,8 +1535,8 @@ symptoms:
       - { type: data_export, target: "input key figure sample (history)", priority: high }
     localized_checks:
       kr:
-        - "추석/설 음력 이벤트가 Time Event Master에 등록됐는지"
-        - "신제품(NPI) lifecycle이 history 부족 모델로 자동 fallback되는지"
+        - "추석/설 음력 이벤트가 독립변수나 히스토리 보정으로 반영됐는지"
+        - "신제품(NPI) 의 참조 제품(like-modeling) 히스토리가 지정됐는지"
     severity: high
     recurrence: frequent
     related_sap_notes: []
@@ -1550,7 +1550,7 @@ symptoms:
     likely_modules: [IBP]
     first_check_tcodes: []
     typical_causes:
-      - "Planning View가 너무 큼 — 권장 10K cells 초과"
+      - "Planning View가 너무 큼 (기간·조합·key figure 과다)"
       - "동시 접속 planner 과다 — 테넌트 부하"
       - "필터 미설정으로 전체 Planning Area scope 로드"
       - "Add-In 버전이 IBP 릴리스와 불일치"
@@ -1571,15 +1571,15 @@ symptoms:
       - "S/4에서 IBP로 데이터 안 넘어감"
     symptom_en: "IBP ↔ S/4 CPI integration fails with message mapping error"
     likely_modules: [IBP, IC]
-    first_check_tcodes: [SXMB_MONI, SRT_MONI]
+    first_check_tcodes: [SM59, SLG1]
     typical_causes:
-      - "CPI iFlow 메시지 매핑 오류 — S/4 마스터 변경 후 ID mismatch"
-      - "IBP Configuration의 External Codes 매핑 불일치"
-      - "Cloud Connector 또는 CPI tenant 인증 만료"
-      - "S/4 측 OData/SOAP 서비스 비활성"
+      - "CI-DS task 또는 RTI 매핑 오류 — S/4 마스터 변경 후 ID mismatch"
+      - "CI-DS 변환 규칙의 ID 매핑 불일치"
+      - "SAP Data Services Agent 연결 끊김 또는 통신 사용자 인증 만료"
+      - "S/4 측 추출기·연동 add-on 설정 누락"
     evidence_needed:
-      - { type: transaction_log, target: "CPI tenant — Monitor → Messages (error)", priority: critical }
-      - { type: screenshot, target: "IBP Configuration — External Codes", priority: high }
+      - { type: transaction_log, target: "CI-DS task log / IBP Data Integration Jobs", priority: critical }
+      - { type: screenshot, target: "CI-DS task mapping", priority: high }
     localized_checks:
       kr:
         - "한국 자회사 통화/이전가 필드가 매핑에 포함됐는지"
@@ -1594,12 +1594,12 @@ symptoms:
       - "PIR 릴리스 후 MD63에 데이터 없음"
     symptom_en: "PIR released from IBP does not appear in S/4 MRP"
     likely_modules: [IBP, PP]
-    first_check_tcodes: [MD63, MD05, MDBT, MD04]
+    first_check_tcodes: [MD63, MD01N, MD04]
     typical_causes:
       - "IBP Application Job(PIR 릴리스)이 실패 또는 미완료"
       - "S/4 측 requirements type/version이 IBP 릴리스 타깃과 불일치"
-      - "CPI 연동 단에서 PIR 메시지 drop"
-      - "MRP가 아직 실행 안 됨 (MDBT 백그라운드 미스케줄)"
+      - "연동 단(CI-DS)에서 PIR 행 거부"
+      - "MRP가 아직 실행 안 됨 (MD01N 미실행)"
     evidence_needed:
       - { type: screenshot, target: "IBP Application Job — PIR release status", priority: critical }
       - { type: transaction_log, target: "MD63 PIR display for material", priority: critical }
@@ -1672,13 +1672,13 @@ symptoms:
     likely_modules: [SAC, IC]
     first_check_tcodes: [RSA1, RSRT]
     typical_causes:
-      - "Data Provisioning Agent(DPA) 다운 또는 버전 불일치"
+      - "Cloud Connector 또는 SAC Agent 다운·버전 불일치"
       - "소스 BW query/CDS view 변경으로 매핑 깨짐"
       - "스케줄 윈도가 소스 시스템 배치와 충돌"
       - "Import 데이터 볼륨이 테넌트 한도 초과"
     evidence_needed:
       - { type: screenshot, target: "SAC schedule status / error detail", priority: critical }
-      - { type: transaction_log, target: "DPA agent log", priority: high }
+      - { type: transaction_log, target: "SAC Agent / Cloud Connector log", priority: high }
     localized_checks:
       kr:
         - "월마감 배치 시간대와 SAC import 스케줄 겹침 여부"
@@ -1975,7 +1975,7 @@ symptoms:
       - { type: transaction_log, target: "SICF error log (401 entries)", priority: high }
     localized_checks:
       kr:
-        - "한국 인증서(공인/사설) 갱신 주기와 연동 인증서 동기화 여부"
+        - "한국 인증서(공동인증서/사설) 갱신 주기와 연동 인증서 동기화 여부"
     severity: high
     recurrence: occasional
     related_sap_notes: []
@@ -1988,15 +1988,15 @@ symptoms:
       - "WE20 파트너 프로파일 에러"
     symptom_en: "CPI IDoc adapter messages stuck / piling up"
     likely_modules: [IC]
-    first_check_tcodes: [WE20, WE21, IDX1, IDX2]
+    first_check_tcodes: [WE20, WE21, SM59, SM58]
     typical_causes:
       - "Partner Profile(WE20) 인바운드/아웃바운드 파라미터 누락"
-      - "Port(WE21)/IDX1 RFC destination 비정상"
-      - "IDX2 메타데이터 미등록으로 변환 실패"
+      - "Port(WE21)/HTTP destination(SM59) 비정상"
+      - "IDoc 타입 확장·세그먼트 변경이 iFlow WSDL에 미반영"
       - "tRFC/qRFC 큐 락 또는 적체"
     evidence_needed:
       - { type: transaction_log, target: "WE20 partner profile config", priority: critical }
-      - { type: transaction_log, target: "IDX1/IDX2 port & metadata", priority: high }
+      - { type: transaction_log, target: "WE21 port, SM59 destination", priority: high }
       - { type: transaction_log, target: "CPI IDoc adapter channel status", priority: high }
     localized_checks:
       kr:
@@ -2231,8 +2231,8 @@ meta:
     이 인덱스는 v1.5.0 dog-food 용 초기 시드입니다. 실제 운영 케이스를 수집하면서
     반기마다 증상 엔트리를 확장할 예정입니다.
 
-    v1.5.0에서 de/ja는 **3개 엔트리에만 시드**되었습니다. 나머지 17개 엔트리의
-    de/ja 번역은 커뮤니티 컨트리뷰션 대상입니다. 번역 가이드: docs/i18n/symptom-index.md.
+    de/ja/zh/vi는 일부 엔트리에만 있습니다 (de 26, ja 27, zh 26, vi 23). 나머지 엔트리의
+    번역은 커뮤니티 컨트리뷰션 대상입니다. 번역 가이드: docs/i18n/symptom-index.md.
 
     매칭 알고리즘은 web/triage.js와 sap-session-start에서 독립적으로 구현되지만
     둘 다 같은 결과를 내야 합니다. 매칭은 fuzzy — tokenize + n-gram 유사도 기본.

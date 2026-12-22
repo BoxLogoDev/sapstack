@@ -19,7 +19,7 @@ T-codes: **OB45** (여신관리영역), **OB01** (Risk Category), **OVA8** (자�
 ```
 ECC (FI-AR Credit Management)
 ├─ 고객 + 여신관리영역(Credit Control Area) 단위로 한도 관리 (FD32)
-├─ Risk Category 수동 지정
+├─ Risk Category 수동 지정 (고객 + 여신관리영역)
 └─ 자동 여신검사 (OVA8)
 
 S/4HANA (FSCM Credit Management)
@@ -57,7 +57,7 @@ T-code: **OB01** (여신관리영역별 Risk Category)
 
 | T-code | 대상 | 내용 |
 |--------|------|------|
-| **OVAK** | 판매오더 유형 | 검사 방식(자동 검사는 D)과 오더용 여신그룹 |
+| **OVAK** | 판매오더 유형 | 검사 방식(자동 검사는 D, S/4는 D만 사용)과 오더용 여신그룹 |
 | **OVAD** | 납품 유형 | 납품·출고용 여신그룹 |
 | **OVA7** | 항목 카테고리 | 여신 관련 여부 |
 
@@ -72,8 +72,11 @@ T-code: **OVA8** (Automatic Credit Control)
 | Static | 미결 오더 + 미결 납품 + 미결 청구 + 미수금을 한도와 비교 |
 | Dynamic | Static과 같지만 기간(horizon) 이후 납품될 오더는 제외 |
 | Document value | 문서 1건의 최대 금액 |
-| Critical fields | 지급조건 등 중요 필드 변경 |
+| Critical fields (ECC) | 지급조건 등 중요 필드 변경 |
 | Oldest open item / Max dunning level | 연체 기간, 독촉 수준 |
+| SAP Credit Management (S/4) | UKM_BP의 한도와 검사 규칙으로 검사 |
+
+S/4HANA에서는 OVA8에서 SAP Credit Management 검사를 켜고, 한도 사용률·문서 금액·연체·독촉 수준 검사는 Credit Management의 검사 규칙에서 정합니다.
 
 검사마다 반응(경고 또는 오류)과 여신 차단 상태 설정 여부를 정합니다.
 
@@ -106,7 +109,7 @@ Business Partner (Role: SAP Credit Management)
    └─ OVA8 설정에 따라 경고, 오류 또는 여신 차단 상태로 저장
 ```
 
-**차단 문서 처리:**
+**차단 문서 처리 (ECC):** S/4HANA에서는 VKM1~VKM5를 쓸 수 없고 Documented Credit Decision(UKM_MY_DCDS, UKM_CASE)으로 처리합니다.
 
 | T-code | 용도 |
 |--------|------|
@@ -123,6 +126,7 @@ Business Partner (Role: SAP Credit Management)
 | UKM_BP | Business Partner 여신 데이터 |
 | UKM_MALUS_DSP | 한도 사용률 목록 |
 | UKM_COMMITMENTS | 여신 노출액 조회 |
+| UKM_MY_DCDS | 여신 차단 문서의 Documented Credit Decision 처리 |
 
 구성은 SPRO에서 Credit Segment 정의 → 여신관리영역에 Credit Segment 할당 → Risk Class와 Scoring 규칙 정의 순서로 진행합니다.
 
@@ -142,8 +146,8 @@ Business Partner (Role: SAP Credit Management)
 
 ### 검증 4: 실제 판매오더로 테스트 (VA01)
 - [ ] 한도 이내 오더 → 정상 저장
-- [ ] 한도 초과 오더 → 설정한 반응 발생, VKM1에 표시
-- [ ] VKM1에서 해제 후 납품 생성 가능
+- [ ] 한도 초과 오더 → 설정한 반응 발생, 차단 문서 목록에 표시 (ECC: VKM1, S/4: UKM_MY_DCDS)
+- [ ] 차단 해제 후 납품 생성 가능
 
 ## 주의사항
 
@@ -171,9 +175,9 @@ Business Partner (Role: SAP Credit Management)
 | 관리 단위 | 고객 + 여신관리영역 | Business Partner + Credit Segment |
 | 신용도 평가 | Risk Category 수동 지정 | Risk Class (Scoring 규칙 사용 가능) |
 | 노출 현황 | F.31 | UKM_MALUS_DSP, UKM_COMMITMENTS |
-| 자동 검사 | OVA8 | OVA8 |
-| 차단 문서 해제 | VKM1 ~ VKM5 | VKM1 ~ VKM5 또는 Documented Credit Decision |
+| 자동 검사 | OVA8 | OVA8 + SAP Credit Management 검사 규칙 |
+| 차단 문서 해제 | VKM1 ~ VKM5 | Documented Credit Decision (UKM_MY_DCDS) |
 
 ## 참고 자료
 
-- **T-codes**: OB45/OB38(여신관리영역), OB01(Risk Category), OVAK/OVAD/OVA7(할당), OVA8(자동 검사), FD32/FD33(ECC 한도), UKM_BP(S/4 한도), VKM1(차단 해제)
+- **T-codes**: OB45/OB38(여신관리영역), OB01(Risk Category), OVAK/OVAD/OVA7(할당), OVA8(자동 검사), FD32/FD33(ECC 한도), UKM_BP(S/4 한도), VKM1(ECC 차단 해제), UKM_MY_DCDS(S/4 차단 해제)

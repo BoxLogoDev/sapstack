@@ -3,7 +3,7 @@
 # sap-tr 快速指南 (简体中文)
 
 ## 🔑 环境信息收集
-1. SAP 版本 + TRM (Treasury Risk Management) 是否激活
+1. SAP 版本 + TRM (Treasury and Risk Management) 是否激活
 2. 交易币种 (CNY/USD/JPY ...)
 3. 银行接口方式 (MT940 / H2H / SaaS)
 
@@ -12,8 +12,8 @@
 ### Cash Management
 - **FF7A** (ECC): 现金头寸
 - **FF7B** (ECC，S/4HANA 使用 Fiori 应用): 流动性预测
-- **FLQDB / FLQITEM**: Liquidity Item 主数据
-- 银行对账单上传: **FF_5**, **FEBAN**
+- **FDSB / FDSR**: FF7A / FF7B 的汇总表 (ECC) — 计划级别 SKB1-FDLEV、计划组 LFB1/KNB1-FDGRV
+- 银行对账单: 导入 **FF_5**, 后处理 **FEBAN**
 
 ### Payment
 - **F110**: 付款运行 (与 FI 共享)

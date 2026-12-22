@@ -5,6 +5,8 @@
 
 ## MM IMG 트리 구조
 
+아래는 작업 영역별로 묶은 분류이며, 노드 이름은 실제 IMG 메뉴 이름과 다를 수 있습니다.
+
 ### 1단계: 기본 설정 (Foundation)
 ```
 Materials Management
@@ -28,10 +30,9 @@ Inventory Management
 ├── Movement Types (OMJJ)
 │   ├── Purchase Movement (101, 102, 122)
 │   ├── Goods Issue (201, 202, 261, 601)
-│   ├── In-Plant Transfer (301, 303, 305)
+│   ├── Plant-to-Plant Transfer (301, 303, 305)
 │   └── Special Movements (541, 543, 561)
 ├── Tolerance Limits (입고 OMC0, 송장 OMR6)
-├── Goods Receipt/Issue (GR/GI) Slippage
 └── Reservation Handling
 ```
 
@@ -44,7 +45,7 @@ Procurement
 │   ├── Calculation Schemas (M/08)
 │   └── Condition Tables (M/03)
 ├── Purchase Order (PO) Processing
-│   ├── Document Types (NB, NB, ZB)
+│   ├── Document Types (NB, FO, UB)
 │   ├── Release Strategy (SPRO Release Procedure, 클래스 CL02, 특성 CT04)
 │   └── Approval Workflows
 └── Invoice Verification (MIRO)
@@ -70,7 +71,7 @@ Advanced Features
 ├── Batch Management (OMCT)
 ├── Lot Management
 ├── Quality Management Integration
-├── Returns Processing (Movement Type 651)
+├── Vendor Returns (Movement Type 122, 161)
 └── Rework & Scrap
 ```
 
@@ -89,14 +90,14 @@ Advanced Features
 
 ## ECC vs S/4HANA 주요 차이점
 
-| 영역 | ECC | S/4HANA 2020+ |
-|------|-----|-------------|
-| 자재문서 | MARA, MARC, MARM | MATDOC 통합 |
-| 이동유형 | OMJJ (202 필드) | OMJJ (확장 용량) |
-| 평가 | 회계연동 분리 | Material Ledger 필수 |
-| 배치관리 | 선택적 | 표준화 (ML) |
-| MRP | MD01, MD02 | MD01N (Live Planning) |
-| GR/IR | MIRO 포함 | 통합 (자동 GR/IR) |
+| 영역 | ECC | S/4HANA |
+|------|-----|---------|
+| 자재문서 | MKPF, MSEG | MATDOC |
+| 이동유형 | OMJJ | OMJJ (동일) |
+| 평가 | Material Ledger 선택 | Material Ledger 필수 |
+| 자재번호 길이 | 18자 | 최대 40자 |
+| MRP | MD01, MD02 | MD01N (MRP Live) |
+| 자재이동 입력 | MIGO, MB01 등 | MIGO (MB01 등은 사용 불가) |
 
 ## 검증 체크리스트
 
@@ -105,7 +106,7 @@ Advanced Features
 [ ] 구매조직 생성 (OX08) 
 [ ] 이동유형 정의 (OMJJ)
 [ ] 계정결정 매핑 (OBYC) ← 가장 중요
-[ ] 테스트 자재로 GR/IV 트랜잭션 실행 (MB01, MIGO)
+[ ] 테스트 자재로 GR/IV 트랜잭션 실행 (MIGO, MIRO)
 [ ] 전기 검증 (FB03)
 [ ] MMBE로 잔량, MM03 Accounting 1 뷰로 가격 확인
 ```
@@ -113,8 +114,8 @@ Advanced Features
 ## 주의사항
 
 ### 1. 이동유형 설정 오류
-- **문제**: 이동유형에 계정결정 설정 누락 → GR/IV 전기 실패
-- **해결**: OMJJ에서 각 이동유형별로 "Debit/Credit Key" 필드 필수 입력
+- **문제**: 새로 만든 이동유형에 계정 수정자(Account Grouping) 누락 → 자재이동 전기 실패
+- **해결**: 표준 이동유형을 복사해 만들고, OMWN에서 이동유형별 계정 수정자 확인 후 OBYC(GBB)에서 같은 수정자의 계정 지정
 
 ### 2. 계정결정 매핑 불일치
 - **문제**: Valuation Class가 OBYC 테이블에 없음 → 자동전기 불가
@@ -126,7 +127,7 @@ Advanced Features
 
 ### 4. GR/IR Clearing 지연
 - **문제**: Goods Receipt 후 Invoice Verification 없으면 GR/IR 계정에 미정산 잔액 발생
-- **해결**: MIRO 자동화 (자재번호 체계) + 허용한도 기준선 설정
+- **해결**: 미도착 송장을 주기적으로 점검(MB5S)하고, 조건이 맞는 공급업체는 ERS(MRRL)로 자동 정산, 남는 수량 차이는 MR11로 정리
 
 ## 참고 자료
 

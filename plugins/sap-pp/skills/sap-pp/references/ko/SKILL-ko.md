@@ -38,18 +38,18 @@
 
 ### MRP Live (S/4HANA)
 - **MD01N**: MRP Live (HANA push-down)
-- CDS View 기반
+- HANA에서 실행 (SQLScript/CDS), MRP List는 만들지 않음
 - 성능 대폭 향상 (대기업 MRP 시간 단축)
 
 ### 설정
 - **OMDQ**: MRP Type 정의
 - **OMI8**: 플랜트 파라미터 개요
 - **OMDU**: MRP 활성화
-- **OPPQ**: Plant Parameters
+- **OPPQ**: MRP용 플랜트 파라미터
 
 ### Low-Level Code
 - **DISCALC**: Low Level Code 재계산
-- BOM 변경 시 필수
+- BOM 변경 시 자동 갱신되므로 불일치가 의심될 때만 실행
 
 ### Planned Independent Requirement (PIR)
 - **MD61**: 생성
@@ -70,7 +70,7 @@ Planned Order (MRP) → CO01 Production Order Create → Release
                     CO11N Confirmation → GR (MIGO 101)
                               │
                               ▼
-                    KKS1 Variance → KO88 Settlement
+                    KKS1 Variance → CO88 Settlement
 ```
 
 ### 트랜잭션

@@ -1,5 +1,5 @@
 ---
-description: F110 지급실행(Payment Run) 에러를 단계별로 진단. 벤더 마스터 → 지급방법 → 하우스뱅크 → 은행결정 → DME 순서로 탐색. 한국 ACH 연동 특화.
+description: F110 지급실행(Payment Run) 에러를 단계별로 진단. 벤더 마스터 → 지급방법 → 하우스뱅크 → 은행결정 → DME 순서로 탐색. 한국 은행 이체 파일 포함.
 argument-hint: [벤더번호 또는 Run ID]
 ---
 
@@ -25,18 +25,18 @@ F110 지급실행 실패 시 파라미터부터 DME 생성까지 단계별 원�
 ### Step 2. 벤더 마스터 확인
 - **XK03 / BP** (S/4): 벤더 조회
 - **LFB1.ZWELS**: 지급방법 (payment method) 등록 여부
-- **LFB1.ZAHLS**: 지급 블록 해제 상태
-- **LFBK**: 은행 정보 (IBAN, 계좌번호, Swift)
+- **LFB1.ZAHLS**: 지급 보류 키 (비어 있어야 함), 전사 보류는 LFA1.SPERZ
+- **LFBK**: 은행 정보 (은행 국가·키, 계좌번호). IBAN은 TIBAN, SWIFT는 은행 마스터 BNKA
 - 체크:
   - 한국 국내 계좌는 IBAN 대신 은행코드+계좌번호
-  - 국세청 세금계산서용 사업자등록번호 (STCD1)
+  - 사업자등록번호 등 세금 번호 (LFA1의 STCD 필드)
 
 ### Step 3. Open Items 선택 조건
 - **FBL1N**: 벤더 Open Items
 - 체크:
-  - Due date가 Run date 이내인가?
+  - 만기일이 다음 지급일(Next payment date) 전인가? 만기 전 항목은 다음 실행으로 넘어간다
   - Payment block 없는가?
-  - Special GL indicator가 선택에서 제외됐는지?
+  - 선급금 등 특수 G/L 항목이면 FBZP Paying company codes에 해당 특수 G/L 지시자가 등록됐는지?
   - Document 분할 설정 — 일부만 지급 대상일 수 있음
 
 ### Step 4. 지급방법 & House Bank
@@ -52,7 +52,7 @@ F110 지급실행 실패 시 파라미터부터 DME 생성까지 단계별 원�
     - Value date
 
 ### Step 5. House Bank / Bank Account
-- **FI12** (ECC) / **NWBC → Bank Account Management** (S/4):
+- **FI12** (S/4HANA는 계좌 마스터를 Bank Account Management 앱에서 관리):
   - House bank ID
   - Account ID
   - Bank key (한국 은행 코드)
@@ -61,10 +61,10 @@ F110 지급실행 실패 시 파라미터부터 DME 생성까지 단계별 원�
   - Outgoing payments 계정 매핑
 
 ### Step 6. Payment Medium (DME)
-- **DMEE**: DME Engine Tree
+- **DMEE** (S/4HANA는 DMEEX): DME Engine Tree
 - 한국 특화:
   - 은행별 XML/Flat file 구조 다름
-  - 은행 ACH (자동이체) 연동 시 별도 Tree
+  - 은행 사양별로 별도 Tree가 필요할 수 있음
 - 체크:
   - Payment method에 DMEE format 할당됐는지
   - OBPM1/OBPM4 — Payment Medium Format 설정
@@ -79,13 +79,12 @@ F110 지급실행 실패 시 파라미터부터 DME 생성까지 단계별 원�
 - **원천세 (Withholding Tax)**:
   - 벤더 마스터에 WT type 등록 (`LFBW`)
   - 지급 시 자동 원천 분개 확인
-- **전자세금계산서 역방향**: 벤더 매입 송장이 e-Tax Invoice 기반이면 승인번호 검증
-- **K-IFRS**: 지급 관련 분개가 IFRS 공시 대상인지
+- **전자세금계산서**: 매입 송장이 전자세금계산서 기반이면 승인번호 검증
 
 ### Step 9. 감사 흔적
-- **F110 → Additional logs**: 상세 로그
+- **F110 → Additional Log 탭**: 만기 확인, 지급방법·은행 선택 과정을 켜고 다시 제안 실행 → 제안 로그 확인
 - **SM21**: 시스템 로그
-- K-SOX: 지급실행자 ≠ 승인자 로그
+- K-SOX: 지급실행자 ≠ 승인자 증빙
 
 ## 📤 출력 형식
 

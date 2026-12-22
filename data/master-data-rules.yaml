@@ -35,14 +35,14 @@ vendor_master:
       severity: error
       reason: 지급 시 계좌 정보 필수
 
-    - field: LFA1-STCD1
-      name: 사업자등록번호 (Tax Number 1)
+    - field: LFA1-STCD2
+      name: 사업자등록번호 (Tax Number 2)
       severity: error
       reason: 한국 전자세금계산서 발행 필수
       korea_only: true
 
 customer_master:
-  description: 고객 마스터 (KNA1/KNB1/KNVV/KNKK)
+  description: 고객 마스터 (KNA1/KNB1/KNVV/KNKK — S/4HANA 여신은 UKMBP_CMS_SGM)
   check_tcode: XD03
   rules:
     - field: KNB1-AKONT
@@ -68,7 +68,7 @@ customer_master:
     - field: KNKK-KLIMK
       name: 여신한도 (Credit Limit)
       severity: warning
-      reason: 미설정 시 여신 차단 가능
+      reason: 미설정 시 여신 차단 가능 (S/4HANA는 UKMBP_CMS_SGM-CREDIT_LIMIT, BP에서 관리)
 
 material_master:
   description: 자재 마스터 (MARA/MARC/MBEW/MVKE)
@@ -110,20 +110,20 @@ material_master:
       reason: 판매 뷰 없으면 판매오더 생성 불가 (SD 사용 시)
 
 equipment_master:
-  description: 장비 마스터 (EQUI)
+  description: 장비 마스터 (EQUI/EQUZ/ILOA)
   check_tcode: IE03
   rules:
     - field: EQUI-EQART
-      name: 장비 카테고리
+      name: 기술 오브젝트 유형 (Object Type)
       severity: warning
       reason: 보전 보고서 분류 기준
 
-    - field: EQUI-KOSTL
+    - field: ILOA-KOSTL
       name: 원가센터
       severity: error
       reason: 보전오더 정산 대상 미지정
 
-    - field: EQUI-TPLNR
+    - field: ILOA-TPLNR
       name: 기능위치
       severity: warning
       reason: 위치 기반 보전 이력 추적 불가

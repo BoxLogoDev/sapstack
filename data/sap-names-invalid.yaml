@@ -1,0 +1,61 @@
+# sapstack — 문서에 쓰면 안 되는 SAP 객체 이름
+#
+# 이 저장소에 잘못 적혀 있던 테이블, 필드, 함수, 예외 클래스 이름이다. scripts/check-sap-names.sh가
+# 저장소 전체에서 이 이름을 찾아 CI를 막는다.
+#
+#   근거: 공개 ABAP 사전(ECC 6, 초기 S/4HANA)에 없고 다른 공개 자료에서도 찾지 못했다 (2026-12-22 대조)
+#   "테이블-필드"는 테이블은 있지만 그 필드가 없다는 뜻이다
+#   use:  대신 볼 이름(후보). null은 대응하는 객체를 확인하지 못했다는 뜻이다
+#
+# 근거가 나오면 지운다. 고객 시스템에 같은 이름의 자체 개발 객체가 있을 수는 있다.
+
+"AUFK-AKOST": {use: null}
+"BADI_CS_CREATE": {use: null}
+"BADI_CS_RELEASE": {use: null}
+"BUT000-TAXNUM1": {use: "DFKKBPTAXNUM"}
+"CD_EFT_KR": {use: null}
+"CODEPAGE_CONVERT": {use: "CONVT_CODEPAGE"}
+"CVI_MAPPING_ERROR": {use: "MDS_PPO2"}
+"CVI_MIG_MASTER": {use: "MDS_LOAD_COCKPIT"}
+"CVI_VCMAP": {use: "CVI_CUST_LINK"}
+"CX_FAGL_ACCOUNT_NOT_FOUND": {use: null}
+"CX_FAGL_COST_CENTER_NOT_FOUND": {use: null}
+"CX_FAGL_DUPLICATE_HEADER": {use: null}
+"CX_FAGL_INTER_COMPANY_POSTING": {use: null}
+"CX_FAGL_NUMBERRANGE_DEFINITION": {use: null}
+"CX_FAGL_PERIOD_CLOSED": {use: null}
+"CX_FAGL_POSTING_LOCK": {use: null}
+"CX_FI_CUSTOMIZING_ERROR": {use: null}
+"CX_MD_BATCH_EXPIRED": {use: null}
+"CX_MD_GR_BLOCK": {use: null}
+"CX_MD_INVENTORY_VARIANCE": {use: null}
+"CX_MD_MATERIAL_NOT_FOUND": {use: null}
+"CX_MD_STORAGE_LOCATION_NOT_FOUND": {use: null}
+"CX_SD_DELIVERY_SHORTAGE": {use: null}
+"CX_SD_SALES_ORDER_BLOCKED": {use: null}
+"CX_SY_ASSIGN_TYPE_CONFLICT": {use: null}
+"CX_SY_RFCSDK_ERROR": {use: null}
+"EQUI-EQKTX": {use: "EQKT-EQKTX"}
+"EQUI-KOSTL": {use: "ILOA-KOSTL"}
+"EQUI-LOEKZ": {use: "EQUI-LVORM"}
+"EQUI-TPLNR": {use: "ILOA-TPLNR"}
+"HRPAYDE_S": {use: null}
+"HRPAYUS_S": {use: null}
+"LFBK_KR": {use: null}
+"LVS_LINV": {use: null}
+"MARA-BKLAS": {use: "MBEW-BKLAS"}
+"MARA-VERPR": {use: "MBEW-VERPR"}
+"MARC-SERNR": {use: "MARC-SERNP"}
+"MARC-SFETP": {use: "MARC-SHZET"}
+"MSEG-WRX": {use: null}
+"PLKO-MATNR": {use: "MAPL-MATNR"}
+"QAIN_KR": {use: null}
+"QMIH-URSACHE": {use: null}
+"QPSP-LSL": {use: null}
+"STPO-STLAL": {use: "MAST-STLAN"}
+"TIME_LIMIT_EXCEEDED": {use: "TIME_OUT"}
+"V_T512W": {use: "T512W"}
+"V_T512W_B": {use: null}
+"V_T512W_D": {use: "V_512W_D"}
+"V_T512W_O": {use: "V_512W_O"}
+"WITH_ITEM-WT_QSCOD": {use: "LFBW-WT_WITHCD"}

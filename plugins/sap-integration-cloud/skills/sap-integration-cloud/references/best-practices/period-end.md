@@ -13,7 +13,7 @@
 
 ### 📅 월마감 연동 정합
 
-- [ ] 월마감 전 미처리 메시지 0 (CPI Failed/Retrying clear)
+- [ ] 월마감 전 미처리 메시지 0 (CPI Failed/Retry 정리)
   - 빈도: 월 1회 (월마감 D-1)
   - 담당: 통합 운영
   - 확인: 미반영 트랜잭션이 재무/물류 마감에 누락 없도록
@@ -21,7 +21,7 @@
 - [ ] Datasphere replication 월말 시점 정합
   - 확인: 소스 ↔ 타깃 행 수 대조 (핵심 테이블 sample)
 
-- [ ] IDoc 미처리(64/51 상태) 잔량 마감 전 처리
+- [ ] IDoc 미처리(inbound 64, 51 상태) 잔량 마감 전 처리
 
 ### 📅 분기 운영
 
@@ -31,7 +31,7 @@
 
 - [ ] iFlow 용량/성능 리뷰 — 처리량 추세, 병목 iFlow 튜닝
 - [ ] SLT replication 설정(LTRS) 재튜닝 (볼륨 증가 대응)
-- [ ] Integration Suite 분기 릴리스 영향도 검토
+- [ ] Integration Suite What's New 영향도 검토
 
 ### 📅 연간 운영
 - [ ] 미사용 iFlow/연결 정리 (보안 표면 축소)
@@ -39,7 +39,7 @@
 
 ## 한국 현장 체크
 - 월마감(D+3) 연계 — Ariba/IBP/SAC 연동 데이터가 마감 전 모두 반영
-- 한국 공인인증서 갱신 주기와 연동 인증서 rotation 동기
+- 공동인증서 갱신 주기와 연동 인증서 rotation 동기
 - 전자세금계산서/EDI 연동 분기 정합 점검
 
 ## 관련 참조

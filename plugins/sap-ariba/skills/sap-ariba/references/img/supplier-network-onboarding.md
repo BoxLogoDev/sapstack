@@ -8,7 +8,7 @@ Ariba Network 클라우드 SaaS — SPRO 미해당. 구성 위치:
 Ariba Network (buyer) → Suppliers → Supplier Management
 Ariba → SLP (Supplier Lifecycle & Performance)
 Ariba → Trading Relationship Requests (TRR)
-S/4 연동: SPRO → Integration with SAP Ariba (Vendor sync)
+S/4 연동: `cig-integration.md`의 애드온 SPRO 노드 (Vendor sync)
 ```
 
 ## 필수 선행 구성
@@ -51,7 +51,7 @@ S/4 연동: SPRO → Integration with SAP Ariba (Vendor sync)
 
 - 국내 공급사 Network 가입률 낮음 → 단계적 onboarding 계획 필수
 - 사업자등록번호를 supplier 사용자정의 필드로 추가·매핑
-- 은행/지급: 한국 은행코드 → DMEE Korea 형식 연계
+- 은행/지급: 한국 은행코드 → 한국용 DMEE 지급매체 형식 연계
 
 ## 자주 마주치는 이슈
 

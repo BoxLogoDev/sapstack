@@ -15,7 +15,7 @@
 ## 연 마감
 
 ### 연간 보고
-- [ ] **Annual Export Compliance Report** (DRDA 등)
+- [ ] **Annual Export Compliance Report**
 - [ ] **FTA Annual Statement** — 활용 실적
 - [ ] **Customs Audit** — 관세청 사후 심사 대응
 
@@ -33,7 +33,7 @@
 
 - 관세청 사후 심사 대비
 - FTA Annual Compliance (한·미 FTA 등)
-- AEO (Authorized Economic Operator) 재인증
+- AEO (Authorized Economic Operator) 유효기간(5년) 갱신 확인
 
 ## 연관 문서
 - `operational.md`, `governance.md`

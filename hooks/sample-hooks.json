@@ -74,8 +74,8 @@
 
     "EvidenceCollected": [
       {
-        "matcher": "exception:CX_*",
-        "description": "CX_* Exception 자동 감지 및 카탈로그 로드",
+        "matcher": "exception:*",
+        "description": "메시지 번호 또는 예외 클래스(CX_*) 감지 시 카탈로그 로드",
         "enabled": true,
         "hooks": [
           {

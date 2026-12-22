@@ -32,7 +32,7 @@ Z:{모듈}:{업무}:{권한수준}
 | MM-01 | 구매요청 생성 (ME51N) | 구매오더 승인 (ME29N) | 자기 승인 |
 | MM-02 | 입고 처리 (MIGO) | 송장 검증 (MIRO) | 허위 입고 |
 | SD-01 | 판매오더 생성 (VA01) | 여신 해제 (VKM1) | 여신 우회 |
-| HR-01 | 인사 마스터 변경 (PA30) | 급여 실행 (PC00) | 급여 조작 |
+| HR-01 | 인사 마스터 변경 (PA30) | 급여 실행 (한국: PC00_M41_CALC) | 급여 조작 |
 | BASIS-01 | 역할 생성 (PFCG) | 사용자 할당 (SU01) | 권한 남용 |
 
 ### SoD 검증 도구
@@ -74,7 +74,7 @@ Z:{모듈}:{업무}:{권한수준}
 6. **사후 검토**: 작업 내역 검토 + 문서화
 
 ### 주의사항
-- Firefighter 세션은 **72시간 이내** 종료 권장
+- Firefighter 접근은 승인된 기간 안에서만 쓰고 작업이 끝나면 바로 종료
 - 동일 Firefighter ID를 2명 이상 동시 사용 금지
 - 사후 검토 없는 긴급 접근은 감사 부적합
 
@@ -82,11 +82,11 @@ Z:{모듈}:{업무}:{권한수준}
 
 | 항목 | ECC | S/4HANA |
 |------|-----|---------|
-| 역할 관리 | PFCG | PFCG + IAM (Identity & Access Management) |
+| 역할 관리 | PFCG | On-Prem/RISE는 PFCG, Cloud Public Edition은 IAM 앱 (Business Role) |
 | Fiori 권한 | N/A | OData + Catalog + Tile 권한 추가 |
 | BP 통합 | 공급업체/고객 별도 | BP 단일 객체 → 권한 객체 변경 |
-| 감사 로그 | SM20 | SM20 + SAL (Security Audit Log 개선) |
-| SoD 분석 | SUIM + GRC | SUIM + GRC + IAM Business Role |
+| 감사 로그 | SM19/SM20 | Security Audit Log (같은 기능의 개선판) |
+| SoD 분석 | SUIM + GRC | SUIM + GRC (Public Edition은 IAM 앱) |
 
 ## 6. 한국 특화
 
@@ -97,7 +97,7 @@ Z:{모듈}:{업무}:{권한수준}
 
 ### 개인정보보호법
 - 고객/직원 개인정보 접근 T-code 제한 (PA30, XD03 등)
-- 접근 로그 보관: 최소 3년 (개인정보보호법 시행령)
+- 접속기록 보관: 1년 이상, 고유식별정보·민감정보 처리 시스템 등은 2년 이상 (개인정보의 안전성 확보조치 기준 제8조). 권한 부여·변경·말소 내역은 최소 3년 (제5조)
 - 마스킹: 주민번호, 계좌번호 화면 표시 제한
 
 ## 참조

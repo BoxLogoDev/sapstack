@@ -29,15 +29,14 @@ Wave 생성·릴리스: T-code /SCWM/WAVE
 Wave = 출고 작업의 배치 (Batch)
 
 프로세스:
-1. 여러 Sales Order 수집
+1. 출고 납품 품목(Outbound Delivery Order) 수집
 2. Wave Template 기준으로 그룹화
 3. Warehouse Task 자동 생성
 4. Picking 작업 시작
 
 목적:
 - Picking 효율성 증대 (여러 주문 동시 처리)
-- 배송 시간 단축
-- 운송비 절감 (Truck Consolidation)
+- 출하 컷오프에 맞춘 작업 시점 조정
 
 Wave 생성 규칙:
 └─ Grouping Criteria:
@@ -51,7 +50,8 @@ Wave 생성 규칙:
 #### Wave Template 설정
 
 ```
-Wave Template 설계 예 (항목 이름은 예시)
+Wave Template 설계 예 (항목 이름은 예시. 템플릿에 실제로 있는 속성은 시각 옵션, Wave Type, Wave Category, Release Method, 용량 프로필 등이며,
+그룹화 기준은 Wave Template 결정용 조건 레코드로 관리)
 
 Template Name: WAVE_KOREA_STANDARD
 Description: Standard Daily Wave (Korea)
@@ -69,10 +69,10 @@ Description: Standard Daily Wave (Korea)
    │     Release Window: 14:00 ~ 18:00 (저녁반)
    │
    ├─ Secondary: Delivery Area
-   │  ├─ Seoul (서울): +10% 수금
-   │  ├─ Gyeonggi (경기): 배송 2~3일
-   │  ├─ Incheon (인천): 배송 2일
-   │  └─ Others (기타): 배송 3~5일
+   │  ├─ Seoul (서울)
+   │  ├─ Gyeonggi (경기)
+   │  ├─ Incheon (인천)
+   │  └─ Others (기타)
    │
    └─ Tertiary: Carrier
       ├─ 택배사 A (당일 가능): Priority 높음
@@ -80,40 +80,30 @@ Description: Standard Daily Wave (Korea)
       └─ 택배사 C (경제): Priority 낮음
 
 3. Wave Release 규칙
-   ├─ Automatic Release: Yes (자동 릴리즈)
-   │  └─ Trigger: Time-based (시간 기반)
-   │     Release Time: 10:00, 14:00, 18:00
-   │
-   ├─ Manual Release: Yes (수동 가능)
-   │  └─ Min Orders to Release: 5건 이상
-   │
-   └─ Backorder Handling: Include (미납주문 포함)
+   └─ Release Method (하나 선택)
+      ├─ Automatic: 지정한 릴리스 시각에 실행 (예: 10:00, 14:00, 18:00)
+      ├─ Immediate: Wave 저장 시 바로 릴리스
+      └─ Manual: /SCWM/WAVE 또는 /SCWM/MON에서 릴리스
 
 4. Task 생성 설정
-   ├─ Create Tasks: Automatic (자동)
-   ├─ Task Sequence: By Line Item (라인별)
-   ├─ Picking Route: Optimized (최적화된 동선)
-   └─ Consolidation: Yes (배송 단위 통합)
+   ├─ 릴리스하면 창고작업이 생성되고 창고오더 생성 규칙(WOCR)으로 묶임
+   ├─ 피킹 순서: Activity Area의 빈 정렬
+   └─ 재고 부족 시: 재시도 간격(retry interval) 설정으로 재릴리스
 
-5. 출력/라벨
+5. 출력/라벨 (Wave Template이 아니라 PPF 출력 설정)
    ├─ Print Picking List: Yes (피킹 리스트)
    ├─ Print Packing List: Yes (포장 리스트)
    ├─ Print Shipping Label: Yes (배송라벨)
    └─ Language: Korean (한국어)
 
 6. 모니터링
-   ├─ Wave Status Tracking: Yes
-   ├─ Alert Threshold:
-   │  ├─ Processing Time > 30분: Alert
-   │  ├─ Error Rate > 1%: Alert
-   │  └─ Backlog > 100 orders: Alert
-   └─ Report Generation: Daily (일일 보고)
+   └─ /SCWM/MON에서 Wave 상태와 미확인 작업 확인
 ```
 
 #### Wave Release 시나리오
 
 ```
-예: 오전 Wave Release (08:00 ~ 10:00)
+예: 오전 Wave Release (08:00 ~ 10:00, 가상 수치)
 
 1. 주문 수집 (08:00 ~ 09:59)
    Order 1: [SKU_001 × 2, SKU_002 × 1] → Seoul, 택배사 A
@@ -125,7 +115,7 @@ Description: Standard Daily Wave (Korea)
 2. Wave Grouping (10:00 자동 실행)
    Wave_2024_001_AM: Seoul + 택배사 A
    ├─ Order 1, Order 2, Order 4 (총 3건)
-   ├─ Total Items: 7 units (SKU_001 × 6, SKU_002 × 1)
+   ├─ Total Items: 12 units (SKU_001 × 6, SKU_002 × 1, SKU_003 × 2, SKU_005 × 3)
    ├─ Estimated Pick Time: 15분
    └─ Expected Shipment: 10:30 (택배사 A 집하)
 
@@ -145,15 +135,15 @@ Description: Standard Daily Wave (Korea)
    Wave_2024_001_AM:
    ├─ Task 1: Pick SKU_001 (6 units from BIN_A_001)
    ├─ Task 2: Pick SKU_002 (1 unit from BIN_A_005)
-   ├─ Task 3: Consolidate for Order 1, 2, 4
-   └─ Task 4: Generate Shipping Labels
+   ├─ Task 3: Pick SKU_003 (2 units), Task 4: Pick SKU_005 (3 units)
+   └─ 이후 포장 작업장에서 주문별 분리, 배송라벨 출력
 
 4. 피킹 실행 (10:00 이후)
    ├─ Picker 1: Task 1 (SKU_001 × 6) - 5분
    ├─ Picker 2: Task 2 (SKU_002 × 1) - 2분
    ├─ QA: Verify All Items - 3분
    └─ Packer: Pack & Label - 5분
-   총 처리 시간: 15분 (예상 대비 정확)
+   총 처리 시간: 약 15분
 
 5. 배송 (10:30 예정)
    ├─ 택배사 A 수령: Wave_2024_001_AM (3 packages)
@@ -161,17 +151,17 @@ Description: Standard Daily Wave (Korea)
    └─ Tracking: 시스템에서 자동 기록
 ```
 
-### 2단계: Packing Specification (포장 규격)
+### 2단계: Packaging Specification (포장 규격)
 
 ```
-Packing Specification: EWM 마스터 데이터에서 관리 (SPRO에서 구조·번호범위 설정)
+Packaging Specification: EWM 마스터 데이터에서 관리 (SPRO에서 구조·번호범위 설정)
 포장 실행: T-code /SCWM/PACK
 ```
 
 #### 포장 자재 정의 (Packing Material Types)
 
 ```
-한국 전자상거래 표준:
+설계 예시 (규격은 가상 값, 포장 자재는 제품 마스터의 Packaging Material로 등록):
 
 1. Box Type: Cardboard Box (골판지 상자)
    ├─ Type Code: PKG_BOX_S (Small)
@@ -179,21 +169,18 @@ Packing Specification: EWM 마스터 데이터에서 관리 (SPRO에서 구조·
    │  ├─ Volume: 3,000 cm³
    │  ├─ Max Weight: 2 kg
    │  ├─ Material: Kraft Cardboard (환경친화)
-   │  ├─ Unit Cost: 500 KRW
    │  └─ Usage: 소형 전자제품, 소품
    │
    ├─ Type Code: PKG_BOX_M (Medium)
    │  ├─ Dimensions: 30 × 20 × 15 cm
    │  ├─ Volume: 9,000 cm³
    │  ├─ Max Weight: 5 kg
-   │  ├─ Unit Cost: 1,200 KRW
    │  └─ Usage: 중형 제품, 일반 상품
    │
    └─ Type Code: PKG_BOX_L (Large)
       ├─ Dimensions: 40 × 30 × 25 cm
       ├─ Volume: 30,000 cm³
       ├─ Max Weight: 10 kg
-      ├─ Unit Cost: 2,500 KRW
       └─ Usage: 대형 전자제품, 가구
 
 2. Protective Materials (완충재)
@@ -201,39 +188,33 @@ Packing Specification: EWM 마스터 데이터에서 관리 (SPRO에서 구조·
       ├─ Type: Recycled Polyethylene
       ├─ Unit: Roll (롤)
       ├─ Size: 50cm × 100m
-      ├─ Unit Cost: 3,000 KRW/roll
       └─ Usage: 충격 보호
    │
    └─ Paper Cushion (종이 쿠션)
       ├─ Type: Recycled Paper
       ├─ Unit: Sheet (장)
       ├─ Size: 50 × 50 cm
-      ├─ Unit Cost: 100 KRW/sheet
       └─ Usage: 가벼운 완충
 
 3. Sealing Materials (밀폐재)
    ├─ Packing Tape (포장 테이프)
       ├─ Type: Brown Paper Tape, 50mm × 100m
-      ├─ Unit Cost: 800 KRW
       └─ Usage: 상자 밀폐
    │
    └─ Sticker/Seal (스티커)
       ├─ Type: Tamper-Evident
       ├─ Custom Print: Company Logo
-      ├─ Unit Cost: 200 KRW/pcs
       └─ Usage: 보안 봉인
 
 4. Labeling (라벨링)
    ├─ Shipping Label (배송라벨)
       ├─ Size: 100 × 150 mm
       ├─ Print: 수취인, 송장번호, QR Code
-      ├─ Unit Cost: 150 KRW
       └─ Carrier Integration: 택배사 API
    │
    └─ Content Label (내용물 라벨)
       ├─ Size: 50 × 50 mm
       ├─ Print: 상품명, 수량, 주의사항
-      ├─ Unit Cost: 80 KRW
       └─ Language: Korean (한글)
 ```
 
@@ -242,7 +223,7 @@ Packing Specification: EWM 마스터 데이터에서 관리 (SPRO에서 구조·
 ```
 HU = 취급단위 (한 번에 옮기는 단위)
 
-정의:
+정의 (이름과 수량은 예시):
 ├─ HU_TYPE_BOX: 1 Box = 1 Shipment
 │  └─ Contents: 1~10 items
 │
@@ -270,7 +251,7 @@ HU 추적 (Tracking):
 ```
 T-code: /SCWM/PACK (Work Center에서 포장 실행)
 
-Process: PACK_KOREA_STD (한국 표준 포장)
+Process: 작업 절차 예시
 
 Step 1: Picking Completion
 ├─ Verify All Items Picked (모든 상품 피킹 확인)
@@ -283,11 +264,8 @@ Step 1: Picking Completion
 
 Step 2: Packing Material Selection
 ├─ Automatic:
-│  └─ System Algorithm:
-│     ├─ Total Item Volume → Box Size 선택
-│     ├─ Total Item Weight → Check Max Weight
-│     ├─ Fragility Level → Protective Material 선택
-│     └─ Recommended: PKG_BOX_M (예시)
+│  └─ Packaging Specification 또는 창고오더 생성 규칙의 포장 프로필이
+│     중량·용적 기준으로 포장 자재를 제안 (구성 필요)
 │
 └─ Manual Override: Allowed (작업자 선택)
 
@@ -321,7 +299,7 @@ Step 6: Staging & Loading
 ├─ Move to Shipping Area (배송 영역 이동)
 ├─ Consolidate by Carrier (배송사별 정렬)
 ├─ Load to Truck (트럭에 탑재)
-└─ Generate Manifest (송장 생성)
+└─ 출하 서류 출력 후 출고 전기 (/SCWM/PRDO)
 ```
 
 ### 3단계: 택배사 연동 (Carrier Integration)
@@ -329,7 +307,7 @@ Step 6: Staging & Loading
 #### 한국 택배사 연동
 
 ```
-연동 방식:
+연동 방식 (EWM 표준 기능이 아니라 별도 개발 또는 중계 솔루션):
 ├─ API (REST): 송장 등록, 배송 추적 자동 업데이트
 ├─ EDI
 └─ Batch Upload (일일 1회)
@@ -361,8 +339,8 @@ T-code: /SCWM/MON (Warehouse Management Monitor)
 Pilot Test:
 1. 100 주문 Wave Release
 2. Picking & Packing 처리
-3. 평균 처리시간 측정 (목표: 1~2시간)
-4. 품질 검증 (손상/오류 < 0.5%)
+3. 평균 처리시간 측정
+4. 품질 검증 (손상/오류 건수)
 5. 배송 추적 확인
 ```
 
@@ -372,7 +350,7 @@ Pilot Test:
 
 1. **Wave 과다 그룹화**
    - 예: 서울/경기/인천을 모두 1 Wave로 처리
-   - 결과: 처리 시간 급증 (2~3시간), 당일배송 미달성
+   - 결과: 처리 시간이 길어져 당일배송 컷오프를 놓침
    - 해결: 배송지역별 분리 Wave 생성
 
 2. **포장 자재 미관리**
@@ -382,7 +360,7 @@ Pilot Test:
 
 3. **Carrier API 미통합**
    - 예: 수동으로 택배사 시스템에 주문 입력
-   - 결과: 오류 증가, 처리 시간 배로 증가
+   - 결과: 오류 증가, 처리 시간 증가
    - 해결: Carrier API 자동화
 
 4. **HU 추적 오류**
@@ -392,9 +370,8 @@ Pilot Test:
 
 ### EWM 특정 주의사항 (S/4HANA)
 
-- Wave 대량 릴리즈: 성능 테스트 필수 (1,000+ orders/day)
+- Wave 대량 릴리즈: 예상 최대 물량으로 성능 테스트
 - Carrier Integration: HTTPS + 토큰 기반 인증 (보안)
-- Real-time Tracking: EDI → API 마이그레이션 권장
 
 ---
 

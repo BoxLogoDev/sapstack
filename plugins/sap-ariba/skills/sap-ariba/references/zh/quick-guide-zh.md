@@ -7,7 +7,7 @@
 ## 🔑 环境信息收集
 
 1. **Ariba 版本** — Sourcing / Procurement / SLP / Network?
-2. **S/4 集成** — CIG (Cloud Integration Gateway)
+2. **S/4 集成** — CIG (Cloud Integration Gateway; 现名 SAP Integration Suite, managed gateway)
 3. **供应商生态** — Ariba Network 连接供应商数量
 4. **场景** — 寻源事件 / 合同 / PR-to-PO / Network 通信
 
@@ -36,7 +36,7 @@ S/4 PR (ME51N) → Ariba 寻源 (战略品类)
 ### 常见模式
 - **国内供应商**: Network 加入率低 → 分阶段 onboarding
 - **全球集团**: 总部 Ariba + 子公司 → 共享目录/合同
-- **公共招标**: 政府平台优先 (Ariba 为民营)
+- **公共招标**: 政府平台优先 (Ariba 面向企业采购)
 
 ### 本地化集成问题
 - **增值税**: 中国税码 → Ariba tax mapping
@@ -67,23 +67,23 @@ S/4 PR (ME51N) → Ariba 寻源 (战略品类)
 ## 🔧 集成诊断
 
 CIG (Cloud Integration Gateway) 流程:
-1. S/4: ERP Integration Add-on for Ariba 激活
-2. CIG Worker (Cloud Connector) GREEN
+1. S/4: 已安装并配置 SAP Ariba Cloud Integration Gateway 插件
+2. 检查连接方式 (使用 Cloud Connector 时检查连接状态)
 3. Ariba Realm 配置
 4. 消息 mapping (Material, Vendor, PR, PO)
 
 故障时:
 - CIG monitor → Messages → 按状态分类
-- S/4 SLG1 → Application Log → CIG namespace
-- Ariba Network → Buyer login → System Updates
+- S/4 SRT_MONI (Web 服务消息) / SLG1 (应用日志)
+- Ariba Network → Buyer login → 单据状态
 
 ## 📚 参考
 
 - `references/sourcing-event-types.md` — RFx 类型 (TBD)
 - `references/network-onboarding.md` — 供应商 onboarding (TBD)
-- `../../../sap-mm/skills/sap-mm/SKILL.md` — MM 集成
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — 增值税·付款
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
+- `../../../../../sap-mm/skills/sap-mm/SKILL.md` — MM 集成
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — 增值税·付款
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
 
 ## ⚠️ 非目标
 

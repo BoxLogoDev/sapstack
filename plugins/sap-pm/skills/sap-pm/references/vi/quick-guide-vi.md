@@ -52,14 +52,14 @@
 ## Bản địa hóa Việt Nam
 
 ### Quy định an toàn lao động
-- Lưu trữ lịch sử kiểm tra thiết bị (thông báo = hồ sơ kiểm tra)
+- Lưu trữ lịch sử kiểm tra thiết bị: thời hạn theo pháp luật hiện hành
 - Trách nhiệm vận hành: tăng cường nghĩa vụ an toàn thiết bị
 - Đưa chu kỳ kiểm định pháp định vào kế hoạch bảo trì phòng ngừa
 
 ### Quản lý thiết bị sản xuất
-- Tích hợp MES: thu thập trạng thái thiết bị real-time → tự động IW21
-- Ca 3: hồ sơ bàn giao thiết bị theo ca
-- Bảo trì thuê ngoài: nhập service bên ngoài (vd PM10 service)
+- Tích hợp MES: trạng thái thiết bị → tạo thông báo qua giao diện (tự phát triển)
+- Vận hành 3 ca: hồ sơ bàn giao thiết bị theo ca
+- Bảo trì thuê ngoài: công đoạn thuê ngoài trong lệnh → PO → nhập kho hoặc ghi nhận dịch vụ (ML81N)
 
 ### KPI
 - MTBF (thời gian trung bình giữa hỏng hóc): càng cao càng tốt

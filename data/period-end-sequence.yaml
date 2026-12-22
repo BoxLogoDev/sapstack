@@ -65,37 +65,37 @@ monthly_close:
     simulation_required: true
 
   - id: mm-material-ledger
-    name: 자재원장 결산
+    name: 자재원장 실제원가 계산
     module: MM
     tcode: CKMLCP
-    timing: D-1
-    depends_on: [mm-grir-clearing]
-    description: S/4HANA 필수 — 실제원가 계산
+    timing: D+2
+    depends_on: [pp-settlement, mm-grir-clearing, mm-period-close]
+    description: 오더 정산 후 실행 — 자재원장은 S/4HANA 필수, 실제원가 계산은 선택
     s4_only: true
 
   - id: mm-period-close
-    name: MM 기간 마감
+    name: MM 신규 기간 개시
     module: MM
     tcode: MMPV
-    timing: D-1
-    depends_on: [mm-material-ledger]
-    description: 이전 기간 전기 차단
-
-  - id: sd-billing
-    name: 미발행 빌링 처리
-    module: SD
-    tcode: VF04
-    timing: D-3
-    depends_on: []
-    description: 매출 누락 방지
+    timing: D+1
+    depends_on: [mm-goods-movement, mm-grir-clearing]
+    description: 새 기간 개시 — 직전 기간 전기 허용 여부는 MMRV에서 제어
 
   - id: sd-delivery
     name: 미배송 딜리버리 PGI
     module: SD
     tcode: VL06G
+    timing: D-3
+    depends_on: []
+    description: PGI 미처리 → 재고 불일치, 납품 기준 빌링 불가
+
+  - id: sd-billing
+    name: 미발행 빌링 처리
+    module: SD
+    tcode: VF04
     timing: D-2
-    depends_on: [sd-billing]
-    description: PGI 미처리 → 재고 불일치
+    depends_on: [sd-delivery]
+    description: 매출 누락 방지
 
   - id: pm-order-settle
     name: 보전오더 정산
@@ -113,21 +113,37 @@ monthly_close:
     depends_on: []
     description: TECO 또는 비용 확인
 
-  - id: pp-wip
-    name: 재공품(WIP) 계산
-    module: PP
-    tcode: KKAO
-    timing: D-1
-    depends_on: [pp-teco]
-    description: CO 결산 전 필수
-
   - id: co-overhead
     name: 간접비 배부
     module: CO
     tcode: KSU5
     timing: D+1
-    depends_on: [mm-period-close, sd-delivery, pm-order-settle, pp-wip]
-    description: Assessment/Distribution 주기 실행
+    depends_on: [fi-depreciation, mm-goods-movement, sd-billing, pm-order-settle]
+    description: Assessment/Distribution 주기 실행 — 감가상각 전기 후
+
+  - id: pp-wip
+    name: 재공품(WIP) 계산
+    module: PP
+    tcode: KKAO
+    timing: D+1
+    depends_on: [pp-teco, co-overhead]
+    description: 간접비 반영 후 미완료 오더의 WIP 계산
+
+  - id: pp-variance
+    name: 생산오더 차이 계산
+    module: PP
+    tcode: KKS1
+    timing: D+1
+    depends_on: [pp-wip]
+    description: 완료 오더(DLV/TECO)의 차이 계산
+
+  - id: pp-settlement
+    name: 생산오더 정산
+    module: PP
+    tcode: CO88
+    timing: D+1
+    depends_on: [pp-variance]
+    description: WIP와 차이를 FI/CO-PA로 정산
 
   - id: co-settlement
     name: 내부오더 정산
@@ -141,8 +157,8 @@ monthly_close:
     name: CO-PA 배부
     module: CO
     tcode: KEU5
-    timing: D+1
-    depends_on: [co-settlement]
+    timing: D+2
+    depends_on: [co-settlement, pp-settlement, mm-material-ledger]
     description: 수익성 분석 업데이트
 
   - id: co-period-lock
@@ -158,8 +174,8 @@ monthly_close:
     module: FI
     tcode: AFAB
     timing: D+1
-    depends_on: [co-overhead]
-    description: 반드시 Test Run 먼저
+    depends_on: []
+    description: 반드시 Test Run 먼저 — 간접비 배부 전에 전기
     simulation_required: true
 
   - id: fi-fc-valuation
@@ -179,7 +195,7 @@ monthly_close:
     description: 부가세 대사
 
   - id: fi-clearing
-    name: 자동 결제
+    name: 자동 반제
     module: FI
     tcode: F.13
     timing: D+3

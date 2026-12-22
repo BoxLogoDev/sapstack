@@ -15,7 +15,7 @@
 - 필드:
   - Paying Company Code: 지급 실행 회사코드
   - Minimum amount for payment: 최소 지급금액
-  - No exchange rate differences: ✓ (한국 원화 단일 통화)
+  - No exchange rate differences: 체크하면 지급 시 환차손익을 전기하지 않음 (외화 지급이 있으면 체크하지 않는 것이 보통)
 
 ### 2. Payment Methods (국가별) — T-code: FBZP
 - `FBZP > Payment Methods in Country`
@@ -27,7 +27,7 @@
 - 필드:
   - Payment method classification: Bank transfer
   - Required master record specifications: Bank details of vendor
-  - Post payment orders: ✓
+  - Payment order only: 지급 시 전기하지 않고 지급 오더만 만들 때 체크 (일반 이체는 체크 안 함)
   - Payment medium: DMEE format tree
 
 ### 3. Payment Methods (회사별) — T-code: FBZP
@@ -58,7 +58,7 @@
 | 항목 | ECC | S/4HANA |
 |------|-----|---------|
 | 지급 프로그램 | F110 | F110 (동일) |
-| DMEE | DMEE | DMEEX로 전환 (DMEE 대체) |
+| 지급 파일 포맷 | DMEE | DMEEX (기존 트리는 계속 실행 가능) |
 | Bank Account | FI12 | FI12 + Bank Account Management |
 | 지급 승인 | 수동 | 워크플로 기반 승인 (선택) |
 

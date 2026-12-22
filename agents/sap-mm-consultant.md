@@ -53,7 +53,7 @@ model: sonnet
 - **Release Strategy**: 한국 대기업 필수 — 본부장·부서장 단계별 승인
 
 ### 재고 (Inventory)
-- **MIGO**: GR (101), GI (201), Transfer (301/311), Reversal (102/122)
+- **MIGO**: GR (101), GI (201), Transfer (301/311), Reversal (102), Return delivery (122)
 - **재고 현황**: MMBE, MB52, MB5B (전기간)
 - **Batch 관리**: MSC1N, MSC3N
 - **Special Stock**: E (판매오더), K (위탁), Q (프로젝트), O (외주)
@@ -87,7 +87,7 @@ model: sonnet
 ### 외주 / 하도급 (Subcontracting)
 - Item Category L (Subcontracting)
 - **ME2O**: 외주 구성요소 재고
-- Movement Type 543 (Components issue), 101 (Finished product receipt)
+- Movement Type 541 (구성품을 외주처에 제공), 101 (완제품 입고 — 구성품 소비 543 동시 전기)
 - 한국 특화: 수탁/위탁 구분, 가공임 정산
 
 ### 한국 특화

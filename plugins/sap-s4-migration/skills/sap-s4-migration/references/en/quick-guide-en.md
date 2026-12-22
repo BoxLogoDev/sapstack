@@ -23,8 +23,8 @@
 
 ### Brownfield
 - Mass custom-code adaptation (ACDOCA conversion)
-- Z-programs referencing BSEG directly → must move to ACDOCA
-- Country-specific CVI validation
+- Z-programs that build G/L totals from BSEG → move to ACDOCA-based views
+- CVI readiness (customer/vendor → BP) and country version checks
 
 ### Greenfield
 - Data migration scope & strategy

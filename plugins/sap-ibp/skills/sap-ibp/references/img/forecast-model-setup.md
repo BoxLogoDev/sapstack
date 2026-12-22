@@ -5,8 +5,9 @@
 클라우드 SaaS — 전통 SPRO IMG 미해당. IBP Web UI 경로 사용:
 
 ```
-IBP Web UI → Configuration → Forecast Models
-    → (Algorithms / Pre-/Post-processing / Demand Sensing)
+Manage Forecast Models 앱
+    → (General / Preprocessing / Forecasting Steps / Postprocessing)
+Assign Forecast Models 앱 → 계획 조합별 모델 배정
 ```
 
 ## 필수 선행 구성
@@ -18,8 +19,8 @@ IBP Web UI → Configuration → Forecast Models
 ## 구성 단계 (Configuration Steps)
 
 ### 1. Forecast Model 생성
-1. Configuration → Forecast Models → New
-2. Assignment: 어느 Planning Area / Planning Level 대상인지
+1. Manage Forecast Models 앱 → Create (Planning Area 선택)
+2. Assign Forecast Models 앱: 어느 Planning Level·조합에 쓸지 배정
 3. Input/Output key figure 지정 (history → statistical forecast)
 
 ### 2. 알고리즘 선택
@@ -29,13 +30,12 @@ IBP Web UI → Configuration → Forecast Models
 
 ### 3. Pre-/Post-processing
 1. Pre-processing: outlier correction, history cleansing
-2. Post-processing: lifecycle(NPI/EOL), promotion lift 분리
-3. Snap/round 규칙
+2. Post-processing: 예측값 보정 (promotion 분리와 NPI/EOL 처리는 히스토리 보정·lifecycle 기능에서 별도 설정)
 
 ### 4. Demand Sensing (단기)
 1. Demand Sensing 모델 별도 생성 (short-term)
 2. 입력: 단기 actuals, open orders, sales orders
-3. Sensing horizon 설정 (보통 1~4주)
+3. Sensing horizon 설정 (단기 주 단위, 모델 설정에 따름)
 
 ### 5. Application Job 스케줄
 1. Application Jobs → Forecast Run 스케줄
@@ -46,12 +46,12 @@ IBP Web UI → Configuration → Forecast Models
 - [ ] Forecast Run 수동 실행 → Application Job Monitor에서 성공 확인
 - [ ] Output key figure에 예측값 생성 (Planning View로 확인)
 - [ ] Error measure(MAPE/MASE)가 합리적 범위
-- [ ] Best-fit이 history 부족 품목에 fallback 알고리즘 적용하는지
+- [ ] Best-fit이 history 부족 품목에 어떤 결과를 내는지 (오류/경고 처리)
 - [ ] Demand Sensing이 단기 actuals 반영해 baseline 보정하는지
 
 ## 한국 현장 체크
 
-- 추석/설 음력 시즌성이 seasonality period에 반영됐는지
+- 추석/설 음력 시즌성이 고정 seasonality로 처리돼 월이 어긋나지 않는지 (독립변수·히스토리 보정 권장)
 - 신제품(NPI): history 부족 → like-modeling 또는 manual override
 - 프로모션 영향: baseline forecast와 event lift 분리
 

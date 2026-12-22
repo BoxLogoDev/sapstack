@@ -13,7 +13,9 @@ SAP Transport Management System(TMS)을 통해 Customizing이나 코드 변경�
 ```
 Transport Request 생성 (SE10)
     ↓
-Transport Organizer (STMS) 승인
+Task와 Request 릴리스 (SE09/SE10)
+    ↓
+대상 시스템 Import Queue (STMS)
     ↓
 TRANSPORT_IMPORT 훅 실행
     - 의존성 검증
@@ -35,9 +37,9 @@ Post-import 검증
 **목적**: Transport 내 객체의 의존성 감지
 
 **예**:
-- Table 구조 변경 → 관련 프로그램/FM 재컴파일 필요
+- Table 구조 변경 → 재활성화, 관련 프로그램/FM 재생성, 필요 시 DB 테이블 변환(SE14)
 - Authorization Object 추가 → Role 업데이트 필요
-- SAP Table change → Customizing table도 영향받을 수 있음
+- Customizing 항목 추가 → 참조하는 다른 Customizing 항목도 대상 시스템에 있어야 함
 
 **구현**:
 ```bash
@@ -73,23 +75,23 @@ analyze_object_dependencies() {
             # Table 변경 시 관련 FM/PROG 검사
             log_report "  Type: Database Table"
             log_report "  Action: Recompile dependent programs"
-            log_report "  ✓ Dependent PROG: ZFIAPI_1000, ZMMCALC_500"
+            log_report "  Dependent PROG: [SE11 사용처 목록 결과]"
             ;;
         "FUNC")
             # FM 변경 시 RFC destination 재점검
             log_report "  Type: Function Module"
             log_report "  RFC Calls: Check destination availability"
             ;;
-        "PFCG")
-            # Role 변경 시 user assignment 확인
+        "ACGR")
+            # Role(PFCG)의 이관 객체 유형은 ACGR
             log_report "  Type: Authorization Role"
-            log_report "  Users Assigned: 245"
+            log_report "  Users Assigned: [AGR_USERS 조회 값]"
             log_report "  Action: Notify affected users of new permissions"
             ;;
-        "CUOB")
-            # Customizing Object
-            log_report "  Type: Customizing Object"
-            log_report "  Related Tables: NRIV, T003"
+        "VDAT"|"TABU")
+            # Customizing 뷰/테이블 내용
+            log_report "  Type: Customizing Data"
+            log_report "  Action: Check that referenced entries exist in target"
             ;;
         *)
             log_report "  Type: $object_type (generic object)"
@@ -102,8 +104,8 @@ analyze_object_dependencies() {
 # 예시 객체들
 analyze_object_dependencies "TABL" "ZFISALEORD"
 analyze_object_dependencies "FUNC" "Z_FI_POST_JOURNAL"
-analyze_object_dependencies "PFCG" "SAP_FI_ACCOUNTING"
-analyze_object_dependencies "CUOB" "FBN1_NUMBERRANGE"
+analyze_object_dependencies "ACGR" "Z_FI_ACCOUNTING"
+analyze_object_dependencies "VDAT" "V_T003"  # 전표유형 (번호범위 구간은 보통 시스템마다 직접 관리)
 
 log_report "=== End of Dependency Report ==="
 exit 0
@@ -117,17 +119,20 @@ Transport Request: DEVK910001
 Object: TABL ZFISALEORD
   Type: Database Table
   Action: Recompile dependent programs
-  ✓ Dependent PROG: ZFIAPI_1000, ZMMCALC_500
+  Dependent PROG: [SE11 사용처 목록 결과]
 
 Object: FUNC Z_FI_POST_JOURNAL
   Type: Function Module
   RFC Calls: Check destination availability
-  ✓ RFC Destination: PROD_SYSTEM (available)
 
-Object: PFCG SAP_FI_ACCOUNTING
+Object: ACGR Z_FI_ACCOUNTING
   Type: Authorization Role
-  Users Assigned: 245
+  Users Assigned: [AGR_USERS 조회 값]
   Action: Notify affected users of new permissions
+
+Object: VDAT V_T003
+  Type: Customizing Data
+  Action: Check that referenced entries exist in target
 
 === End of Dependency Report ===
 ```
@@ -142,6 +147,8 @@ Object: PFCG SAP_FI_ACCOUNTING
 - **High Impact**: 전사 시스템 (예: FI Period Close 로직)
 - **Medium Impact**: 특정 부서 (예: MM warehouse 규칙)
 - **Low Impact**: 특정 거래 (예: 개별 계정 금지)
+
+아래 스크립트의 사용자 수, 승인 기준, 예상 시간과 리스크 점수는 모두 예시 값입니다. 회사 기준으로 바꿔 쓰세요.
 
 **구현**:
 ```bash
@@ -219,14 +226,14 @@ estimate_affected_users() {
 }
 
 # 실행
-identify_affected_modules "FAGL OB52 NRIV"
+identify_affected_modules "FAGL OB52"
 estimate_affected_users "HIGH"
 
 log_report ""
 log_report "Risk Assessment:"
-log_report "  - Data Loss: NO (customizing objects are recoverable)"
+log_report "  - Data Loss: CHECK (field deletion or shortening in tables can lose data)"
 log_report "  - Performance Impact: MINIMAL (small customizing changes)"
-log_report "  - Rollback Difficulty: EASY (transport can be reversed)"
+log_report "  - Rollback: NO AUTOMATIC UNDO (re-import previous version via a new transport)"
 log_report ""
 
 log_report "=== End of Impact Report ==="
@@ -298,9 +305,9 @@ exit 0
 ```
 
 **백업 확인**:
-- **DB13**: SAP 백업 스케줄 (T-code)
-- **BR*Tools**: `brbackup` 명령어 (OS level)
-- **주기**: 매일 23:00 (운영 시스템)
+- **DB13**: DBA Planning Calendar, 백업 스케줄 (T-code)
+- **BR*Tools**: `brbackup` 명령어 (OS level, Oracle DB 전용)
+- **주기**: 회사 백업 정책에 따름 (예: 운영 시스템 매일 23:00)
 
 ---
 
@@ -364,7 +371,7 @@ calculate_risk_score() {
         log_report "🔴 Structural Changes: YES (HARD TO ROLLBACK +40)"
     else
         score=$((score + 0))
-        log_report "🟢 No Structural Changes (EASY ROLLBACK +0)"
+        log_report "🟢 No Structural Changes (ROLLBACK VIA NEW TRANSPORT +0)"
     fi
     
     # 요소 4: 시스템 영향도
@@ -413,11 +420,11 @@ exit 0
 ```
 === Transport Risk Assessment ===
 Transport: DEVK910001
-Assessment Date: Sun Apr 13 14:23:45 KST 2026
+Assessment Date: Mon Apr 13 14:23:45 KST 2026
 
 🟢 Object Count: 8 (LOW RISK +5)
 🟢 QA Testing: COMPLETED (NO RISK +0)
-🟢 No Structural Changes (EASY ROLLBACK +0)
+🟢 No Structural Changes (ROLLBACK VIA NEW TRANSPORT +0)
 🟢 Non-critical Module (NO RISK +0)
 
 Total Risk Score: 5 / 100
@@ -503,7 +510,7 @@ log "Checking transport import completion status..."
 # 2. Object activation 확인
 log "Verifying all objects activated successfully..."
 
-# 3. Consistency check (SLIN: Extended Program Check)
+# 3. Consistency check (SLIN: Extended Program Check, ATC)
 log "Running ABAP program consistency check..."
 
 # 4. Test execution (unit test, smoke test)
@@ -514,4 +521,4 @@ log "Executing smoke tests..."
 
 **Last Updated**: 2026-04-13  
 **Typical Execution Time**: 5-10 minutes  
-**Recommended Timing**: During business hours (morning preferred)
+**Recommended Timing**: Validation during business hours; import into production in a low-traffic or maintenance window

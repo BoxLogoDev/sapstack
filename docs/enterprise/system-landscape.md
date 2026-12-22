@@ -2,15 +2,17 @@
 
 ## 개요
 
-대규모 SAP 환경에서는 **단일 인스턴스**로 운영하지 않는다. Development → Quality → Production의 3-tier 표준이 필수이며, Sandbox, Training 등 추가 시스템이 필요하다.
+대규모 SAP 환경에서는 **단일 인스턴스**로 운영하지 않는다. Development → Quality → Production의 3-tier가 표준이며, 필요하면 Sandbox, Training 등을 추가한다.
 
-**sapstack의 역할**: 분산된 여러 SAP 시스템의 상태를 일괄 모니터링하고, Transport 경로의 병목을 식별하며, System Refresh 후 데이터 일관성을 검증한다.
+**sapstack의 역할**: 분산된 여러 SAP 시스템의 상태를 정리하고, Transport 경로의 병목을 식별하며, System Refresh 후 데이터 일관성을 검증한다.
 
 ---
 
 ## 1. 3-Tier 표준 아키텍처
 
 ### 기본 구조
+
+클라이언트 번호, 용량, 사용자 수, 주기는 이 문서 전체에서 예시다.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -21,20 +23,20 @@
 │  (ERP-DEV)             (ERP-QAS)              (ERP-PRD) │
 │                                                         │
 │  ├─ Client 000        ├─ Client 000         ├─ Client  │
-│  │  (System)          │  (Sandbox)           │  000     │
+│  │  (SAP Ref)         │  (SAP Ref)           │  000     │
 │  │                    │                      │  (Ref)   │
 │  ├─ Client 100        ├─ Client 100         ├─ Client  │
 │  │  (Development)     │  (UAT/QA)           │  100     │
-│  │                    │                      │  (Gold)  │
+│  │                    │                      │  (Prod)  │
 │  ├─ Client 200        ├─ Client 200         ├─ Client  │
 │  │  (Train)           │  (Training)         │  200     │
 │  │                    │                      │  (Test)  │
 │  └─ Client 300        └─ Client 300         └─ Client  │
 │     (Sandbox)            (Extended)            300     │
-│                                                │  (Prod) │
+│                                              (Support)  │
 │                                                         │
-│  Database: H2 (in-memory)    HANA (10GB)      HANA     │
-│  Size: Small                 Medium           (2.5TB)  │
+│  Database: HANA              HANA             HANA     │
+│  Size: Small                 PRD 규모         (2.5TB)  │
 │  Backup: Daily               Daily            Hourly   │
 │  Users: 50-100               500-1000         1000+    │
 │                                                         │
@@ -45,8 +47,8 @@
 
 | 계층 | 목적 | 사용자 | 데이터 | 백업 주기 |
 |------|------|--------|--------|----------|
-| **DEV** | 설계, 개발, 테스트 | 개발자 (100명) | 마스터 복사본 (60%) | 주 1회 |
-| **QAS** | UAT, 통합테스트, 성능테스트 | QA (500명), 사용자 그룹 | PRD 기반 (주 1회 갱신) | 일 1회 |
+| **DEV** | 설계, 개발, 테스트 | 개발자 (100명) | 테스트용 데이터 | 일 1회 |
+| **QAS** | UAT, 통합테스트, 성능테스트 | QA (500명), 사용자 그룹 | PRD 기반 (정기 갱신) | 일 1회 |
 | **PRD** | 실제 운영 | End User (1000+) | Live Data | 시간 1회 |
 
 ---
@@ -55,7 +57,7 @@
 
 ### SAP Client 개념
 
-Client는 **회사별 독립 데이터 공간**. 마스터 데이터는 공유 가능하나, 거래 데이터는 격리된다.
+Client는 **한 시스템 안의 독립된 업무 데이터 공간**. 마스터 데이터, 거래 데이터, 사용자, 대부분의 커스터마이징은 Client마다 분리된다. ABAP 프로그램 같은 Repository 객체와 일부 설정(Cross-Client)은 모든 Client가 공유한다.
 
 ### 표준 Client 구성
 
@@ -63,9 +65,9 @@ Client는 **회사별 독립 데이터 공간**. 마스터 데이터는 공유 �
 
 ```
 Client 000 (System Reference)
-  ├─ Master Data: 모든 회사 기준 데이터
-  ├─ Configuration: 표준 설정 (CoA, Plant, Material Type)
-  ├─ Read-Only: Transport 소스로만 사용
+  ├─ Master Data: 없음 (업무 데이터 입력 금지)
+  ├─ Configuration: SAP 제공 표준 설정
+  ├─ 용도: 신규 Client 복사 원본, SAP 업데이트 대상. 업무·개발에는 쓰지 않음
   └─ Owner: System Administrator
 
 Client 100 (Development)
@@ -73,7 +75,7 @@ Client 100 (Development)
   ├─ Master Data: 실제 테스트용 복사본
   ├─ Configuration: 개발자가 커스터마이징
   ├─ Users: 개발자 80명
-  └─ Reset Frequency: 월 1회 (Client 000에서 복사)
+  └─ Reset Frequency: 리셋하지 않음 (커스터마이징 원본이므로 보존)
 
 Client 200 (Training)
   ├─ Scenario: 신입 직원 교육용 프로세스 샘플
@@ -86,7 +88,7 @@ Client 300 (Sandbox)
   ├─ Purpose: POC, Prototype, "What-If" Analysis
   ├─ Master Data: 샘플 데이터만 포함
   ├─ Configuration: 실험적 설정 허용
-  ├─ Users: Consultant, IT Manager (권한 제한 없음)
+  ├─ Users: Consultant, IT Manager (넓은 권한)
   └─ Reset Frequency: 요청 시 (On-Demand)
 ```
 
@@ -97,12 +99,12 @@ Client 000 (Reference)
   └─ 읽기 전용
 
 Client 100 (UAT/QA)
-  ├─ Master Data: PRD에서 주 1회 복사 (KPIO)
+  ├─ Master Data: PRD에서 정기 복사 (시스템 복사 SWPM 또는 원격 클라이언트 복사 SCC9)
   ├─ Transaction Data: 테스트용 샘플 + PRD 스냅샷
   ├─ Configuration: DEV에서 Transport된 정의 그대로
   ├─ Users: QA 팀 (500명), 사용자 그룹 대표
-  ├─ Reset Frequency: 월 2회 (PRD 동기화)
-  └─ SLA: "PRD와 동일한 성능 환경" (98% 일치)
+  ├─ Reset Frequency: 회사 정책 (PRD 동기화)
+  └─ 성능 테스트를 하려면 PRD에 가까운 용량 필요
 
 Client 200 (Training)
   ├─ Master Data: DEV와 동일 (월 1회 갱신)
@@ -130,6 +132,8 @@ Client 100 (Production)
   ├─ Archive: 7년 이상 데이터 Archive (SARA)
   └─ Access Control: 엄격한 권한 관리 (SoD)
 
+PRD에는 운영 Client 하나만 두는 구성이 일반적이다. 아래 Client는 자원과 Cross-Client 변경을 운영과 공유하므로 신중히 결정한다.
+
 Client 200 (Optional Testing)
   ├─ Purpose: 본운영 직전 Final Test
   ├─ Master Data: PRD와 동일 (일일 동기화)
@@ -137,9 +141,9 @@ Client 200 (Optional Testing)
   └─ Users: 선정된 파워 유저 (50명)
 
 Client 300 (Support/Hotfix)
-  ├─ Purpose: 긴급 패치 검증 (본운영 배포 전)
+  ├─ Purpose: 운영 데이터가 필요한 문제 확인 (코드 패치 검증은 QAS에서: Repository는 모든 Client가 공유)
   ├─ Master Data: PRD와 동일
-  ├─ Lifecycle: "패치 검증 후 삭제" (저장하지 않음)
+  ├─ Lifecycle: "확인 후 삭제" (저장하지 않음)
   └─ Users: Support 팀만 (5명)
 ```
 
@@ -149,7 +153,7 @@ Client 300 (Support/Hotfix)
 
 ### Transport 개념
 
-변경 사항(Code, Configuration, Master Data)을 DEV → QAS → PRD로 단계별 이동시키는 프로세스.
+변경 사항(Code, Configuration)을 DEV → QAS → PRD로 단계별 이동시키는 프로세스. Master Data는 보통 ALE, MDG, 마이그레이션 도구로 배포한다.
 
 ### 표준 Transport 경로 (STMS)
 
@@ -162,13 +166,13 @@ Transport Domain:
   Default Route:
     DEV (Source)
       │
-      └─→ YDEP (S4000001001) 
-          └─→ Quality Assurance Layer
+      └─→ Consolidation Route (Transport Layer: ZDEV)
+          └─→ Quality Assurance
               │
               └─→ QAS (Quality)
                   │
-                  └─→ YDEP (S4000001002)
-                      └─→ Production Layer
+                  └─→ Delivery Route
+                      └─→ Production
                           │
                           └─→ PRD (Production)
 ```
@@ -180,42 +184,43 @@ Transport Domain:
 ```
 1. Development (DEV Client 100)
    └─ Customizing Request 생성
-      ├─ Request Type: "Normal"
-      ├─ Description: "FI: New GL Account for IFRS 16"
+      ├─ Request Type: Customizing Request
+      ├─ Description: "FI: New Document Type for IFRS 16"
       ├─ T-codes Modified:
-      │   ├─ FS00 (G/L Master)
+      │   ├─ OB41 (Posting Key)
       │   ├─ OKKP (Controlling Area)
       │   └─ OBA7 (Document Type)
       └─ Request ID: DEVK900001
+      * G/L 계정 마스터(FS00)는 요청에 자동 기록되지 않으므로 별도로 배포
 
 2. Quality Check (DEV)
    └─ SE10 → "DEVK900001" 선택
-      ├─ Syntax Check
-      ├─ Authorization Check
-      └─ Release
+      ├─ Task Release
+      ├─ Object Check (활성화하면 구문 검사, ATC)
+      └─ Request Release
       
 3. Transport to QAS
    └─ T-code: STMS (Transport Mgmt)
       ├─ Select DEVK900001
       ├─ Target System: QAS
-      ├─ Forward
+      ├─ Import
       └─ Status: "Imported to QAS"
 
 4. UAT Testing (QAS Client 100)
    └─ Functional Team 검증
-      ├─ GL Account 생성 확인
+      ├─ 전표 유형으로 테스트 전기
       ├─ Controlling Area 업데이트 확인
       └─ Result: PASS ✓
 
 5. Transport to PRD
-   └─ STMS → Forward to PRD
+   └─ STMS → Import to PRD
       ├─ Change Advisory Board (CAB) 승인 필수
       ├─ Maintenance Window: 일요일 22:00-06:00
       └─ Status: "Imported to PRD"
 
 6. Post-Implementation Verification
    └─ PRD Client 100에서 확인
-      ├─ GL Account 조회 (FS10N)
+      ├─ 전표 유형 조회 (OBA7)
       ├─ Controlling 배부 재실행 (KSU5 Test Run)
       └─ Result: PASS ✓
 ```
@@ -224,10 +229,10 @@ Transport Domain:
 
 | 유형 | 대상 | 예시 | 승인 |
 |------|------|------|------|
-| **Customizing** | Configuration | CoA, Tax Code 정의 | Manager |
+| **Customizing** | Client별 Configuration | 전표 유형, 플랜트 정의 | Manager |
 | **Workbench** | Code, Form | ABAP Program, ALV Report | Developer Lead |
-| **User-Specific** | End User 설정 | Role, Variant | System Admin |
-| **Language Transport** | Translation | 메뉴 번역, 라벨 | 번역팀 |
+| **Transport of Copies** | 요청 사본 | QAS 사전 테스트 | Developer Lead |
+| **번역** (Workbench 요청에 포함) | Translation | 메뉴 번역, 라벨 (SE63) | 번역팀 |
 
 ---
 
@@ -242,21 +247,22 @@ PRD의 실제 데이터로 QAS를 주기적으로 갱신하여, QAS가 PRD 환�
 ```
 1. Preparation Phase (PRD)
    ├─ Full Backup (SAP 백업 + Database 백업)
-   ├─ Archive Log: 보존용 백업 생성 (SARA)
-   ├─ Notification: 사용자에게 Downtime 공지
-   └─ Lock: PRD 읽기 전용 모드 (23:00)
+   ├─ Log Backup: 복구 시점까지의 로그 포함
+   ├─ Notification: QAS 사용자에게 Downtime 공지
+   └─ PRD는 온라인 백업을 쓰면 중단 없음
 
 2. Database Copy
    ├─ Source: PRD Database (2.5 TB)
    ├─ Target: QAS Database (기존 데이터 덮어쓰기)
-   ├─ Method: SAP Database Export/Import
+   ├─ Method: Database Backup/Restore (HANA)
    ├─ Time: 약 4시간
-   └─ Verification: Checksum 비교
+   └─ Verification: 복원 로그 확인
 
 3. Post-Refresh (QAS)
+   ├─ 논리 시스템명 변환 (BDLS), STMS·RFC Destination·라이선스 재설정
    ├─ Client Lock/Unlock
    │   ├─ Client 100: Unlock (UAT 진행)
-   │   ├─ Client 200: Lock (교육 데이터 보존)
+   │   ├─ Client 200: 시스템 복사로 덮어쓰이므로 필요하면 미리 Export 후 복원
    │   └─ Client 300: 삭제 또는 Refresh
    │
    ├─ Master Data Verification
@@ -275,7 +281,7 @@ PRD의 실제 데이터로 QAS를 주기적으로 갱신하여, QAS가 PRD 환�
    │   ├─ External User (Partner): 비활성화
    │   ├─ QA User (Internal): 활성화
    │   ├─ Password Reset: 임시 패스워드 생성
-   │   └─ Security: RFC 암호 초기화 (설정에서만 접근 가능)
+   │   └─ Security: RFC Destination의 PRD 접속 정보 제거 (SM59)
    │
    └─ Data Privacy (GDPR 준수)
        ├─ Personal Data Masking (이름, 이메일)
@@ -291,7 +297,7 @@ PRD의 실제 데이터로 QAS를 주기적으로 갱신하여, QAS가 PRD 환�
 ### sapstack의 역할: Refresh 검증
 
 ```
-Post-Refresh Validation (자동):
+Post-Refresh Validation (운영자가 조회한 결과를 비교):
 
 1. Data Completeness
    ├─ Table Count Check: PRD vs QAS
@@ -300,8 +306,8 @@ Post-Refresh Validation (자동):
    │   └─ LFA1 (Vendor): PRD 10,000 vs QAS 10,000 ✓
    │
    ├─ GL Balance Check: PRD vs QAS
-   │   └─ Total Assets: PRD 1,000억 vs QAS 999,999,999천원 (±1천원, OK)
-   │   └─ Retained Earnings: PRD vs QAS 일치율 99.99%
+   │   └─ Total Assets: PRD 1,000억 vs QAS 1,000억 (복사 시점 기준 일치)
+   │   └─ Retained Earnings: PRD vs QAS 일치
    │
    └─ Transaction Volume:
        └─ April 거래: PRD 100,000건 vs QAS 100,000건 ✓
@@ -315,7 +321,7 @@ Post-Refresh Validation (자동):
 3. Batch Job Status
    ├─ Check: SM37 (Job Log)
    ├─ Issue: "PRD의 자동 급여 처리 job이 여전히 활성화됨"
-   └─ Action: "QAS에서 비활성화 (T-code SM36)"
+   └─ Action: "QAS에서 Job 해제·삭제 (T-code SM37)"
 
 4. User Access
    ├─ External User (Partner): "3000명 모두 비활성 확인 ✓"
@@ -324,7 +330,7 @@ Post-Refresh Validation (자동):
 
 sapstack Report:
 "QAS Refresh Status: GREEN ✓
-Data Sync: 99.99% (허용 범위)
+Data Sync: 복사 시점 기준 일치
 Configuration: 100% Aligned
 Ready for UAT: YES"
 ```
@@ -366,24 +372,26 @@ Dev Network (개발망)
 
 ### 접근 제어
 
+포트의 00은 인스턴스 번호 예시다.
+
 **IPAddress Whitelist (방화벽 규칙)**:
 
 ```
 SAP PRD System (10.20.30.40)
   ├─ Inbound
-  │   ├─ Finance Network (10.20.30.0/24): Port 3300 (nisp)
-  │   ├─ AP Team (10.20.31.0/24): Port 3300
-  │   ├─ SSC Center (10.20.32.0/24): Port 3300
-  │   ├─ Support Desk (10.20.33.0/24): Port 3300
+  │   ├─ Finance Network (10.20.30.0/24): Port 3200 (SAP GUI), 443xx (Fiori)
+  │   ├─ AP Team (10.20.31.0/24): Port 3200
+  │   ├─ SSC Center (10.20.32.0/24): Port 3200
+  │   ├─ Support Desk (10.20.33.0/24): Port 3200
   │   └─ (기타 IP 모두 DENY)
   │
   └─ Outbound
-      ├─ Database Server (10.20.30.50): Port 3606 (HANA)
+      ├─ Database Server (10.20.30.50): Port 30015 (HANA SQL, 3NN15)
       ├─ Backup Storage (10.20.40.0/24): Port 445 (SMB)
       ├─ Printer (10.20.30.100): Port 515 (LPD)
       └─ (인터넷 모두 DENY)
 
-sapstack Monitoring:
+로그온 이력 점검 예시 (SM20 결과를 사람이 전달):
 "Policy Check: IP Whitelist vs 실제 로그인 IP"
 ├─ 정상: "User AP_KR_001 from 10.20.30.15" ✓
 ├─ 경고: "User ADMIN from 10.40.50.60 (미승인 IP)" ⚠️
@@ -392,7 +400,7 @@ sapstack Monitoring:
 
 ---
 
-## 6. S/4HANA 특수: Embedded BTP & Fiori
+## 6. S/4HANA 특수: BTP & Fiori
 
 ### 아키텍처
 
@@ -404,15 +412,15 @@ On-Premise S/4HANA 2023
   ├─ HANA Database
   │   └─ In-Memory Computing (계산 가속)
   │
-  └─ Embedded BTP (SAP Business Technology Platform)
-      ├─ SAP Fiori Launchpad (Portal)
-      │   └─ Fiori Apps (모바일/웹 UI)
-      │
-      ├─ Integration Suite
-      │   └─ Cloud Connector (On-Prem ↔ Cloud 통신)
-      │
-      └─ Analytics (SAP Analytics Cloud)
-          └─ Dashboard, KPI 추적
+  └─ SAP Fiori Launchpad (S/4HANA에 포함, Embedded 또는 Hub 배포)
+      └─ Fiori Apps (모바일/웹 UI)
+
+        │ Cloud Connector (업무망에 설치, On-Prem ↔ Cloud 통신)
+        ▼
+SAP BTP (별도 클라우드 서비스)
+  ├─ Integration Suite
+  └─ SAP Analytics Cloud 연계
+      └─ Dashboard, KPI 추적
 ```
 
 ### Fiori App 배포
@@ -423,7 +431,7 @@ On-Premise S/4HANA 2023
 Phase 1: DEV (2주)
   └─ Fiori App 개발 (SAP Fiori Elements, SAPUI5)
      ├─ App: Invoice Approval
-     ├─ OData Service: /sap/opu/odata/sap/C_INVOICEBILLPROJECTION
+     ├─ OData Service: /sap/opu/odata/sap/<서비스명> (개발한 서비스)
      ├─ Launchpad Role: "AP_MANAGER"
      └─ Test: "Approve Invoice 기능 검증"
 
@@ -447,20 +455,20 @@ Phase 3: PRD (1주)
 
 ```
 On-Premise (Private)
-  └─ SAP FI Module
-      └─ Invoice Data (VBILLx 테이블)
+  └─ SAP SD/FI Module
+      └─ Invoice Data (청구 VBRK/VBRP, 회계전표 BKPF)
 
 Cloud (BTP)
   └─ Integration Suite
-      ├─ iFlow: SAP-to-NHISs (국세청)
+      ├─ iFlow: SAP-to-NTS (국세청 홈택스)
       ├─ Scheduler: 일일 자동 동기화
       └─ Error Handling: Failed 거래 알림
 
 Process:
 1. PRD에서 Invoice 생성 (VF01)
-2. iFlow 자동 실행 → NHISs에 전자세금계산서 전송
-3. NHISs 응답 → SAP GL 자동 게시 (성공/실패)
-4. sapstack Monitoring: "Daily e-Invoice Sync Status"
+2. iFlow 자동 실행 → 국세청에 전자세금계산서 전송
+3. 국세청 응답 → SAP에 승인번호와 전송 상태 기록 (성공/실패)
+4. 점검 예시: "Daily e-Invoice Sync Status"
    └─ Success Rate: 99.5%
    └─ Failed: 3건 (발송자 ID 오류 2건, 금액 차이 1건)
 ```
@@ -473,11 +481,11 @@ Process:
 
 | 항목 | 싱글 인스턴스 | 멀티 인스턴스 |
 |------|--------------|-------------|
-| **구축 비용** | 낮음 ($500K) | 높음 ($1.5M) |
-| **유지보수 비용** | 낮음 (1명) | 높음 (3-4명) |
-| **데이터 동기화** | 실시간 | 시간 지연 (보통 6시간) |
-| **확장성** | 중간 (2000명 한계) | 높음 (10000+ 가능) |
-| **장애 격리** | 불가 (전체 다운) | 가능 (한 인스턴스만 다운) |
+| **구축 비용** | 낮음 | 높음 |
+| **유지보수 비용** | 낮음 | 높음 |
+| **데이터 동기화** | 실시간 | 복제 주기만큼 지연 |
+| **확장성** | 애플리케이션 서버 추가로 확장 | 지역별로 나눠 확장 |
+| **장애 격리** | 낮음 (HA로 보완) | 가능 (한 인스턴스만 다운) |
 | **지역 규정 준수** | 어려움 | 용이 (각 인스턴스별 설정) |
 | **Performance** | 좋음 (DB 통합) | 중간 (네트워크 지연) |
 | **보안** | 중간 | 높음 (지역별 격리) |
@@ -487,6 +495,8 @@ Process:
 ## 8. Transport 병목 분석 (sapstack 사용 사례)
 
 ### 시나리오: "Transport 지연 문제"
+
+일수와 건수는 모두 예시다.
 
 ```
 증상:
@@ -503,7 +513,7 @@ sapstack Evidence Loop:
               ├─ QAS Import: 4월 10일
               ├─ QAS Testing: 4월 10-25일 (15일)
               │   └─ Issue: "GL Account 생성 OK, 하지만 보고서에서 누락"
-              │   └─ Root Cause: "Controlling Area KOREA_CO에 신 GL을 매핑하지 않음"
+              │   └─ Root Cause: "재무제표 버전(OB58)에 신 GL을 지정하지 않음"
               │
               ├─ Fix: 4월 26일 (새 Transport DEVK900011)
               │ (DEV로 복구 → 테스트 재실행 → 7일 소요)
@@ -517,13 +527,13 @@ sapstack Evidence Loop:
 
 2. Quality Assurance 프로세스 분석
    ├─ Issue 1: QAS에서 Configuration 검증 부족
-   │   "Controlling Area 매핑 확인" 체크리스트 미흡
+   │   "재무제표 버전 지정 확인" 체크리스트 미흡
    │
    ├─ Issue 2: DEV 테스트 부족
    │   "신 GL을 report에서 조회하는 Integration Test 없음"
    │
    └─ Issue 3: Transport Scheduling 유연성 부족
-       "매주 목요일만 QAS→PRD Transport 가능" (병목)
+       "정해진 요일에만 QAS→PRD Transport 가능" (병목)
 
 3. Performance Analysis
    └─ Transport Wait Time by Phase:
@@ -552,9 +562,9 @@ P1. QAS Testing Checklist 강화 (예상 효과: -5일)
     ├─ Integration Test Suite (ALV, Report)
     └─ Data Consistency Check (GL Balance, IC Reconciliation)
 
-P2. CAB Meeting 주 2회 확대 (예상 효과: -7일)
-    ├─ 기존: 월 1회 CAB (5월 15일)
-    ├─ 신규: 주 2회 CAB (매주 월/목)
+P2. CAB Meeting 주 1회로 확대 (예상 효과: -7일)
+    ├─ 기존: 월 2회 CAB
+    ├─ 신규: 주 1회 CAB
     └─ Impact: Transport 대기 시간 50% 감소
 
 P3. Emergency Transport 절차 수립 (예상 효과: -3일)
@@ -579,18 +589,18 @@ Expected Outcome: 42일 → 27일 (35% 단축, 표준 10일으로 수렴)
 | System Refresh (PRD→QAS) | DBA | SWPM, SCC3 | 월 1회 |
 | Batch Job 정책 검토 | Ops | SM36, SM37 | 월 1회 |
 | User Distribution 분석 | Security | SU01, SUIM | 분기 1회 |
-| DR/HA 테스트 | DBA | SAP Backup | 연 2회 |
+| DR/HA 테스트 | DBA | (HA/DR 절차서) | 연 2회 |
 | Performance Baseline | Performance | ST03, ST04 | 월 1회 |
 
 ### 문제 해결 체크리스트
 
 | 증상 | 진단 | 처방 |
 |------|------|------|
-| Transport 실패 | SE10 → Error Log | Customizing Objects 재검증 |
+| Transport 실패 | STMS → Import Log | Customizing Objects 재검증 |
 | System Refresh 시간 초과 | SWPM Log | Database 크기 증가 확인 (DB02) |
 | Batch Job 미실행 | SM37 → Job Log | Schedule 재설정 (SM36) 또는 Dependencies 확인 |
 | 사용자 권한 문제 | SUIM → SoD Violation | Role 재할당 (PFCG) |
-| Performance 저하 | ST03 → Response Time 분석 | Index 재생성 (DB02) 또는 Table Archive (SARA) |
+| Performance 저하 | ST03 → Response Time 분석 | 고부하 SQL 확인 (ST04, ST05) 또는 Table Archive (SARA) |
 
 ---
 
@@ -602,8 +612,8 @@ SAP 시스템 랜드스케이프는 **개발 생산성**, **품질 보증**, **�
 
 1. **Transport 병목 식별** → Historical Analysis (SE10 + STMS)
 2. **System Refresh 검증** → Data Completeness & Configuration Integrity
-3. **망분리 환경 모니터링** → IP Whitelist Compliance + Unauthorized Access Detection
+3. **망분리 환경 점검** → IP Whitelist와 로그온 이력 비교
 4. **Performance Baseline 유지** → Landscape 간 비교 (DEV vs QAS vs PRD)
 5. **Disaster Recovery 준비** → HA/DR 테스트 결과 추적
 
-대규모 기업의 SAP 운영은 **"처리 속도"가 아니라 "안정성과 규정 준수"**가 핵심이다. sapstack이 이 요구사항을 자동화하는 도구다.
+대규모 기업의 SAP 운영은 **"처리 속도"가 아니라 "안정성과 규정 준수"**가 핵심이다. sapstack은 이 요구사항을 점검하는 일을 돕는다.

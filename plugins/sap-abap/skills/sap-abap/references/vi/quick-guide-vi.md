@@ -23,7 +23,7 @@
 - Lưu ý với `FOR ALL ENTRIES`:
   - Kiểm tra bảng rỗng trước khi sử dụng
   - Khử trùng lặp với `SORT ... DELETE ADJACENT DUPLICATES`
-  - Lookup nhỏ → dùng **JOIN** thay thế
+  - Join ở CSDL thường tốt hơn → dùng **JOIN**; `FOR ALL ENTRIES` còn loại bỏ dòng trùng
 - **Push-down** — chuyển logic xuống HANA qua CDS View, AMDP
 
 ### CDS Views

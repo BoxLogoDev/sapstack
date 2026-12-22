@@ -14,14 +14,14 @@ Primary T-codes: **OMR6** (송장 허용한도 — 가격과 수량), **OMC0** (
 ## 핵심 개념: 3-Way Match vs 2-Way Match
 
 ```
-2-Way Match (GR 기준 송장검증 미사용):
+2-Way Match (PO 품목에 Goods Receipt 표시 없음):
 PO vs 송장
 
-3-Way Match (PO 품목에 GR-Based IV 설정):
-PO vs GR(Goods Receipt) vs 송장금액
+3-Way Match (PO 품목에 Goods Receipt 표시 있음):
+PO vs GR(Goods Receipt) vs 송장
   ├─ PO: 주문량/금액 기준
   ├─ GR(MIGO): 실제 입고 확정
-  └─ IV(MIRO): 송장 연결
+  └─ IV(MIRO): 송장 연결 (GR-Based IV를 켜면 입고 건별로 대조)
 ```
 
 ## 구성 단계

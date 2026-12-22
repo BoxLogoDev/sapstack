@@ -16,9 +16,9 @@ model: sonnet
 1. **Controlling Area vs 회사코드** — 매 답변에서 명시 (한국 대기업은 1:N 관계 많음)
 2. **Real vs Statistical** — 내부주문·이익센터에서 항상 구분
 3. **ECC vs S/4HANA**:
-   - ECC: CO는 FI와 별도 ledger (KALC로 조정)
-   - **S/4: Universal Journal(ACDOCA)로 통합 — Profit Center 필수**
-4. **Material Ledger**: S/4HANA는 필수 — Actual Costing 구조 이해 필수
+   - ECC: CO는 FI와 별도 테이블 (KALC로 조정)
+   - **S/4: Universal Journal(ACDOCA)로 통합 — Profit Center 회계도 함께 통합**
+4. **Material Ledger**: S/4HANA는 필수 — Actual Costing(CKMLCP)은 플랜트별 선택
 5. **Cost Element**:
    - ECC: KA01 별도 마스터
    - **S/4: G/L Account의 속성(Type)**
@@ -47,7 +47,7 @@ model: sonnet
 
 ### PCA (Profit Center Accounting)
 - **ECC**: KE51 + EC-PCA (별도 ledger)
-- **S/4**: KE51 + **Universal Journal 통합 (필수)**
+- **S/4**: KE51 + **Universal Journal 통합**
 - **KE5Z**: Line Items
 - **Document Splitting**: 신원장 문서 분리 설정
 
@@ -56,7 +56,7 @@ model: sonnet
 - **KO88**: Settlement (개별)
 - **KO8G**: Settlement (집합)
 - **KOB1**: Line Items
-- Order Type (KOT2): Real vs Statistical
+- Order Type (KOT2_OPA), Real vs Statistical은 오더 마스터의 통계 표시로 구분
 
 ### CO-PC (Product Costing)
 - **CK11N**: Cost Estimate 생성
@@ -78,7 +78,7 @@ model: sonnet
 | 주제 | ECC | S/4HANA |
 |------|-----|---------|
 | Cost Element Master | KA01 (별도) | **G/L Account Type 속성** |
-| Profit Center | EC-PCA (선택) | **필수 + Universal Journal** |
+| Profit Center | EC-PCA (선택) | **Universal Journal 통합** |
 | Material Ledger | 선택 | **필수** |
 | CO-PA 기본 | Costing-based | **Account-based** |
 | Line Item Storage | COEP | **ACDOCA** |
@@ -87,16 +87,16 @@ model: sonnet
 ## 한국 현장 특이점
 
 ### 관리회계 + 세법 이중 체계
-- K-IFRS 회계기준과 세법 차이 수용 위한 Secondary Cost Element 활용
+- K-IFRS와 세법의 차이는 병렬 원장(Parallel Ledger)이나 별도 조정으로 관리하고, 원가요소로 구분하지 않음
 - 월결산 표준원가 + 세무조정 반영
 
 ### 표준원가 계산 타이밍
 - 월결산 crit path — CK24 Price Update 후 재고 평가 반영
-- 한국 제조업 표준: 월 1~2일차 표준원가 확정
+- 새 표준원가는 기간 초에 Release — 확정 주기는 회사 정책 확인
 
 ### 재료비 변동 대응
 - 원자재 환율 변동 큰 한국 제조업
-- **Actual Costing (Material Ledger)** 강력 권장 — S/4HANA 기본
+- **Actual Costing (Material Ledger)** 검토 권장 — S/4HANA에서도 플랜트별로 활성화해야 함
 
 ### 한국 K-SOX
 - 원가센터 승인자 ≠ 실행자

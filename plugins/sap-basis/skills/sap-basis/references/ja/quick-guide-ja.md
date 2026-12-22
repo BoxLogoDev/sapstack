@@ -52,7 +52,7 @@
 - ❌ 本番環境 SE16N データ直接編集
 - ❌ STMS 強制 push (tp 強制 import)
 - ❌ SAP Kernel アップグレード without バックアップ
-- ❌ PRD client 405 (SCC4 保護解除)
+- ❌ PRD クライアントの SCC4 保護解除
 
 ## 📖 関連プラグイン
 - `sap-bc` — ローカル BC コンサルタント観点深化

@@ -2,78 +2,48 @@
 
 ## EWM 모듈 구조
 
-SAP EWM (Extended Warehouse Management)은 고급 창고 관리 및 자동화 기능을 제공하는 SCM 모듈입니다.
+SAP EWM (Extended Warehouse Management)은 고급 창고 관리 및 자동화 기능을 제공하는 창고 관리 솔루션입니다.
 
 ### 배포 유형
 
 ```
 1. Embedded EWM (S/4HANA 내장)
-   ├─ S/4HANA 2023+에 포함
-   ├─ MM/SD와 직접 통합
-   ├─ Real-time Inventory Visibility
-   └─ 권장 (신규 고객)
+   ├─ S/4HANA 1610부터 제공
+   ├─ 같은 시스템의 MM/SD/PP와 통합
+   └─ 기본(Basic)·고급(Advanced) 기능의 라이선스 구분 확인
 
-2. Decentralized EWM (WM) — Deprecated
-   ├─ ECC 9.0에 표준 WM (V2)
-   ├─ EWM과 독립적
-   ├─ 점진적 마이그레이션 계획 필요
-   └─ 레거시 시스템 유지보수만
+2. Decentralized EWM (분산 배포)
+   ├─ ERP와 분리된 별도 시스템에서 EWM 실행
+   ├─ S/4HANA 기반 (1809 FPS 이후), 이전 세대는 SAP EWM 9.x (NetWeaver/SCM 기반)
+   ├─ 마스터 데이터는 ALE/DRF, 납품은 큐 기반 RFC로 연동
+   └─ ERP와 독립적으로 운영하거나 처리량이 큰 창고에 적합
+
+ECC의 WM(LE-WM)은 EWM과 다른 별도 제품입니다 (sap-wm 스킬 참조)
 ```
 
 ## IMG 트리 구조
 
 ```
-SPRO (IMG)
-└── SCM (Supply Chain Management)
-    └── Extended Warehouse Management (EWM)
-        ├── Cross-Process Settings
-        │   ├── Warehouse Process Type (창고프로세스)
-        │   ├── Warehouse Monitoring
-        │   └── Data Archiving
-        │
-        ├── Goods Receipt (입하)
-        │   ├── Process Type & Strategy
-        │   ├── Putaway Rules (적치)
-        │   ├── Quality Management (품질)
-        │   └── Inbound Integration (MM)
-        │
-        ├── Goods Issue (출고)
-        │   ├── Process Type & Wave
-        │   ├── Picking Strategy
-        │   ├── Packing & Shipping
-        │   └── Outbound Integration (SD)
-        │
-        ├── Internal Movements (내부 이동)
-        │   ├── Replenishment (보충)
-        │   ├── Rearrangement (정렬)
-        │   └── Inventory Count (재고실사)
-        │
-        ├── Resources (자원)
-        │   ├── Storage Type (저장타입)
-        │   ├── Storage Location (저장위치)
-        │   ├── Bin (빈)
-        │   └── Handling Unit (HU, 취급단위)
-        │
-        ├── RF (Radio Frequency)
-        │   ├── RF Menu Configuration
-        │   ├── RF Transaction Customization
-        │   └── Verification Profiles
-        │
-        └── Analytics & Reporting
-            ├── Warehouse Utilization
-            ├── Process Performance
-            └── System Monitoring
+SPRO → SCM Extended Warehouse Management → Extended Warehouse Management
+├── Master Data (Define Storage Type, 저장섹션, 빈, Activity Area)
+├── Goods Receipt Process (Strategies: 저장타입 탐색, Putaway Rules)
+├── Goods Issue Process (Strategies: Stock Removal Rule, Wave Management)
+├── Internal Warehouse Processes (보충, 재고실사 등)
+├── Cross-Process Settings (Warehouse Task, Warehouse Order, Handling Unit 등)
+└── Mobile Data Entry (RF Framework, RF Menu Manager, Verification Control)
 ```
+
+위 트리는 주요 영역 요약이며 전체 목록이 아닙니다.
 
 ## 핵심 IMG 경로
 
 | 영역 | SPRO 경로 | 주요 T-code |
 |------|----------|-----------|
-| **Cross-Process** | SCM → EWM → Cross-Process Settings | SPRO (Warehouse Process Type), /SCWM/MON |
-| **Goods Receipt** | SCM → EWM → Goods Receipt Process | SPRO (Strategies), /SCWM/PRDI, /SCWM/TODLV_I |
-| **Goods Issue** | SCM → EWM → Goods Issue Process | /SCWM/WAVE, /SCWM/TODLV_O, /SCWM/PRDO |
-| **Resources** | SCM → EWM → Master Data | /SCWM/LS01, /SCWM/RSRC |
-| **RF Framework** | SCM → EWM → Mobile Data Entry | SPRO (RF Framework), /SCWM/RFUI (실행) |
+| **Cross-Process** | EWM → Cross-Process Settings | SPRO (Warehouse Process Type), /SCWM/MON |
+| **Goods Receipt** | EWM → Goods Receipt Process | SPRO (Strategies), /SCWM/PRDI, /SCWM/TODLV_I |
+| **Goods Issue** | EWM → Goods Issue Process | /SCWM/WAVE, /SCWM/TODLV_O, /SCWM/PRDO |
+| **Resources** | EWM → Master Data | /SCWM/LS01, /SCWM/RSRC |
+| **RF Framework** | EWM → Mobile Data Entry | SPRO (RF Framework), /SCWM/RFUI (실행) |
 
 ## 프로세스 흐름도
 
@@ -120,38 +90,35 @@ SPRO (IMG)
 ## 한국 특화 설정
 
 ### 창고 운영 특성
-- **탁송 관리**: 위탁품(Consignment) 별도 관리
-- **수입/수출**: HS Code, 통관 문서 통합
+- **위탁 재고**: 위탁품(Consignment)은 소유자 구분으로 관리
+- **수입/수출**: 통관 구역 분리, HS Code와 통관 문서는 GTS 등 별도 시스템에서 관리
 - **택배 연동**: 택배사 API 연동
 - **로컬 창고**: 수도권(서울, 경기), 부산, 대구 등 다중 거점
 
 ### 한국 전자상거래 특성
-- **빠른 배송**: 당일배송 필수 (특히 서울)
-- **고객 서비스**: 전화 연락처 필수 (SMS 고지)
+- **빠른 배송**: 당일·익일 배송용 Wave 컷오프 설계
 - **반품/교환**: 고객 귀책 vs 회사 귀책 구분
-- **미결제**: 택배 수금 후 입금 (선불 미지원)
 
 ## ECC WM vs S/4 EWM 차이
 
-| 항목 | ECC WM (V2) | S/4 EWM |
+| 항목 | ECC WM | S/4 EWM |
 |------|-----------|---------|
-| **통합도** | MM/SD와 느슨한 연동 | 완전 통합 (Real-time) |
-| **처리량** | 일배치 (야간 정산) | Real-time (즉시 처리) |
-| **Putaway** | 규칙 기반 (고정) | AI/ML 최적화 가능 |
-| **RF 터미널** | 기본 바코드 스캔 | 모바일 앱, 음성 지원 |
-| **분석** | 제한적 | SAP Analytics Cloud 통합 |
-| **비용** | 낮음 | 높음 (기능 대비) |
-| **마이그레이션** | EWM으로 전환 권장 | Embedded 권장 |
+| **작업 문서** | Transfer Requirement / Transfer Order | Warehouse Task / Warehouse Order |
+| **ERP 연결** | 자재문서·납품과 직접 연결 | 납품(입고·출고) 기준 연결 |
+| **적치** | 저장타입별 적치 전략 | 저장타입 탐색 + Putaway Rule, 슬로팅 |
+| **RF** | LM00 | RF 프레임워크 (/SCWM/RFUI) |
+| **모니터링** | 개별 리포트 (LX02, LT22 등) | Warehouse Monitor (/SCWM/MON) |
+| **노무 관리, 자동 설비 제어** | 제한적 | Labor Management, Material Flow System |
 
 ## 구성 순서 (중요)
 
 1. **기본 설정** (Cross-Process)
    - Storage Type (저장타입) 정의
-   - Storage Location (저장위치) 정의
+   - Storage Section, Bin 타입 정의
    - Warehouse Process Type (입하/출고/내부)
 
 2. **입하 프로세스** (Goods Receipt)
-   - GR Process Type 매핑
+   - Warehouse Process Type 결정
    - Putaway Strategy 설정
    - Inbound Integration 확인
 
@@ -161,8 +128,8 @@ SPRO (IMG)
    - Packing Material 설정
 
 4. **자원 관리** (Resources)
-   - Storage Location 상세 설정
-   - Bin Management (위치 레이아웃)
+   - Resource Type, Resource Group, Queue
+   - 빈 생성과 정렬
    - Handling Unit (HU) 타입
 
 5. **RF 프레임워크** (Radio Frequency)

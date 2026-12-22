@@ -6,7 +6,7 @@
 
 ## 🔑 環境ヒアリング (ローカル優先)
 1. デプロイ形態: On-Prem / RISE / ネットワーク分離 (閉域)
-2. ローカライズ: 国別 CVI / 電子インボイス / e-Document
+2. ローカライズ: 国別バージョン / 電子インボイス / e-Document
 3. DB: HANA (ロケール設定) / Oracle (NLS_LANG)
 4. SAPGUI 言語: ローカル / EN / 混在
 
@@ -15,16 +15,16 @@
 ### 1. 文字コード dump (CONVT_CODEPAGE)
 - 症状: `CONVT_CODEPAGE` ABAP dump
 - 原因: Unicode 変換失敗 (レガシー non-Unicode)
-- 解決: SAP Note 1929350, `NLS_LANG=*.AL32UTF8`
+- 解決: SAP Note 1929350, ファイル・RFC のコードページを一致させる。`NLS_LANG` はインストール時の値を維持
 
-### 2. STMS import エラー 8 (日本語ショートテキスト)
-- 原因: 日本語オブジェクト名で tp パーサ誤動作
-- ログ: `/usr/sap/trans/log/ULOG`, `ALOG`
-- 解決: tp バージョンアップ, Unicode tp 変換
+### 2. STMS import エラー 8
+- 原因: 先行移送の漏れ, Dictionary 有効化エラー, 構文エラー
+- ログ: `/usr/sap/trans/log/` のステップ別ログ, `ALOG`
+- 解決: 対象オブジェクトを修正して再 import。日本語テキストだけ表示されない場合はインストール済み言語 (SMLT) を確認
 
 ### 3. 電子インボイス連携 (STRUST)
-- **国内 CA 証明書** 登録
-- ルート CA: 国内認証機関
+- 接続先サーバの **CA チェーン** を登録
+- 電子署名用証明書: 国内の認証局が発行
 - **TLS 1.2+ 必須** (国内セキュリティ指針)
 - Web Dispatcher `ssl/ciphersuites` 強化
 
@@ -36,12 +36,12 @@
 5. 内部網 `/usr/sap/<SID>/SYS/exe/` 置換
 
 ### 5. SAPGUI 文字化け
-- SAPGUI 770+ パッチ
+- サポート中の SAP GUI (8.x)
 - Windows 「Unicode 非対応プログラム言語」
-- `NLSPATH` 確認
+- SAP GUI のフォントが日本語対応か確認
 
 ### 6. SOX 権限再認証
-- 四半期 PFCG ロールレビュー監査
+- 定期 (例: 四半期) PFCG ロールレビュー
 - SUIM / S_BCE_68001398
 - SoD マトリクス管理 (FI/MM)
 
@@ -51,14 +51,14 @@
 - Priority Very High (本番停止) → 24/7
 
 ### 8. HANA ロケール
-- 適切な `COLLATION`
-- CDS `@Semantics.text.languageCode`
+- ソートは ABAP `SORT ... AS TEXT`
+- CDS テキストビュー: `@Semantics.language`, `@Semantics.text`
 - SAPGUI vs Fiori レンダリング差異
 
 ### 9. ChaRM ワークフロー
-- Urgent → Normal change は内部統制文書必要
+- Urgent change は理由と事後承認の証跡が必要
 - 承認経路を国内組織図にマッピング
-- 週末/祝日の自動承認バイパス方針
+- 週末/祝日の承認代行者を指定
 
 ### 10. 国内 SaaS 連携
 - 国内会計 SaaS — レガシーコネクタ多数
@@ -81,8 +81,8 @@
 
 ## ⚠️ 禁止事項
 - ❌ 本番 SE16N 直接編集 (SOX 違反)
-- ❌ STMS 強制 import (tp -i ignore)
-- ❌ CA 証明書を OS ファイル保存 (STRUST 使用)
+- ❌ STMS 強制 import (tp unconditional mode の乱用)
+- ❌ 秘密鍵を保護なしで OS ファイル保存
 - ❌ Kernel アップグレード without バックアップ + 再起動テスト
 
 ## 📖 関連

@@ -2,10 +2,10 @@
 
 # sap-cloud Schnellanleitung (Deutsch)
 
-> SAP S/4HANA Cloud Public Edition (Cloud PE) — Clean Core erzwungen, Key-User-Erweiterbarkeit, Quartalsrelease.
+> SAP S/4HANA Cloud Public Edition (Cloud PE) — Clean Core erzwungen, Key-User-Erweiterbarkeit, zwei Hauptreleases pro Jahr.
 
 ## 🔑 Umgebungsabfrage
-1. **Cloud-PE-Version** — 2401/2402/2403/2405 (Monat/Jahr-Release)
+1. **Cloud-PE-Version** — 2502/2508/2602/2608 (JJMM, Hauptreleases im Februar und August)
 2. **Extension Tier** — Tier 1 (Key User) / Tier 2 (Side-by-Side BTP) / Tier 3 (On-Stack ABAP Cloud)
 3. **Deployment** — nur Cloud PE (On-Prem SE38/SE80/SMOD/CMOD verboten)
 4. **Change Control** — Fit-to-Standard-Phase vs Operations-Phase
@@ -14,26 +14,26 @@
 
 ### Clean-Core-Prinzipien (nicht verhandelbar)
 - Keine Modifikation von SAP-Standardcode/-Tabellen
-- Kein Transport (TMS/tp) → Direkt-Upload zu Cloud ALM (CSP)
+- Kein STMS für Kunden → Software Collections und Transport-Apps, Test → Produktion
 - Erweiterungen nur via 3-Tier-Modell
 
 ### Key User Extensibility (Tier 1)
-- **Custom Fields**: Manage Your Solution → Custom Fields (sofort aktiv)
-- **Custom Logic**: ABAP Cloud (RAP) — Key-User-freundliche Einstiegspunkte
+- **Custom Fields**: App Custom Fields → Verwendungen aktivieren → veröffentlichen
+- **Custom Logic**: freigegebene BAdIs in der App Custom Logic (eingeschränktes ABAP)
 - **Custom CDS Views**: Read-Only-Analytik
-- **Custom Business Objects**: RAP BO
+- **Custom Business Objects**: Knoten und Felder in der App definieren, UI und Service generieren
 
 ### Fit-to-Standard
 - An Standardprozess anpassen — nur Gaps werden Tier 1/2/3
 - Workshop → Scope-Entscheidung → CBC-Konfiguration
 
 ### Cloud ALM
-- Implementierungs-/Betriebs-Lifecycle (ersetzt Solution Manager)
-- CSP (Custom Software Package) Deployment-Pfad
+- Implementierungs-/Betriebs-Lifecycle (SAPs Weg nach dem Solution Manager, für Cloud-Kunden)
+- Aufgaben- und Testmanagement, Betriebsüberwachung; Erweiterungen laufen über Software Collections
 
 ## 🇩🇪 Deutsche Lokalisierung
-- **Quartalsrelease ist verpflichtend** — keine Upgrade-Vermeidung; FSD vorab prüfen
-- **Lokalisierung** — E-Rechnung / Länder-CVI im Cloud-PE-Standardscope prüfen
+- **Release-Upgrades sind verpflichtend** (zweimal pro Jahr) — What's New und FSD vorab prüfen
+- **Lokalisierung** — E-Rechnung / Länderversion im Cloud-PE-Standardscope prüfen
 - **Clean-Core-Schulung** — von Custom-Z-Entwicklung zu Key-User-Erweiterbarkeit
 
 ## 🚨 Häufige Probleme
@@ -42,14 +42,14 @@
 - Ursache: Cloud PE verbietet SE38/SE80/SMOD/CMOD
 - Fix: durch Key User Extensibility ersetzen (Custom Logic/Fields)
 
-### „Custom bricht nach Quartalsrelease"
+### „Custom bricht nach Release-Upgrade"
 - Ursache: Nutzung deprecierter APIs
-- Fix: FSD-Vorabprüfung + Q-System-Regressionstest
+- Fix: What's-New-Vorabprüfung + Regressionstest im Testsystem
 
 ## ⚠️ Verboten
 - ❌ On-Prem-T-Codes annehmen (SE38/SE80/SMOD/CMOD/SE16N)
 - ❌ Standardobjekte modifizieren (Clean-Core-Verstoß)
-- ❌ Versuch, Quartalsrelease zu umgehen
+- ❌ Versuch, Release-Upgrades zu umgehen
 
 ## 📖 Verwandt
 - `../../SKILL.md` — vollständiger Inhalt

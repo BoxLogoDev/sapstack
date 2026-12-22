@@ -40,7 +40,8 @@ properties:
           - S4HANA_2021
           - S4HANA_2022
           - S4HANA_2023
-          - S4HANA_2024
+          - S4HANA_2024  # 온프레미스 릴리스는 없음 (이전 설정 호환용)
+          - S4HANA_2025
       deployment:
         type: string
         enum: [on_premise, rise, cloud_pe, private_cloud]

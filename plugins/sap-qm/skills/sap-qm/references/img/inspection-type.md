@@ -2,17 +2,17 @@
 
 ## SPRO 경로
 ```
-SPRO → Quality Management → Master Data
-├── Inspection Lot Source (검사로트 발생 조건)
-├── Inspection Type (검사유형)
-│   ├── Define Inspection Types (검사유형 정의)
-│   ├── Activate QM for Material (QA08, MM02)
-│   └── Assign Inspection Type to Material/Plant
-└── Inspection Status Management
+SPRO → Quality Management → Quality Inspection (활동 제목으로 검색)
+├── Maintain Inspection Types (검사유형 정의)
+├── Define Default Values for Inspection Type (기본값)
+└── Maintain Inspection Lot Origins and Assign Inspection Types (발생 원천 ↔ 검사유형)
+
+자재별 활성화 (마스터 데이터)
+└── MM02 QM 뷰 또는 QA08 (일괄)
 ```
 
 ## 필수 선행 구성
-- [ ] Plant 및 Quality Control Plant 정의
+- [ ] Plant 정의 및 플랜트별 QM 설정
 - [ ] Material Master 생성 완료 (MM01)
 - [ ] Inspection Plans 준비 (QP01)
 - [ ] Sampling Procedures 정의 (QDV1)
@@ -21,239 +21,146 @@ SPRO → Quality Management → Master Data
 
 ### 1단계: 검사유형 정의
 
-**SPRO 경로**: Quality Management → Quality Inspection → Inspection Lot Creation → Maintain Inspection Types
+표준 검사유형을 그대로 쓰거나 복사해서 회사 유형을 만듭니다. 검사유형은 inspection lot origin에 배정되어야 자동 생성에 쓰입니다.
 
 #### 01 — 수입검사 (Incoming Inspection)
 
-| 필드 | 값 | 설명 |
+| 항목 | 값 | 설명 |
 |------|----|----|
-| Inspection Type | `01` | 입고 물품 검사 |
-| Description | `수입검사` | 한국어 가능 |
-| Insp. Lot Source | GR (Goods Receipt) | MM 입고에서 자동 생성 |
-| Insp. Plan Type | Material-based (QP01) | 자재별 검사계획 |
-| Insp. Stock Posting | ✅ 활성화 | Q-Stock 생성 |
-| Auto. Insp. Lot Creation | ✅ | 입고 시 자동 검사로트 |
-| Default Sampling | Attributes 샘플링 절차 | 합격/불합격 판정 |
-| Lot Completion | User Decision (QA11) | 사용결정 필수 |
+| Inspection Type | `01` | 구매오더 입고 검사 |
+| 생성 시점 | GR for PO | MIGO 전기와 함께 자동 생성 |
+| 검사계획 | Material-based (QP01) | 자재별(필요 시 공급업체별) 검사계획 |
+| Post to inspection stock | 자재별 설정 | 품질검사재고로 입고 |
+| 완료 | Usage Decision (QA11) | 재고 전기 포함 |
 
 **프로세스**:
 ```
 입고 (Goods Receipt, MIGO)
-└─→ 자동으로 01 검사로트 생성 (조회: QA33)
-    ├── 검사 스톡 (Q-Stock) 자동 생성
-    ├── 합격품: 자유재고 (Unrestricted)
-    ├── 불합격: 반품/폐기
-    └─→ 공급업체 평가 자동 반영 (Qty, Quality)
+└─→ 01 검사로트 자동 생성 (조회: QA33)
+    ├── 품질검사재고로 입고
+    ├── 합격: Unrestricted-use stock
+    └── 불합격: Blocked stock / 반품 / 폐기
 ```
 
 #### 03 — 공정검사 (In-Process Inspection)
 
-| 필드 | 값 | 설명 |
+| 항목 | 값 | 설명 |
 |------|----|----|
-| Inspection Type | `03` | 생산 중 검사 |
-| Description | `공정검사` | 한국어 가능 |
-| Insp. Lot Source | PP (Production Confirmation) | 생산 확인에서 자동 생성 |
-| Insp. Plan Type | Routing 내 검사특성 (CA01) | 공정 경로별 검사 |
-| Insp. Stock Posting | ❌ 비활성화 | Q-Stock 안 생성 (생산 진행) |
-| Auto. Insp. Lot Creation | ✅ | 생산확인 시 자동 |
-| Default Sampling | Variables 샘플링 절차 | 수치 측정 (치수, 무게) |
-| Block Confirmation Until | ✅ | 검사 완료 시까지 생산 블록 |
+| Inspection Type | `03` | 생산오더 공정 중 검사 (공정오더는 `13`) |
+| 생성 시점 | 생산오더 생성 또는 릴리즈 | 자재의 검사 설정에 따름 |
+| 검사 기준 | Routing 내 검사특성 (CA01) | operation별 검사 |
+| Post to inspection stock | 해당 없음 | 재고와 무관 |
 
 **프로세스**:
 ```
-PP 생산확인 (Confirmation)
-└─→ 공정 03 검사로트 자동 생성
-    ├── 생산오더 상태: INSPC (Inspection)로 블록
-    ├── QA 검사 수행
+생산오더 릴리즈
+└─→ 03 검사로트 자동 생성
+    ├── 공정 중 결과 기록 (QE01 / QE11)
     └─→ 사용결정 (QA11)
-        ├── 합격 (ACCEPTED): 생산 계속
-        ├── 불합격 (REJECTED): 재작업 지시 (재작업오더 생성)
-        └─→ 공정 불량률 자동 계산
 ```
+불합격이 다음 공정 확정을 자동으로 막거나 재작업 오더를 만들지는 않습니다.
 
-#### 04 — 출하검사 (Final Inspection)
+#### 04 — 생산 입고 검사 (Final Inspection at GR from Production)
 
-| 필드 | 값 | 설명 |
+| 항목 | 값 | 설명 |
 |------|----|----|
-| Inspection Type | `04` | 완제품 출하 전 검사 |
-| Description | `출하검사` | 한국어 가능 |
-| Insp. Lot Source | PI (Packing Instruction) / Delivery | 배송 준비 시점 |
-| Insp. Plan Type | Material-based (QP01) | 완제품 검사 기준 |
-| Insp. Stock Posting | ✅ | 합격품만 배송 |
-| Auto. Insp. Lot Creation | ✅ | 배송 지시 시 자동 |
-| Default Sampling | Attributes + Variables 샘플링 절차 | 정성 + 정량 |
-| Block Delivery Until | ✅ | 합격까지 배송 지연 |
+| Inspection Type | `04` | 생산오더 입고 검사 |
+| 생성 시점 | GR for order (이동유형 101) | 설정에 따라 조기 생성 가능 |
+| 검사계획 | Material-based (QP01) | 완제품 검사 기준 |
+| Post to inspection stock | 자재별 설정 | 합격 전 사용 차단 |
 
-**프로세스**:
-```
-SD 배송 준비 (Delivery Creation)
-└─→ 자동 04 출하검사 로트 생성
-    ├── 완제품 Q-Stock 자동 생성
-    ├── 현장 최종 검사
-    └─→ 사용결정
-        ├── ACCEPTED: 배송 전기, Billing
-        └─→ REJECTED: 반품 접수
-```
+#### 10 / 11 / 12 — 출하검사 (Delivery Inspection)
 
-#### 08/09 — 반복/원천검사 (Repetitive/Source)
-
-| 필드 | 값 | 설명 |
+| 항목 | 값 | 설명 |
 |------|----|----|
-| Inspection Type | `08` / `09` | 공급업체 정기 검사 |
-| Insp. Lot Source | Manual / Periodic | 계획적 검사 |
-| Default Plan | Supplier Quality Plan | 공급업체별 맞춤 |
-| Result Evaluation | Lot-based | 로트 전체 평가 |
+| Inspection Type | `10` / `11` / `12` | 주문 있는 납품 / 주문 없는 납품 / 일반 납품 |
+| 생성 시점 | SD 납품 생성 | |
+| 재고 | 해당 없음 | 품질검사재고로 옮기지 않음 |
+
+#### 02 / 05 / 06 / 08 / 09 — 기타 검사
+
+| Inspection Type | 용도 |
+|------|----|
+| `02` | 출고(GI) 검사 |
+| `05` | 기타 입고 (구매·생산 외) |
+| `06` | 고객 반품 |
+| `08` | 재고 이전 (stock transfer) |
+| `09` | batch 정기 재검사 (QA07로 로트 생성) |
+
+공급업체 현장에서 하는 source inspection은 quality info record에서 지정하며, QA51로 로트를 예약 생성합니다.
 
 ### 2단계: Material별 QM 활성화 (QA08)
 
-**T-code: QA08** (일괄 처리) 또는 **Material Master (MM02 → Quality Management View)**
+**T-code: QA08** (일괄 처리) 또는 **Material Master (MM02 → Quality Management View → Inspection setup)**
 
-각 자재에 대해 어떤 검사유형을 활성화할지 정의합니다.
+각 자재에 대해 어떤 검사유형을 활성화할지 정의합니다. 저장 테이블은 QMAT입니다.
 
-#### 예시: 완성차 핵심 부품 (자동차 부품사)
-
-```
-Material: BEARING (베어링)
-
-QM Activation (QA08 / MM02):
-├── Plant: 1000
-├── Material: BEARING
-└── Inspection Types:
-    ├── Insp. Type 01 (수입검사) ✅
-    │   └── Inspection Plan: PLAN-BEARING (Material 기반)
-    │   └── AQL: 1.0 (표준)
-    │
-    ├── Insp. Type 03 (공정검사) ❌ (구매부품, 공정검사 불필요)
-    │
-    ├── Insp. Type 04 (출하검사) ✅
-    │   └── Inspection Plan: PLAN-BEARING-OQC
-    │   └── AQL: 0.65 (엄격)
-    │
-    └── Insp. Type 08 (원천검사) ✅
-        └── Frequency: Quarterly (분기별 공급업체 감사)
-```
-
-**설정 필드** (MM02 → Quality View):
-```
-Tab: Quality Management
-├── Insp. Type 01: 
-│   ├── Inspection Lot Mandatory = ✅
-│   ├── Insp. Plan Code = PLAN-BEARING
-│   └── Insp. Lot Blocking = ✅ (검사 완료까지 블록)
-├── Insp. Type 04:
-│   ├── Insp. Plan Code = PLAN-BEARING-OQC
-│   └── Insp. Lot Blocking = ✅
-└── Insp. Type 08:
-    ├── Periodic Check Frequency = QTR (분기)
-    └── Auto. Lot Creation = Monthly
-```
-
-### 3단계: Inspection Type별 Stock Posting Rules
-
-**T-code: SPRO > QM > System Administration > Stock Posting Rules**
-
-검사 후 결과에 따라 자재가 어디로 전기될지 정의합니다.
-
-#### 01 수입검사 Stock Posting
+#### 예시: 구매 부품
 
 ```
-Rule Set: INSP-TYPE-01-STOCK
+Material: BEARING (베어링), Plant: 1000
 
-Accepted (합격):
-├── Source: Q-Stock (검사 스톡)
-├── Target: Unrestricted Stock (자유 재고)
-└── Qty: 100%
-
-Rejected (불합격):
-├── Source: Q-Stock
-├── Option A: Return to Vendor
-│   └── Target: Return Stock (반품 상태)
-│   └── Qty: 100%
-├── Option B: Scrap
-│   └── Target: Scrap (폐기)
-│   └── Document: 폐기 증명서
-└── Option C: Rework
-    └── Target: In-Quality Inspection (재검사)
-    └── Qty: 재검 샘플 수
-
-Conditional (조건부):
-├── Source: Q-Stock
-├── Target: Restricted Stock (제한 재고)
-├── Qty: 50% (선별 후 재평가)
-└── Document: 선별 기록
+Inspection setup:
+├── Type 01 (수입검사) ✅ 활성
+├── Type 03 (공정검사) ❌ (구매부품, 불필요)
+└── Type 09 (정기 재검사) ✅ (유효기간 관리 batch인 경우)
 ```
 
-**T-code: SPRO 설정**:
+**주요 설정 항목** (검사유형별):
 ```
-SPRO > Quality Management → System Administration
-→ Stock Posting Rules for Inspection Lots
+├── Post to inspection stock
+├── Inspect with task list / Inspect with material specification
+├── Automatic assignment (검사계획 자동 배정)
+├── Inspect characteristics
+├── Skips allowed, Automatic usage decision
+├── Sampling procedure 또는 100% inspection
+└── Control of inspection lot creation (자재전표별, 오더별 등)
 
-Create Entry:
-├── Inspection Type: 01
-├── Insp. Plan: PLAN-BEARING
-├── Material: BEARING
-├── Plant: 1000
-└── Stock Posting Logic:
-    ├── IF Decision = ACCEPTED
-    │  └─→ Post to: Unrestricted
-    ├── IF Decision = REJECTED
-    │  └─→ Post to: Return-to-Vendor (반품 재고)
-    └── IF Decision = CONDITIONAL
-       └─→ Post to: Restricted (검사 대기 재고)
+자재 단위 항목:
+└── Inspection interval (MARC-PRFRQ, 정기 재검사 주기 — 일 단위)
 ```
+검사계획 번호는 여기에 입력하지 않습니다. 자재 배정(MAPL), usage, lot size, 유효일이 맞는 계획이 자동 선택됩니다.
 
-### 4단계: 검사로트 자동 생성 조건 설정
+### 3단계: 사용결정과 재고 전기 연결
 
-**T-code: SPRO > QM > Inspection Lot Source**
-
-각 Inspection Type별로 언제 자동으로 검사로트를 생성할지 정의합니다.
-
-#### Type 01 (수입검사) 자동 생성 조건
+재고 전기 규칙은 검사유형별 IMG 표가 아니라 **UD 코드의 selected set (QS51)** 에서 코드별로 제안합니다.
 
 ```
-Inspection Lot Source for Type 01:
+합격 코드:
+└── Unrestricted-use stock (이동유형 321)
 
-GR (Goods Receipt) 입고 시:
-├── Material Inspection Type 01 = ✅
-├── Plant QM Activated = ✅
-├── Quality Control Plant Assigned = ✅
-└─→ 자동으로 검사로트 생성
+불합격 코드:
+├── Blocked stock (350)
+├── Scrap (553)
+└── Return delivery (122)
+```
+실제 전기 수량은 QA11의 inspection lot stock 탭에서 확정합니다. 상세는 `usage-decision.md`를 참조하세요.
 
-Optional Conditions:
-├── Vendor Quality Rating < 85% → 자동 검사 필수
-├── Material Change (BOM 변경) → 재검사 강제
-└── Batch Number Link → 로트별 추적 (식품, 의약품)
+### 4단계: 검사로트 자동 생성 조건 확인
+
+```
+Type 01:
+├── 자재 QM 뷰에 Type 01 활성
+├── 이동유형이 QM 대상 (QM check active)
+└── Inspection lot origin 01 → Type 01 배정
+
+Type 03:
+├── 자재 QM 뷰에 Type 03 활성
+├── Routing에 검사특성
+└── 생산오더 생성/릴리즈
 ```
 
 **실제 프로세스**:
 ```
 MIGO (입고 처리)
-└─→ Material Master → Insp. Type 01 ✅ 확인
 └─→ 검사로트 자동 생성 (조회: QA33)
-    ├── Insp. Lot = 202401-0001 (자동 채번)
-    ├── Material = BEARING
-    ├── Qty = 입고 수량
-    ├── Insp. Plan = PLAN-BEARING (QP01로 생성, 자동 할당)
-    ├── Sampling Procedure = Attributes (QDV1로 생성)
-    └─→ Status = OPEN (검사 대기)
+    ├── Lot number: 12자리, 번호범위에서 자동 채번
+    ├── Lot size = 입고 수량
+    ├── Inspection Plan 자동 배정
+    └─→ System status: CRTD → REL (계획 배정·샘플 계산 후 릴리즈)
 ```
 
-#### Type 03 (공정검사) 자동 생성 조건
-
-```
-Inspection Lot Source for Type 03:
-
-PP CONFIRMATION (생산확인) 시:
-├── Routing에 Inspection Point ✅
-├── Material Inspection Type 03 = ✅
-├── Operation Contains Insp. Flag = ✅
-└─→ 공정검사 자동 생성
-
-Conditions:
-├── Lot Size: 50개마다 샘플 10개 검사
-├── Frequency: 매 작업
-└── Blocking: 검사 완료까지 생산오더 블록 (INSPC)
-```
+공급업체 등급에 따라 검사를 줄이려면 dynamic modification rule(QDR1)과 quality level을 사용합니다. 평가 점수가 로트 생성 조건으로 직접 쓰이지는 않습니다.
 
 ## 구성 검증
 
@@ -263,81 +170,51 @@ Conditions:
 검증 체크리스트:
 
 1. Material QM 활성화 확인:
-   ├── Material: BEARING
-   ├── Inspection Types: 01, 04, 08 ✅
-   └── Inspection Plans: 연결됨 확인
+   └── 검사유형 활성, 검사계획(QP03) status·usage·유효일
 
 2. GR 입고 테스트:
    ├── 입고 처리 (MIGO)
-   ├── 자동 검사로트 생성 확인 (QA32 → 자동 생성)
-   ├── Q-Stock 확인 (MB52 → 검사 스톡)
-   └─→ Status: OPEN (검사 대기)
+   ├── 자동 검사로트 생성 확인 (QA33)
+   └── 품질검사재고 확인 (MMBE / MB52)
 
-3. Stock Posting 검증:
+3. 재고 전기 검증:
    ├── QA11 (사용결정) 수행
-   ├── ACCEPTED: Unrestricted Stock 전기 확인
-   └─→ MB51 (Goods Movement) 기록 확인
+   └── MB51에서 자재전표 확인
 
 4. Sampling 검증:
-   ├── QA32에서 Sampling Procedure 적용 확인
-   ├── Sample Qty: AQL에 따른 계산 확인
-   └─→ 예: 1000개 입고 → AQL 1.0 → Sample 125개 (12.5%)
+   └── 예: 1,000개 입고, ISO 2859-1 수준 II 보통검사 AQL 1.0
+       → n=80, Ac 2 / Re 3
 ```
 
 ## 주의사항
 
 ### 1. Inspection Type 활성화 누락
 ❌ **하지 말 것**: Material Master에 QM 정보 미입력
-✅ **권장**: MM02 → Quality View → Inspection Type 필수 활성화
+✅ **권장**: MM02 → Quality Management View → Inspection setup에서 활성화
 
 ### 2. Inspection Plan 미연결
-❌ **하지 말 것**: Inspection Type만 활성화, Plan 미지정
-✅ **권장**: Material별 QA08로 검사 설정을 확인하고 QP01로 검사계획 할당
+❌ **하지 말 것**: Inspection Type만 활성화, Plan 미준비
+✅ **권장**: QP01로 검사계획을 만들고 자재 배정, usage, status(released)를 확인
 
-**오류 메시지**:
-```
-"No Inspection Plan Found for Material BEARING, Insp. Type 01"
-→ QP01에서 Plan 생성 및 Material 할당
-```
+**증상**: 로트가 CRTD 상태에 머물고 릴리즈되지 않음 → 계획 배정 후 QA02에서 처리
 
-### 3. Stock Posting Rules 미설정
-❌ **하지 말 것**: 검사 결과 후 재고 자동 전기 미연계
-✅ **권장**: SPRO → Stock Posting Rules에서 Accept/Reject 규칙 정의
+### 3. UD 후 재고 미전기
+❌ **하지 말 것**: UD 코드만 입력하고 종료
+✅ **권장**: inspection lot stock 탭에서 남은 수량(to be posted)이 0인지 확인
 
 ### 4. 한국 현장: Batch Number 추적 부재
 ❌ **하지 말 것**: 수입 검사 결과와 Material Batch 무관
-✅ **권장**: Material Master에 "Batch Management" 활성화 → 검사로트와 Batch 연계
+✅ **권장**: 추적이 필요한 자재는 batch 관리(MM02 batch management requirement) 활성화. 재고가 있으면 변경이 제한되므로 초기에 결정
 
-**설정**:
-```
-MM02 → Additional Data → Batch Management = ✅
-→ 검사 불합격 시 특정 Batch 격리 가능
-```
-
-### 5. Vendor Quality Rating 미반영
+### 5. 공급업체별 검사 강도 미구분
 ❌ **하지 말 것**: 모든 공급업체 동일 검사 기준
-✅ **권장**: ME61 (Vendor Evaluation) 결과를 보고 Quality Level(QDL2) 또는 Quality Info Record(QI02)로 검사 강도 조정
-
-```
-Rule:
-├── IF Vendor Rating < 80% → Type 01 검사 필수
-├── IF Vendor Rating ≥ 95% → Type 01 검사 선택
-└─→ 신뢰 공급업체는 검사 비용 절감
-```
+✅ **권장**: ME61 결과를 참고해 Quality Level(QDL2) 또는 Quality Info Record(QI02)로 조정. 기준 점수는 회사가 정함
 
 ## S/4 HANA 신기능
 
-### 1. AI 기반 검사 계획 제안
-- ML 분석: 과거 데이터 기반 최적 Sampling Size 제안
-- 예: "이 부품은 불량률 0.5% → AQL 1.0 권장"
-
-### 2. Blockchain 기반 공급 체인 추적
-- Supplier → Transportation → Inspection → Production → Customer까지 전체 추적
-- T-app: "Supply Chain Visibility" (추가 구독)
-
-### 3. 모바일 검사 결과 입력
-- SAP Fiori: "Record Inspection Results" (태블릿 앱)
-- 실시간 데이터 입력, 사진 첨부
+- 검사유형과 자재별 설정 방식은 ECC와 같음
+- SAP Fiori "Record Inspection Results" 앱으로 결과 입력 가능
+- 새 기능은 릴리즈별 What's New에서 확인
 
 ## 다음 단계
 - 검사계획 상세 구성 (QP01) — `inspection-plan.md` 참조

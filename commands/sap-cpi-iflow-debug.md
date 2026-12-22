@@ -18,7 +18,7 @@ allowed-tools: Read, Grep, Glob
 ## 진단 단계
 
 ### Step 1: Sender Adapter
-- [ ] Adapter type 정확 (REST·SFTP·OData 등)
+- [ ] Adapter type 정확 (HTTPS·SFTP·OData 등)
 - [ ] Polling 스케줄 활성
 - [ ] 인증 (OAuth·Basic·Cert) 유효
 - [ ] Allowed endpoint URL
@@ -29,7 +29,8 @@ allowed-tools: Read, Grep, Glob
   - Completed (성공)
   - Retry (재시도 중)
   - Failed (영구 실패)
-  - Escalated (수동 개입 필요)
+  - Escalated (iFlow가 Escalation 이벤트로 종료)
+  - Processing / Cancelled / Discarded / Abandoned
 
 ### Step 3: 매핑 검증
 - Mapping step에서 실패 시:
@@ -49,8 +50,9 @@ allowed-tools: Read, Grep, Glob
 - Receiver endpoint reachable
 
 ### Step 6: 재처리
-- 실패 메시지 선택 → Retry 또는 Edit Payload 후 Reprocess
-- 대량 재처리: Manage Messages → Filter → Bulk action
+- 상태가 Retry인 메시지(JMS 큐 등): Monitor 또는 Manage Message Queues에서 Retry
+- 상태가 Failed인 메시지: 표준 재처리 없음. 송신 시스템에서 다시 보내거나 iFlow에 JMS 큐·data store 재처리를 설계
+- payload 확인이 필요하면 로그 레벨 Trace (10분 후 자동 해제, 개인정보 주의)
 
 ## 흔한 패턴
 

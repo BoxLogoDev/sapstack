@@ -28,7 +28,7 @@
 - **CK11N**: Cost Estimate 생성
 - **CK24**: Price Update (Standard Cost 반영)
 - **KKS1/KKS2**: Variance 분석
-- **CKMLCP** (S/4): Actual Costing Run
+- **CKMLCP**: Actual Costing Run (Material Ledger 기반, S/4에서도 선택)
 
 ### CO-PA (Profitability Analysis)
 - **KE30**: 보고서 실행

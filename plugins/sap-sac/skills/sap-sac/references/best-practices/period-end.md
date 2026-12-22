@@ -18,7 +18,7 @@
   - 담당: 리포팅 담당
   - 확인: actuals version 데이터 = S/4 확정 수치
 
-- [ ] 월간 경영 대시보드/Digital Boardroom 검증
+- [ ] 월간 경영 대시보드 검증
   - 확인: KPI 정합, 전월 대비 이상치 설명 가능
 
 - [ ] Planning model: 월간 plan version publish

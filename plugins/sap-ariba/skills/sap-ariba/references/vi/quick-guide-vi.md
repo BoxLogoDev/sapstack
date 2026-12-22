@@ -7,7 +7,7 @@
 ## 🔑 Thu thập thông tin môi trường
 
 1. **Phiên bản Ariba** — Sourcing / Procurement / SLP / Network?
-2. **Tích hợp S/4** — CIG (Cloud Integration Gateway)
+2. **Tích hợp S/4** — CIG (Cloud Integration Gateway; nay là SAP Integration Suite, managed gateway)
 3. **Hệ sinh thái nhà cung cấp** — số NCC kết nối Ariba Network
 4. **Kịch bản** — sự kiện sourcing / hợp đồng / PR-to-PO / Network
 
@@ -67,23 +67,23 @@ S/4 PR (ME51N) → Ariba sourcing (danh mục chiến lược)
 ## 🔧 Chẩn đoán tích hợp
 
 Luồng CIG (Cloud Integration Gateway):
-1. S/4: ERP Integration Add-on for Ariba kích hoạt
-2. CIG Worker (Cloud Connector) GREEN
+1. S/4: đã cài đặt và cấu hình add-on SAP Ariba Cloud Integration Gateway
+2. Kiểm tra kiểu kết nối (trạng thái Cloud Connector nếu dùng)
 3. Cấu hình Ariba Realm
 4. Message mapping (Material, Vendor, PR, PO)
 
 Khi lỗi:
 - CIG monitor → Messages → phân loại theo status
-- S/4 SLG1 → Application Log → CIG namespace
-- Ariba Network → Buyer login → System Updates
+- S/4 SRT_MONI (message web service) / SLG1 (application log)
+- Ariba Network → Buyer login → trạng thái chứng từ
 
 ## 📚 Tham khảo
 
 - `references/sourcing-event-types.md` — loại RFx (TBD)
 - `references/network-onboarding.md` — onboarding NCC (TBD)
-- `../../../sap-mm/skills/sap-mm/SKILL.md` — tích hợp MM
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — VAT·thanh toán
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
+- `../../../../../sap-mm/skills/sap-mm/SKILL.md` — tích hợp MM
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — VAT·thanh toán
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
 
 ## ⚠️ Ngoài phạm vi
 

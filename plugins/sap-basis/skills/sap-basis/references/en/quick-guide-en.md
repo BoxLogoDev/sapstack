@@ -52,7 +52,7 @@ Region-specific topics — network segregation, Unicode handling, e-tax-invoice 
 - ❌ Direct SE16N data edit in production
 - ❌ STMS forced push (tp forced import)
 - ❌ SAP Kernel upgrade without backup
-- ❌ PRD client 405 (SCC4 protection removed)
+- ❌ Removing SCC4 protection on the PRD client
 
 ## 📖 Related Plugins
 - `sap-bc` — local BC consultant depth

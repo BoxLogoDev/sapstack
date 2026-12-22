@@ -85,7 +85,8 @@ module.exports = cds.service.impl(async function () {
   // Remote service call to S/4HANA
   this.on('getStock', async (req) => {
     const s4 = await cds.connect.to('S4HANA_MM');
-    return s4.run(SELECT.from('A_MaterialStock').where({ Plant: req.data.Plant }));
+    // Plant is a field of the stock node, not of A_MaterialStock
+    return s4.run(SELECT.from('A_MatlStkInAcctMod').where({ Plant: req.data.Plant }));
   });
 });
 ```
@@ -108,19 +109,21 @@ module.exports = cds.service.impl(async function () {
 
 ### Common CDS UI Annotations
 
+The table above uses the OData vocabulary names (as in CAP CDS). ABAP CDS writes them in lower camel case:
+
 ```abap
 @UI.lineItem: [{ position: 10, label: 'Company Code' }]
 @UI.selectionField: [{ position: 10 }]
 @UI.fieldGroup: [{ qualifier: 'GeneralInfo', position: 10 }]
-@UI.facets: [{ id: 'GeneralInfo', type: #COLLECTION,
-               label: 'General Information',
-               child: [{ id: 'GeneralData', type: #FIELDGROUP_REFERENCE,
-                         targetQualifier: 'GeneralInfo' }] }]
+@UI.facet: [{ id: 'GeneralInfo', purpose: #STANDARD,
+              type: #FIELDGROUP_REFERENCE,
+              label: 'General Information',
+              targetQualifier: 'GeneralInfo', position: 10 }]
 ```
 
 ---
 
-## 4. Integration Suite (Cloud Platform Integration — CPI)
+## 4. Integration Suite (Cloud Integration, formerly CPI)
 
 ### iFlow Design Patterns
 
@@ -167,10 +170,10 @@ S/4HANA Business Event (e.g., Sales Order Created)
 
 | Approach | When | Notes |
 |----------|------|-------|
-| Key User (Tier 1) | Simple field additions, custom logic via BRF+ | No code, in-app |
+| Key User (Tier 1) | Simple field additions, small checks via released BAdIs | Low code, in-app |
 | BTP Side-by-side (Tier 2) | Decoupled apps, cloud-native, lifecycle independent | CAP + Fiori |
-| On-stack RAP (Tier 3) | Tight integration, low latency, on-premise only | ABAP CBO allowed on-premise |
-| Modifications | Never in S/4HANA Cloud; avoid on-premise | Use enhancements instead |
+| On-stack ABAP Cloud (Tier 3) | Tight integration, same transaction, own RAP objects | Released APIs only; on-premise, private and public edition |
+| Modifications | Not possible in Public Edition; avoid elsewhere | Use enhancements instead |
 
 ---
 
@@ -209,8 +212,8 @@ const result = await s4.run(SELECT.from('A_SalesOrder').limit(10));
 
 ### Principal Propagation
 
-OAuth 2.0 SAML Bearer Assertion flow: SF/S/4HANA user identity passed through to backend
-→ Configure in BTP Destination: Authentication = OAuth2SAMLBearerAssertion
+- Cloud target (SuccessFactors, S/4HANA Cloud): Destination Authentication = OAuth2SAMLBearerAssertion
+- On-premise target: Destination ProxyType = OnPremise, Authentication = PrincipalPropagation, via Cloud Connector
 
 ---
 
@@ -218,12 +221,12 @@ OAuth 2.0 SAML Bearer Assertion flow: SF/S/4HANA user identity passed through to
 
 | Error | Root Cause | Fix |
 |-------|-----------|-----|
-| CORS error | Missing origin in XSUAA / approuter | Add allowed origin in xs-app.json |
+| CORS error | Origin not allowed in approuter | Add a `cors` entry in xs-app.json or the `CORS` environment variable |
 | "Destination not found" | Name mismatch in code vs BTP cockpit | Check exact destination name (case-sensitive) |
 | "Token expired — 401" | OAuth token not refreshed | Implement token refresh; check token lifetime config |
 | CDS compilation error | Syntax / reference error in .cds file | Check entity names, association targets; run `cds build` locally |
 | CF push fails | Memory limit / buildpack / missing service binding | Check manifest.yml; verify service binding in cf services |
-| Kyma function cold start | Low memory allocation | Increase memory; configure min replicas > 0 |
+| Kyma function slow or restarting | CPU/memory limits too low | Raise resources; check replicas |
 | "Service binding not found" | Env variable not injected | Check CF service binding: `cf env my-app` |
 
 ---
@@ -231,16 +234,18 @@ OAuth 2.0 SAML Bearer Assertion flow: SF/S/4HANA user identity passed through to
 ## 8. S/4HANA Extensibility Tiers
 
 ```
-Tier 1 — Key User Extensions (no code, in-app):
-  Custom fields → Adapt UI → Custom Logic (BRF+) → Custom Business Objects
+Tier 1 — Key User Extensions (low code, in-app):
+  Custom Fields → Adapt UI → Custom Logic (released BAdIs) → Custom Business Objects
   Available in: all S/4HANA deployments including Cloud PE
 
-Tier 2 — Developer Extensions (BTP side-by-side):
+Tier 2 — Side-by-side Extensions (BTP):
   CAP applications → Fiori extensions → Event-driven apps → Integration
   Available in: S/4HANA on-premise, RISE, Cloud PE
 
-Tier 3 — Classic On-premise ABAP (CBO):
-  ABAP classes, enhancements, BAdIs, custom programs
-  Available in: on-premise and RISE ONLY
-  NOT available in: S/4HANA Cloud Public Edition
+Tier 3 — On-stack Developer Extensions (ABAP Cloud):
+  RAP business objects, CDS views, classes on released APIs only
+  Available in: on-premise and RISE (2022+), Cloud PE (3-system landscape)
+
+Classic ABAP (custom programs, enhancements, unreleased objects):
+  on-premise and RISE only — not in S/4HANA Cloud Public Edition
 ```

@@ -2,7 +2,7 @@
 
 # sap-btp Quick Guide (English)
 
-> Concise reference for SAP Business Technology Platform. Full details in `SKILL.md` and `references/cap-patterns.md`.
+> Concise reference for SAP Business Technology Platform. Full details in `SKILL.md` and `references/ko/SKILL-ko.md`.
 
 ## 🔑 Environment Intake
 
@@ -25,7 +25,7 @@
 - i18n via locale resource bundles
 
 ### Integration Suite
-- **iFlow design** — Open Connectors, Cloud Integration
+- **iFlow design** — Cloud Integration (Open Connectors is not offered in renewals; check availability)
 - Major adapters: HTTP/REST, SFTP, SOAP, OData, IDoc
 - **API Management** — rate limiting, policy enforcement
 
@@ -37,7 +37,7 @@
 ## 🌍 Locale Considerations
 - **Regional latency** — choose region closest to user base
 - **Data residency** — Private Cloud or local region required in some jurisdictions
-- **Local IdP integration** — XSUAA custom IdP for regional SSO providers
+- **Local IdP integration** — regional SSO providers through Identity Authentication (IAS)
 - **Local payment gateway** — Integration Suite iFlow for regional PGs
 
 ## 🤖 Development Workflow
@@ -48,9 +48,9 @@
 
 ## ⚠️ Cautions
 - **Cloud Foundry Space** separation — Dev/Test/Prod
-- **Destination** credential storage requires encryption enabled
+- **Destination**: never put credentials in source code; prefer certificates or OAuth
 - **XSUAA xs-security.json** changes require redeploy
 
 ## 📖 References
-- `../cap-patterns.md`
-- `../btp-security.md`
+- `../../SKILL.md`
+- `../ko/SKILL-ko.md`

@@ -7,68 +7,67 @@
 
 ## Directory 1: `exceptions/` — SAP Exception Class Catalog
 
-Comprehensive catalog of real SAP CX_* exception classes, organized by module.
+Catalog of SAP error situations, organized by module. Class-based exceptions are mostly an ABAP runtime topic. Users of FI, MM, and SD transactions see T100 messages (message class + number), so search by message first.
 
 ### Files
 
 | File | Lines | Content |
 |------|-------|---------|
-| `README.md` | 120 | Overview, classification system, Evidence Loop integration |
-| `financial.md` | 150 | FI exceptions (9 real classes) |
-| `logistics.md` | 150 | MM/SD exceptions (8 real classes) |
-| `abap-runtime.md` | 120 | ABAP runtime exceptions (7 real classes) |
+| `README.md` | 150 | Overview, how to search, exception categories, Evidence Loop usage |
+| `financial.md` | 330 | FI messages (8) |
+| `logistics.md` | 280 | MM/SD messages (7) |
+| `abap-runtime.md` | 250 | ABAP runtime errors and exception classes (6) |
+| `integration.md` | 190 | Web service, IDoc, RFC, OData, CPI errors (6) |
+| `security.md` | 150 | Authorization and logon messages (4) |
 
-### Real SAP Exceptions Covered
+### Error Situations Covered
 
 **Financial (FI)**:
-- `CX_FAGL_NUMBERRANGE_DEFINITION` — Missing number range for fiscal year
-- `CX_FAGL_PERIOD_CLOSED` — Period already closed (OB52)
-- `CX_FAGL_ACCOUNT_NOT_FOUND` — GL account doesn't exist
-- `CX_FAGL_DUPLICATE_HEADER` — Duplicate document header
-- `CX_FAGL_POSTING_LOCK` — GL account posting blocked
-- `CX_FI_CUSTOMIZING_ERROR` — Incomplete customizing setup
-- `CX_FAGL_COST_CENTER_NOT_FOUND` — Missing cost center
-- `CX_FAGL_INTER_COMPANY_POSTING` — Intercompany config error
-- (1 additional)
+- `F5 150` — Number range missing for the fiscal year (FBN1)
+- `F5 201` — Posting period not open (OB52)
+- `F5 506` — G/L account not defined in the company code (FS00)
+- `F5 152` / `F5 117` — Document number already assigned, possible duplicate invoice
+- `F5 351` — Account blocked for posting (FS00)
+- `M8 147` — Automatic account determination missing (OBYC)
+- `KI 161` / `KI 235` — Cost center not valid, or CO object missing (KS03)
+- `F5 730` — Cross-company-code clearing accounts missing (OBYA)
 
 **Logistics (MM/SD)**:
-- `CX_MD_MATERIAL_NOT_FOUND` — Material doesn't exist in DB
-- `CX_MD_STORAGE_LOCATION_NOT_FOUND` — Storage location undefined
-- `CX_MD_GR_BLOCK` — Goods receipt blocked (quality inspection)
-- `CX_MD_INVENTORY_VARIANCE` — Physical ≠ System inventory
-- `CX_MD_BATCH_EXPIRED` — Batch expired (shelf life)
-- `CX_SD_SALES_ORDER_BLOCKED` — SO blocked (credit limit exceeded)
-- `CX_SD_DELIVERY_SHORTAGE` — Insufficient inventory
-- (1 additional)
+- `M3 351` — Material not maintained in the plant (MM03)
+- `M7 292` / `M3 352` — Storage location missing, or not maintained for the material
+- `QA 495` — Inspection stock can only be changed in QM
+- `M7 021` — Stock deficit, including book and physical differences (MB51, MI20)
+- `M7 210` / `12 007` — Batch shelf life
+- `V1 150` — Credit limit exceeded, customer blocked
+- `VL 150` — Not enough available stock for the delivery
 
 **ABAP Runtime (SY/Technical)**:
-- `CX_SY_DYN_CALL_ILLEGAL_TYPE` — PERFORM parameter type mismatch
-- `CX_SY_NO_HANDLER` — Unhandled exception (TRY-CATCH missing)
-- `CX_SY_OPEN_SQL_DB` — Database error (lock, timeout, space)
+- `CX_SY_DYN_CALL_ILLEGAL_TYPE` — Parameter type does not match the called interface
+- `CX_SY_NO_HANDLER` — Exception not declared or caught (`UNCAUGHT_EXCEPTION`)
+- `CX_SY_OPEN_SQL_DB` — Database error during an Open SQL statement
 - `CX_SY_CONVERSION_NO_NUMBER` — Cannot convert to numeric
-- `CX_SY_ASSIGN_TYPE_CONFLICT` — Type assignment mismatch
-- `CX_SY_RFCSDK_ERROR` — RFC connection failure
-- (1 additional)
+- `CX_SY_MOVE_CAST_ERROR` — Down cast to an incompatible type
+- RFC call failure (`COMMUNICATION_FAILURE` / `SYSTEM_FAILURE`, check SM59)
+
+**Integration and Security**: see `integration.md` and `security.md`
 
 ### Template Format (per exception)
 
 ```markdown
-### CX_CLASSNAME
+## <Message class + number>: <Error situation>
 **Category**: Module / Area
-**SAP Class Hierarchy**: CX_ROOT → ... → CX_CLASSNAME
-**Occurs in Version**: ECC 5.0+ / S/4HANA
+**Message**: official message text, or runtime error + CX_* class from ST22
 
-**Symptoms**: (사용자가 봤을 화면)
+**When it occurs**: (발생 조건)
 **Diagnosis**: (조회 T-code, 테이블)
-**Common Causes**: (발생 이유 순)
 **Resolution**: (해결 절차 step-by-step)
 **Prevention**: (재발 방지)
-**Related SAP Note**: (공식 SAP)
+**Note search**: (확인된 Note 번호 또는 검색어)
 ```
 
 ### sapstack Integration
 
-- **Evidence Loop**: Auto-detect exception class name from user input → lookup in catalog
+- **Evidence Loop**: Detect the message number or exception class in user input → lookup in catalog
 - **Intelligent Diagnosis**: Present T-codes, tables, common causes to user for self-diagnosis
 - **Knowledge Base**: SAP Notes, historical fixes
 
@@ -119,7 +118,7 @@ SESSION_END (session-backup, sync-to-craft)
 **Period-End Guard** (기간마감 전):
 - `ob52-check.sh` — Verify posting period status (normal + special periods)
 - `gr-ir-check.sh` — Reconcile GR/IR clearing differences (MB5S, MR11)
-- `idoc-check.sh` — Monitor open IDocs (status 12/14/22/51/53)
+- `idoc-check.sh` — Monitor open IDocs (errors such as 02/26/29/51/56, waiting such as 30/64)
 - `checklist.sh` — Generate month-end close checklist (Cash/Payables/Inventory/Assets/GL/Compliance)
 
 **Transport Validator** (Customizing 이관 전):
@@ -160,7 +159,7 @@ SAPSTACK_USER                    # SAP user (from WD_USERNAME)
 SAPSTACK_SYSTEM                  # SAP system (D00, P01, TST)
 SAPSTACK_EVENT_TYPE              # Hook type (PRE_EVIDENCE_COLLECT, etc.)
 SAPSTACK_EVIDENCE_FILE           # Path to evidence input
-SAPSTACK_EXCEPTION_MATCHED       # Detected exception class name
+SAPSTACK_EXCEPTION_MATCHED       # Detected message number or exception class
 SAPSTACK_TRANSPORT_REQUEST       # Transport ID (for transport hooks)
 SAPSTACK_TARGET_SYSTEM           # Target system for transport
 SAPSTACK_SLACK_WEBHOOK           # From env variable
@@ -174,11 +173,11 @@ SAPSTACK_CONFIG_DIR              # ~/.sapstack
 
 ### 1. Exception Lookup (Manual)
 ```bash
-# Search catalog for financial exceptions
-grep -l "CX_FAGL" ./exceptions/*.md
+# Find entries about posting periods
+grep -l "OB52" ./exceptions/*.md
 
-# Read specific exception
-cat exceptions/financial.md | grep -A 20 "CX_FAGL_PERIOD_CLOSED"
+# Read the matching lines in the FI catalog
+grep -n -B 10 -A 10 "OB52" exceptions/financial.md
 ```
 
 ### 2. Enable All Hooks
@@ -221,9 +220,11 @@ cat ~/.sapstack/reports/transport-risk-DEVK910001.txt
 sapstack/
 ├── exceptions/
 │   ├── README.md                    (목적, 분류체계, Evidence Loop 통합)
-│   ├── financial.md                 (9개 FI 예외)
-│   ├── logistics.md                 (8개 MM/SD 예외)
-│   └── abap-runtime.md              (7개 ABAP 런타임 예외)
+│   ├── financial.md                 (FI 메시지 8개)
+│   ├── logistics.md                 (MM/SD 메시지 7개)
+│   ├── abap-runtime.md              (ABAP 런타임 오류 6개)
+│   ├── integration.md               (Web Service, IDoc, RFC, OData, CPI 6개)
+│   └── security.md                  (권한, 로그온 4개)
 │
 ├── hooks/
 │   ├── README.md                    (lifecycle, schema, context variables)
@@ -242,7 +243,7 @@ sapstack/
 ### With Evidence Loop
 1. User submits error screenshot/log
 2. `PRE_EVIDENCE_COLLECT` hooks auto-mask PII + classify
-3. `EVIDENCE_COLLECTED` hook detects exception class (CX_*)
+3. `EVIDENCE_COLLECTED` hook detects the message number or exception class (CX_*)
 4. sapstack loads matching entry from `exceptions/*.md`
 5. Presents diagnosis (T-codes, common causes, SAP Notes)
 
@@ -270,7 +271,7 @@ sapstack/
 ## Maintenance
 
 ### Quarterly Updates
-- Add new exceptions to `exceptions/*.md` (from SAP Note analysis)
+- Add new entries to `exceptions/*.md` (only messages or classes confirmed in SE91/T100 or a public source)
 - Update hook scripts with improved error detection
 
 ### Hook Testing
@@ -294,6 +295,6 @@ sapstack hooks test --hook pii-scan --input sample-evidence.txt
 ---
 
 **Last Updated**: 2026-04-13  
-**Total Files**: 9 (4 exceptions + 5 hooks)  
-**Total Content**: ~1,500 lines of documentation + real SAP class names + practical bash/Node.js scripts  
+**Total Files**: 12 (6 exceptions + 6 hooks)  
+**Total Content**: ~1,500 lines of documentation + practical bash/Node.js scripts  
 **Maintenance**: Quarterly (SAP Note sync)

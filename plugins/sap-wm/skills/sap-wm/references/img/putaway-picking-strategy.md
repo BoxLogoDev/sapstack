@@ -23,30 +23,28 @@
 
 ### 2. 저장유형별 전략 할당 — T-code: OMMK
 - Storage Type → Putaway Strategy 매핑
-- Control data: Block indicator, Mixed storage 허용 여부
-- Capacity check: Y/N
-- ECC: 정적 룰 기반 | S/4: deprecated
+- 저장유형 제어 데이터 (OMM7): 혼합 보관, 용량 점검, 기존 재고 추가 허용 여부
 
 ### 3. 출고 전략 (Picking Strategy) — SPRO
 - `SPRO → WM → Strategies → Picking Strategies`
 - 전략 유형:
-  - **F (FIFO)**: First In First Out — 유통기한 자재
-  - **L (LIFO)**: Last In First Out
-  - **H (Shelf Life Expiration)**: 유통기한 임박 우선
+  - **F (FIFO)**: 저장유형 안에서 입고일(GR date)이 오래된 Quant 우선
+  - **L (LIFO)**: 가장 최근 입고 Quant 우선
+  - **\*\*\* (Stringent FIFO)**: 창고번호 전체 기준 FIFO
+  - **H (Shelf Life Expiration)**: 유통기한 임박 우선 (창고번호에서 SLED 관리 활성화 필요)
   - **M (Large/Small Quantity)**: 소량/대량 분기
   - **P (Fixed Bin)**: 고정 빈
   - **A (Partial Quantities)**: 부분 수량(개봉 파렛트) 우선
 
-### 4. Stock Removal Rule — T-code: OMMK / OMLY
-- Storage Type → Picking Strategy 매핑
-- Quant Mixing 허용 여부
-- Return stock 처리 규칙
+### 4. 저장유형 탐색 — T-code: OMLY
+- 저장유형 지시자(자재 마스터)와 처리 유형(적치/불출)별로 탐색할 저장유형 순서를 지정
+- 불출 전략 자체는 저장유형 제어 데이터에서 지정
 
 ### 5. Material Master WM View 연결 — T-code: MM02
 - View: Warehouse Management 1/2
 - Fields:
   - Storage bin (고정 빈 전략 시 필수)
-  - WM unit
+  - WM 단위
   - Picking area
   - Storage Type Indicator
 
@@ -57,6 +55,6 @@
 
 ## 주의사항
 - Fixed Bin 전략 사용 시 자재 마스터에 Storage Bin 필수 지정
-- FIFO 전략은 Batch 관리 또는 GR Date 정확해야 함
+- FIFO 전략은 Quant의 GR Date 기준 — 배치 관리 여부와 무관하게 입고일이 정확해야 함
 - 저장유형 변경은 재고가 없을 때만 안전
-- **S/4HANA**: WM deprecated — Stock Room Management 또는 EWM 전환 권장
+- **S/4HANA**: WM은 목표 아키텍처가 아님 — EWM 또는 Stock Room Management 전환

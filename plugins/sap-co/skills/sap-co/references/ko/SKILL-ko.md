@@ -54,8 +54,8 @@ CO 이슈 보고 시 답변 전 수집:
 - **KE51/KE52/KE53**: 이익센터 생성/변경/조회
 - **KE5Z**: PCA 라인 아이템 리포트
 
-### 전표 분리 (Document Splitting — S/4)
-- S/4HANA 신원장은 문서 분리 활성화 시 이익센터 자동 분해
+### 전표 분리 (Document Splitting — S/4, ECC New G/L)
+- 문서 분리를 활성화하면 이익센터 등 분리 특성별로 라인을 자동 분해
 - 분리 결과는 **FB03**에서 전표를 연 뒤 General Ledger View로 확인
 
 ---
@@ -96,13 +96,13 @@ CK11N → 시뮬레이션
 
 ### Actual Costing (Material Ledger)
 - **CKMLCP**: Periodic Actual Costing Run
-- **S/4HANA**: Material Ledger **필수**
-- Variance를 자재에 back-flush하여 Actual Price 계산
+- **S/4HANA**: Material Ledger는 **필수**, Actual Costing(CKMLCP)은 플랜트별로 선택
+- 기간 차이를 재고와 소비에 배분해 주기 단가(Actual Price) 계산
 
 ### Variance 분석
 - **KKS1**: 일괄(Collective) Variance Calculation
 - **KKS2**: 개별(Individual) Variance Calculation
-- 변동 카테고리: Input Price, Input Quantity, Resource Usage, Output Price, Output Quantity, Mixed Price, Remaining, Scrap
+- 변동 카테고리: Input Price, Input Quantity, Resource Usage, Remaining Input, Mixed Price, Output Price, Lot Size, Remaining, Scrap
 
 ---
 
@@ -114,7 +114,7 @@ CK11N → 시뮬레이션
 - 실시간 데이터
 
 ### Costing-based CO-PA (ECC 기본, S/4 optional)
-- CE1xxxx (line items), CE2xxxx (summarized), CE3xxxx (totals), CE4xxxx (segment level)
+- CE1xxxx (실적 라인 아이템), CE2xxxx (계획 라인 아이템), CE3xxxx (세그먼트 레벨 합계), CE4xxxx (수익성 세그먼트 정의)
 - 독립 테이블 구조
 - Value Field 기반
 
@@ -128,16 +128,16 @@ CK11N → 시뮬레이션
 
 ## 7. 기간 마감 (Period-End)
 
-표준 순서 (S/4HANA 기준):
+일반적인 순서 (S/4HANA 기준, 배부 설계에 따라 조정):
 
 | Step | 활동 | T-code | 비고 |
 |------|------|--------|------|
-| 1 | Material Ledger Run | CKMLCP | S/4 필수 |
+| 1 | Distribution/Assessment | KSV5 / KSU5 | 배부 |
 | 2 | WIP 계산 | KKAO / KKAX | 생산오더 |
 | 3 | Variance 계산 | KKS1 / KKS5 | |
 | 4 | Order Settlement | KO88 / CO88 | 정산 |
-| 5 | Assessment/Distribution | KSU5 / KSV5 | 배부 |
-| 6 | CO-PA Top-down | KE28 | (Costing-based) |
+| 5 | Actual Costing Run | CKMLCP | Actual Costing을 활성화한 플랜트만 |
+| 6 | CO-PA 배부 / Top-down | KEU5 / KE28 | 필요 시 |
 | 7 | CO → FI 조정 | S/4는 자동 | ECC는 KALC |
 
 ---

@@ -23,20 +23,20 @@
 ### Risk
 - **L/C Management** — 신용장
 - **Preference** — 원산지·FTA
-- **Restitution** — 수출 환급
+- **Restitution** — EU CAP 수출환급
 
 ## 🇰🇷 한국 특화
 - **UNI-PASS** (관세청 전자통관)
 - **HSK** — 한국 HS 코드 10자리
-- **KOSTI** — 전략물자 관리
-- **50+ FTA** — 원산지 증명
+- **KOSTI** — 무역안보관리원 (전략물자 판정)
+- **FTA 23건·60개국** (2026년 5월 기준) — 원산지 증명
 
 ## T-code
 - `/SAPSLL/*` 네임스페이스
 - 예: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ 주의
-- 공인인증서 (STRUST) 등록 필수
+- 전자서명용 공동인증서와 TLS 인증서(STRUST) 유효기간 관리
 - HS Code 잘못되면 관세 추징
 - FTA별 원산지 기준 다름
 
