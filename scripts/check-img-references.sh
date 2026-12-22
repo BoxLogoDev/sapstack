@@ -93,12 +93,12 @@ echo "════════════════════════�
 echo "📊 결과: $TOTAL 파일 검사 — ✅ $PASS 통과, ⚠️ $WARN 경고, ❌ $FAIL 실패"
 
 if [[ $FAIL -gt 0 && $STRICT -eq 1 ]]; then
-  echo "❌ --strict 모드: $FAIL개 실패로 종료"
+  echo "❌ --strict 모드: ${FAIL}개 실패로 종료"
   exit 1
 fi
 
 if [[ $WARN -gt 0 && $STRICT -eq 1 ]]; then
-  echo "⚠️  --strict 모드: $WARN개 경고 (overview.md 누락)"
+  echo "⚠️  --strict 모드: ${WARN}개 경고 (overview.md 누락)"
 fi
 
 echo "✅ IMG Reference Check 완료"

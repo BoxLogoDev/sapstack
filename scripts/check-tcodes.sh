@@ -242,7 +242,7 @@ INVALID_FOUND=$(git ls-files -- '*.md' '*.mdc' '*.yaml' '*.yml' '*.json' '*.ts' 
   | grep -vE '(^|/)(CHANGELOG\.md|package-lock\.json)$|^scripts/|^data/tcodes-invalid\.yaml$' \
   | while IFS= read -r f; do [[ -f "$f" ]] && printf '%s\n' "$f"; done \
   | tr '\n' '\0' \
-  | xargs -0 awk -v list="$INVALID_YAML" '
+  | LC_ALL=C xargs -0 awk -v list="$INVALID_YAML" '
       BEGIN {
         while ((getline x < list) > 0)
           if (split(x, p, "\"") >= 3 && x ~ /^"/) bad[p[2]] = (p[4] != "" ? " → " p[4] : "")

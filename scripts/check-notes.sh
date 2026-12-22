@@ -59,7 +59,7 @@ git ls-files -z -- '*.md' '*.mdc' '*.yaml' '*.yml' '*.json' '*.ts' '*.js' '*.htm
 while IFS= read -r f; do
   [[ -f "$f" ]] || continue
   # Note를 언급한 줄, 머리글에 Note가 있는 표의 모든 행, 굵게 쓴 7자리 번호
-  awk -v f="$f" '
+  LC_ALL=C awk -v f="$f" '
     { low = tolower($0); hit = (low ~ /notes?([^a-z]|$)|sap_notes|kba|hinweis/ || $0 ~ /노트|ノート/) }
     /^[[:space:]]*\|/ { if (!intable) { intable = 1; notetable = hit } if (notetable) hit = 1 }
     !/^[[:space:]]*\|/ { intable = 0 }
@@ -88,7 +88,7 @@ awk -v allowed="$TMP/allowed" '
 
 COUNT=$(wc -l < "$TMP/unknown" | tr -d ' ')
 if [[ "$COUNT" -gt 0 ]]; then
-  echo "❌ 등록되지 않은 SAP Note 번호 $COUNT건:"
+  echo "❌ 등록되지 않은 SAP Note 번호 ${COUNT}건:"
   sed 's/^/   /' "$TMP/unknown"
   FAIL=1
 fi
@@ -97,6 +97,6 @@ echo "등록된 Note: $(wc -l < "$TMP/ids" | tr -d ' ')건"
 if [[ "$FAIL" -eq 0 ]]; then
   echo "✅ 모든 SAP Note 번호가 출처와 함께 등록돼 있습니다"
 elif [[ "$STRICT" -eq 1 ]]; then
-  echo "번호를 공개 페이지에서 확인해 $DATA에 source와 함께 등록하거나, 확인되지 않으면 문서에서 지우세요"
+  echo "번호를 공개 페이지에서 확인해 ${DATA}에 source와 함께 등록하거나, 확인되지 않으면 문서에서 지우세요"
   exit 1
 fi
