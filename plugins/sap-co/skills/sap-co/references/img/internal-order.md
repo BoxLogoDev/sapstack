@@ -9,8 +9,8 @@ SPRO → Controlling → Internal Orders
 ## 필수 선행 구성
 
 - [ ] OKKP: 관리회계영역 정의
-- [ ] OX06: 회사코드 할당
-- [ ] KA06/FS00: 원가요소 정의
+- [ ] OX19: 회사코드 할당
+- [ ] KA01·KA06/FS00: 원가요소 정의
 
 ## 내부오더의 개념
 
@@ -26,14 +26,14 @@ SPRO → Controlling → Internal Orders
 
 ---
 
-## 오더 유형 정의 (T-code: OKT2)
+## 오더 유형 정의 (T-code: KOT2_OPA)
 
 **SPRO 경로**: `SPRO → Controlling → Internal Orders → Master Data → Maintain Order Types`
 
 ### 구성 단계 1: 오더 유형 생성
 
 ```
-T-code: OKT2 실행
+T-code: KOT2_OPA 실행
 
 Order Type: 1000
 Description: 수리 및 유지보수 (Maintenance & Repair)
@@ -90,17 +90,17 @@ Closing Rule:
   - Distribution Method: Proportional (비례)
 ```
 
-**정산 규칙** (T-code: KO88):
+**정산 규칙** (T-code: KO02 → 정산 규칙, 실행은 KO88 / KO8G):
 
 ```
-T-code: KO88 실행
+T-code: KO02 → Settlement Rule
 
-Order Type: 1000
-Variance Key: VARKEY-001
+Order: 0000001000
 Settlement Rule:
-  - From: Internal Order (IO)
-  - To: Cost Center (원가센터)
-  - Allocation Base: Direct Cost (직비용 기준)
+  - Category: CTR (원가센터)
+  - Settlement Receiver: 2001 (관리부)
+  - Percent: 100
+  - Settlement Type: PER (월별) 또는 FUL (전체)
 ```
 
 **표 형식**:
@@ -136,7 +136,7 @@ Finish Date: 31.01.2024
 |------|------|-----|------|
 | Order Number | 오더 번호 | 0000001000 | 자동/수동 |
 | Description | 설명 | 설비 A 수리 | 명확하게 |
-| Order Type | 오더유형 | 1000 | OKT2에서 정의 |
+| Order Type | 오더유형 | 1000 | KOT2_OPA에서 정의 |
 | Controlling Area | 관리회계영역 | KOR | 필수 |
 | Budget | 예산액 | 50,000,000 | 선택 |
 | Start Date | 시작일 | 01.01.2024 | 필수 |
@@ -156,7 +156,7 @@ Finish Date: 31.01.2024
   - 거래 가능
 
 3단계: 종료 (Completed, TECO)
-  - KO12로 TECO 처리
+  - KO02에서 TECO 처리
   - 추가 거래 불가
   - 정산 준비
 
@@ -166,8 +166,8 @@ Finish Date: 31.01.2024
   - 조회만 가능
 
 5단계: 폐기 (Archived)
-  - KO14로 오더 폐기
-  - 메모리 정리
+  - SARA로 오더 아카이빙
+  - 데이터베이스 정리
   - 감사 기록 유지
 ```
 
@@ -177,10 +177,10 @@ Finish Date: 31.01.2024
 
 ### 월말 정산 절차
 
-**1. 오더 TECO 처리 (T-code: KO12)**
+**1. 오더 TECO 처리 (T-code: KO02)**
 
 ```
-T-code: KO12 실행
+T-code: KO02 실행
 
 Order Number: 0000001000
 Current Status: RELEASED
@@ -191,10 +191,10 @@ New Status: TECO (완료 처리)
   - 정산 대기 상태
 ```
 
-**2. 정산 배치 실행 (T-code: KO8F 또는 배치)**
+**2. 정산 배치 실행 (T-code: KO8G 또는 배치)**
 
 ```
-T-code: KO88C (정산 배치)
+T-code: KO8G (일괄 정산, 먼저 Test Run)
 
 기간: 202401
 오더 유형: 1000 (수리)
@@ -241,12 +241,12 @@ Type 1100 (자산 건설, CIP):
 
 ---
 
-## 내부오더 보고 (T-code: KOI1)
+## 내부오더 보고 (T-code: S_ALR_87012993)
 
 ### 월별 보고 항목
 
 ```
-T-code: KOI1 또는 KOI3 (리포트)
+T-code: S_ALR_87012993 (실적/계획/차이), 예산 비교는 S_ALR_87013019
 
 Order Report:
   기간: 202401
@@ -260,10 +260,10 @@ Order Report:
   1002 | 환경 비용 | 25M | 20M | +5M | RELEASED
 ```
 
-### 오더별 상세 보고 (T-code: KO03)
+### 오더별 상세 보고 (T-code: KOB1)
 
 ```
-T-code: KO03 실행
+T-code: KOB1 실행 (실제 라인 아이템, 오더 상태와 정산 규칙은 KO03)
 
 Order Number: 0000001000
 Period: 202401
@@ -313,9 +313,9 @@ Period: 202401
 
 | 항목 | ECC | S/4 |
 |------|-----|-----|
-| **내부오더** | KO01~KO14 (동일) | KO01~KO14 (동일) |
+| **내부오더** | KO01/KO02/KO03 (동일) | KO01/KO02/KO03 (동일) |
 | **결산 프로필** | OKO7 (동일) | OKO7 (동일) |
-| **정산 배치** | KO88C (배치) | KO88C/FMCR (통합) |
+| **정산 배치** | KO8G (일괄) | KO8G (동일) |
 | **자산 건설** | IO → AS01 (수동) | IO → AS01 (자동 가능) |
 
 ---
@@ -323,7 +323,7 @@ Period: 202401
 ## 주의사항
 
 1. **TECO 전 검증**
-   - KO03로 최종 비용 확인
+   - KOB1로 최종 비용 확인
    - 미정산 거래 완료 확인
    - 예산 초과 여부 점검
 
@@ -339,12 +339,12 @@ Period: 202401
 
 4. **월말 정산 순서**
    ```
-   1. 모든 거래 입력 완료 (KO02, BAPI)
-   2. KO12: TECO 처리
-   3. KO88C: 정산 배치
-   4. KOI3: 정산 검증
+   1. 모든 거래 전기 완료
+   2. KO02: TECO 처리
+   3. KO8G: 일괄 정산
+   4. S_ALR_87012993 / KOB1: 정산 검증
    5. 차이 분석 (초과 비용 원인)
-   6. 기간 잠금 (OB52)
+   6. 기간 잠금 (CO: OKP1, FI: OB52)
    ```
 
 ---
@@ -353,21 +353,21 @@ Period: 202401
 
 | T-code | 기능 | 사용 시기 |
 |--------|------|---------|
-| **OKT2** | 오더유형 정의 | 초기 설정 |
+| **KOT2_OPA** | 오더유형 정의 | 초기 설정 |
 | **OKO7** | 결산 프로필 | 초기 설정 |
 | **KO01** | 오더 생성 | 프로젝트 시작 |
-| **KO02** | 오더 변경 | 필요시 |
-| **KO03** | 오더 상세 | 검증 |
-| **KO12** | TECO 처리 | 프로젝트 종료 |
-| **KO88** | 정산 규칙 | 초기 설정 |
-| **KO88C** | 정산 배치 | 월말 |
-| **KOI1** | 오더 요약 보고 | 월말 |
-| **KOI3** | 오더 상세 보고 | 월말 |
+| **KO02** | 오더 변경, 정산 규칙 입력, TECO 처리 | 필요시, 프로젝트 종료 |
+| **KO03** | 오더 마스터 조회 | 검증 |
+| **KO88** | 개별 정산 | 월말 |
+| **KO8G** | 일괄 정산 | 월말 |
+| **S_ALR_87012993** | 오더 실적/계획/차이 보고 | 월말 |
+| **KOB1** | 오더 실제 라인 아이템 | 월말 |
+| **SARA** | 오더 아카이빙 | 보관 시 |
 
 ## 체크리스트
 
-- [ ] OKT2: 오더유형 정의 (최소 3개)
+- [ ] KOT2_OPA: 오더유형 정의 (최소 3개)
 - [ ] OKO7: 결산 프로필 정의
-- [ ] KO88: 정산 규칙 설정
 - [ ] KO01: 테스트 오더 생성
-- [ ] 월말 프로세스: KO12 → KO88C → KOI3 검증 순서 수립
+- [ ] KO02: 정산 규칙 입력
+- [ ] 월말 프로세스: KO02(TECO) → KO8G → S_ALR_87012993 검증 순서 수립

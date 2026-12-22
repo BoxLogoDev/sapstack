@@ -22,7 +22,7 @@
 - **VOFM**: ルーチン (価格決定ロジック)
 
 ### Credit Management
-- **ECC**: FD32 (与信限度) + VKM1 (受注ブロック) + VKM3 (出荷ブロック)
+- **ECC**: FD32 (与信限度) + VKM1 (ブロック伝票) + VKM5 (出荷伝票)
 - **S/4 FSCM**: UKM_BP (与信セグメント) + rule-based check
 - **FD33**: 限度照会
 

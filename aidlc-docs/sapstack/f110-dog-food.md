@@ -424,7 +424,7 @@ Mode 1은 "재시도부터 해보세요"라는 흔한 현실적 조언을 하지
 - MCP 서버를 통한 외부 호출
 
 **다음 dog-food 후보**:
-- 월마감 F.5D 외화평가 이상치 (FI + CO 교차 컨설턴트 검증)
+- 월마감 외화평가(F.05/FAGL_FC_VAL) 이상치 (FI + CO 교차 컨설턴트 검증)
 - ST22 덤프 근본 원인 (ABAP + BASIS 교차 검증)
 - CPI iFlow 실패 (Integration + SD + Basis)
 

@@ -42,7 +42,7 @@ SPRO → Financial Accounting → General Ledger Accounting →
 | **Number Range** | `1` | FBN1에서 정의한 범위 번호 |
 | **Posting Date Required** | `X` | 필수입력 |
 | **Document Date** | `X` | 필수입력 |
-| **Reason for Posting** | (선택) | 역분개 사유 필수 (OB28) |
+| **Reason for Posting** | (선택) | 역분개 사유 필수 (4단계에서 정의) |
 | **Reversal Reason Required** | `X` (정산만) | Z1 유형만 체크 |
 
 **ECC 6.0**: 거래처별 별도 전표유형 가능 (RE, RV 동일)  
@@ -92,22 +92,22 @@ SPRO → Financial Accounting → General Ledger Accounting →
 
 | 전기키 | GL/AP/AR | 차변/대변 | 자동검증 | 용도 |
 |-------|---------|----------|--------|------|
-| 01 | GL | Debit | Yes | GL 계정 차변 기본 |
-| 11 | GL | Credit | Yes | GL 계정 대변 기본 |
-| 21 | AP | Debit | Yes | 거래처 선급금(차변) |
-| 31 | AR | Debit | Yes | 고객 외상(차변) |
-| 40 | AP | Credit | Yes | 거래처 채무(대변) |
-| 50 | AR | Credit | Yes | 고객 신용(대변) |
-| 60 | Bank | Debit | Yes | 은행입금 |
-| 70 | Bank | Credit | Yes | 은행출금 |
+| 40 | GL | Debit | Yes | GL 계정 차변 기본 |
+| 50 | GL | Credit | Yes | GL 계정 대변 기본 |
+| 01 | AR | Debit | Yes | 고객 청구서(차변) |
+| 11 | AR | Credit | Yes | 고객 크레딧메모(대변) |
+| 21 | AP | Debit | Yes | 거래처 크레딧메모(차변) |
+| 31 | AP | Credit | Yes | 거래처 청구서(대변) |
+| 70 | Asset | Debit | Yes | 자산 차변 |
+| 75 | Asset | Credit | Yes | 자산 대변 |
 
 전기키 필드 설정:
 
-| 필드 | 예시값 (01-GL Debit) | 설명 |
+| 필드 | 예시값 (40-GL Debit) | 설명 |
 |-----|--------|------|
-| **Posting Key** | `01` | 2자리 코드 |
-| **Account Type** | `*` | 계정유형 (*, S=특수계정, A=자산) |
-| **Debit/Credit** | `H` | H=차변, S=대변 |
+| **Posting Key** | `40` | 2자리 코드 |
+| **Account Type** | `S` | 계정유형 (S=GL, D=고객, K=거래처, A=자산, M=자재) |
+| **Debit/Credit** | `S` | S=차변, H=대변 |
 | **Account Number Required** | `X` | 계정 필수입력 |
 | **Cost Center/Order** | `1` | 1=선택, 2=필수, 3=숨김 |
 | **Profit Center Pos.** | `2` | Profit Center 위치 제어 |
@@ -119,11 +119,11 @@ SPRO → Financial Accounting → General Ledger Accounting →
 **S/4HANA**: 전기키 자동 생성 (수정 권장하지 않음)
 
 ### 4단계: 역분개사유(Reversal Reasons) 정의
-**T-code: OB28**
+**T-code: SPRO** (전용 T-code 대신 아래 IMG 경로 사용)
 
 ```
 메뉴: SPRO → Financial Accounting → General Ledger Accounting → 
-      Document Type → Reversal Reasons
+      Business Transactions → Reversal → Define Reasons for Reversal
 ```
 
 역분개사유 설정 (S/4HANA 필수):
@@ -164,26 +164,25 @@ SPRO → Financial Accounting → General Ledger Accounting →
 ```
 
 ### 검증 2: 전기키 제어 확인
-**T-code: FB01 (Enter Incoming Invoice)**
+**T-code: F-43 (Enter Vendor Invoice)**
 
 ```
-1. FB01 → Document Type: `RE` (거래처청구서)
+1. F-43 → Document Type: `KR` (거래처청구서)
 2. 명세라인에서 포스팅키 확인:
-   - 40(거래처 대변): 자동 선택됨
-   - GL Account: 자동 결정됨 (OB40 규칙)
+   - 31(거래처 대변): 자동 선택됨
+   - 세금 계정: 자동 결정됨 (OB40 규칙)
    - Cost Center: 필드상태에 따라 필수/선택/숨김
 3. Save → 전표 생성 및 문서번호 자동 할당
 ```
 
 ### 검증 3: 역분개사유 입력 요구
-**T-code: F-28 (Create Reversed Invoice)**
+**T-code: FB08 (Reverse Document)**
 
 ```
-1. FB01에서 생성한 청구서 선택
-2. FB03(Display) → Reversal 버튼
-3. 자동으로 Reversal Reason 입력 프롬프트 나타남
-   (ECC에서는 선택, S/4에서는 필수)
-4. 사유 선택 → OK
+1. FB08 실행 → 검증 2에서 만든 전표번호 입력
+2. Display before reversal로 원전표 확인
+3. Reversal Reason 필드 입력
+4. 사유 선택 → 저장
 5. 예상결과: 역분개 전표(Z1)가 반대 방향으로 생성
 ```
 
@@ -214,7 +213,7 @@ SPRO → Financial Accounting → General Ledger Accounting →
 ### 3. 전기키와 필드상태그룹 일관성
 ```
 ⚠️ 충돌 시나리오:
-   - 전기키 01에서 Cost Center를 "선택"(2)으로 설정
+   - 전기키 40에서 Cost Center를 "선택"(2)으로 설정
    - 필드상태그룹(OBC4)에서 Cost Center를 "필수"(1)로 설정
    결과: OBC4가 우선 적용됨 → 입력 강제
 
@@ -229,9 +228,9 @@ ECC 6.0: 역분개사유 선택사항
 S/4HANA: 역분개사유 필수
 
 ⚠️ 마이그레이션 시:
-   - OB28에서 역분개사유 사전 정의 필수
+   - SPRO(4단계)에서 역분개사유 사전 정의 필수
    - 기본 사유(01~05) 최소 구성
-   - 사용자 교육 (F-28 시 반드시 사유 선택)
+   - 사용자 교육 (FB08 시 반드시 사유 선택)
 ```
 
 ### 5. 한국(KOR) 특화 설정
@@ -270,10 +269,11 @@ S/4HANA: 역분개사유 필수
 | **OBA7** | Document Types 정의 |
 | **FBN1** | Number Ranges 정의 |
 | **OB41** | Posting Keys 정의 |
-| **OB28** | Reversal Reasons 정의 |
+| **SPRO** | Reversal Reasons 정의 (Define Reasons for Reversal) |
 | **FB50** | General Journal Entry (수동 전표) |
-| **FB01** | Enter Incoming Invoice (AP) |
-| **FB03** | Display Incoming Invoice |
-| **F-28** | Create Reversed Invoice |
+| **F-43** | Enter Vendor Invoice (AP) |
+| **FB03** | Display Document |
+| **FB08** | Reverse Document |
 | **FBL5N** | Open Items (AR) |
-| **FBL1N** | Open Items (GL) |
+| **FBL1N** | Open Items (AP) |
+| **FBL3N** | Line Items (GL) |

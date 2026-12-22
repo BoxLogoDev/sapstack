@@ -22,7 +22,7 @@
 - **VOFM**: Routinen (Preisfindungslogik)
 
 ### Credit Management
-- **ECC**: FD32 (Kreditlimit) + VKM1 (Auftragssperre) + VKM3 (Liefersperre)
+- **ECC**: FD32 (Kreditlimit) + VKM1 (gesperrte Belege) + VKM5 (Lieferungen)
 - **S/4 FSCM**: UKM_BP (Kreditsegment) + regelbasierte Prüfung
 - **FD33**: Limit anzeigen
 

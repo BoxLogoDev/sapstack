@@ -149,10 +149,10 @@ bridge/
 | T코드 | 용도 |
 |------|------|
 | **FBL3N** | 개별 거래 내역 (G/L) |
-| **FBL1N** | 채권 내역 (Vendor) |
-| **FBL5N** | 채무 내역 (Customer) |
-| **MBIB** | 재고 현황 |
-| **COEP** | 원가 요소 거래 |
+| **FBL1N** | 채무 내역 (Vendor) |
+| **FBL5N** | 채권 내역 (Customer) |
+| **MMBE** | 재고 현황 |
+| **KSB1** | 원가센터 실제 라인아이템 |
 
 ### RFC 호출
 
@@ -168,9 +168,9 @@ bridge/
 
 | T코드 | 용도 |
 |------|------|
-| **ZLOG** | 변경 로그 (감시 추적) |
-| **VOFI** | 부가세 신고 보조 |
-| **FB51** | 세금 코드 조회 |
+| **SCU3** | 테이블 변경 로그 (감시 추적) |
+| **S_ALR_87012357** | 부가세 신고 보조 |
+| **FTXP** | 세금 코드 조회 |
 | **F110** | 자동 지급 운영 |
 
 ---
@@ -215,7 +215,7 @@ STEP 4: VERIFY
     "발견: 크레딧 메모 1건(1,500,000)이 3월 대신 5월에 기록됨
      → 4월 신고 시 미포함
      → 원인: 거래일(문서일) vs 발행일 혼동
-     권장: FTXP에서 '발행일' 기준 재설정"
+     권장: 해당 전표의 세금 보고일(BKPF-VATDATE)과 신고 기준일 확인"
   
   사용자: 권장사항 검토 후 수정 (예정세금)
 ```
@@ -224,14 +224,14 @@ STEP 4: VERIFY
 
 ## 주요 SAP Note
 
-| SAP Note | 제목 | 카테고리 |
+번호와 제목을 확인한 Note가 아직 없습니다. SAP for Me에서 아래 검색어로 찾으세요.
+
+| 검색어 | 컴포넌트 | 카테고리 |
 |----------|------|---------|
-| **2128107** | RFC 연결 문제 해결 | RFC |
-| **2124458** | OData 성능 최적화 | OData |
-| **2748370** | S/4 REST API 가이드 | REST |
-| **1644767** | IDoc 모니터링 (WE05) | IDoc |
-| **2902870** | CPI iFlow 템플릿 | CPI |
-| **2900571** | 망분리 환경 배포 | Security |
+| `RFC_ERROR_COMMUNICATION`, `RFC_ERROR_SYSTEM_FAILURE` | BC-MID-RFC | RFC |
+| `Gateway OData performance` | OPU-GW | OData |
+| `IDoc status 51`, 메시지 번호 | BC-MID-ALE | IDoc |
+| Message Processing Log의 오류 문구 | LOD-HCI-PI | CPI |
 
 ---
 
@@ -251,7 +251,7 @@ STEP 4: VERIFY
    - 환경에 맞춰 커스터마이징
 
 4. **감시 추적 설정**
-   - 모든 데이터 접근 로깅 (T코드: ZLOG)
+   - 모든 데이터 접근 로깅 (T코드: SM20 보안 감사 로그)
    - 규정상 요구사항 확인 (K-SOX, GoBD, DSGVO 등)
 
 ---

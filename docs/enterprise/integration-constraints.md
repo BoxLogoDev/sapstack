@@ -189,7 +189,7 @@ T-code: SM59 (Destination 설정)
       └─ Transaction Approval: 영구 보관 (법정)
 
 실제 감시:
-  T-code: SM20 (Audit Log Activation)
+  T-code: SM19 (Audit Log 설정, 조회는 SM20)
   ├─ Activated: YES
   ├─ Filters:
   │   ├─ FI Module (모든 거래)
@@ -241,10 +241,10 @@ SAP 변경의 3가지 방법:
 
 방법 2: Configuration (Customizing) 변경
   ├─ Configuration Object 예시:
-  │   ├─ OBYA (Document Type)
-  │   ├─ OBDA (GL Account Config)
+  │   ├─ OBA7 (Document Type)
+  │   ├─ OBD4 (G/L Account Group)
   │   ├─ FTXP (Tax Code)
-  │   └─ OMS2 (Material Valuation)
+  │   └─ OMSK (Valuation Class)
   │
   ├─ Process:
   │   1. Change Request 제출 (Business Analyst)
@@ -261,7 +261,7 @@ SAP 변경의 3가지 방법:
 방법 3: Manual Data Entry (매월 거래)
   ├─ User: Finance Analyst
   ├─ T-code: FB50 (Manual Posting)
-  ├─ Approval: Manager (F.16, Approval Workflow)
+  ├─ Approval: Manager (임시저장 전표를 FBV0로 전기, 또는 Workflow)
   └─ Audit: 즉시 Audit Log 기록
 
 결론:
@@ -357,7 +357,7 @@ Advantages:
    │   └─ Resource Usage (CPU, Memory)
    │
    └─ 예시:
-       Job: RFBILJK0 (Reconciliation Job)
+       Job: SAPF190 (FI 대사, F.03)
        Duration: 120 minutes (정상)
        Status: COMPLETED ✓
        Return Code: 0
@@ -418,11 +418,11 @@ sapstack Evidence Loop (근본원인 파악):
 1단계: SM21 (System Log) 분석
   ├─ Issue: "FI-CL Period Close 권한 오류"
   ├─ User FINANCE_MANAGER:
-  │   └─ "FC00 (Period Close Monitor) 권한 부재"
+  │   └─ "FCLOCO (Closing Cockpit) 권한 부재"
   │
   └─ Finding: 권한 문제가 근본 원인일 가능성 ✓
 
-2단계: FCMONITOR (Close Monitor) 확인
+2단계: FCLOCO (Closing Cockpit) 확인
   ├─ Status:
   │   ├─ CC 1000: COMPLETED ✓
   │   ├─ CC 1100: PENDING (7일 지연)
@@ -436,7 +436,7 @@ sapstack Evidence Loop (근본원인 파악):
   │
   └─ Finding: IC 거래 미소거 ✓
 
-4단계: FBL3N (CC 1100 미수금 조회)
+4단계: FBL5N (CC 1100 미수금 조회)
   ├─ IC Receivable (from CC 1000):
   │   ├─ Expected: 0 (결제 완료)
   │   ├─ Actual: 50M (미정산)
@@ -457,12 +457,12 @@ sapstack Diagnosis (종합):
 "결산 지연 원인 분석 완료:
 
 Primary Issue: CC 1100의 IC 거래 미소거 (50M)
-  ├─ 원인: FBU1 (Cross-Company Clearing) 미실행
+  ├─ 원인: IC 대사(FBICR3)와 반제(F.13) 미실행
   ├─ 발견 근거:
   │   ├─ SM21: GL 불일치 오류 로그
-  │   ├─ FBL3N: CC 1100 미수금 50M
+  │   ├─ FBL5N: CC 1100 미수금 50M
   │   ├─ FS10N: GL 150000 양측 불일치
-  │   └─ FCMONITOR: CC 1100 Period Close Pending
+  │   └─ FCLOCO: CC 1100 Period Close Pending
   │
   └─ Impact: Period Close 불가 (GL Balance 깨짐)
 
@@ -475,8 +475,8 @@ Secondary Issue: 5M 차이 미설명
   └─ Recommendation: Manual Reconciliation 필요
 
 Remediation Steps:
-  Step 1: FBU1 실행 (T-code: T-code FBU1)
-          → 정산 금액 50M 입력
+  Step 1: IC 대사 후 반제 (T-code: FBICR3 → F.13)
+          → 정산 대상 50M 확인
           → 결과: CC 1100 GL 150000 = 0 ✓
   
   Step 2: 5M 차이 분석
@@ -488,12 +488,12 @@ Remediation Steps:
           → FS10N 다시 실행
           → GL 150000: 0 ✓
   
-  Step 4: FCMONITOR 다시 실행
+  Step 4: FCLOCO 상태 다시 확인
           → CC 1100 Period Close: COMPLETED ✓
 
 Expected Outcome:
   └─ Period Close 10일 지연 → 즉시 해결
-     (FBU1 실행 1시간 + 재검증 30분)
+     (IC 대사·반제 1시간 + 재검증 30분)
 
 This is how Read-Only diagnostics enable human-driven remediation
 WITHOUT requiring write access or RFC development."
@@ -558,8 +558,8 @@ sapstack: Evidence Loop 모델 (해결책):
            ↓
   ┌──────────────────────────────────────┐
   │ SAP System (인간이 조작)            │
-  │ ├─ Manager: F.16 (Approval) 실행   │
-  │ ├─ FBU1 (Cross-Company Clearing)   │
+  │ ├─ Manager: FBV0 (임시저장 전표 전기)│
+  │ ├─ F.13 (Automatic Clearing)        │
   │ ├─ FB50 (Manual Posting)           │
   │ └─ Audit Log: "User: FINANCE_MGR" ✓│
   └──────────────────────────────────────┘

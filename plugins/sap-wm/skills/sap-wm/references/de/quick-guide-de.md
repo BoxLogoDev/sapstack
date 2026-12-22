@@ -11,8 +11,8 @@ Vor SAP-WM-Arbeit (Warehouse Management) klären:
 - **S/4HANA**: WM ist **veraltet** — Zwangsumstieg auf EWM
 
 ### 2. WM-Konfigurationsmodus
-- **Standard WM**: einfache Lagerung, kleines DC
-- **Lean WM**: erweiterte Funktionen, großes DC
+- **Standard WM**: Bestandsführung je Lagerplatz (Quants), Ein-/Auslagerungsstrategien
+- **Lean WM**: keine Bestandsführung auf Platzebene; Transportaufträge nur als Kommissionierlisten
 
 ### 3. Barcode/RF-Setup
 - RF-Terminal-Nutzung
@@ -29,34 +29,35 @@ Vor SAP-WM-Arbeit (Warehouse Management) klären:
 ### Wareneingang (Inbound)
 | T-Code | Funktion |
 |--------|------|
-| **LT01** | Wareneingang (Goods Receipt) |
-| **LT04** | WE-Status |
-| **LT03** | WE storno/korrektur |
+| **MIGO** | Wareneingang buchen (erzeugt den Transportbedarf, TB) |
+| **LT04** | Einlagerungs-Transportauftrag (TA) zum TB anlegen |
+| **LT12** | TA quittieren |
+| **LT15** | TA stornieren |
 
-Ablauf: PO-Referenz → Menge/Scan → Bin-Vorschlag → Bestätigen (sofortige Bestandsaktualisierung).
+Ablauf: MIGO mit PO-Referenz → TB → LT04 mit Bin-Vorschlag → LT12 oder RF-Quittierung (Platzbestand aktualisiert).
 
 ### Lagerung (Storage)
 | T-Code | Funktion |
 |--------|------|
-| **LS01N** | Bestandsübersicht |
-| **LS01** | Bestand je Bin |
+| **LX02** | Bestandsliste |
+| **LS24 / LS25** | Quants je Material / je Lagerplatz |
 
-LS01N: Echtzeit-Bestand je Bin, Schadbestandsverfolgung, Slow-Moving-Warnung.
+LX02: aktueller Bestand je Bin inkl. Bestandsqualifikation (Q-, Sperrbestand). Langsamdreher: LX14 (Bewegungshäufigkeit).
 
 ### Warenausgang (Outbound)
 | T-Code | Funktion |
 |--------|------|
-| **LB01** | Kommissionierliste anlegen |
-| **LI01N** | Warenausgang (Goods Issue) |
-| **LI04** | WA-Status |
+| **LT03** | Kommissionier-TA zur Lieferung anlegen |
+| **VL02N** | Warenausgang buchen |
+| **VL06G** | Lieferungen zur Warenausgangsbuchung |
 
-Ablauf: SO-Referenz → LB01 Kommissionierauftrag (Barcode) → kommissionieren + Scan-Bestätigung → LI01N finaler WA → FI-Bestandsabbau.
+Ablauf: Lieferung → LT03 Kommissionier-TA (Druck mit LT31) → kommissionieren + TA quittieren (LT12 oder RF) → VL02N Warenausgang → Bestandsabbau in IM und FI.
 
 ## 🇩🇪 Deutsche Lokalisierung
 
 ### Online-DC-Tagesbetrieb
 - Tagesvolumen: große Fulfillment-Center
-- Vormittag WE (LT01) + Kommissionier-Vorbereitung (LB01) → Nachmittag Kommissionierung + WA (LI01N) → Abend Carrier-Abholung + Abschluss
+- Vormittag WE (MIGO) + Kommissionier-Vorbereitung (LT03) → Nachmittag Kommissionierung + WA (VL02N) → Abend Carrier-Abholung + Abschluss
 
 ### Barcode/RF-Betrieb
 - Barcode-Label Auto-Druck bei WE → an Bin anbringen
@@ -65,7 +66,7 @@ Ablauf: SO-Referenz → LB01 Kommissionierauftrag (Barcode) → kommissionieren 
 
 ### Retourenabwicklung
 - Prozess: Kundenretoure → WE → Qualitätsprüfung → Wiederausgabe oder Verschrottung
-- Separate Retouren-Zone-Bins, in LS01N verfolgt
+- Separate Retouren-Zone-Bins, in LX02 verfolgt
 - Hohe E-Commerce-Retourenquote → effiziente WM-Abwicklung essenziell
 
 ## ⚠️ WM vs EWM & Umstellung
@@ -84,38 +85,38 @@ Umstellung: ECC+WM → S/4HANA+EWM empfohlen (6-12 Monate, Team-Nachschulung).
 
 | Symptom | Ursache | Diagnose | Fix |
 |---------|--------|----------|-----|
-| WE-Verzögerung | Bin-Fehler/Zuweisung | LT01-Log | Lagerstrategie neu konfigurieren |
-| Fehlender WA | LI01N nicht bestätigt | LI04 | Sammelbestätigung |
+| WE-Verzögerung | Bin-Fehler/Zuweisung | LB10 (offene TBs) | Platzbestand/Sperren prüfen, Einlagerungsstrategie im Customizing korrigieren |
+| Fehlender WA | Warenausgang nicht gebucht | VL06G | offene Kommissionier-TAs quittieren, dann gesammelt buchen |
 | Barcode-Fehler | RF-Akku/Netz | Terminal-Log | WiFi prüfen, laden |
-| Bestandsdifferenz | unbestätigter WE/WA | LS01N vs physisch | Cycle Count |
+| Bestandsdifferenz | nicht quittierte TAs | LX23 (IM vs WM), LX02 vs physisch | TAs quittieren, Cycle Count (LX26) |
 
 ## 📊 KPI
-- WE-Durchsatz (LT01 Tagesanzahl)
-- WA-Genauigkeit (LI01N Fehlerrate, Ziel < 1%)
-- Bestandsgenauigkeit (LS01N vs physisch, Ziel < 0,5%)
+- WE-Durchsatz (MIGO Tagesanzahl)
+- WA-Genauigkeit (VL02N Fehlerrate, Ziel < 1%)
+- Bestandsgenauigkeit (LX02 vs physisch, Ziel < 0,5%)
 
 ## Prozessflüsse (Process Flows)
 
-Eingang (LT01):
+Eingang (MIGO → LT04 → LT12):
 ```
-1. Beleg eingeben (PO-Referenz)
-2. WE-Menge eingeben/scannen
-3. Bin Auto-Vorschlag oder manuell
-4. Bestätigen → sofortige Bestandsstamm-Aktualisierung
+1. MIGO: WE erfassen (PO-Referenz)
+2. WE-Menge eingeben/scannen → TB entsteht
+3. LT04: Bin Auto-Vorschlag oder manuell
+4. LT12: TA quittieren → Platzbestand aktualisiert
 ```
 
-Ausgang (LB01 → LI01N):
+Ausgang (LT03 → LT12 → VL02N):
 ```
-1. SO-Referenz oder manuelle Anlage
-2. LB01: Kommissionieranweisung (Barcode)
-3. Lager: kommissionieren + Barcode-Scan-Bestätigung
-4. LI01N: finaler WA → FI-Bestandsabbau
+1. Lieferung aus SO angelegt
+2. LT03: Kommissionier-TA (Druck oder RF)
+3. Lager: kommissionieren + scannen → TA quittieren (LT12 oder RF)
+4. VL02N: Warenausgang → Bestandsabbau in IM und FI
 ```
 
 Tagesbetrieb:
 ```
-Vormittag: WE (LT01) + Kommissionier-Vorbereitung (LB01)
-Nachmittag: Kommissionierung + WA (LI01N)
+Vormittag: WE (MIGO) + Kommissionier-Vorbereitung (LT03)
+Nachmittag: Kommissionierung + WA (VL02N)
 Abend: Carrier-Abholung + Abschluss
 ```
 

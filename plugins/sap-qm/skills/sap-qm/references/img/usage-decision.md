@@ -4,7 +4,7 @@
 ```
 SPRO → Quality Management → Quality Control
 ├── Usage Decision (사용결정)
-│   ├── Define Usage Decision Codes (QA34)
+│   ├── Define Usage Decision Codes (QS51 — Selected Sets)
 │   ├── Follow-up Actions (후속 조치)
 │   └── Automatic UD Rules (자동 UD 규칙)
 └── Stock Posting Rules
@@ -15,15 +15,15 @@ SPRO → Quality Management → Quality Control
 
 ## 필수 선행 구성
 - [ ] Inspection Types 정의 완료 (01, 03, 04)
-- [ ] Inspection Plans 생성 완료 (QP01, QP02)
+- [ ] Inspection Plans 생성 완료 (QP01)
 - [ ] Stock Posting Rules 설정 완료
 - [ ] Cost Centers 정의 (반품/폐기 비용 계정)
 
 ## 구성 단계
 
-### 1단계: 사용결정 코드 정의 (QA34)
+### 1단계: 사용결정 코드 정의 (QS51)
 
-**T-code: QA34** (Create Usage Decision) 또는 **SPRO > QM > Usage Decision**
+**T-code: QS41** (Code Groups and Codes, 카탈로그 3) + **QS51** (Selected Sets) — 판정 기록은 **QA11**
 
 사용결정은 검사 결과에 따른 최종 판정입니다.
 
@@ -59,7 +59,7 @@ Post Acceptance Actions:
 └── Document: Acceptance Certificate (자동 생성 가능)
 ```
 
-**설정** (QA34 화면):
+**설정** (QA11 화면):
 ```
 Inspection Lot: 202401-001
 ├── Inspection Type: 01 (Incoming)
@@ -108,8 +108,8 @@ Post Rejection Actions:
 │   ├── Credit: Return/Scrap Loss Account
 │   └── Supplier Rating: -2 points per 100 pcs
 ├── Quality Notification (자동 생성):
-│   ├── Q2 (Internal Defect) → RCA 진행
-│   └── Q3 (Supplier Issue) → Vendor 통보
+│   ├── Q2 (Supplier Issue) → Vendor 통보
+│   └── Q3 (Internal Defect) → RCA 진행
 └── Follow-up Document:
     ├── Rejection Report (자동 생성)
     └── Supplier Corrective Action Request (SCAR)
@@ -264,8 +264,8 @@ Create Rule:
 ```
 Action Flow:
 UD = REJECTED (R1 또는 R3)
-└─→ Auto-trigger: Create Quality Notification (Q3)
-    ├── Notification Type: Q3 (Supplier Issue)
+└─→ Auto-trigger: Create Quality Notification (Q2)
+    ├── Notification Type: Q2 (Supplier Issue)
     ├── Defect Description: Auto-populated from Inspection Results
     ├── Reject Qty: {Lot Qty - Accepted Qty}
     ├── Root Cause: To be investigated by Supplier
@@ -304,7 +304,7 @@ Completion:
 
 ## 구성 검증
 
-**T-code: QA34** (Create Usage Decision with Auto Rules)
+**T-code: QA10** (Trigger Automatic Usage Decision), 개별 판정은 **QA11**
 
 ```
 테스트 1: 100% 합격 로트
@@ -316,7 +316,7 @@ Completion:
 테스트 2: 불합격 로트 (5% 불합격)
 ├── Inspection Lot: 500 pcs, 25 defects
 ├── Auto-UD Trigger: REJECTED (자동 생성)
-├── Quality Notification: Q3 자동 생성
+├── Quality Notification: Q2 자동 생성
 ├── Stock Check: Q-Stock 0, Scrap +25, Return +475
 └─→ Vendor Notification Email 발송됨 ✅
 
@@ -336,7 +336,7 @@ Completion:
 
 ### 2. 불합격 통보 누락
 ❌ **하지 말 것**: REJECTED 결정 후 Supplier 통보 안 함
-✅ **권장**: Q3 Notification 자동 생성 → 공급업체 이메일 발송
+✅ **권장**: Q2 Notification 자동 생성 → 공급업체 이메일 발송
 
 ### 3. 비용 계정 오류
 ❌ **하지 말 것**: Scrap/Return 비용을 inventory 계정에 기록
@@ -349,7 +349,7 @@ FI > Chart of Accounts
 ├── 5110: Scrap Loss (폐기손실)
 └── 5120: Sorting & Rework Cost (선별비용)
 
-QA34에서:
+QA11에서:
 └─→ Stock Posting Rule → Scrap → Cost Center → Account 5110
 ```
 

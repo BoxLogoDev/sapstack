@@ -59,6 +59,5 @@
 - SAP Cloud: SAP China cloud (Alibaba Cloud)
 
 ## 주요 SAP Notes
-- 1597906: China localization general
-- 2837617: Golden Tax integration
-- 3110425: e-Fapiao
+- 등록된 확인 번호 없음. SAP for Me에서 컴포넌트 `XX-CSC-CN`과 키워드로 검색한다.
+- 키워드: "Golden Tax", "Fapiao", "China localization"

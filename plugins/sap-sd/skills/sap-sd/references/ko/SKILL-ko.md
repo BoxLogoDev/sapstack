@@ -17,7 +17,7 @@ VA11 Inquiry → VA21 Quotation → VA01 Sales Order
               VL01N Outbound Delivery → VL02N Picking/PGI
                                                 │
                                                 ▼
-                                    VF01 Billing → FB70 Account Posting
+                                    VF01 Billing → FI 전표 자동 생성
 ```
 
 ### 트랜잭션
@@ -55,12 +55,13 @@ VA11 Inquiry → VA21 Quotation → VA01 Sales Order
 - **FD32**: 신용 마스터 변경
 - **FD33**: 조회
 - **Credit Control Area** 기반
-- **VKM1**: Released Orders (Order Block 해제)
-- **VKM3**: Released Deliveries (Delivery Block 해제)
+- **VKM1**: 여신 차단된 SD 문서 목록 (해제)
+- **VKM3**: 판매오더 번호로 조회·해제
+- **VKM5**: 납품 문서 조회·해제
 
 ### S/4HANA — FSCM
 - **UKM_BP**: Credit Segment per Business Partner
-- **UKM_MY_LIMIT**: 한도 관리
+- **UKM_MALUS_DSP**: 한도 사용률 목록
 - Rule-based check (유연)
 - Risk category + Rating score
 
@@ -101,7 +102,7 @@ VA11 Inquiry → VA21 Quotation → VA01 Sales Order
 ### 전자세금계산서 발행
 - VF01 포스팅 시 자동 생성 (SAP DRC 또는 3rd-party)
 - **승인번호** 국세청 API 연동
-- **J_1BNFE** 구조 (Country Version Brazil 재활용)
+- 처리 상태는 **EDOC_COCKPIT** 또는 연동 솔루션 모니터에서 확인
 
 ### 부가세
 - 부가세 **별도/포함** 혼재 (B2B 별도, B2C 포함)
@@ -109,7 +110,7 @@ VA11 Inquiry → VA21 Quotation → VA01 Sales Order
 - 매출세액 신고 준비
 
 ### 할인·리베이트
-- 한국 유통은 리베이트 복잡 — **VB01~VB07** 리베이트 협정
+- 한국 유통은 리베이트 복잡 — **VBO1/VBO2/VBO3** 리베이트 협정, **VB(7** 정산 (ECC). S/4는 Condition Contract Management
 - 분기/연간 정산 워크플로
 
 ### 유통 특화
@@ -126,8 +127,8 @@ VA11 Inquiry → VA21 Quotation → VA01 Sales Order
 | Billing Post to FI | 별도 단계 가능 | **자동** |
 
 ## 9. 자주 참조하는 SAP Note
-- **2265093** — Business Partner Migration
-- **2269324** — Simplification List (SD 관련 포함)
+- **2265093** — S4TWL - Business Partner Approach
+- **2269324** — Compatibility Scope Matrix for SAP S/4HANA
 
 ## 관련
 - `quick-guide.md`

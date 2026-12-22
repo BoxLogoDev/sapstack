@@ -72,9 +72,8 @@ Brownfield 중 CVI 오류 — 근본 원인 분석 후 데이터 클렌징 선�
 - **Customer-Vendor Integration** — SAP Note 2265093 참조
 
 ## 📖 SAP Note (data/sap-notes.yaml)
-- **2265093** — Business Partner Conversion and Integration
-- **2185390** — CVI S/4HANA Migration
-- **3092819** — Country Version Korea Localization Roadmap
+- **2265093** — S4TWL - Business Partner Approach
+- **2713963** — FAQ: CVI - Customer and Vendor Integration for system conversion to SAP S/4HANA
 ```
 
 ## 📚 배운 것

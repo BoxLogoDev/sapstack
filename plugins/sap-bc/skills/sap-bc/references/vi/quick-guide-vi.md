@@ -15,7 +15,7 @@
 ### 1. Dump codepage (CONVT_CODEPAGE)
 - Triệu chứng: ABAP dump `CONVT_CODEPAGE`
 - Nguyên nhân: lỗi chuyển Unicode (legacy non-Unicode)
-- Khắc phục: SNOTE 2452523 series, `NLS_LANG=*.AL32UTF8`
+- Khắc phục: SAP Note 1929350, `NLS_LANG=*.AL32UTF8`
 
 ### 2. STMS import lỗi 8 (short text đa byte)
 - Nguyên nhân: tên object đa byte làm hỏng parser tp

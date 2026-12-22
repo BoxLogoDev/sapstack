@@ -59,7 +59,7 @@
 | **Custom Tables** | Z-table 존재? | ZEMPLOYEE_CUSTOM, ZPROJECT_COST, ... |
 | **Custom Fields** | 표준 테이블에 추가 필드? | 예: ZSUPPLIER_ID in EKKO (PO header) |
 | **ABAP Programs** | Custom reports / interfaces? | ZMM_PO_ANALYSIS (monthly report) |
-| **Function Exits (SMOD/CMOD)** | Standard function 후킹? | EXIT_SAPLMMPO_001 (PO validation) |
+| **Function Exits (SMOD/CMOD)** | Standard function 후킹? | MM06E005 (PO customer fields/checks) |
 | **Workflows (SWDD)** | Custom workflow? | 3단 승인 (draft→manager→cfo) |
 | **Interfaces/Integrations** | External system calls? | Legacy MAPICS → SAP via EDI/IDOCs |
 | **Data Validation** | Custom checks? | "PO qty <= contract qty" |
@@ -244,7 +244,7 @@ Workshop Lead: SAP Consultant A, Functional Lead B, IT Lead C
       Timeline: Week 3 of implementation
    
    b) EDI INTEGRATION (Outbound PO to Vendors)
-      Current Tech: IDOC (MM02 message type)
+      Current Tech: IDOC (ORDERS message type)
       Cloud PE Path: NOT POSSIBLE via standard IDOC
                      Tier 2 required (BTP integration)
       Alternative Approaches:

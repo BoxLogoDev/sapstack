@@ -7,7 +7,7 @@ Primary T-code: **VKOA** (Account Determination for Sales/Distribution)
 
 ## 필수 선행 구성
 - [ ] Chart of Accounts (회계부) → FI-GL 계정 생성
-- [ ] 판매조직/유통채널 정의 (OV01~03)
+- [ ] 판매조직/유통채널 정의 (OVX5, OVXI, OVXB)
 - [ ] 계정결정 전반 이해 (FI-GL)
 
 ## 핵심 개념: SD 계정결정 매트릭스
@@ -174,7 +174,7 @@ FI 문서:
 
 ## 특수 계정결정: 환불/반품 (Returns)
 
-### 반품 (Movement Type 201 역방향)
+### 반품 (Movement Type 651, 653)
 
 ```
 반품 판매오더 (VA01 with Return Request):
@@ -212,18 +212,12 @@ T-code: VKOA → Display Mode
    └─ Description: "Sales Tax Payable"
 ```
 
-### 검증 2: 조건유형 → Account Key 매핑 (V/06)
+### 검증 2: 조건유형 → Account Key 매핑 (V/08)
 ```
-T-code: V/06 → Display Mode
-├─ Condition Type PR00:
-│  ├─ Pricing Type: 1 (Price) ✓
-│  └─ Account Key: (PR00 → ERL로 자동 매핑)
-├─ Condition Type K004:
-│  ├─ Pricing Type: 2 (Discount) ✓
-│  └─ Account Key: (K004 → ERS로 자동 매핑)
-└─ Condition Type MWST:
-   ├─ Pricing Type: 3 (Tax) ✓
-   └─ Account Key: (MWST → MWS로 자동 매핑)
+T-code: V/08 → 가격결정절차 선택 → Control Data (AcctKey 열)
+├─ PR00 → ERL ✓
+├─ K004 → ERS ✓
+└─ MWST → MWS ✓
 ```
 
 ### 검증 3: 판매오더 생성 및 자동전기 검증 (VA01)
@@ -323,5 +317,5 @@ FI Document:
 ## 참고 자료
 
 - **SAP 공식**: IMG → SD → Account Assignment & Determination
-- **T-codes**: VKOA(계정), V/06(조건유형), VF01(Billing), FB03(검증)
-- **심화**: OVA9(판매 규칙), RAR(Revenue Accrual Recognition)
+- **T-codes**: VKOA(계정), V/08(절차의 Account Key), VF01(Billing), FB03(검증)
+- **심화**: RAR(Revenue Accrual Recognition)

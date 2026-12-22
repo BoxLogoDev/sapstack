@@ -55,8 +55,8 @@ IBP ist BTP SaaS — keine SAP-GUI-T-Codes. Stattdessen:
 
 Integrationsseitige S/4-T-Codes:
 - **MD01N/MD02** — MRP (nach PIR-Empfang)
-- **CO40/CO41** — Fertigungsauftragsumsetzung (PIR → Production Order)
-- **VOFM/VFX3** — Kundenaufträge (Response & Supply Ergebnisse)
+- **CO40/CO41** — Planauftrag in Fertigungsauftrag umsetzen (PIR → MRP → Planauftrag → Fertigungsauftrag)
+- **VA02/VA05** — Kundenaufträge (Response & Supply Ergebnisse)
 
 ## 🚨 Häufige Probleme
 

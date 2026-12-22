@@ -4,34 +4,35 @@
 ```
 SPRO → Plant Maintenance → Maintenance Planning
 ├── Maintenance Strategies (보전전략)
-│   ├── IP11 — Define Package for Maintenance Strategy
-│   ├── IP12 — Assign Package to Strategy
-│   └── IP13 — Define Maintenance Strategy Cycles
+│   ├── IP11 — Change Maintenance Strategies (전략과 패키지 정의)
+│   ├── IP12 — Display Maintenance Strategies
+│   └── IP13 — Package Order
 ├── Maintenance Plans (보전계획)
-│   ├── IA01 — Create Maintenance Plan (Time-based)
-│   ├── IA05 — Create Maintenance Plan (Counter-based)
-│   └── IA06 — Assign Maintenance Plan to Equipment
+│   ├── IP41 — Add Single Cycle Plan (단일 주기, 시간/카운터)
+│   ├── IP42 — Add Strategy-Controlled Plan (전략 기반)
+│   └── IP43 — Add Multiple Counter Plan (다중 카운터)
 ├── Job Lists (작업목록)
-│   ├── IA01 — Create Job List
-│   └── IA41 — Create Measuring Points
+│   ├── IA01 — Create Equipment Task List
+│   ├── IA05 — Create General Task List
+│   └── IK01 — Create Measuring Points
 └── Deadline Monitoring (IP30)
     └── IP30 — Execution Deadline Monitoring Settings
 ```
 
 ## 필수 선행 구성
-- [ ] Equipment 및 Functional Location 마스터 생성 (IM01, IL01)
+- [ ] Equipment 및 Functional Location 마스터 생성 (IE01, IL01)
 - [ ] Equipment Cost Center 할당 완료
 - [ ] Maintenance Order Types (PM01, PM02, PM03) 정의 완료
-- [ ] Number Ranges 설정 (Maintenance Plan: IA, IP)
+- [ ] Number Ranges 설정 (Maintenance Plan, Task List)
 - [ ] 보전팀 Resource 정의 (Work Center: PM01, PM02)
 
 ## 구성 단계
 
 ### 1단계: 보전패키지 정의 (IP11)
 
-**T-code: IP11** (Create Package for Maintenance Strategy)
+**T-code: IP11** (Change Maintenance Strategies → 전략 선택 → Packages)
 
-보전패키지는 설비의 수명 주기 상 주요 서비스 포인트를 정의합니다.
+보전패키지는 설비의 수명 주기 상 주요 서비스 포인트를 정의합니다. SAP에서는 별도 트랜잭션이 아니라 보전전략 안에서 정의합니다.
 
 #### 예시 1: 회전기계 (모터, 펌프) 패키지
 
@@ -65,9 +66,9 @@ Tasks Included:
 └── Total Cost: 500K KRW
 ```
 
-### 2단계: 보전전략 정의 (IP12 & IP13)
+### 2단계: 보전전략 정의 (IP11)
 
-**T-code: IP12** (Create Maintenance Strategy)
+**T-code: IP11** (Change Maintenance Strategies, 조회: IP12)
 
 보전전략은 패키지들을 조합하여 각 Equipment/FL에 대한 예방보전 계획을 수립합니다.
 
@@ -82,16 +83,16 @@ Tasks Included:
 | 500H | 500시간 | 연 1회 (500시간 = 연간 상근) | 운영 누적 시간 |
 | 1000H | 1000시간 | 2년 주기 | 운영 누적 시간 |
 
-**설정** (IP13):
+**설정** (IP11):
 ```
 Maintenance Strategy = MOTOR-STD
-├── IP13-1: Package 50H
+├── Package 1: 50H
 │   └── Cycle Unit = Hours, Interval = 50
-├── IP13-2: Package 100H
+├── Package 2: 100H
 │   └── Cycle Unit = Hours, Interval = 100
-├── IP13-3: Package 500H
+├── Package 3: 500H
 │   └── Cycle Unit = Hours, Interval = 500
-└── IP13-4: Package 1000H
+└── Package 4: 1000H
     └── Cycle Unit = Hours, Interval = 1000
 ```
 
@@ -106,25 +107,25 @@ Maintenance Strategy = MOTOR-STD
 | MONTHLY | 매월 1일 08:00 | 30/31 일 | 월초 |
 | YEARLY | 12월 15일 | 12개월 | 년도 시작 |
 
-**설정** (IP13):
+**설정** (IP11):
 ```
 Maintenance Strategy = PRESS-STD
-├── IP13-1: Package DAILY
+├── Package 1: DAILY
 │   └── Cycle Unit = Days, Interval = 1
-├── IP13-2: Package WEEKLY
+├── Package 2: WEEKLY
 │   └── Cycle Unit = Days, Interval = 7
-├── IP13-3: Package MONTHLY
+├── Package 3: MONTHLY
 │   └── Cycle Unit = Days, Interval = 30
-└── IP13-4: Package YEARLY
+└── Package 4: YEARLY
     └── Cycle Unit = Days, Interval = 365
 ```
 
 #### 전략 유형 3: Multiple Counter (다중 카운터 기반)
 
-회전기계의 경우 시간(Hours) + 사이클(Cycles) + 거리(km) 등 여러 카운터 모니터링:
+회전기계의 경우 시간(Hours) + 사이클(Cycles) + 거리(km) 등 여러 카운터 모니터링 (IP43 다중 카운터 계획으로 생성):
 
 ```
-Maintenance Strategy = PUMP-MULTI
+Multiple Counter Plan = PUMP-MULTI
 ├── Counter 1: Operating Hours (운영 시간)
 │   └── Package: 100H (100시간마다)
 ├── Counter 2: Production Cycles (생산 사이클)
@@ -137,7 +138,7 @@ Maintenance Strategy = PUMP-MULTI
 
 ### 3단계: 작업목록(Job List) 생성 (IA01/IA05)
 
-**T-code: IA01** (Create Time-based Job List) 또는 **IA05** (Counter-based)
+**T-code: IA01** (Equipment Task List) 또는 **IA05** (General Task List)
 
 작업목록은 보전전략의 세부 작업 단계를 정의합니다.
 
@@ -201,20 +202,20 @@ Line Item 20:
 └── Predecessor: Line 10 (선행 작업)
 ```
 
-### 4단계: 보전계획 생성 (IA06 — Assign Maintenance Plan)
+### 4단계: 보전계획 생성 (IP42 — Strategy-Controlled Plan)
 
-**T-code: IA06** 또는 **IA01에서 직접 할당**
+**T-code: IP42** (전략 기반) 또는 **IP41** (단일 주기)
 
 Equipment 또는 Functional Location에 보전전략을 적용합니다.
 
 #### 예시: Equipment MOT-PRESS-01에 보전계획 적용
 
 ```
-Maintenance Plan Creation (IA06):
+Maintenance Plan Creation (IP42):
 
 Plant                = 1000
 Equipment            = MOT-PRESS-01
-Maintenance Strategy = MOTOR-STD (IP12에서 정의)
+Maintenance Strategy = MOTOR-STD (IP11에서 정의)
 
 Plan Generation:
 ├── Call Horizon = 90 days (계획 예정 범위: 향후 90일)
@@ -229,7 +230,7 @@ Plan Generation:
         └── Linked Job List: 500H-MOTOR
 ```
 
-**IA06 화면 필드**:
+**IP42 화면 필드**:
 ```
 General Data:
 ├── Maintenance Plan: 000001 (자동 채번)
@@ -252,7 +253,7 @@ Linked Strategies:
 
 ### 5단계: 스케줄링 파라미터 (Scheduling Parameters)
 
-**T-code: IA37** (Maintenance Schedule Monitoring)
+**T-code: IP02** (Change Maintenance Plan → Scheduling Parameters 탭)
 
 | 파라미터 | 기본값 | 설명 |
 |---------|-------|------|
@@ -271,23 +272,23 @@ Call Interval    = 14 days (2주 주기 갱신)
 Shift Factor     = 1.2 (3교대 운영 시)
 ```
 
-**설정 경로**:
+**설정 위치**:
 ```
-SPRO > Plant Maintenance > Maintenance Planning
-→ Scheduling Parameters for Maintenance Plans (IA37)
-→ Equipment MOT-PRESS-01의 파라미터 조정
+IP02 → 보전계획 000001 (Equipment MOT-PRESS-01)
+→ Maintenance Plan Scheduling Parameters 탭
+→ 파라미터 조정 (전략의 기본값은 IP11에서 관리)
 ```
 
 ### 6단계: 기한 모니터링 (IP30 — Deadline Monitoring)
 
-**T-code: IP30** 또는 **IA38** (Maintenance Planning Workbench)
+**T-code: IP30** (스케줄링 실행), **IP19** (Maintenance Scheduling Overview, 목록은 IP24)
 
-예방보전 계획의 현황을 모니터링하고 오더를 자동 생성합니다.
+IP30이 도래한 호출을 스케줄링해 오더를 생성하고, IP19/IP24로 계획 현황을 봅니다.
 
-#### IA38 Workbench 화면
+#### IP24 스케줄링 현황 (예시)
 
 ```
-Maintenance Planning Workbench (IA38):
+Scheduling Overview (IP24):
 
 Filter Criteria:
 ├── Plant: 1000
@@ -296,15 +297,15 @@ Filter Criteria:
 
 Display Results:
 ┌────────────────────────────────────────────────────────────┐
-│ Equipment │ Strategy │ Next Date │ Status  │ Days Left │ Act │
+│ Equipment │ Strategy │ Next Date │ Status  │ Days Left │ 조치 │
 ├────────────────────────────────────────────────────────────┤
 │ MOT-P-01  │ MOTOR    │ 2024-02-20 │ Due    │ 5 days   │ [+]│
 │ MOT-P-02  │ MOTOR    │ 2024-01-25 │ Overdue│ -5 days  │ [!]│
 │ PUMP-01   │ PUMP     │ 2024-03-10 │ OK     │ 25 days  │ [ ]│
 └────────────────────────────────────────────────────────────┘
 
-Action Column [+]:
-├── [+] = Create Maintenance Order 버튼
+조치 (운영 기준 예시):
+├── [+] = 도래: IP10 또는 IP30으로 호출
 │   └─→ PM01 오더 자동 생성
 ├── [!] = Overdue Alert (기한 초과)
 │   └─→ 긴급 PM02 (고장보전) 전환 권고
@@ -314,17 +315,17 @@ Action Column [+]:
 
 **오더 자동 생성 규칙**:
 ```
-IP30 설정:
-├── Order Type When Creating: PM01 (예방보전)
+Maintenance Item (IP04/IP05) + 스케줄링 파라미터:
+├── Order Type: PM01 (Maintenance Item에 지정)
 ├── Priority: 2 (높음)
-├── Start Processing Date: 기한 날짜
-└── Auto-Release: ✅ (체크 시 자동 배정)
-   └─→ 체크 해제 권장 (검토 후 수동 배정)
+├── Start Date: 기한 날짜
+└── Auto-Release: 오더유형 설정에서 관리
+   └─→ 자동 릴리스는 해제 권장 (검토 후 수동 릴리스)
 ```
 
 ## 구성 검증
 
-**T-code: IA38** (Maintenance Planning Workbench)
+**T-code: IP24** (Scheduling Overview List)
 
 ```
 검증 체크리스트:
@@ -339,9 +340,9 @@ IP30 설정:
    ├── Plan Line 2 → Job List 100H-MOTOR
    └── Plan Line 3 → Job List 500H-MOTOR
 
-3. Ordering Preview:
-   ├── Click [+] on Plan Line 1
-   └─→ PM01 오더 미리보기 (아직 생성 안 함)
+3. 호출 확인:
+   ├── IP10 → Plan 000001 → Scheduled Calls 탭
+   └─→ 예정 호출 일자와 상태 확인 (오더는 아직 생성 안 함)
 
 4. Manual Order Creation Test:
    ├── T-code: IW31 (Manual Maintenance Order Creation)
@@ -350,16 +351,16 @@ IP30 설정:
    └─→ Job List 자동 추천 확인
 ```
 
-**T-code: IA37** (Schedule Monitoring)
+**T-code: IP10** (Schedule Maintenance Plan)
 
 ```
 실행:
-├── Plant = 1000
-├── Equipment = MOT-PRESS-01
+├── Maintenance Plan = 000001
+├── Scheduled Calls 탭
 └── Display:
-   ├── Maintenance Plan: 000001
+   ├── Equipment: MOT-PRESS-01
    ├── Next Deadline: 2024-02-20
-   ├── Tolerance: ±7 days
+   ├── Tolerance: 계획의 스케줄링 파라미터 값
    └─→ 정상 표시 (OK Status)
 ```
 
@@ -372,14 +373,14 @@ IP30 설정:
 **이유**: 부품 구매, 외주 계약, 기술자 스케줄 조정에 최소 4주 소요
 
 ### 2. 보전전략 변경 시 기존 계획 미 업데이트
-❌ **하지 말 것**: IP12 수정 후 기존 IA06 계획 유지
-✅ **권장**: IA06 계획 재생성
+❌ **하지 말 것**: IP11 수정 후 기존 IP42 계획 유지
+✅ **권장**: 기존 계획을 재스케줄링 (IP10 → Restart)
 
 **수정 절차**:
 ```
-IA37에서 기존 Maintenance Plan 삭제
-→ IA06에서 새로운 전략 적용
-→ IA38에서 새 계획 라인 확인
+IP11에서 전략의 패키지 수정
+→ IP10에서 기존 Maintenance Plan을 Restart
+→ IP24에서 새 호출 일정 확인
 ```
 
 ### 3. Tolerance 파라미터 불합리
@@ -389,12 +390,12 @@ IA37에서 기존 Maintenance Plan 삭제
 **문제**: Tolerance가 크면 계획의 의미 상실 (예: 1월 계획을 3월에 완료 인정)
 
 ### 4. Counter-based 카운터 미 등록
-❌ **하지 말 것**: IA05 (Counter-based 계획) 정의만 하고 Counter 값 미입력
-✅ **권장**: 정기적으로 T-code: IA41 (Measuring Point)에서 카운터 값 업데이트
+❌ **하지 말 것**: Counter-based 계획(IP41/IP43)만 만들고 Counter 값 미입력
+✅ **권장**: 정기적으로 T-code: IK11 (Measurement Document)로 카운터 값 업데이트
 
 **설정**:
 ```
-T-code: IA41 → Equipment MOT-PRESS-01
+T-code: IK11 → Equipment MOT-PRESS-01의 측정점 (측정점 생성은 IK01)
 ├── Measuring Point: OPERATING-HOURS
 ├── Current Reading: 12450 (현재 누적 시간)
 ├── Last Recorded: 2024-01-15

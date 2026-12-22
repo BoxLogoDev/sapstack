@@ -45,7 +45,7 @@ SPRO (IMG)
 │  조직/직위/직무 정의 → 보고 라인 설정              │
 │  (PPOME, T-code: PPOCE)                           │
 └──────────────────┬──────────────────────────────────┘
-                   │ Integration: RHINTE00
+                   │ Integration: OOPS (점검 OOPP)
                    ▼
 ┌─────────────────────────────────────────────────────┐
 │       PERSONNEL ADMINISTRATION (PA)                 │
@@ -57,14 +57,14 @@ SPRO (IMG)
 ┌─────────────────────────────────────────────────────┐
 │            PAYROLL (PY) ← Wage Types               │
 │  급여 계산 → 세금/보험 공제 → 재무 전기            │
-│  (T-code: PYXX, PC00_M99_CALC)                     │
+│  (T-code: PC00_M41_CALC)                           │
 └──────────────────┬──────────────────────────────────┘
                    │ HR Integration
                    ▼
 ┌─────────────────────────────────────────────────────┐
 │         TIME MANAGEMENT (TM)                        │
 │  근무 일정 → 휴가 신청 → 근태 집계                 │
-│  (T-code: PTIM, CAT2, PA60)                        │
+│  (T-code: PT01, CAT2, PT60)                        │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -73,9 +73,9 @@ SPRO (IMG)
 | 영역 | SPRO 경로 | 주요 T-code |
 |------|----------|-----------|
 | **PA** | Personnel Management → Personnel Administration | PA20, PA30, PA40, PA04 |
-| **OM** | Personnel Management → Organizational Management | PPOCE, PPOME, PPOF |
-| **PY** | Personnel Management → Payroll | PYXX, PA03, PC00_M99 |
-| **TM** | Personnel Management → Time Management | PTIM, PA60, CAT2 |
+| **OM** | Personnel Management → Organizational Management | PPOCE, PPOME, PPOSE |
+| **PY** | Personnel Management → Payroll | PA03, PC00_M41_CALC |
+| **TM** | Personnel Management → Time Management | PT01, PT60, CAT2 |
 
 ## 구성 우선순위
 
@@ -86,18 +86,18 @@ SPRO (IMG)
 
 ## 한국 특화 설정
 
-- **Country Grouping**: 10 (Republic of Korea)
-- **급여 계산 버전**: PC00_M99_CALC (M=Merged, 99=한국)
+- **Country Grouping**: 41 (Republic of Korea)
+- **급여 계산 T-code**: PC00_M41_CALC (41=한국, 99=국제 공통)
 - **4대보험**: 국민연금(GV01), 건강보험(GV02), 고용보험(GV03), 산재보험(GV04)
 - **세금**: 소득세(RT10), 지방소득세(RT20)
 - **근로기준법**: 52시간 근무 제한, 최소 휴식일 (주 1회 보장)
 
 ## ECC vs S/4HANA 차이
 
-| 항목 | ECC 9.0 | S/4HANA 2023 |
+| 항목 | ECC 6.0 | S/4HANA 2023 |
 |------|---------|------------|
 | **OM** | PPOME (독립) | PPOME + 엔터프라이즈 구조 강화 |
-| **급여** | PC00_M99 | PAY (신엔진) + 기존 호환성 |
+| **급여** | PC00_M41_CALC | PC00_M41_CALC (급여 엔진 동일) |
 | **근태** | CAT2 | CAT2 (유지) |
 | **Analytics** | HR Analytics (별도) | SAP Analytics Cloud 통합 |
 | **장기 로드맵** | SFSF로 마이그레이션 필요 | SFSF와 투트랙 지원 |

@@ -9,7 +9,7 @@ SPRO → Personnel Management → Organizational Management
 ## 필수 선행 구성
 
 - [ ] Enterprise Structure (회사, 부서 정의) — T-code: OX02
-- [ ] Cost Centers (비용센터) — T-code: KA04
+- [ ] Cost Centers (비용센터) — T-code: KS01
 - [ ] Organizational Units 기본 구조 준비
 
 ## 구성 단계
@@ -192,7 +192,7 @@ T-code: PPOME → Job Attributes
 
 ```
 T-code: PPOME → Position → Relationships → Supervisor
-또는 T-code: PPOCE (Report Structure Display)
+또는 T-code: PPOSE (조직 및 인원 조회)
 ```
 
 #### 보고 계층 설정
@@ -224,7 +224,7 @@ CEO (S_1001)
       ├─ Accountant (S_00322)
       └─ Controller (S_00323)
 
-T-code: PPOCE → CEO (S_1001) 선택
+T-code: PPOSE → CEO (S_1001) 선택
 → Full Organization Chart 표시 (마우스 드래그 조작)
 
 설정 확인:
@@ -236,7 +236,9 @@ T-code: PPOCE → CEO (S_1001) 선택
 ### 5단계: OM과 PA 통합 (Integration: PA → OM Synchronization)
 
 ```
-T-code: RHINTE00 (Organizational Assignment Synchronization)
+OM → PA: 리포트 RHINTE30 (SA38로 실행)
+PA → OM: T-code S_PH0_48000125 (Transfer Org. Assignment PA>PD)
+통합 정합성 점검: T-code OOPP
 ```
 
 #### Infotype 0001 (Organizational Assignment) ↔ OM 동기화
@@ -251,7 +253,7 @@ PA 정보 (직원 기본 정보):
 │ Job: C_1002          │
 │ Date: 2024-01-01     │
 └──────────────────────┘
-         ↕ (RHINTE00)
+         ↕ (RHINTE30 / S_PH0_48000125)
 ┌──────────────────────┐
 │ OM Relationships     │
 │ Position S_00211     │
@@ -265,11 +267,11 @@ PA 정보 (직원 기본 정보):
 - Backward (PA → OM): PA Infotype 0001 변경 → OM 업데이트 (선택적)
 
 실행:
-T-code: RHINTE00
-- Import Direction: OM → PA (권장)
+SA38 → 리포트 RHINTE30
+- 방향: OM → PA (권장)
 - Validity Period: 2024-01-01 ~ 2025-12-31
 - Include Planned Positions: Yes (미배정 직위도 포함)
-- Execute → Synchronization Log 검토
+- Execute → 처리 로그 검토
 ```
 
 #### 직원 정보 동기화 검증
@@ -281,14 +283,14 @@ T-code: PA30 (Employee Master)
 - Position: S_00211 (표시)
 - Job: C_1002 (표시)
 
-T-code: PA60 (Infotype Display)
+T-code: PA20 (Display HR Master Data)
 - 조직 배정 Infotype 0001 데이터 정확성 검증
 ```
 
 ### 6단계: Staff Planning (선택사항)
 
 ```
-T-code: PPOME → Staff Plan 또는 S_PH9_46000223
+T-code: PPOME 또는 S_AHR_61016509 (Vacant/Obsolete Positions)
 ```
 
 #### 인원 계획
@@ -316,7 +318,7 @@ Total         8        6       2       75%
 ## 구성 검증
 
 ```
-T-code: PPOCE (Report: Organization and Staffing)
+T-code: PPOSE (Display Organization and Staffing)
 - 전체 조직도 시각화
 - 각 직위별 보고 라인 확인
 - Vacant Position (미배정 직위) 파악
@@ -325,14 +327,14 @@ T-code: PA30 (Employee Master) → Infotype 0001
 - 모든 활성 직원의 조직 배정 확인
 - Supervisor 정보 정확성 검증
 
-T-code: RHINTE00 (Sync Log)
+T-code: OOPP (Consistency Check for Integration)
 - OM ↔ PA 동기화 결과 확인
 - 실패 레코드 (Failed Records) 재처리
 
-T-code: PPENT (Org Plan Analyzer)
-- 조직 구조 분석
-- Bottleneck 검사 (특정 직위 과부하 여부)
-- Reporting Distance 분석
+T-code: S_AHR_61016509 (Vacant/Obsolete Positions)
+- 공석·폐지 직위 목록 확인
+- PPOSE와 함께 특정 직위 과부하 여부 검토
+- 보고 단계(Reporting Distance) 분석
 ```
 
 ## 주의사항
@@ -341,13 +343,13 @@ T-code: PPENT (Org Plan Analyzer)
 
 1. **OM과 PA의 데이터 불일치**
    - 예: OM에서 "HR Manager" 직위 삭제했는데 PA에서는 여전히 배정
-   - 원인: RHINTE00 동기화 실패 또는 수동 불일치
-   - 해결: RHINTE00 재실행 또는 PA 수동 수정
+   - 원인: 동기화(RHINTE30) 실패 또는 수동 불일치
+   - 해결: OOPP로 점검 후 리포트 RHINTE30 재실행 또는 PA 수동 수정
 
 2. **순환 보고 관계 (Circular Reporting)**
    - 예: A → B → C → A (순환)
    - 결과: 보고 라인 분석 오류, 승인 워크플로우 중단
-   - 확인: PPOCE에서 순환 구조 검사 (SAP 자동 경고)
+   - 확인: PPOSE에서 순환 구조 검사 (SAP 자동 경고)
 
 3. **Position과 Person 할당 기간 불일치**
    - 예: Position S_00211 유효: 2024-01-01 ~ 12-31
@@ -363,7 +365,7 @@ T-code: PPENT (Org Plan Analyzer)
 ### ECC 특정 주의사항
 
 - OM은 독립적 (PA와 완전 분리 가능)
-- RHINTE00으로만 동기화 (단방향 권장)
+- 통합 스위치(OOPS) 활성화 또는 RHINTE30 리포트로 동기화 (단방향 권장)
 - Infotype 0001 직접 수정 시 OM 반영 안 됨 (역동기 필요)
 
 ### S/4HANA 특정 주의사항

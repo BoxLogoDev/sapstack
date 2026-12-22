@@ -56,7 +56,7 @@ allowed-tools: Read, Grep
 ### Lifecycle
 
 ```
-CO01 (Create) → Release (CO02 / KOAB batch) → Goods Issue (MIGO 261)
+CO01 (Create) → Release (CO02 / COHV mass processing) → Goods Issue (MIGO 261)
 → Confirmation (CO11N) → Final Confirmation → TECO (technically complete)
 → Settlement (KO88) → CLSD (closed)
 ```
@@ -98,8 +98,9 @@ Used in: chemical, pharmaceutical, food & beverage industries
 | COR1 | Create process order |
 | COR2 | Change process order |
 | COR6N | Process order confirmation |
-| CORK | PI sheet (process instruction) execution |
-| CORZ | Process order scheduling |
+| CORK | Process order confirmation (order level) |
+| CORZ | Process order time event confirmation |
+| CO60 | PI sheet (process instruction) processing |
 
 Process instructions (PI sheets): define what operators enter during production
 Master recipe (C201): replaces routing for process industries
@@ -115,7 +116,7 @@ Master recipe (C201): replaces routing for process industries
 | CS01 | Create BOM |
 | CS02 | Change BOM |
 | CS03 | Display BOM |
-| CS11 | BOM explosion (multi-level) |
+| CS11 | BOM explosion (multi-level, level by level) |
 | CS14 | BOM comparison |
 | CS15 | Where-used list |
 
@@ -138,7 +139,7 @@ Master recipe (C201): replaces routing for process industries
 
 **Work Center (CR01 / CR02)**
 - Define: capacity category, available capacity, costing formulas, scheduling formulas
-- Capacity: CR11 → available capacity per shift (machine / labor)
+- Capacity: CR12 (change; CR11 creates a pooled capacity) → available capacity per shift (machine / labor)
 
 **Routing (CA01 / CA03)**
 - Operations: sequence → work center → standard values (setup / machine / labor time)
@@ -155,12 +156,12 @@ Master recipe (C201): replaces routing for process industries
 |--------|-------------|
 | CM01 | Capacity load overview (work center) |
 | CM21 | Capacity leveling (interactive) |
-| CM50 | Variable capacity planning |
-| CM99 | Scheduling overview |
+| CM50 | Capacity leveling, work center list |
+| CM99 | Generate basic capacity load |
 
 - Finite scheduling: material's MRP considers capacity constraints
 - Infinite scheduling: MRP ignores capacity → capacity leveling done separately
-- Bottleneck analysis: CM50 → identify overloaded work centers
+- Bottleneck analysis: CM01 / CM05 (overload) → identify overloaded work centers
 
 ---
 

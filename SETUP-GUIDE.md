@@ -88,7 +88,7 @@ Total: ~550 lines of documented exceptions
 
 **예방**: 년도 말(11월)에 차년도 모든 전표유형 번호범위 사전 생성
 
-**관련 Note**: 130253 (Number range maintenance)
+**관련 Note**: SAP for Me에서 "number range" + 오류 메시지 번호로 검색
 ```
 
 ---
@@ -243,7 +243,7 @@ cat ~/.sapstack/reports/transport-risk-DEVK910001.txt
 **진단**: T-code FBN1 → 해당 연도 번호범위 확인  
 **해결**: FBN1에서 신규 범위 생성 → Transport 이관  
 **예방**: 년도 말(11월) 차년도 번호범위 사전 생성  
-**SAP Note**: 130253  
+**SAP Note**: SAP for Me에서 "number range" + 오류 메시지 번호로 검색  
 
 ### Hook: Month-End Guard (ob52-check.sh)
 ```
@@ -263,12 +263,12 @@ MONTHLY PERIOD-END CLOSE CHECKLIST
 
 [✓] 1. CASH FLOW & RECEIVABLES
     [ ] AR Aging (FBL5N) - Review aged items
-    [ ] Credit Notes (MIRO) - All matched
-    [ ] Payment Terms (OBB5) - Confirm due dates
+    [ ] Credit Notes (FB75) - All matched
+    [ ] Payment Terms (OBB8) - Confirm due dates
 
 [✓] 2. PAYABLES & ACCRUALS
-    [ ] AP Aging (FBL3N) - Review aged items
-    [ ] GR/IR Clearing (MKGT) - Clear old items
+    [ ] AP Aging (FBL1N) - Review aged items
+    [ ] GR/IR Clearing (MR11) - Clear old items
     [ ] Accruals - Month-end accruals entered
 
 [ ] 3-6. (More sections)...

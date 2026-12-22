@@ -79,18 +79,18 @@ MIRO 포스팅 시 세금코드(MWSKZ) 자동 결정 실패
 
 ## ✅ Check
 1. **ME23N** → Invoice tab
-2. **OBBG** → 회사코드 Tax Procedure 할당 (Korean TAXKR)
+2. **OBBG** → 국가별 Tax Procedure 할당 (한국 TAXKR)
 3. **FTXP** → 세금코드 설정 확인
 
 ## 🛠 Fix
 (단계별)
 
 ## 🛡 Prevention
-- Vendor Master LFB1.MINDK 기본 세금
+- Info Record EINE.MWSKZ 기본 세금코드
 - Info Record 필수 조건
 
 ## 📖 SAP Note
-- 3092819 (Korea Localization)
+- 등록된 Note 없음. SAP for Me에서 `MIRO tax code default` 검색 (컴포넌트 MM-IV)
 ````
 
 ## 팁

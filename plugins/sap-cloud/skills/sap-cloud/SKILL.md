@@ -73,7 +73,7 @@ Enable end users (non-developers) to add business fields without coding.
 - Field length: Text max 255 characters
 
 **Example:** Add "승인 요청 코드" (approval code) to PO header:
-- T-code: MANAGE_CUSTOM_FIELDS (Fiori)
+- Fiori app: Custom Fields (no T-code)
 - Object: Purchasing Document (PO)
 - Field: ZZ_APPR_CODE (Text, length 20)
 - Result: Auto-visible in PO Fiori app (no coding needed)
@@ -259,7 +259,7 @@ For use cases requiring:
 - Legacy code conversion (ABAP Classic → ABAP Cloud)
 
 **Constraints:**
-- Must use **released SAP APIs only** (CHECK `/IWBEP/SBCO_APPL_TYPES`)
+- Must use **released SAP APIs only** (check the released objects in ABAP Development Tools or api.sap.com)
 - No classic ABAP (no SELECT ... FROM ... statements — use CDS)
 - No standard table modifications (use Custom Fields + RAP)
 - Code deployed via **Cloud ALM** (Custom Software Package)
@@ -358,7 +358,7 @@ DELTA DESIGN DOCUMENT
 
 3. Workarounds (Manual Steps)
    - Monthly reconciliation report generation (IT manual export)
-   - Legacy data migration (via LSMW, one-time)
+   - Legacy data migration (via SAP S/4HANA Migration Cockpit, one-time)
 
 TOTAL EXTENSION EFFORT: 7 weeks (vs. 6 months if no Fit-to-Standard)
 CUSTOM CODE FOOTPRINT: 2 Tier 1 + 1 Tier 2 (minimal maintenance)
@@ -479,7 +479,7 @@ SAP Cloud PE for Korea runs in **서울 Region (ap-northeast-2)** on AWS.
 ### 8.3 IT 거버넌스 (한국 금융감독 대비)
 
 - **감사증적** (Audit trail) — all changes to Financials module → stored 3년
-- **이중승인** (Dual Control) — FI document posting requires 2 approvers (OBC4 configuration)
+- **이중승인** (Dual Control) — FI document posting requires 2 approvers (approval workflow configuration)
 - **권한 분리** (Segregation of Duty) — Create ≠ Approve ≠ Post (role configuration)
 
 ---

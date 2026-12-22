@@ -17,7 +17,7 @@
 ### Yêu cầu mua hàng (PR)
 - **ME51N / ME52N / ME53N** — Tạo / Sửa / Hiển thị
 - Phân bổ tài khoản: trung tâm chi phí (K), đơn hàng (F), tài sản (A), dự án (P)
-- Chiến lược phê duyệt: T-code OMGS (cấu hình), CL30 (nhóm/chiến lược)
+- Chiến lược phê duyệt: quy trình phê duyệt trong SPRO (nhóm, mã, chiến lược); lớp CL02 và đặc tính CT04; CL30 để tìm chiến lược
 
 ### Đơn mua hàng (PO)
 - **ME21N / ME22N / ME23N** — Tạo / Sửa / Hiển thị

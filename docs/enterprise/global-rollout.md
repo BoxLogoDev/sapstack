@@ -124,7 +124,7 @@ VAT (부가세):
   │
   └─ e-Invoice (전자세금계산서):
       ├─ Format: XML (NTS 표준)
-      ├─ Submission: T-code MVBU
+      ├─ Submission: T-code EDOC_COCKPIT
       └─ Deadline: 발행일 + 3일
 
 Income Tax (소득세):
@@ -136,7 +136,7 @@ Social Insurance (사회보험):
   ├─ National Pension: 9% (회사 + 직원 4.5%)
   ├─ Health Insurance: 7% (회사 + 직원 3.5%)
   ├─ Employment Insurance: 0.9% (회사)
-  └─ SAP Configuration (T-code PA61):
+  └─ SAP Configuration (급여 Customizing, 인포타입은 PA30):
       └─ Payroll Rules로 자동 계산
 ```
 
@@ -172,7 +172,7 @@ GL Structure (H1):
 **Banking & Payment**:
 
 ```
-T-code: FI12 (Payment Program)
+T-code: FBZP (Payment Program 설정)
 ├─ Bank Setup (T-code: FI12):
 │   ├─ Bank Name: 은행 A, 은행 B, 은행 C
 │   ├─ Account Format: 12-digit 계좌번호
@@ -227,7 +227,7 @@ T-code: PA30 (Employee Master)
 ├─ Bonus: 夏季・冬季・決算賞与 (3회/연)
 └─ Overtime: 割増賃金 (1.25x, 1.5x)
 
-T-code: PT01 (Payroll Run)
+T-code: PC00_M22 (Payroll Japan)
 ├─ Payroll Period: 毎月1日～月末
 ├─ Payment: 毎月25日（銀行振込）
 └─ GL Posting: 自動（給与費用）
@@ -320,7 +320,7 @@ Material Master:
   │
   └─ Conflict Resolution:
       ├─ "같은 Material, 다른 설정" → Global Sync 우선
-      └─ "로컬 변형 필요" → Material Variant (MM01_V)로 생성
+      └─ "로컬 변형 필요" → 별도 자재로 생성 (MM01)
 ```
 
 ### 3.2 Master Data Synchronization
@@ -344,7 +344,7 @@ Regional Instances (Asia, EMEA, Americas)
       ├─ Pull: Regional → Governing System (오류 보고)
       └─ Conflict Resolution: Automated or Manual
 
-Synchronization Rules (T-code: MDGH):
+Synchronization Rules (T-code: MDGIMG, 복제는 DRFIMG):
 
 GL Account:
   ├─ Rule: "100% Sync from Governing System"
@@ -381,11 +381,11 @@ Transport Package: SAP_GLOBAL_TEMPLATE_2024
 
 Contents:
 ├─ Customizing Objects
-│   ├─ OBYA (Document Types)
-│   ├─ OBDA (GL Account Config)
-│   ├─ OKB1 (Controlling Area)
+│   ├─ OBA7 (Document Types)
+│   ├─ OBD4 (G/L Account Group)
+│   ├─ OKKP (Controlling Area)
 │   ├─ FTXP (Tax Code)
-│   └─ VOFM (Pricing Logic)
+│   └─ V/08 (Pricing Procedure)
 │
 ├─ Master Data
 │   ├─ GL Accounts (H1): 2000개
@@ -395,7 +395,7 @@ Contents:
 │   └─ Plant Master: 10개 (모든 지역 플랜트)
 │
 └─ Transport Layer Protection:
-    ├─ "Core Objects" (OBYA, GL Account): READ-ONLY
+    ├─ "Core Objects" (Document Type, GL Account): READ-ONLY
     │   └─ Regional Instances에서 변경 불가
     │
     ├─ "Extended Objects" (Vendor, Material): EXTENDABLE
@@ -543,7 +543,7 @@ Scope:
    │   → "送状が転記されました"
    │   → "Beleg wurde erfolgreich gebucht"
    │
-   └─ Error Messages (T-code: SM01)
+   └─ Error Messages (T-code: SE91)
        └─ "GL Account does not exist"
            → "총계정원장계정이 존재하지 않습니다"
 
@@ -607,7 +607,7 @@ Scope:
    ├─ Field Labels in OData $metadata
    └─ Translation (SAP Fiori Element)
 
-Implementation (T-code: FE2):
+Implementation:
 
   Step 1: Enable Translation in Fiori App
   ├─ Use Resource Model (i18n)
@@ -620,7 +620,7 @@ Implementation (T-code: FE2):
   └─ Format: JSON or Properties File
 
   Step 3: Deploy
-  ├─ App Update (T-code: FE4 Publish)
+  ├─ App Update (UI5 앱 재배포)
   ├─ Cache Clear (Frontend)
   └─ Go-live (All Users)
 ```
@@ -635,7 +635,7 @@ Implementation (T-code: FE2):
 Evidence Loop:
 
 1. Vendor Master Validation
-   T-code: FK03 (Read)
+   T-code: S_ALR_87012086 (Vendor List)
    ├─ Total Vendors: 50,000 (기대값)
    ├─ Duplicate Check:
    │   └─ Same Tax ID, Different Vendor ID: 2,453건 발견!
@@ -650,7 +650,7 @@ Evidence Loop:
    └─ Completeness: 85% → Action: 15% 데이터 정제
 
 2. GL Account Configuration Check
-   T-code: FS10N
+   T-code: S_ALR_87012328 (G/L Account List)
    ├─ Chart of Accounts: H1 (기대)
    ├─ GL Accounts Created: 2,000개 (기대값)
    ├─ Posting Enabled: 99% (20개 비활성)

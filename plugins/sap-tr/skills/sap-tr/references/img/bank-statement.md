@@ -9,7 +9,7 @@ SPRO → Financial Accounting → Treasury
 ## 필수 선행 구성
 
 - [ ] FI12: 하우스뱅크 정의
-- [ ] FI13: 은행 연결 정보
+- [ ] FI13: 하우스뱅크 설정 확인
 - [ ] FBZP: 지급 프로그램 정의
 
 ## 은행명세서의 개념
@@ -27,7 +27,7 @@ SPRO → Financial Accounting → Treasury
     ↓
 SAP 자동 다운로드 (또는 수동 업로드)
     ↓
-FF_5 (명세서 처리)
+FF_5 (명세서 임포트)
     ↓
 자동 거래 대사 (Matching)
     ↓
@@ -36,11 +36,11 @@ GL 계정 조정
 
 ---
 
-## 은행명세서 포맷 정의 (T-code: FF_5)
+## 은행명세서 포맷 선택 (T-code: FF_5)
 
-**SPRO 경로**: `SPRO → Financial Accounting → Treasury → Electronic Bank Statement → Define Statement Format`
+**SPRO 경로**: `SPRO → Financial Accounting → Treasury → Electronic Bank Statement → Make Global Settings for Electronic Bank Statement` (T-code: OT83)
 
-### 구성 단계 1: 명세서 유형 정의
+### 구성 단계 1: 명세서 포맷 확인
 
 ```
 T-code: FF_5 실행
@@ -103,12 +103,12 @@ Closing Balance (:62:)
 
 ## 자동 거래 대사 규칙 설정
 
-### 외부 거래 유형 정의 (T-code: FFVT)
+### 외부 거래 유형 정의 (T-code: OT83)
 
-**SPRO 경로**: `SPRO → Financial Accounting → Treasury → Electronic Bank Statement → Maintain External Transaction Types`
+**SPRO 경로**: `SPRO → Financial Accounting → Treasury → Electronic Bank Statement → Make Global Settings for Electronic Bank Statement → Assign External Transaction Types to Posting Rules`
 
 ```
-T-code: FFVT 실행
+T-code: OT83 실행 → Assign External Transaction Types to Posting Rules
 
 External Trx Type: CHK (수표)
 Description: Check Debit
@@ -137,17 +137,17 @@ Posting Rule:
 | TRF | 이체 | D/C | 거래처명 |
 | OTH | 기타 | D/C | 수동 |
 
-### 자동 대사 프로필 (T-code: FFD1 또는 FF_8)
+### 자동 대사 규칙 (T-code: OT83, 검색 문자열은 OTPM)
 
 **목적**: 은행명세서 거래 → SAP GL 거래 자동 매핑
 
 ```
-T-code: FF_8 또는 FFD1 실행
+T-code: OT83 실행
 
-Matching Profile: MATCH-001
-Description: 자동 대사 기본 규칙
-House Bank: HB-001
-Account ID: 1001
+Transaction Type: MT940 (은행 계좌에 할당)
+외부 거래 코드 → 전기 규칙 + 해석 알고리즘
+전기 규칙별 계정·전표유형 지정
+비고란 문자열로 찾을 때: OTPM에서 검색 문자열 정의
 ```
 
 **대사 규칙 예시**:
@@ -192,15 +192,15 @@ Rule 3: 이자 입금
 
 ### 월중: 명세서 수령 및 로드
 
-**자동 다운로드** (T-code: TFFM — S/4HANA 권장)
+**자동 임포트** (T-code: FEB_FILE_HANDLING, 또는 FF_5 배치 예약)
 
 ```
-T-code: TFFM (또는 FF_BFIMP)
+T-code: FEB_FILE_HANDLING
 
 House Bank: HB-001
 Account ID: 1001
 Period: 202401
-Download Method: SFTP 자동
+파일 위치: 은행에서 받은 파일이 저장되는 애플리케이션 서버 디렉터리
 Result: 명세서 수령 완료
 ```
 
@@ -221,11 +221,10 @@ T-code: FF_5
 **Step 1: 자동 대사 실행**
 
 ```
-T-code: FF_5 또는 FF_8
+T-code: FF_5 (임포트와 함께 전기, 전기만 따로 할 때는 FEBP)
 
 Period: 202401
-Matching Profile: MATCH-001
-Run Automatic Matching
+전기 방식: 즉시 전기 또는 배치 입력 세션
 
 결과:
   ├─ Matched Items: 85% (대사됨)
@@ -235,7 +234,7 @@ Run Automatic Matching
 **Step 2: 미대사 항목 조사**
 
 ```
-T-code: FF_9 (미대사 항목 조회)
+T-code: FEBAN (미처리 항목 후처리)
 
 미대사 사유:
   ├─ Amount Difference (금액 차이): 수수료 미반영
@@ -249,12 +248,12 @@ T-code: FF_9 (미대사 항목 조회)
   - SAP 오류: 거래 정정 (FB03)
 ```
 
-### Step 3: 은행 조정 (T-code: FF.2)
+### Step 3: 은행 조정 (T-code: FF_6, FBL3N)
 
 **목적**: SAP GL 계정 vs 은행명세서 최종 대사
 
 ```
-T-code: FF.2 실행
+T-code: FF_6 (명세서 잔액), FBL3N (G/L 은행 계정) 비교
 
 House Bank: HB-001
 Account ID: 1001
@@ -284,10 +283,10 @@ Statement Period: 202401
 | Calculated SAP Balance | 45,000,000 | SAP 계산 잔액 |
 | Difference | 0 | 차이 |
 
-### Step 4: GL 확인 (T-code: FBL5N)
+### Step 4: GL 확인 (T-code: FBL3N)
 
 ```
-T-code: FBL5N (GL 항목 조회)
+T-code: FBL3N (GL 항목 조회)
 
 GL Account: 110000 (현금)
 Period: 202401
@@ -335,10 +334,10 @@ Balance: 45,000,000 KRW ✓
 
 | 항목 | ECC | S/4 |
 |------|-----|-----|
-| **명세서 로드** | FF_5 (수동) | TFFM (자동) |
-| **자동 대사** | FF_8 (배치) | FFD1 (실시간) |
+| **명세서 로드** | FF_5 | FF_5, FEB_FILE_HANDLING (자동) |
+| **자동 대사** | OT83 규칙 | OT83 규칙 (동일) |
 | **은행 연결** | 수동 (FTP) | 자동 (API) |
-| **미대사 항목** | FF_9 (조회) | 통합 UI |
+| **미대사 항목** | FEBAN | FEBAN 또는 Fiori 앱 |
 | **MT940 지원** | 기본 | 완전 |
 | **CAMT.053** | 미지원 | 지원 |
 
@@ -356,21 +355,21 @@ Balance: 45,000,000 KRW ✓
 
 3. **시간차 거래 관리**
    - 은행 처리: 1~3일 소요
-   - FF.2 조정 필수
+   - FEBAN 후처리와 FF_6·FBL3N 대사 필수
 
 4. **월말 마감 순서**
    ```
-   1. F110S: 지급 배치 완료
+   1. F110: 지급 배치 완료
    2. 은행 명세서 수령 (다음 영업일)
    3. FF_5: 자동 대사 실행
-   4. FF.2: 은행 조정
+   4. FEBAN: 미처리 항목 조정
    5. 차이 조사
    6. OB52: 기간 잠금
    ```
 
 5. **환율 손실 반영**
    - 외화 계좌: 환율 차이 발생
-   - OBA1: 실현손익 자동 계산
+   - FAGL_FC_VAL (ECC: F.05): 외화평가 실행 (계정은 OBA1)
    - GL 조정 필수
 
 ---
@@ -379,20 +378,20 @@ Balance: 45,000,000 KRW ✓
 
 | T-code | 기능 | 사용 시기 |
 |--------|------|---------|
-| **FF_5** | 명세서 포맷 정의 | 초기 설정 |
-| **FFVT** | 외부 거래 유형 | 초기 설정 |
-| **FF_8** | 자동 대사 프로필 | 초기 설정 |
-| **TFFM** | 명세서 자동 다운로드 | 월중 (S/4) |
-| **FF_9** | 미대사 항목 조회 | 월말 |
-| **FF.2** | 은행 조정 | 월말 |
-| **FBL5N** | GL 항목 조회 | 검증 |
+| **OT83** | 거래 유형·외부 거래 코드·전기 규칙 | 초기 설정 |
+| **OTPM** | 검색 문자열 정의 | 초기 설정 |
+| **FF_5** | 명세서 임포트 | 일상 |
+| **FEB_FILE_HANDLING** | 명세서 자동 임포트 | 일상 |
+| **FEBAN** | 미대사 항목 후처리 | 월말 |
+| **FF_6** | 명세서 조회 | 월말 |
+| **FBL3N** | GL 항목 조회 | 검증 |
 | **OB08** | 환율 정의 | 월말 |
 
 ## 체크리스트
 
-- [ ] FF_5: 명세서 포맷 정의 (MT940 또는 국내)
-- [ ] FFVT: 외부 거래 유형 정의
-- [ ] FF_8: 자동 대사 프로필 설정
+- [ ] FF_5: 명세서 포맷 확인 (MT940 또는 국내)
+- [ ] OT83: 외부 거래 유형·전기 규칙 정의
+- [ ] OTPM: 검색 문자열 설정 (필요 시)
 - [ ] 은행 연결: SFTP/FTP 자동 다운로드 테스트
 - [ ] 테스트: 샘플 명세서 자동 대사 검증
-- [ ] 월말 프로세스: FF.2 → FBL5N 검증
+- [ ] 월말 프로세스: FF_5 → FEBAN → FBL3N 검증

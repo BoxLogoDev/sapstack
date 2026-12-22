@@ -1,24 +1,24 @@
 # 허용한도(Tolerance Limits) IMG 구성 가이드
 
 ## SPRO 경로
-`SPRO → Materials Management → Purchasing → Purchase Order Processing → Define Tolerances for Purchase Orders`
+- 송장 허용한도: `SPRO → Materials Management → Logistics Invoice Verification → Invoice Block → Set Tolerance Limits`
+- 입고 허용한도: `SPRO → Materials Management → Inventory Management and Physical Inventory → Goods Receipt → Set Tolerance Limits`
 
-Primary T-codes: **OMR6** (가격 허용한도), **OMRM** (수량 허용한도), **OMS2** (조직 할당)
+Primary T-codes: **OMR6** (송장 허용한도 — 가격과 수량), **OMC0** (입고 허용한도), **OMRX** (공급업체별 허용한도)
 
 ## 필수 선행 구성
-- [ ] 회사코드 및 구매조직 정의 (OM00)
-- [ ] 공급자 마스터 (XK01, XK02) — 공급자별 기본 허용그룹 할당
+- [ ] 회사코드(OX02) 및 구매조직(OX08) 정의
+- [ ] 공급자 마스터 — ECC: XK01/XK02, S/4: BP
 - [ ] Invoice Verification (MIRO) 기본 설정
 
 ## 핵심 개념: 3-Way Match vs 2-Way Match
 
 ```
-기존 2-Way Match (과거):
-PO 금액 vs 송장금액 (수량 무시)
-  └─ 오류율: 높음 (기입 오류, 조정 불명확)
+2-Way Match (GR 기준 송장검증 미사용):
+PO vs 송장
 
-권장 3-Way Match (현대):
-PO 금액 vs GR(Goods Receipt) vs 송장금액
+3-Way Match (PO 품목에 GR-Based IV 설정):
+PO vs GR(Goods Receipt) vs 송장금액
   ├─ PO: 주문량/금액 기준
   ├─ GR(MIGO): 실제 입고 확정
   └─ IV(MIRO): 송장 연결
@@ -26,349 +26,153 @@ PO 금액 vs GR(Goods Receipt) vs 송장금액
 
 ## 구성 단계
 
-### 1단계: 가격 허용한도 정의 (OMR6)
+### 1단계: 송장 허용한도 정의 (OMR6)
 
-T-code: **OMR6** (Define Tolerances — Price)
+T-code: **OMR6** (Tolerance Limits: Invoice Verification)
 
-```
-Screen Structure:
-┌──────────────────────────────────┐
-│ Company Code: 1000               │
-│ Tolerance Key: (자동 생성)       │
-├──────────────────────────────────┤
-│ Tolerance Limit (가격%)          │
-│ ├─ Lower Limit: -2.00 %          │
-│ ├─ Upper Limit: +3.00 %          │
-│ └─ Fixed Amount: ±100 USD        │
-│                                  │
-│ Variance Reason Code:            │
-│ └─ Required: ☐ (필수 입력)       │
-│                                  │
-│ Action (초과시 조치):            │
-│ └─ Block / Warn / Accept         │
-└──────────────────────────────────┘
-```
+회사코드와 허용한도 키(Tolerance Key) 조합마다 상한·하한을 절대값과 퍼센트로 지정합니다. 키는 표준으로 정해져 있으며 새로 만들지 않습니다.
 
-#### OMR6 세부 설정
+| 키 | 검사 대상 |
+|----|----------|
+| AN | 주문 참조 없는 품목의 금액 |
+| AP | 주문 참조 품목의 금액 |
+| BD | 소액 차이 자동 처리 |
+| BR | 주문가격단위 수량 차이 비율 (입고 전 송장) |
+| BW | 주문가격단위 수량 차이 비율 (입고 후 송장) |
+| DQ | 수량 차이 초과 금액 |
+| DW | 입고 수량이 0일 때 수량 차이 |
+| KW | 운반비 등 배송비용 조건 차이 |
+| LA | 한도 PO(blanket) 금액 |
+| LD | 한도 PO(blanket) 기간 |
+| PP | 가격 차이 |
+| PS | 추정 가격의 가격 차이 |
+| ST | 일자 차이 |
+| VP | 이동평균가 차이 |
 
-**기본 항목 설정:**
+#### OMR6 설정 예시 (키 PP, 값은 예시)
 
 ```
-Row 1: Standard Tolerance
-├─ Company Code: 1000
-├─ Tolerance Key: (System assigns: 001, 002, ...)
-├─ Lower Limit: -2.00 %
-├─ Upper Limit: +3.00 %
-├─ Fixed Amount: ±100 USD
-├─ Partial Invoice: ☑ (부분송장 허용)
-└─ Variance Reason Required: ☑ (이유코드 필수)
-
-Row 2: Tight Tolerance (높은 정확도 필요 자재)
-├─ Tolerance Key: 002
-├─ Lower Limit: -0.50 %
-├─ Upper Limit: +0.50 %
-├─ Fixed Amount: ±20 USD
-├─ Partial Invoice: ☑
-└─ Variance Reason Required: ☑
-
-Row 3: Loose Tolerance (일괄 구매/수입)
-├─ Tolerance Key: 003
-├─ Lower Limit: -5.00 %
-├─ Upper Limit: +10.00 %
-├─ Fixed Amount: ±500 USD
-├─ Partial Invoice: ☑
-└─ Variance Reason Required: ☐
+Company Code: 1000 / Tolerance Key: PP (가격 차이)
+├─ Lower limit: 2 %
+└─ Upper limit: 3 % 및 절대값 한도
 ```
 
-**Action Control (超過時 처리):**
+절대값과 퍼센트를 함께 검사하도록 설정하면 둘 중 하나만 넘어도 한도 초과로 봅니다.
+
+**초과 시 처리:**
 
 ```
-MIRO에서 가격 초과 시:
-├─ Block: MIRO 진행 불가 → 승인 대기
-├─ Warn: 경고만 표시 → MIRO 계속 가능
-└─ Accept: 자동 수락 (권장 안 함)
+MIRO에서 상한 초과 시:
+├─ 경고 메시지 표시
+├─ 송장은 전기되지만 지급 차단(Payment Block R) 설정
+└─ 원인 해소 또는 승인 후 MRBR에서 차단 해제
 ```
 
-### 2단계: 수량 허용한도 정의 (OMRM)
+### 2단계: 수량 허용한도
 
-T-code: **OMRM** (Define Tolerances — Quantity)
+수량은 세 곳에서 통제합니다.
 
-```
-Screen Structure:
-┌──────────────────────────────────┐
-│ Company Code: 1000               │
-│ Tolerance Key: (자동 생성)       │
-├──────────────────────────────────┤
-│ Quantity Tolerance (수량)        │
-│ ├─ Lower Limit: -5.00 %          │
-│ ├─ Upper Limit: +5.00 %          │
-│ └─ Fixed Qty: ±2 EA              │
-│                                  │
-│ Overdelivery:                    │
-│ ├─ Unlimited: ☐                 │
-│ ├─ Limited: ☑ (상한 %)          │
-│ └─ Not Allowed: ☐               │
-│                                  │
-│ Short Delivery:                  │
-│ ├─ Permitted: ☑                 │
-│ └─ Percentage: -10 %             │
-└──────────────────────────────────┘
-```
+| 위치 | 통제 내용 |
+|------|----------|
+| PO 품목 Delivery 탭 (자재 마스터의 Purchasing Value Key에서 제안) | 과다입고·부족입고 허용률, 무제한 과다입고 |
+| **OMC0** | 입고 시 주문가격단위 수량 차이 (키 B1, B2) |
+| **OMR6** 키 DQ, DW | 송장 수량과 입고 수량의 차이 |
 
-#### OMRM 구체적 예시
+과다입고 허용률을 넘으면 MIGO에서 오류가 발생합니다.
 
-**Row 1: Standard Qty Tolerance**
+### 3단계: 공급업체별 허용한도 (OMRX)
 
-```
-Tolerance Key: 001
-├─ Lower Limit: -5.00 %  (부족배송)
-├─ Upper Limit: +5.00 %  (과다배송)
-├─ Fixed Qty: ±2 EA
-├─ Overdelivery: Limited to +5%
-├─ Short Delivery: Permitted (최대 5% 차단가능)
-└─ Reason Code Required: ☑
-```
+T-code: **OMRX** (Vendor-Specific Tolerances)
 
-**Row 2: Production Materials (엄격한 수량 관리)**
+1. 회사코드별로 허용한도 그룹을 만들고 소액 차이 한도를 지정
+2. 공급업체 마스터의 회사코드 데이터에 허용한도 그룹 할당
 
-```
-Tolerance Key: 002
-├─ Lower Limit: -2.00 %
-├─ Upper Limit: +2.00 %
-├─ Fixed Qty: ±0.5 EA
-├─ Overdelivery: Not Allowed
-├─ Short Delivery: Not Permitted
-└─ Reason Code Required: ☑ (필수)
-```
+품목별 가격·수량 검사는 공급업체 그룹과 관계없이 OMR6 값을 따릅니다.
 
-**Row 3: Bulk Materials (관대한 수량 관리)**
+### 4단계: 사용자 허용한도 그룹 (OMRB, OMRC)
 
-```
-Tolerance Key: 003
-├─ Lower Limit: -10.00 %
-├─ Upper Limit: +15.00 %
-├─ Fixed Qty: ±5 EA
-├─ Overdelivery: Unlimited
-├─ Short Delivery: Permitted
-└─ Reason Code Required: ☐ (선택)
-```
+- **OMRB** — 송장검증용 허용한도 그룹 정의
+- **OMRC** — 사용자를 허용한도 그룹에 할당
 
-### 3단계: 조직별 허용그룹 할당 (OMS2)
-
-T-code: **OMS2** (Assign Tolerance Keys to Organizations)
-
-```
-화면 구조:
-┌──────────────────────────────────┐
-│ Organization Assignment          │
-├──────────────────────────────────┤
-│ Company Code: 1000               │
-│ Purchasing Organization: 1000    │
-│ Plant: 1000                      │
-│ Supplier (공급자): (Optional)    │
-│                                  │
-│ Tolerance Keys:                  │
-│ ├─ Price Tolerance (OMR6): 001   │
-│ ├─ Qty Tolerance (OMRM): 001     │
-│ └─ Invoice Tolerance: 002        │
-└──────────────────────────────────┘
-```
-
-#### OMS2 할당 예시
-
-**결정 로직 (Top-to-Bottom Priority):**
-
-```
-Level 1: 공급자별 (가장 구체적)
-└─ Purchasing Org: 1000 + Supplier: 100001 (공급사 A)
-   ├─ Price Tolerance: 002 (Tight)
-   ├─ Qty Tolerance: 002 (Strict)
-   └─ 이유: 반도체 납기 엄격
-
-Level 2: 구매조직별 (중간)
-└─ Purchasing Org: 1000 (기본)
-   ├─ Price Tolerance: 001 (Standard)
-   ├─ Qty Tolerance: 001 (Standard)
-   └─ 이유: 대부분의 공급자
-
-Level 3: 회사코드별 (기본값)
-└─ Company Code: 1000
-   ├─ Price Tolerance: 001
-   ├─ Qty Tolerance: 001
-   └─ (OMS2 미설정 시 자동 적용)
-```
-
-### 4단계: 이유코드 정의 (OMRC)
-
-T-code: **OMRC** (Define Variance Reason Codes)
-
-```
-화면:
-Variance Reason Code: (2자리)
-├─ 01: Price Correction by Vendor
-├─ 02: Debit Note for Damaged Goods
-├─ 03: Invoice Error (부분배송)
-├─ 04: Currency Variation
-├─ 05: Agreed Discount Not Applied
-└─ 06: (Custom — 사용자 정의)
-```
+메시지의 오류/경고 유형은 **OMRM** (고객별 메시지)에서 조정합니다.
 
 ## 구성 검증
 
 ### 검증 1: OMR6 설정 확인
-```
-T-code: OMR6 → Display Mode
-└─ Company Code 1000
-   ├─ Tolerance Key 001:
-   │  ├─ Lower Limit: -2.00% ✓
-   │  ├─ Upper Limit: +3.00% ✓
-   │  └─ Fixed Amount: ±100 USD ✓
-   └─ Tolerance Key 002:
-      ├─ Lower Limit: -0.50% ✓
-      └─ Upper Limit: +0.50% ✓
-```
+- [ ] 회사코드별로 PP, DQ, DW, ST 키가 존재
+- [ ] 상한·하한이 내부 기준과 일치
 
-### 검증 2: OMRM 설정 확인
-```
-T-code: OMRM → Display Mode
-└─ Company Code 1000
-   ├─ Tolerance Key 001:
-   │  ├─ Lower Limit: -5% ✓
-   │  ├─ Upper Limit: +5% ✓
-   │  └─ Fixed Qty: ±2 EA ✓
-   └─ Tolerance Key 002:
-      ├─ Lower Limit: -2% ✓
-      └─ Upper Limit: +2% ✓
-```
+### 검증 2: 입고 허용한도 확인
+- [ ] OMC0 설정값
+- [ ] PO 품목 Delivery 탭의 과다입고·부족입고 허용률
 
-### 검증 3: OMS2 할당 확인
-```
-T-code: OMS2 → Display Mode
-└─ Purchasing Org 1000:
-   ├─ Price Tolerance Key: 001 ✓
-   ├─ Qty Tolerance Key: 001 ✓
-   └─ (Supplier 100001은 002로 Override)
-```
+### 검증 3: 공급업체별 설정 확인
+- [ ] OMRX 그룹과 공급업체 마스터 할당
 
 ### 검증 4: 실제 MIRO 거래로 엔드-투-엔드 테스트
 
 **시나리오: 가격 초과 테스트**
 
 ```
-1. 준비:
-   ├─ PO 생성: TEST-PO-001
-   ├─ Material: TEST-RM-001
-   ├─ Qty: 100 EA
-   └─ Unit Price: 100 USD → Total: 10,000 USD
-
-2. Goods Receipt (MIGO):
-   ├─ Movement Type: 101
-   ├─ Qty: 100 EA ✓
-
-3. Invoice Verification (MIRO):
-   ├─ PO: TEST-PO-001
-   ├─ Invoice Amount: 10,350 USD
-   │  └─ 차이: 350 USD (3.5% 초과)
-   │
-   └─ MIRO Response:
-      ├─ OMR6 Tolerance: -2% ~ +3%
-      ├─ 실제 차이: +3.5% (초과)
-      └─ Action: BLOCK or WARN
-         ├─ BLOCK인 경우: 이유코드 입력 후 재시도
-         └─ WARN인 경우: 경고만 → MIRO 계속 가능
+1. PO: 100 EA × 100 USD = 10,000 USD
+2. GR (MIGO): 이동유형 101, 100 EA
+3. IV (MIRO): 100 EA, 10,350 USD (단가 3.5% 초과)
+   └─ PP 상한 3 % → 초과 → 송장 전기 + 지급 차단
+4. MRBR: 차단된 송장 확인 후 해제
 ```
 
-**시나리오: 수량 부족 테스트**
+**시나리오: 수량 초과 청구 테스트**
 
 ```
-1. PO: 100 EA @ 100 USD = 10,000 USD
-
-2. GR (MIGO): 95 EA만 입고
-   └─ 부족: 5 EA (5% 차단)
-
-3. MIRO: 100 EA 송장
-   └─ 불일치: GR 95 vs IV 100
-      ├─ OMRM 설정: -5% ~+5% 허용
-      ├─ 실제 차이: -5% (경계선)
-      └─ Action: WARN or ACCEPT
+1. PO: 100 EA × 100 USD
+2. GR (MIGO): 95 EA
+3. IV (MIRO): 100 EA 청구
+   └─ 초과 5 EA × 100 USD = 500 USD를 DQ 상한과 비교
+      ├─ 상한 이내 → 차단 없이 전기
+      └─ 상한 초과 → 전기 + 지급 차단
 ```
 
 ## MIRO 자동화 & 3-Way Match 프로세스
 
-### MIRO 거래 흐름 (Automatic GR/IR)
-
-T-code: **MIRO** (Invoice Verification)
+### MIRO 거래 흐름 (GR/IR)
 
 ```
-화면:
-├─ Purchasing Document: TEST-PO-001 (입력)
-│  └─ 자동 조회: PO + GR 내역 표시
-│
-├─ Invoice Details:
-│  ├─ Invoice Date: (송장 날짜)
-│  ├─ Invoice Amount: 10,350 USD
-│  └─ Line Items:
-│     ├─ Item 1: Material TEST-RM-001, Qty 100 EA, Price 103.5 USD
-│     └─ Difference Check:
-│        ├─ PO vs GR vs IV: 3-Way Match 자동 검증
-│        ├─ OMR6 Tolerance 초과 검사
-│        └─ OMRM Tolerance 초과 검사
-│
-├─ Tolerance Violation Detection:
-│  └─ Price: +3.5% (초과 +3%)
-│     ├─ Status: "Error"
-│     ├─ Variance Reason Code: 필수 입력
-│     └─ Approval workflow:
-│        ├─ Finance Manager 승인 필요
-│        └─ (또는 OMR6 조정)
-│
-└─ [Post] → 자동 G/L Entry
-   ├─ 승인 후: 차변 GBB, 대변 Bank 또는 AP
-   └─ 거절 후: 송장 반려 (Reject Invoice)
+PO 번호 입력 → PO와 GR 내역 제안
+    ↓
+송장 금액·수량 입력 → OMR6 키별 비교
+    ↓
+[Post] → 차변 GR/IR (WRX) + 매입세 / 대변 공급업체
+    └─ 가격 차이는 자재의 가격 통제에 따라 재고 또는 가격차이(PRD) 계정으로 전기
+    ↓
+차단된 송장은 MRBR에서 해제 → F110 지급
 ```
 
 ## 주의사항
 
 ### 1. 허용한도 설정 과도 → 오류 송장 통과
-**문제**: OMR6에서 상한을 +50%로 설정
-```
-결과: 송장금액이 PO의 50% 초과해도 자동 수락 → 손실 발생
-```
-**해결**: OMR6 → 상한 +3~5%로 제한, 초과 시 MIRO에서 이유코드 강제
+**문제**: OMR6 키 PP의 상한을 50%로 설정
+**해결**: 내부 기준에 맞게 상한을 낮추고, 차단된 송장은 MRBR에서 검토
 
-### 2. 이유코드 미입력 → MIRO 중단
-**문제**: OMRM에서 "Reason Code Required" 체크 → 초과 시 이유 없음
-```
-결과: MIRO [Post] 불가 → 송장 처리 지연
-```
-**해결**: 이유코드 사전 정의 (OMRC) + MIRO에서 필수 입력
+### 2. 허용한도 미설정 → 의도와 다른 검사
+**문제**: 새 회사코드에 OMR6 값이 없음
+**해결**: 참조 회사코드에서 허용한도 키를 복사한 뒤 값 조정
 
-### 3. 공급자별 허용그룹 미할당 → 기본값만 적용
-**문제**: OMS2에서 특정 공급자(공급사 A)에 Tight Tolerance 할당 안 함
-```
-결과: 공급사 A 송장도 Standard Tolerance로 검증 → 품질 보증 부족
-```
-**해결**: OMS2 → Purchasing Org + Supplier 조합으로 Tolerance 할당
+### 3. 공급업체별 그룹을 가격 통제 수단으로 오해
+**문제**: OMRX 그룹에 엄격한 한도를 넣으면 품목 가격 검사가 엄격해질 것으로 기대
+**해결**: OMRX는 송장 총액의 소액 차이 처리용. 가격 검사는 OMR6로 관리
 
-### 4. GR/IR 불일치 → MIRO 블로킹
-**문제**: GR 50 EA 입고, IV 송장 100 EA 청구
-```
-결과: OMRM 수량 차이 초과 → MIRO 진행 불가
-```
-**해결**: PO 분할 또는 MIGO에서 전량 입고 확인 후 MIRO 진행
+### 4. GR/IR 불일치 → 지급 차단
+**문제**: GR 50 EA, 송장 100 EA 청구
+**해결**: 추가 입고를 기다린 뒤 MRBR에서 해제하거나, 공급업체에 Credit Memo 요청
 
 ## ECC vs S/4HANA 차이점
 
-| 항목 | ECC | S/4HANA 2020+ |
-|------|-----|-------------|
-| OMR6 (Price) | 회사코드 기반 | 회사코드 + Valuation Area |
-| OMRM (Qty) | 회사코드 기반 | 회사코드 + Valuation Area |
-| OMS2 할당 | Supplier 레벨 | Supplier + Material + Date Range |
-| GR/IR Clearing | MIRO 수동 | 자동 (예정) |
-| 승인 워크플로우 | 수동 + 규칙 | Exception Management (자동) |
+| 항목 | ECC | S/4HANA |
+|------|-----|---------|
+| 허용한도 | OMR6, OMC0 | 동일 |
+| 공급업체 마스터 | XK01, XK02 | BP |
+| 차단 송장 해제 | MRBR | MRBR 또는 Fiori 앱 |
 
 ## 참고 자료
 
-- **SAP 공식**: IMG → MM → Purchasing → PO Processing → Tolerances
-- **T-codes**: OMR6(가격), OMRM(수량), OMS2(할당), MIRO(검증), OMRC(이유코드)
-- **심화**: SOOD(Purchasing Document Approval), NM06(GR Blocking Rules)
+- **T-codes**: OMR6(송장), OMC0(입고), OMRX(공급업체별), OMRB/OMRC(사용자 그룹), OMRM(메시지), MIRO(검증), MRBR(차단 해제)

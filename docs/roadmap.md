@@ -237,7 +237,7 @@
 - [x] 후속 hotfix v2.3.1~v2.3.2 (Extension vsix 빌드)
 
 ### ✅ v2.3.3 (완료, 2026-06-16)
-- [x] SAP KBA 57 → 77 → **112** (공개 검증 가능 건만, paywall 추측 금지)
+- [x] SAP KBA 57 → 77 → **112** → **101** (2026-12-22 전수 대조, 공개 검증 가능 건만, paywall 추측 금지)
 - [x] check-hardcoding.sh 성능 수정 (Windows 90s+ → ~25s)
 - [x] 마스코트 표준씨/Ms. Standard + ETHOS.md + gstack 갭 분석 + Golden Path
 - [x] README 6종 전면 재보강 (통계 정확화 + 페르소나 + 배지)
@@ -249,9 +249,9 @@
 
 **테마**: 지식 자산 심화 + 사용 학습 루프 + **진단 품질 측정**(gstack 갭 G4)
 
-- [x] **SAP Note/KBA 100+** — 112건 등록 완료 (v2.3.3)
+- [x] **SAP Note/KBA 100+** — 112건 등록(v2.3.3) 후 전수 대조로 101건
 - [~] **진단 품질 eval 하니스 (G4)** — gold-set 21건 + LLM-judge 러너 + 무료 무결성 게이트.
-  "112개 노트"를 "진단 정확도 X%"로. 로컬 전용(CI 비용 0). → [`eval/methodology.md`](eval/methodology.md)
+  "노트 개수"를 "진단 정확도 X%"로. 로컬 전용(CI 비용 0). → [`eval/methodology.md`](eval/methodology.md)
 - [~] **Learning Loop** (opt-in·로컬, pure OSS) — codify(세션→symptom 후보) + aggregate(가설 정확도·모듈 분포 + gold-set 환류 후보) + decisions.jsonl(결정 메모리). → [`learning-loop.md`](learning-loop.md)
 - [ ] **다국어 네이티브 검수** — symptom-index 90/90 × 6개 언어, synonyms 80+ terms
 - [~] **5분 온보딩 (G6)** — setup.sh/ps1(환경 프로필 대화형 생성 + MCP 안내) + quickstart-5min.md + README 6종 "⚡ 5분 시작" (비개발자 진입점)

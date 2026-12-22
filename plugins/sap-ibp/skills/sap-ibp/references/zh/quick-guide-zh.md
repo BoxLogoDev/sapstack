@@ -55,8 +55,8 @@ IBP 是 BTP SaaS — 无 SAP GUI T-code。改用:
 
 集成侧 S/4 T-code:
 - **MD01N/MD02** — MRP (PIR 接收后运行)
-- **CO40/CO41** — 生产订单转换 (PIR → Production Order)
-- **VOFM/VFX3** — 销售订单 (Response & Supply 结果)
+- **CO40/CO41** — 计划订单转换为生产订单 (PIR → MRP → 计划订单 → 生产订单)
+- **VA02/VA05** — 销售订单 (Response & Supply 结果)
 
 ## 🚨 常见问题
 

@@ -1,0 +1,214 @@
+# sapstack — T-code로 쓰면 안 되는 이름
+#
+# AI가 자주 지어내거나 이 저장소에 잘못 적혀 있던 이름이다. scripts/check-tcodes.sh가 저장소 전체에서
+# 이 이름을 찾아 CI를 막는다.
+#
+#   status: nonexistent  공개 T-code 사전에 없고 대응 코드가 따로 있다 (2026-12-22 대조)
+#           unconfirmed  공개 자료에서 근거를 찾지 못했다 (주로 EWM). 근거가 나오면 지우고 tcodes.yaml에 등록한다
+#   use:    대신 볼 코드(후보). 문맥에 따라 다를 수 있으니 확인하고 쓴다. SPRO는 커스터마이징에서 처리한다는 뜻이다
+#
+# 고객 시스템에 같은 이름의 자체 개발 T-code가 있을 수는 있다.
+
+"/IWBEP/SBCO_APPL_TYPES": {status: nonexistent}
+"/IWFND/MAINT_OAUTH": {status: nonexistent, use: "SOAUTH2"}
+"/IWFND/RT_EXECUTE": {status: nonexistent}
+"/IWFND/RT_READ": {status: nonexistent}
+"/SAPAPO/RRP": {status: nonexistent, use: "MD01N"}
+"/SAPSLL/COMPLR3": {status: nonexistent, use: "/SAPSLL/MENU_LEGAL"}
+"/SAPSLL/CTSCUST_R3": {status: nonexistent, use: "/SAPSLL/CUOR03"}
+"/SAPSLL/CTSSPLAUD": {status: nonexistent, use: "/SAPSLL/SPL_BLCD"}
+"/SAPSLL/CUS_CUHD_R3": {status: nonexistent, use: "/SAPSLL/CUOR03"}
+"/SAPSLL/LCLOG": {status: nonexistent, use: "/SAPSLL/LCLIC04"}
+"/SAPSLL/MENU_LEGALSPL": {status: nonexistent, use: "/SAPSLL/MENU_SPL_CUS"}
+"/SAPSLL/PREF_CUST": {status: nonexistent, use: "/SAPSLL/PRE_CAL_401"}
+"/SAPSLL/PRODUCT_R3": {status: nonexistent, use: "/SAPSLL/PRODUCT_02"}
+"/SAPSLL/SPL_AUDIT": {status: nonexistent, use: "/SAPSLL/SPL_AT_BP"}
+"/SCTM/ORDER_CREATE": {status: nonexistent}
+"/SCWM/ACT": {status: unconfirmed, use: "/SCWM/MON"}
+"/SCWM/ADGO": {status: nonexistent, use: "/SCWM/PRDO"}
+"/SCWM/ARC": {status: nonexistent, use: "SARA"}
+"/SCWM/AREA": {status: nonexistent, use: "/SCWM/LS03"}
+"/SCWM/BARCODE": {status: unconfirmed}
+"/SCWM/BIN": {status: nonexistent, use: "/SCWM/LS01"}
+"/SCWM/BOD": {status: unconfirmed}
+"/SCWM/CNT": {status: nonexistent, use: "/SCWM/ERP_STOCKCHECK"}
+"/SCWM/CONF": {status: nonexistent, use: "VLPOD"}
+"/SCWM/CONFIG": {status: unconfirmed}
+"/SCWM/CREATE_INBOUND": {status: nonexistent, use: "VL31N"}
+"/SCWM/CWM_PHYINV": {status: nonexistent, use: "/SCWM/PI_PROCESS"}
+"/SCWM/DEFAB": {status: nonexistent, use: "/SCWM/LS01"}
+"/SCWM/GATE_ASSIGN": {status: nonexistent}
+"/SCWM/GOODS_IN": {status: nonexistent, use: "/SCWM/PRDI"}
+"/SCWM/GOODS_RECEIPT": {status: nonexistent, use: "/SCWM/GR"}
+"/SCWM/HU": {status: unconfirmed, use: "/SCWM/ADHU"}
+"/SCWM/HU_MAINT": {status: nonexistent, use: "/SCWM/PACK"}
+"/SCWM/HU_WEIGH": {status: nonexistent, use: "/SCWM/PACK"}
+"/SCWM/IMG": {status: nonexistent, use: "SPRO"}
+"/SCWM/INIT": {status: unconfirmed, use: "SPRO"}
+"/SCWM/INV": {status: nonexistent, use: "/SCWM/MON"}
+"/SCWM/IQUANT": {status: nonexistent, use: "/SCWM/QIDPR"}
+"/SCWM/LABEL": {status: nonexistent}
+"/SCWM/LABOR": {status: nonexistent}
+"/SCWM/LOCL": {status: unconfirmed, use: "SPRO"}
+"/SCWM/MDEF": {status: unconfirmed, use: "SPRO"}
+"/SCWM/MFS": {status: nonexistent}
+"/SCWM/MIGO_SAC": {status: nonexistent, use: "SPRO"}
+"/SCWM/MOBILE": {status: nonexistent}
+"/SCWM/MONI": {status: nonexistent, use: "/SCWM/MON"}
+"/SCWM/ORD": {status: nonexistent, use: "/SCWM/MON"}
+"/SCWM/PACK_MONITOR": {status: nonexistent, use: "/SCWM/PACK"}
+"/SCWM/PI": {status: nonexistent, use: "/SCWM/PI_PROCESS"}
+"/SCWM/PICK": {status: nonexistent, use: "/SCWM/TODLV_O"}
+"/SCWM/PI_POST": {status: nonexistent, use: "/SCWM/PI_PROCESS"}
+"/SCWM/PI_PREP": {status: nonexistent, use: "/SCWM/PI_CREATE"}
+"/SCWM/PI_SELECT": {status: nonexistent, use: "/SCWM/PI_CREATE"}
+"/SCWM/PLAN_ORDER": {status: nonexistent}
+"/SCWM/PRES": {status: unconfirmed, use: "/SCWM/PRDVC"}
+"/SCWM/PUTAWAY": {status: nonexistent, use: "/SCWM/TODLV_I"}
+"/SCWM/PUTAWAY_MON": {status: nonexistent, use: "/SCWM/TO_CONF"}
+"/SCWM/PUT_AWAY": {status: nonexistent, use: "/SCWM/TODLV_I"}
+"/SCWM/QC": {status: nonexistent, use: "/SCWM/QIDPR"}
+"/SCWM/QUAD": {status: nonexistent, use: "/SCWM/QIDPR"}
+"/SCWM/RES": {status: nonexistent, use: "/SCWM/RSRC"}
+"/SCWM/RES01": {status: nonexistent, use: "/SCWM/RSRC"}
+"/SCWM/RF": {status: nonexistent, use: "/SCWM/RFUI"}
+"/SCWM/RFUI_WAVE": {status: nonexistent, use: "/SCWM/RSRC"}
+"/SCWM/SHD": {status: unconfirmed, use: "/SCWM/MON"}
+"/SCWM/SHIP": {status: nonexistent, use: "/SCWM/PRDO"}
+"/SCWM/SHIP_MON": {status: nonexistent}
+"/SCWM/SLOC": {status: unconfirmed, use: "SPRO"}
+"/SCWM/STAGE": {status: nonexistent, use: "/SCWM/ADHU"}
+"/SCWM/STDEF": {status: unconfirmed, use: "SPRO"}
+"/SCWM/STRAT": {status: unconfirmed, use: "SPRO"}
+"/SCWM/TM_INTERFACE": {status: nonexistent, use: "/SCWM/TU"}
+"/SCWM/TRAD": {status: nonexistent, use: "/SCWM/IDN"}
+"/SCWM/TRAD1": {status: nonexistent, use: "/SCWM/PRDI"}
+"/SCWM/TRANS": {status: unconfirmed, use: "SPRO"}
+"/SCWM/VERF": {status: nonexistent, use: "/SCWM/LX45"}
+"/SCWM/WAREH": {status: unconfirmed, use: "SPRO"}
+"/SCWM/WAVEDEF": {status: nonexistent}
+"/SCWM/WHSE": {status: unconfirmed, use: "SPRO"}
+"/SCWM/WM01": {status: unconfirmed, use: "SPRO"}
+"/SCWM/WM02": {status: unconfirmed, use: "SPRO"}
+"/SCWM/WM03": {status: unconfirmed, use: "SPRO"}
+"/SCWM/WM04": {status: nonexistent, use: "/SCWM/LS01"}
+"/SCWM/YARD": {status: nonexistent, use: "/SCWM/CICO"}
+"/SCWM/YM": {status: nonexistent, use: "/SCWM/YMOVE"}
+"/SCWM/ZONE": {status: unconfirmed}
+"/SCWM/ZONE_RES": {status: nonexistent, use: "SPRO"}
+"CA47": {status: nonexistent, use: "C223"}
+"CGV1": {status: nonexistent}
+"CK40": {status: nonexistent}
+"CO72": {status: nonexistent}
+"COMPLR3": {status: nonexistent, use: "/SAPSLL/MENU_LEGAL"}
+"CUS_CUHD_R3": {status: nonexistent, use: "/SAPSLL/CUOR03"}
+"DB02_OLD": {status: nonexistent}
+"EC7": {status: nonexistent}
+"F.73": {status: nonexistent}
+"F.82": {status: nonexistent}
+"F110C": {status: nonexistent, use: "FBPM"}
+"F112": {status: nonexistent}
+"FAGLF103": {status: nonexistent}
+"FB11Z": {status: nonexistent}
+"FB1B": {status: nonexistent}
+"FB51": {status: nonexistent}
+"FB52": {status: nonexistent}
+"FBN3": {status: nonexistent}
+"FBU1": {status: nonexistent, use: "FBICR3"}
+"FC00": {status: nonexistent}
+"FCM5": {status: nonexistent, use: "FAGL_FC_VAL"}
+"FF.2": {status: nonexistent, use: "FEBAN"}
+"FF50": {status: nonexistent}
+"FF5A": {status: nonexistent}
+"FF7C": {status: nonexistent}
+"FFD1": {status: nonexistent, use: "OTPM"}
+"FF_2": {status: nonexistent}
+"FF_8": {status: nonexistent, use: "FF_5"}
+"FF_9": {status: nonexistent, use: "FEBAN"}
+"FK15A": {status: nonexistent}
+"FM21": {status: nonexistent}
+"FM90": {status: nonexistent, use: "FF7A"}
+"FMRP_F4": {status: nonexistent}
+"FSA5": {status: nonexistent}
+"FSE1": {status: nonexistent, use: "FS10N"}
+"FSH1": {status: nonexistent}
+"FX10": {status: nonexistent}
+"HRESS0008": {status: nonexistent, use: "PC00_M41_CEDT"}
+"IA37": {status: nonexistent, use: "IP30"}
+"IA38": {status: nonexistent, use: "IP19"}
+"IA41": {status: nonexistent, use: "IK01"}
+"IE04": {status: nonexistent, use: "IE05"}
+"IM01_CREATE": {status: nonexistent, use: "IE01"}
+"IM10": {status: nonexistent, use: "IH08"}
+"IMG_ORDERTYPE_001": {status: nonexistent, use: "OIOA"}
+"IP10N": {status: nonexistent, use: "IP10"}
+"J1E3": {status: nonexistent, use: "S_ALR_87012357"}
+"J1EX": {status: nonexistent, use: "EDOC_COCKPIT"}
+"J1IFRS": {status: nonexistent}
+"JIT01": {status: nonexistent, use: "JIT1"}
+"JIT03": {status: nonexistent, use: "JIT0"}
+"J_1BNFE": {status: nonexistent}
+"KO28": {status: nonexistent}
+"KO88C": {status: nonexistent, use: "KO8G"}
+"KO8F": {status: nonexistent, use: "KO8G"}
+"KO8K": {status: nonexistent}
+"KOI1": {status: nonexistent, use: "S_ALR_87012993"}
+"KOI3": {status: nonexistent, use: "KOB1"}
+"KPF3": {status: nonexistent}
+"LS0N": {status: nonexistent}
+"LS14": {status: nonexistent}
+"LS16": {status: nonexistent, use: "LS25"}
+"LS20": {status: nonexistent}
+"LUI1": {status: nonexistent, use: "LRFMD"}
+"MC54": {status: nonexistent}
+"MD28": {status: nonexistent}
+"MM01N": {status: nonexistent}
+"MM01_V": {status: nonexistent}
+"MM02_GOODS_RECEIPT": {status: nonexistent}
+"MR2N": {status: nonexistent, use: "MB5S"}
+"N9CR": {status: nonexistent}
+"NIN1": {status: nonexistent}
+"NM06": {status: nonexistent}
+"OB8C": {status: nonexistent, use: "OBXT"}
+"OBH3": {status: nonexistent}
+"OBU2": {status: nonexistent, use: "SPRO"}
+"OKT2": {status: nonexistent, use: "KOT2_OPA"}
+"OME6": {status: nonexistent, use: "OME4"}
+"OPU1": {status: nonexistent, use: "OPK4"}
+"OVA1": {status: nonexistent}
+"PA01": {status: nonexistent, use: "PA40"}
+"PA100": {status: nonexistent, use: "PC_PAYRESULT"}
+"PA60": {status: nonexistent, use: "PA20"}
+"PC00_M01_CDTADME": {status: nonexistent}
+"PC00_M10_CDTA": {status: nonexistent}
+"PC00_M99_CB00": {status: nonexistent}
+"PC00_M99_JAHR": {status: nonexistent, use: "PC00_M41_YEA"}
+"PE05": {status: nonexistent}
+"PE06": {status: nonexistent}
+"PM38": {status: nonexistent, use: "IW39"}
+"PN01": {status: nonexistent}
+"PTIM00": {status: nonexistent, use: "PT01"}
+"PTIM40": {status: nonexistent, use: "PT01"}
+"PTIM51": {status: nonexistent, use: "PT50"}
+"QA24": {status: nonexistent}
+"QA25": {status: nonexistent, use: "QA07"}
+"QA34": {status: nonexistent, use: "QA11"}
+"QA35": {status: nonexistent}
+"QA36": {status: nonexistent}
+"QA37": {status: nonexistent, use: "QA08"}
+"QE05N": {status: nonexistent, use: "QE11"}
+"QE3": {status: nonexistent, use: "MCVC"}
+"QM32": {status: nonexistent}
+"QM33": {status: nonexistent}
+"SK020": {status: nonexistent}
+"SM06": {status: nonexistent}
+"SU01Z": {status: nonexistent, use: "SU01"}
+"S_BCE_68001639": {status: nonexistent}
+"S_BCE_68001658": {status: nonexistent, use: "SPRO"}
+"VB07": {status: nonexistent}
+"VELO01": {status: nonexistent, use: "VELO"}
+"VL0N": {status: nonexistent, use: "VL06O"}
+"VOL2": {status: nonexistent}
+"VOV0": {status: nonexistent}
+"VV09": {status: nonexistent, use: "VF05"}
+"WT2_KR": {status: nonexistent}

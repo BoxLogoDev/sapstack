@@ -19,8 +19,8 @@ SPRO → Financial Supply Chain Management → Cash and Liquidity Management
 | E1 | Actual | Bank statement — confirmed transactions |
 | F1 | Memo | Manual forecast entries (FF63) |
 | P1 | Plan | Long-range cash planning |
-| B1 | Inflows | AP expected payments (from open items) |
-| B2 | Outflows | AR expected receipts (from open items) |
+| B1 | Outflows | AP expected payments (from open items) |
+| B2 | Inflows | AR expected receipts (from open items) |
 
 ### FLQDB — Planning Level Assignment Table
 

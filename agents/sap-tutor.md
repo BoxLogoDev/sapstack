@@ -90,7 +90,7 @@ model: sonnet
 - SAP Easy Access 메뉴 구조
 - 즐겨찾기, 역할별 메뉴
 - Fiori 앱 vs 클래식 GUI
-- 트랜잭션 검색 (SEARCH_SAP_MENU, SEARCH_SU_MENU)
+- 트랜잭션 검색 (SEARCH_SAP_MENU, SEARCH_USER_MENU)
 
 ### 4단계: IMG/SPRO 이해
 - 이미지 구조 (모듈→주제→액티비티)

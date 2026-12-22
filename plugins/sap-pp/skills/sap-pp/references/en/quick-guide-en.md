@@ -17,15 +17,15 @@
 
 ### MRP
 - **MD01**: MRP run (total — generally discouraged)
-- **MD02**: MRP run (single material)
-- **MD03**: MRP run (single material, multi-level)
-- **MD41/MD43**: Planning evaluation
+- **MD02**: MRP run (single material, multi-level)
+- **MD03**: MRP run (single material, single-level)
+- **MD41/MD43**: MPS run (single item, multi-level / interactive)
 - S/4HANA: **MRP Live** (CDS + HANA push-down)
 
 ### Production Orders
 - **CO01/CO02**: Create/change production order
 - **CO11N**: Confirmation
-- **CO15**: Cancel confirmation
+- **CO13**: Cancel confirmation
 - **COGI**: Process automatic-GR failure list
 
 ### Repetitive Manufacturing
@@ -39,4 +39,4 @@
 
 ## ⚠️ Cautions
 - Total MRP (MD01) only **outside operating hours**
-- After BOM change, low-level code recalculation required (**OMIW**)
+- SAP updates the low-level code automatically on BOM changes; recalculate with **DISCALC** if codes are inconsistent

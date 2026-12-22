@@ -62,7 +62,7 @@ Special Period 4: 01.04 ~ 30.04 (개정 거래)
 
 ```
 메뉴: SPRO → Financial Accounting → General Ledger Accounting → 
-      Period Control → Maintain Variant Table TCODE
+      Posting Periods → Define Variants for Open Posting Periods
 ```
 
 기간제어변형 설정 (회계연도변형과 1:1 연결):
@@ -84,7 +84,7 @@ Special Period 4: 01.04 ~ 30.04 (개정 거래)
 
 **주의**: 
 - Variant는 OB29(회계연도변형)과 동일하게 생성
-- Company Code별로 OBBO 변형 할당 (OX02)
+- Company Code별로 OBBO 변형 할당 (OBBP)
 
 ### 3단계: 기간잠금(Period Lock) 설정
 **T-code: OB52**
@@ -172,12 +172,12 @@ Special Period 4: 01.04 ~ 30.04 (개정 거래)
 ```
 
 ### 검증 3: Company Code에 변형 할당 확인
-**T-code: OX02**
+**T-code: OB37 (회계연도변형), OBBP (기간제어변형)**
 
 ```
-1. OX02 실행 (회사코드 선택)
-2. Accounting → Fiscal Year Variant 탭
-3. Fiscal Year Variant: V4 할당됨 ✓
+1. OB37 실행 → 회사코드 행 확인
+2. Fiscal Year Variant: V4 할당됨 ✓
+3. OBBP 실행 → 회사코드 행 확인
 4. Period Control Variant: V4 할당됨 ✓
 ```
 
@@ -221,7 +221,7 @@ Special Period 4: 01.04 ~ 30.04 (개정 거래)
 ✅ 해결: 항상 동일한 변형 코드 사용
    - OB29: V4 (12기간 정의)
    - OBBO: V4 (동일 변형)
-   - OX02: V4 (동일 변형)
+   - OB37/OBBP: V4 (동일 변형)
 ```
 
 ### 2. 기간잠금 타이밍
@@ -284,7 +284,7 @@ S/4HANA:
    - Ledger Group별 기간 제어 (New GL)
    
 🚀 마이그레이션 시:
-   - CUSTOMIZING_MIGRATION을 통해 기존 Lock 상태 자동 이관
+   - 전환 후 OB52에서 기간 상태를 다시 확인
    - 멀티-커런시 기간제어 설정 검토 필수
 ```
 
@@ -313,7 +313,8 @@ S/4HANA:
 | **OB29** | Fiscal Year Variant 정의 |
 | **OBBO** | Period Control Variant 정의 |
 | **OB52** | Period Lock 설정/해제 |
-| **OX02** | Company Code → Variant 할당 |
+| **OB37** | Company Code → Fiscal Year Variant 할당 |
+| **OBBP** | Company Code → Period Control Variant 할당 |
 | **FB50** | General Journal Entry (기간 테스트) |
-| **FBL5N** | GL 항목 (기간별 조회) |
-| **FB11Z** | GL 항목 Standard 리포트 |
+| **FBL3N** | GL 항목 (기간별 조회) |
+| **FS10N** | GL 계정 잔액 (기간별 조회) |

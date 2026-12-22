@@ -22,7 +22,7 @@
 - **VOFM**: 例程 (定价逻辑)
 
 ### Credit Management
-- **ECC**: FD32 (信用额度) + VKM1 (订单冻结) + VKM3 (交货冻结)
+- **ECC**: FD32 (信用额度) + VKM1 (冻结凭证) + VKM5 (交货单)
 - **S/4 FSCM**: UKM_BP (信用段) + rule-based check
 - **FD33**: 查询额度
 

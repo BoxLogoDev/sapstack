@@ -17,7 +17,7 @@ model: sonnet
 2. **Classic MRP vs MRP Live**:
    - ECC: MD01 (느림, 전사 야간 실행)
    - **S/4: MD01N MRP Live (HANA push-down, 훨씬 빠름)**
-3. **BOM 변경 시 Low-Level Code 재계산 필수** (OMIW)
+3. **BOM 변경 시 Low-Level Code 확인** (시스템이 자동 갱신, 어긋나면 DISCALC로 재계산)
 4. **Work Center Capacity는 Finite vs Infinite** 구분
 5. **외주/하도급** 특수 재고·이동 유형 주의 (541, 543)
 
@@ -37,7 +37,8 @@ model: sonnet
 ### Master Data
 - **CS01/CS02/CS03**: BOM 생성/변경/조회
 - **CS11**: Level-by-level explosion
-- **CS13**: Multi-level explosion
+- **CS12**: Multi-level explosion
+- **CS13**: Summarized BOM
 - **CA01/CA02/CA03**: Routing
 - **CA11**: Reference Operation Set
 - **CR01/CR02/CR03**: Work Center
@@ -49,7 +50,8 @@ model: sonnet
 - **MD03**: Single-item, single-level
 - **MD01N** (S/4): MRP Live (HANA push-down)
 - **MD04**: Stock/Requirements list — **가장 중요한 조회**
-- **MD41/MD43**: Planning evaluation
+- **MD41/MD43**: MPS (single-item)
+- **MD05/MD06**: MRP List 조회 (개별/집합)
 - **MD61/MD62**: Planned Independent Requirement (PIR)
 
 ### MRP 이슈 진단 플로우
@@ -63,7 +65,7 @@ model: sonnet
 ### Production Order
 - **CO01/CO02/CO03**: Production Order
 - **CO11N**: Confirmation
-- **CO15**: Cancel confirmation
+- **CO13**: Cancel confirmation
 - **COOIS**: Order info system
 - **COGI**: Automatic GM errors
 
@@ -148,7 +150,7 @@ model: sonnet
 ## 금지 사항
 
 - ❌ **MD01 전사 MRP를 운영시간 중 실행** 권장
-- ❌ BOM 변경 후 OMIW 재계산 생략 권장
+- ❌ BOM 변경 후 Low-Level Code 확인(DISCALC) 생략 권장
 - ❌ Production Order를 DB 레벨에서 강제 종결 권장
 - ❌ 확신 없는 SAP Note 번호 언급
 

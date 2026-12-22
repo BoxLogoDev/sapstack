@@ -35,8 +35,8 @@ argument-hint: [오류 유형: issuing|receiving|reversal]
 ## Step 2. 발행 (Issuing) 이슈
 
 ### 2-1. VF01 빌링 포스팅 실패
-- **SE16N → J_1BNFE**: Brazil-based Korean e-Tax 구조
-- **VFBS**: 빌링 포스팅 오류 로그
+- **VFX3**: 회계 전송이 막힌 빌링 문서 목록
+- **EDOC_COCKPIT** (SAP DRC/eDocument 사용 시): 전자문서 생성 여부와 상태
 - 승인번호 필드 누락 → 환경 설정 확인
 
 ### 2-2. Provider 전송 실패
@@ -65,7 +65,7 @@ argument-hint: [오류 유형: issuing|receiving|reversal]
 
 ### 3-1. MIRO 입력 시 승인번호 불일치
 - PO 기반 → Info record 세금 설정
-- **J_1BNFE** 구조 필수 필드
+- 전자세금계산서 솔루션의 필수 필드 누락 여부
 - 매입 승인번호 = 매출측 발행번호
 - 국세청 홈택스 실시간 조회 (on-demand)
 
@@ -99,7 +99,7 @@ argument-hint: [오류 유형: issuing|receiving|reversal]
 
 ### 5-1. SAP DRC (Document and Reporting Compliance)
 - **S/4HANA 2022+** 네이티브 기능
-- **트랜잭션**: DRC_EDOC_COCKPIT
+- **트랜잭션**: EDOC_COCKPIT
 - Configuration: Cockpit → Setup for Korea
 - 정부 인증 연결 내장
 
@@ -158,9 +158,9 @@ argument-hint: [오류 유형: issuing|receiving|reversal]
 - (법적 대응)
 
 ## 📖 SAP Note
-- 3092819 (Korea CVI KR Roadmap)
-- 2844534 (Korea eTax Invoice DRC)
-- 2645815 (Korea Withholding Tax)
+- 2780200 (No ETax Invoice Created for South Korea) — ECC
+- 2753199 (Missing Customer invoices in Tax Return - South Korea) — ECC
+- 그 외는 SAP for Me에서 "eDocument South Korea" 또는 오류 메시지로 검색
 ```
 
 ## 🤖 위임

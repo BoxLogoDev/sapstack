@@ -11,13 +11,13 @@
 ## 2. Cash Management
 
 ### 현금 포지션
-- **FF7A**: 현금 포지션 리포트 (일일)
-- **FF7B**: 유동성 예측 (중장기)
+- **FF7A**: 현금 포지션 리포트 (일일, ECC)
+- **FF7B**: 유동성 예측 (중장기, ECC) — S/4HANA는 Fiori 앱 사용
 - 기반 테이블: **FLQDB** (Liquidity Database), **FLQITEM** (Liquidity Items)
 
 ### Liquidity Item 마스터
 - 계정·문서 분류를 통한 자동 매핑
-- **FLQC_DBI**: Liquidity Item 정의
+- **FLQC1**: Liquidity Item 정의
 
 ## 3. Bank Statement Processing
 
@@ -25,7 +25,7 @@
 - **FF_5**: 전자은행명세서 (EBS) 임포트
 - **FF67**: 수동 은행명세서 입력
 - **FEBAN**: Post-processing (재처리)
-- **FF.5**: 은행 statement 조회
+- **FF_6**: 은행 statement 조회
 
 ### 한국 현장 특이점
 - **MT940 표준이 아닌 XML/EDI** 사용 많음
@@ -51,7 +51,7 @@
 
 ### DME (Data Medium Exchange)
 - **DMEE**: DME Engine Tree — 포맷 디자이너
-- **OBPM1/OBPM4**: Payment Medium Format 할당
+- **OBPM1**: Payment Medium Format 정의 / **OBPM4**: 선택 변형 할당
 
 ## 5. House Bank
 

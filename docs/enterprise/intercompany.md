@@ -36,9 +36,9 @@ Accounting:
 | 단계 | T-code | 기록 |
 |------|--------|------|
 | 수주 | VA01 | Sales Order (SO 번호) |
-| 배송 | MB1B | Outbound Delivery |
-| 청구서 | VF04 | 매출 인식 (매출 계정 ↑) |
-| 입고 | MB1C | Stock ↑, IC Payable ↑ |
+| 배송 | VL01N / VL02N | Outbound Delivery, PGI |
+| 청구서 | VF01 | 매출 인식 (매출 계정 ↑) |
+| 입고 | MIGO | Stock ↑, IC Payable ↑ |
 | 결제 | F110 | AP ↓, Bank ↓ |
 
 **sapstack 추적**:
@@ -46,9 +46,9 @@ Accounting:
 ```
 Evidence Loop:
 1. VA01 → "SO-000100: CC 1000 → CC 1100, Qty 1000, Price 10,000"
-2. VF04 → "Invoice-000100: Billed, Amount 10,000,000 KRW"
-3. FBL3N (CC 1000) → "Customer IC-CC1100: AR 10,000,000 (미수금)"
-4. FBL3N (CC 1100) → "Vendor IC-CC1000: AP 10,000,000 (미지급금)"
+2. VF03 → "Invoice-000100: Billed, Amount 10,000,000 KRW"
+3. FBL5N (CC 1000) → "Customer IC-CC1100: AR 10,000,000 (미수금)"
+4. FBL1N (CC 1100) → "Vendor IC-CC1000: AP 10,000,000 (미지급금)"
 5. FS10N (연결 결산) → "GL 190000 (Due-to): 상계 확인?"
 
 문제 탐지:
@@ -88,7 +88,7 @@ Step 1: Billing (CC 1000에서 발행)
   └─ CR 50,000,000 | GL 600100 (Service Revenue) | CC 1000
 
 Step 2: Cost Center Allocation (CC 1100에서 수령)
-  T-code: KB11N (Cost Element)
+  T-code: KB11N (실제원가 수동 재전기)
   └─ DR 50,000,000 | GL 400200 (HR Expense) | CC 1100
   └─ CR 50,000,000 | GL 150100 (IC Payable) | CC 1000
   (자동 생성 또는 수동)
@@ -98,7 +98,7 @@ Step 3: Payment (CC 1100에서 송금)
   └─ CC 1100 Bank → CC 1000 Bank: 50,000,000
   
 Step 4: Elimination (연결 결산)
-  T-code: OBYA (IC Clearing)
+  대사: FBICR3 (거래처 미결 항목) → 연결 시스템에서 소거
   └─ GL 150100: +50M (1000) - 50M (1100) = 0
 ```
 
@@ -129,7 +129,7 @@ Loan Agreement:
 | **연말 평가** | Exchange 조정 | 환율 변동분 | 환율 변동분 | Forex Gain/Loss |
 | **상환(1년 후)** | Principal 회수 | Bank ↑ 500M | Bank ↓ 500M | IC Loan Receivable / IC Loan Payable |
 
-**설정 (T-code: FI12)**:
+**설정 (T-code: OBYA, 회사코드 간 정산 계정)**:
 
 ```
 Intercompany Account Configuration:
@@ -164,14 +164,14 @@ Company Code 1000 (한국)
 **배부 과정**:
 
 ```
-Step 1: Cost Center Allocation (T-code: KOAK)
+Step 1: Cost Center Assessment (T-code: KSU5)
   Cost Center 0100 (총무팀)
   └─ Total Costs: 1,000M
       ├─ Cost Element 4000 (급여): 500M
       ├─ Cost Element 4100 (복리): 300M
       └─ Cost Element 4200 (시설료): 200M
 
-Step 2: Periodic Reposting (T-code: KB31)
+Step 2: Periodic Reposting (T-code: KSW5)
   Allocation Rule
   ├─ Sender Cost Center: 0100
   ├─ Receiver Cost Centers:
@@ -182,7 +182,7 @@ Step 2: Periodic Reposting (T-code: KB31)
   ├─ Basis: Sales (by CC)
   └─ Execution: Monthly (자동)
 
-Step 3: GL Auto-Posting (T-code: FB60)
+Step 3: GL Auto-Posting (CO → FI 실시간 통합)
   CC 1000 (공급자):
     └─ DR 400M   | GL 611000 (비용 배부)
     └─ CR 1000M  | GL 400100 (급여)
@@ -200,12 +200,12 @@ Step 3: GL Auto-Posting (T-code: FB60)
 
 ```
 Evidence Loop:
-1. KOAK Execution Log → "KB31 배부 실행 여부 확인"
+1. KSW5 실행 결과 → "정기 재전기 실행 여부 확인"
 2. FS10N → "CC 1000 GL 611000 vs CC 1100 611100 합계일치?"
-3. FBL3N → "IC 미결제 건: CC 1100→1000 미수금 300M 확인"
+3. FBL5N → "IC 미결제 건: CC 1100→1000 미수금 300M 확인"
 
 문제 탐지:
-- "KB31이 특정 월에만 미실행 → 배부 누락"
+- "KSW5가 특정 월에만 미실행 → 배부 누락"
 - "배부 비율이 실제 매출과 불일치 (예: 실제 39.8% vs 설정 40%)"
 - "미수금 회수 지연: 3개월 이상 미정산"
 ```
@@ -216,28 +216,23 @@ Evidence Loop:
 
 ### OBYA 설정
 
-**T-code: OBYA** (Define Document Types for IC Transactions)
+**T-code: OBYA** (회사코드 간 거래의 정산 계정 결정, T030)
 
 ```
-IC 거래용 Document Type 정의:
+회사코드 쌍마다 정산 계정과 전기키를 지정:
 
-Document Type: "AB" (Automatic Intercompany Posting)
-├─ Description: "자동 회사간 전기"
-├─ Posting: [X]
-├─ Batch Input Allowed: [X]
-├─ Clearing Accounts:
-│   ├─ Due-to GL Account: 190000
-│   ├─ Due-from GL Account: 190100
-│   ├─ Tolerance Level: 100,000 KRW (±)
-│   └─ Auto Clearing: [X]
+회사코드 쌍: 1000 ↔ 1100
+├─ 1000에 전기, 1100에 대해 정산
+│   ├─ 채권 계정 (Due-from): 190100
+│   └─ 채무 계정 (Due-to): 190000
 │
-├─ Number Range:
-│   ├─ From: 7000000000
-│   └─ To: 7999999999
-│
-└─ Posting Date Logic:
-    ├─ Document Date = Posting Date (기본)
-    └─ Period Validation: Current Open Period
+└─ 1100에 전기, 1000에 대해 정산
+    ├─ 채권 계정 (Due-from): 190100
+    └─ 채무 계정 (Due-to): 190000
+
+전표 유형과 번호범위는 별도 설정:
+├─ OBA7: 전표 유형 (예: AB)의 회사코드 간 전기 허용 여부
+└─ FBN1: 전표 번호범위
 ```
 
 ### 자동 전기 메커니즘
@@ -261,7 +256,7 @@ Step 1: 송신 회사 (CC 1000)에서 거래 입력
 
 Step 2: SAP System (자동)
 
-  ① Document Type AB 인식
+  ① 회사코드가 다른 라인 인식
   ② Due-to/Due-from GL Accounts 검색 (OBYA)
   ③ Receiving Company Code 감지 (Line 1 CC 1100)
   ④ 자동 역분기 전표 생성:
@@ -272,7 +267,7 @@ Step 2: SAP System (자동)
      
      Status: "Posted" ✓
      
-  ⑤ Log 기록 (FI05)
+  ⑤ 회사코드 간 전표번호 기록 (BKPF-BVORG, 조회: FBU3)
      - Source Document: FB50-0000000001
      - Auto-Generated: AB-7000000001
      - Timestamp: 2024-04-10 14:35:21
@@ -293,7 +288,7 @@ Step 3: GL 최종 상태
 
 Step 4: 연결 결산 (Consolidation)
 
-  T-code: OBYA → Cross-Company Clearing 자동 실행
+  연결 시스템에서 소거 실행 (ECC EC-CS: CX20 / S/4HANA: Group Reporting)
   
   Effect:
     Group 입장:
@@ -329,7 +324,7 @@ Step 2: IC 판매 주문 자동 생성 (CC 1100, Sales Org 1100_SO)
   └─ Link: 원본 주문과 자동 연결
 
 Step 3: 배송 준비 (Plant 1200)
-  T-code: VL10B (Outbound Delivery)
+  T-code: VL10A 또는 VL01N (Outbound Delivery)
   ├─ Delivery Material: ABC-001
   ├─ From: Plant 1200
   ├─ To: CC 1100 (최종 고객)
@@ -337,14 +332,14 @@ Step 3: 배송 준비 (Plant 1200)
   └─ Expected Delivery: 2024-04-20
 
 Step 4: 배송 실행
-  T-code: MB1B (Goods Issue)
+  T-code: VL02N (Post Goods Issue)
   ├─ Plant 1200 재고: -1,000 EA
   ├─ GL Posted (Plant 1200):
   │   └─ DR 10,000,000 | GL 150100 (IC Receivable from 1100)
   │   └─ CR 10,000,000 | GL 600000 (COGS)
 
 Step 5: 입고 (Receiving)
-  T-code: MB1C (Goods Receipt)
+  T-code: MIGO (Goods Receipt)
   ├─ Receiving Plant: CC 1100 Plant 2100
   ├─ Stock Increase: +1,000 EA
   ├─ GL Posted (CC 1100):
@@ -380,11 +375,11 @@ Step 8: 연결 회계 (Consolidation)
 ```
 Evidence Loop:
 1. VA01 → "Order #000100: VA to CC 1100, Plant 1200"
-2. VL10B → "Delivery #000001: from 1200 to 1100"
-3. MB1B → "GI #000001: Plant 1200 재고 -1000 EA"
-4. MB1C → "GR #000001: Plant 2100 재고 +1000 EA"
+2. VL03N → "Delivery #000001: from 1200 to 1100"
+3. MB51 → "GI #000001: Plant 1200 재고 -1000 EA"
+4. MB51 → "GR #000001: Plant 2100 재고 +1000 EA"
 5. MIRO → "Invoice #IC-200-001: Vendor CC 1200, Amount 10M"
-6. FBL3N (CC 1100) → "IC Payable to 1200: Status Paid ✓"
+6. FBL1N (CC 1100) → "IC Payable to 1200: Status Paid ✓"
 7. FS10N → "GL 150100 (CR) vs 150200 (DR): 상계 확인"
 
 문제 탐지:
@@ -408,9 +403,9 @@ Evidence Loop:
 - **한국 국세청**: IC 거래에 대해 "근거 서류" 3년 보관 의무 (법인세법 제47조)
 - **K-IFRS**: IC 거래의 "공정 가치" 산정 필수
 
-### SAP 설정 (OKU1)
+### SAP 설정 (IC 가격 조건)
 
-**T-code: OKU1** (IC Transfer Pricing Rules)
+**T-code: VK11** (IC 가격 조건유형 PI01/PI02, 가격결정 절차는 V/08)
 
 ```
 Material: ABC-001
@@ -470,7 +465,7 @@ Transfer Pricing Documentation:
 
 ```
 Evidence Loop:
-1. OKU1 → "Transfer Pricing Rule: ABC-001 = 10,000"
+1. VK13 (PI01) → "Transfer Pricing Rule: ABC-001 = 10,000"
 2. VA01 (IC Orders) → "최근 100건 주문 가격"
    ├─ 최고: 10,200 (±2%, OK)
    ├─ 최저: 9,800 (±2%, OK)
@@ -522,7 +517,7 @@ Consolidated (Group):
 
 ### Elimination 프로세스
 
-**T-code: OBYA** (Automatic Elimination)
+**ECC EC-CS: CX20** (Consolidation Monitor) / **S/4HANA: Group Reporting**
 
 ```
 Step 1: IC 거래 식별
@@ -531,7 +526,7 @@ Step 1: IC 거래 식별
   └─ Status: "Posted" (개별 결산 완료)
 
 Step 2: 소거 기준 설정
-  T-code: OBYA
+  T-code: CX54 (EC-CS 내부거래 소거 설정)
   ├─ Clearing Account (Due-to/Due-from):
   │   ├─ Due-to GL Account: 190000
   │   ├─ Due-from GL Account: 190100
@@ -550,7 +545,7 @@ Step 3: 자동 소거 실행
   ├─ GL 190100 (Due-from): +100M (신규 수동 입력)
   └─ Status: "Unmatched" (미소거)
 
-  T-code: FS10N (after FI12 elimination)
+  T-code: FS10N (after elimination)
   ├─ GL 600100 (Sales): 0 (소거됨!)
   ├─ GL 400100 (COGS): 0 (소거됨!)
   ├─ GL 190000 (Due-to): 0 (상계됨)
@@ -625,7 +620,7 @@ Final Adjustment:
 
 ```
 Step 1: IC 거래 식별
-  T-code: FBL3N (Vendor Ledger)
+  T-code: FBL1N (Vendor) / FBL5N (Customer)
   
   Query:
   ├─ Vendor Type: "IC Company" (회사 1000-1300)
@@ -668,7 +663,7 @@ Step 4: 조정 (Correction)
   Result: CC 1200 AP = 300M - 5M = 295M ✓
 
 Step 5: Formal Reconciliation Report (월말)
-  T-code: FB12 (Period-End Close)
+  T-code: FBICR3 (거래처 미결 항목 대사)
   
   IC Reconciliation Report:
   ┌──────────────────────────────────────┐
@@ -716,7 +711,7 @@ IC 거래 (CC 1000 → CC 1100):
 **SAP 연동**:
 
 ```
-T-code: FB50 (Invoice Entry)
+T-code: FB70 (Invoice Entry)
 ├─ Document Type: AB (IC Automatic)
 ├─ Tax Code: K0 (부가세 10%)
 ├─ GL Account: 600100 (Sales Revenue)
@@ -790,12 +785,12 @@ Annual Consolidated Report에 포함:
 
 ```
 Rule 1: IC Price vs Transfer Pricing Rule
-  Condition: VA01 IC Order Price ≠ OKU1 Rule Price ± 2%
+  Condition: VA01 IC Order Price ≠ PI01 조건 레코드 가격 ± 2%
   Action: Warning Alert → Finance Manager
   Example: "Order ABC-001: 10,500 vs Rule 10,000 (5% 초과)"
 
 Rule 2: IC AR/AP Reconciliation
-  Condition: |FBL3N AR (CC 1000) - FBL3N AP (CC 1100)| > Tolerance
+  Condition: |FBL5N AR (CC 1000) - FBL1N AP (CC 1100)| > Tolerance
   Action: Blocking Alert (월 5일, 20일 자동 확인)
   Example: "IC Mismatch CC 1000→1100: 500M AR vs 495M AP (5M 차이)"
 
@@ -805,7 +800,7 @@ Rule 3: IC Aging Analysis
   Example: "IC Aged Receivable: 300M (120일 이상), 회수 추진 필요"
 
 Rule 4: Transfer Pricing Documentation
-  Condition: OKU1 변경 이력 vs Documentation 최신 여부
+  Condition: PI01 조건 변경 이력 vs Documentation 최신 여부
   Action: Reminder Alert
   Example: "Transfer Pricing Rule 변경됨 (2024-03-01), 근거 문서 업데이트 대기"
 

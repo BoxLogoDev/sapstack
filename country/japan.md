@@ -50,5 +50,5 @@
 - Document type: SA (J-GAAP), DR (Domestic), KR (Vendor invoice)
 
 ## 주요 SAP Notes
-- 1623862: Japan localization general
-- 2902966: Qualified Invoice System (인보이스 제도)
+- 등록된 확인 번호 없음. SAP for Me에서 컴포넌트 `XX-CSC-JP`와 키워드로 검색한다.
+- 키워드: "Qualified Invoice System" (인보이스 제도), "consumption tax Japan"

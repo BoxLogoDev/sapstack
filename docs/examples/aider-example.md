@@ -105,15 +105,15 @@ AFAB 감가상각 실행 중 덤프 발생 — 세부 Runtime Error 확인 필�
 ## ✅ Check
 1. ST22 → 덤프 상세
 2. ST05 → SQL trace (Test Run)
-3. FAA_CMP_LEDGER (S/4 parallel ledger)
+3. AW01N → 평가영역(병행 원장)별 값 비교 (S/4)
 
 ## 🛠 Fix
 (단계별)
 
 ## 📖 SAP Note
-- 1835730
-- 2452523 (Unicode 이슈인 경우)
-- 2165213 (S/4 New Asset Accounting)
+- 2399990 (HANA 환경의 ABAP 덤프 분석)
+- 1929350 (Unicode 변환 후 CONVT_CODEPAGE인 경우)
+- 2270388 (S/4 Asset Accounting)
 
 파일 수정 필요한 사항이 있나요?
 ```

@@ -10,27 +10,27 @@ SPRO → Financial Accounting (FI)
 ### 1. 기본 설정 (Basic Settings)
 - **회사코드 정의** (T-code: OX02)
 - **회계연도 변형** (T-code: OB29)
-- **통화 정의** (T-code: OB07)
+- **통화 정의** (T-code: OY03)
 
 ### 2. 총계정원장(GL) 설정
 - **GL 계정 차트** (T-code: OB13)
-- **계정 결정** (T-code: OBYC, VKOA, OAY2)
+- **계정 결정** (T-code: OBYC, VKOA, AO90)
 - **필드상태그룹** (T-code: OBC4)
 - **전기키** (T-code: OB41)
 
 ### 3. 채권/채무 회계
-- **거래처마스터** (T-code: OB45)
-- **채권계정 정의** (T-code: OB12)
-- **자동 대사 프로필** (T-code: F.14)
+- **거래처 계정그룹** (T-code: 고객 OBD2, 공급업체 OBD3)
+- **채권·채무 조정계정 정의** (T-code: FS00)
+- **자동 반제 기준** (T-code: OB74, 실행은 F.13)
 
 ### 4. 자산회계(AA)
-- **자산클래스** (T-code: OAYZ)
+- **자산클래스** (T-code: OAOA, 클래스별 감가상각 영역은 OAYZ)
 - **감가상각 영역** (T-code: OADB)
 - **자산 계정결정** (T-code: AO90)
 
 ### 5. 세금 구성
 - **세금코드 정의** (T-code: FTXP)
-- **세금 절차** (T-code: OBCL)
+- **세금 절차** (T-code: OBQ3 정의, OBBG 국가 할당)
 - **세금 계정결정** (T-code: OB40)
 
 ### 6. 기간 제어
@@ -38,9 +38,9 @@ SPRO → Financial Accounting (FI)
 - **특별기간 정의** (T-code: OB29)
 
 ### 7. 환율 관리
-- **환율 유형** (T-code: OB61)
+- **환율 유형** (T-code: OB07)
 - **환율 정의** (T-code: OB08)
-- **실현 손익** (T-code: OBA1, OBA2)
+- **환율 손익 계정** (T-code: OBA1)
 
 ### 8. 송금 관리(Treasury)
 - **하우스뱅크** (T-code: FI12)
@@ -52,7 +52,7 @@ SPRO → Financial Accounting (FI)
 ```
 1단계 기본설정
   ├─ OB29: 회계연도 변형
-  ├─ OB07: 통화
+  ├─ OY03: 통화
   └─ OX02: 회사코드
 
 2단계 GL 및 계정
@@ -60,15 +60,15 @@ SPRO → Financial Accounting (FI)
   ├─ OBC4: 필드상태그룹
   ├─ OBYC: 계정결정 (MM)
   ├─ VKOA: 계정결정 (SD)
-  └─ OAY2: 계정결정 (기타)
+  └─ AO90: 계정결정 (자산)
 
 3단계 세금
   ├─ FTXP: 세금코드
-  ├─ OBCL: 세금절차
+  ├─ OBQ3/OBBG: 세금절차
   └─ OB40: 세금계정결정
 
 4단계 자산회계
-  ├─ OAYZ: 자산클래스
+  ├─ OAOA/OAYZ: 자산클래스
   ├─ OADB: 감가상각영역
   └─ AO90: 자산계정결정
 
@@ -76,7 +76,7 @@ SPRO → Financial Accounting (FI)
   └─ OB52: 기간 열기/닫기
 
 6단계 환율 관리
-  ├─ OB61: 환율유형
+  ├─ OB07: 환율유형
   └─ OB08: 환율정의
 
 7단계 송금 관리
@@ -102,7 +102,7 @@ SPRO → Financial Accounting (FI)
 |------|-----|-----|
 | **GL 구조** | 3단계 (차트-회사-실제) | 단일 계정원장 (ACDOCA) |
 | **자산회계** | AA (독립) | 자산 GL 계정으로 통합 |
-| **환율 조정** | OBA1/OBA2 | S_BCE_68001658 |
+| **환율 조정** | F.05 / FAGL_FC_VAL (계정: OBA1) | FAGL_FC_VAL (계정: OBA1) |
 | **신총계정원장** | 선택 사항 | 필수 활성화 |
 | **채무계정** | AP 독립 | GL 통합 |
 
@@ -115,4 +115,4 @@ SPRO → Financial Accounting (FI)
 - [ ] OADB: 감가상각 영역 설정
 - [ ] OB52: 기간 열기/닫기
 - [ ] FI12: 하우스뱅크 설정
-- [ ] 접근권한: 사용자별 IMG 권한 부여 (SUIM)
+- [ ] 접근권한: 사용자별 IMG 권한 부여 (PFCG, 점검은 SUIM)

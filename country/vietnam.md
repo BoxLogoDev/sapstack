@@ -55,5 +55,5 @@
 - 한-베트남 FTA 활용 (KVFTA)
 
 ## 주요 SAP Notes
-- 1655497: Vietnam localization general
-- 2899137: Vietnam e-Invoice integration
+- 등록된 확인 번호 없음. SAP for Me에서 컴포넌트 `XX-CSC-VN`과 키워드로 검색한다.
+- 키워드: "Vietnam e-invoice", "Vietnam localization"

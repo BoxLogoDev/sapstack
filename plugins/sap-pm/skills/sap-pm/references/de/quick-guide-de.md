@@ -25,7 +25,7 @@
 | IW21 | Meldung anlegen (Störungsmeldung) |
 | IW22 | Meldung ändern |
 | IW28 | Meldungsliste |
-| IW29 | Meldungsanalyse |
+| IW29 | Meldungsliste anzeigen |
 
 ### Instandhaltungsauftrag (Maintenance Order)
 | T-Code | Verwendung |
@@ -33,7 +33,7 @@
 | IW31 | Auftrag anlegen (Arbeitsauftrag) |
 | IW32 | Auftrag ändern |
 | IW38 | Auftragsliste |
-| IW39 | Auftragsanalyse |
+| IW39 | Auftragsliste anzeigen |
 
 ### Vorbeugende Instandhaltung
 | T-Code | Verwendung |
@@ -41,13 +41,13 @@
 | IP01 | Wartungsplan anlegen |
 | IP10 | Wartungsplan terminieren |
 | IP30 | Fälligkeitsüberwachung |
-| IA01 | Arbeitsplan anlegen |
+| IA01 | Equipment-Arbeitsplan anlegen |
 
 ### Abrechnung / KPI
 | T-Code | Verwendung |
 |--------|------|
 | KO88 | Auftragsabrechnung |
-| IW65 | Zählerstand erfassen |
+| IK11 | Messbeleg anlegen (Zählerstand) |
 
 ## Deutsche Lokalisierung
 

@@ -23,16 +23,16 @@
   - Thiếu phương thức thanh toán (LFB1-ZWELS)
   - Ngân hàng chưa xác định → **FBZP**
   - Tệp DME chưa tạo → **DMEE** theo phương thức thanh toán
-- Khấu trừ thuế (mở rộng) — **WTAD** + gán SPRO
+- Khấu trừ thuế (mở rộng) — gán loại thuế khấu trừ cho mã công ty trong SPRO
 
 ### AR — Phải thu khách hàng
 - **FD32** (ECC) / **UKM_BP** (S/4 FSCM): quản lý tín dụng
 - **F150** đòi nợ → **FBMP** quy trình đòi nợ
-- **VKM1 / VKM3**: giải phóng đơn hàng / giao hàng bị khóa tín dụng
+- **VKM1** (danh sách chứng từ bị khóa) → giải phóng trong **VKM3** (đơn hàng) / **VKM5** (giao hàng)
 - Ứng trước: **F-37** (yêu cầu), **F-29** (hạch toán), **F-39** (xóa nợ)
 
 ### GL — Sổ cái
-- Xung đột trạng thái trường — ba nguồn: **OBC4** (loại chứng từ) + **OB14** (mã hạch toán) + **FS00** (tài khoản)
+- Xung đột trạng thái trường — ba nguồn: **OBC4** (nhóm trạng thái trường, gán cho tài khoản trong **FS00**) + **OB41** (mã hạch toán) + **OBD4** (nhóm tài khoản)
 - Đánh giá ngoại tệ — **FAGL_FC_VAL** (luôn chạy Test Run trước)
 - Đối trừ tự động — **F.13** (Test Run trước)
 - Chuyển số dư — **F.16** (ECC) / **FAGLGVTR** (New G/L)
@@ -75,6 +75,7 @@
 | Đóng sổ | F.05, F.13, F.16, FAGL_FC_VAL, FAGLGVTR |
 | Kỳ | OB52 |
 | Cấu hình | FBZP, FBMP, FTXP, OMR6, OBYC |
+| Đối chiếu | F.03 (ECC) / FAGLF03 (New G/L) |
 
 ## ECC vs S/4HANA điểm chính
 
@@ -87,7 +88,7 @@
 
 - **VAT (Thuế GTGT)**: tỷ suất 0%, 5%, 8%, 10% — cấu hình FTXP
 - **Hóa đơn điện tử (E-Invoice)**: theo Nghị định 123/2020/NĐ-CP — bắt buộc từ 2022
-- **PIT (Thuế TNCN)**: khấu trừ tại nguồn — WTAD
+- **PIT (Thuế TNCN)**: khấu trừ tại nguồn — cấu hình Extended Withholding Tax trong SPRO
 - **Báo cáo thuế GTGT**: hàng tháng/quý
 - **Báo cáo tài chính**: VAS (Chuẩn mực kế toán Việt Nam) song song IFRS
 - **Bảo hiểm xã hội**: SI/HI/UI — tích hợp với HCM module

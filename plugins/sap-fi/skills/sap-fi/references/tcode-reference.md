@@ -19,8 +19,8 @@
 | F-48 | Post down payment (vendor) |
 | F-54 | Clear down payment (vendor) |
 | F-55 | Statistical posting (vendor guarantee) |
-| WTAD | Withholding tax — country assignment |
-| FKMT | Vendor master changes (dual control) |
+| FK08 | Confirm vendor changes individually (dual control) |
+| FK09 | Confirm vendor changes from list (dual control) |
 | FK05 | Block / unblock vendor (accounting) |
 | FBZP | Payment program configuration |
 | FI12 | House bank / bank account config |
@@ -42,9 +42,10 @@
 | F-29 | Post down payment (customer) |
 | F-39 | Clear down payment (customer) |
 | FD32 | Customer credit limit (ECC) |
-| UKM_MY_LIMIT | Customer credit limit (S/4HANA FSCM) |
-| VKM1 | Release blocked sales orders |
-| VKM3 | Release blocked deliveries |
+| UKM_BP | Customer credit limit (S/4HANA FSCM) |
+| VKM1 | List of blocked SD documents (credit) |
+| VKM3 | Credit check / release — sales orders |
+| VKM5 | Credit check / release — deliveries |
 
 ## GL — General Ledger
 
@@ -61,11 +62,13 @@
 | FAGLGVTR | Balance carryforward (S/4HANA) |
 | F.05 | Foreign currency valuation (ECC) |
 | FAGL_FC_VAL | Foreign currency valuation (S/4HANA) |
-| F.19 | Intercompany reconciliation |
+| F.19 | GR/IR clearing account analysis (regrouping at period-end) |
+| FBICR1 | Intercompany reconciliation — G/L open items |
+| FBICR3 | Intercompany reconciliation — customer/vendor open items |
 | OB52 | Open/close posting periods |
 | FS00 | G/L account master |
-| OBC4 | Field status groups (document types) |
-| OB14 | Field status groups (posting keys) |
+| OBC4 | Field status variants and groups (assigned to G/L accounts) |
+| OB41 | Posting keys (incl. field status) |
 | OBYA | Intercompany clearing accounts |
 
 ## AA — Asset Accounting
@@ -93,8 +96,8 @@
 | T-code | Description |
 |--------|-------------|
 | OBY6 | Company code global settings |
-| OBC4 | Document type field status |
-| OB14 | Posting key field status |
+| OBC4 | Field status variants and groups |
+| OB41 | Posting key field status |
 | FS00 | G/L account (chart of accounts) |
 | FBZP | Payment methods / bank determination |
 | FI12 | House banks |
@@ -103,8 +106,9 @@
 | OBXR | AR Special G/L account determination |
 | FTXP | Tax codes |
 | OBB8 | Payment terms |
-| OBD3 | Customer account groups |
-| OBD4 | Vendor account groups |
+| OBD2 | Customer account groups |
+| OBD3 | Vendor account groups |
+| OBD4 | G/L account groups |
 | OMR6 | Invoice tolerance (MM-IV) |
 
 ## Reports
@@ -115,8 +119,8 @@
 | S_ALR_87012284 | Balance sheet / P&L |
 | S_ALR_87012085 | AP aging analysis |
 | S_ALR_87012078 | AR aging analysis |
-| S_ALR_87012132 | Cash position |
-| S_ALR_87012133 | Liquidity forecast |
+| FF7A | Cash position (ECC) |
+| FF7B | Liquidity forecast (ECC) |
 | MB5S | GR/IR account analysis |
 | F.08 | GL balance |
 | FS10N | G/L account balance display |

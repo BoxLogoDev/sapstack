@@ -64,7 +64,7 @@
 ### Supplier quality management
 - Strengthened incoming inspection (Inspection Type 01)
 - Vendor evaluation (ME61): auto-reflect quality score
-- Nonconformance → quality notification (Q3) → corrective action
+- Nonconformance → quality notification (Q2) → corrective action
 
 ## Related
 - `../../SKILL.md` — full content

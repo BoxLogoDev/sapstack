@@ -3,22 +3,29 @@
 ## SPRO 경로
 
 ```
-SPRO → SCM Extended Warehouse Management → RF Framework
-또는 T-code: /SCWM/RFUI (RF Interface), /SCWM/TRANS (Transaction Config)
+SPRO → SCM Extended Warehouse Management → Extended Warehouse Management
+  → Mobile Data Entry
+     ├── Radio Frequency (RF) Framework (논리 트랜잭션, 화면 프로필)
+     ├── RF Menu Manager (메뉴)
+     └── Verification Control (검증)
+실행: T-code /SCWM/RFUI (Log On to RF Environment)
 ```
 
 ## 필수 선행 구성
 
-- [ ] Warehouse Master Data (저장위치, Bin) 정의 — T-code: /SCWM/LOCL
-- [ ] Warehouse Process Type 설정 — T-code: /SCWM/MDEF
+- [ ] Warehouse Master Data (저장위치, Bin) 정의 — SPRO → Master Data, 빈은 T-code: /SCWM/LS01
+- [ ] Warehouse Process Type 설정 — SPRO → Cross-Process Settings → Warehouse Task
+- [ ] Resource 정의 — T-code: /SCWM/RSRC
 - [ ] RF Terminal Hardware (바코드 스캐너, 터미널) 준비
 
 ## 구성 단계
 
+아래 화면·트랜잭션·프로필 이름(SCWM_GR_001, GRIN, VP_FULL 등)은 설계 예시이며 SAP 표준 이름이 아닙니다.
+
 ### 1단계: RF 화면 설정 (RF Screen Configuration)
 
 ```
-T-code: /SCWM/RFUI — RF User Interface Configuration
+SPRO → Mobile Data Entry → Radio Frequency (RF) Framework
 ```
 
 #### RF Menu 구조
@@ -59,7 +66,7 @@ RF Terminal 홈 화면:
 #### RF Screen 커스터마이징
 
 ```
-T-code: /SCWM/RFUI → Create RF Screen
+SPRO → RF Framework → Define Steps in Logical Transactions
 
 예: 입하 검증 화면 (GR Verification)
 
@@ -67,7 +74,7 @@ T-code: /SCWM/RFUI → Create RF Screen
 2. Description: Goods Receipt - Verification
 3. Screen Type: Input (입력 화면)
 4. Fields:
-   ├─ PO_NUMBER (T-code: PO 번호)
+   ├─ PO_NUMBER (PO 번호)
    ├─ MATERIAL (Material Code)
    ├─ QUANTITY (수량)
    ├─ STORAGE_LOCATION (저장위치)
@@ -94,7 +101,7 @@ T-code: /SCWM/RFUI → Create RF Screen
 ### 2단계: RF Menu 구성 (RF Menu Hierarchy)
 
 ```
-T-code: /SCWM/TRANS or /SCWM/RFUI → Menu Configuration
+SPRO → Mobile Data Entry → RF Menu Manager
 ```
 
 #### 메뉴 계층
@@ -149,7 +156,7 @@ Process Type별 RF Menu 정의:
 #### Menu 매핑 예
 
 ```
-T-code: /SCWM/TRANS → Transaction Configuration
+SPRO → RF Framework → Define Steps in Logical Transactions
 
 Transaction: GRIN (Goods Receipt Input)
 ├─ RF Menu Code: GRIN
@@ -169,8 +176,8 @@ Transaction: GRIN (Goods Receipt Input)
 ### 3단계: 검증 프로필 (Verification Profile)
 
 ```
-T-code: /SCWM/RFUI → Verification Profile Maintenance
-또는 T-code: /SCWM/VERF
+SPRO → Mobile Data Entry → Verification Control
+빈별 검증 필드: T-code /SCWM/LX45 (Verification Field)
 ```
 
 #### 검증 수준 정의
@@ -200,7 +207,7 @@ Profile 3: FULL (완전 검증)
   6. 사용자 확인 (Y/N)
 - 오류율: < 0.1%
 
-T-code: /SCWM/VERF → Verification Profile 설정
+SPRO → Verification Control → Verification Profile 설정
 
 Profile: VP_PARTIAL
 ├─ Verification Level: 2 (PARTIAL)
@@ -254,7 +261,7 @@ Profile: FULL (엄격함)
 ### 4단계: RF 트랜잭션 커스터마이징 (RF Transaction Customization)
 
 ```
-T-code: /SCWM/TRANS → RF Transaction Detail
+SPRO → RF Framework → Define Steps in Logical Transactions
 ```
 
 #### 비표준 RF 거래 추가
@@ -262,7 +269,7 @@ T-code: /SCWM/TRANS → RF Transaction Detail
 ```
 예: 한국 특화 검사 프로세스 추가
 
-T-code: /SCWM/TRANS → Create New Transaction
+SPRO → RF Framework → 신규 논리 트랜잭션 정의 (화면·로직은 ABAP 개발 필요)
 
 Transaction: QAIN_KR (QA Input - Korea Version)
 ├─ Description: Quality Inspection (한국식)
@@ -293,7 +300,8 @@ Transaction: QAIN_KR (QA Input - Korea Version)
 ### 5단계: 프레젠테이션 프로필 (Presentation Profile - RF 화면 레이아웃)
 
 ```
-T-code: /SCWM/RFUI → Presentation Profile (또는 /SCWM/PRES)
+SPRO → RF Framework → Define Display Profiles
+단말기별 지정: T-code /SCWM/PRDVC (Presentation Devices)
 ```
 
 #### 화면 레이아웃 설정
@@ -337,15 +345,14 @@ Profile: KOREAN
 ## 구성 검증
 
 ```
-T-code: /SCWM/MONI (RF Monitoring)
-- RF 터미널 접속 상태
-- 활성 Transaction 모니터링
-- 오류 로그 확인
+T-code: /SCWM/RFUI (RF 로그온)
+- 창고번호, 리소스, 단말기(Presentation Device)로 로그온
+- 메뉴와 화면 순서 확인
 
-T-code: /SCWM/TRANS (Transaction Log)
-- 모든 RF 거래 기록
-- 시간당 평균 거래 수
-- 오류율 분석
+T-code: /SCWM/MON (Warehouse Management Monitor)
+- 리소스별 진행 중 Warehouse Order 확인
+- 미확인·확인 완료 Warehouse Task 확인
+- 오류 로그는 SLG1에서 확인
 
 Pilot Test:
 1. RF 터미널 테스트 (5~10대)

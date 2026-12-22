@@ -25,7 +25,7 @@
 | IW21 | Create notification (breakdown report) |
 | IW22 | Change notification |
 | IW28 | Notification list |
-| IW29 | Notification analysis |
+| IW29 | Display notification list |
 
 ### Maintenance Order
 | T-code | Use |
@@ -33,7 +33,7 @@
 | IW31 | Create order (work order issuance) |
 | IW32 | Change order |
 | IW38 | Order list |
-| IW39 | Order analysis |
+| IW39 | Display order list |
 
 ### Preventive Maintenance
 | T-code | Use |
@@ -41,13 +41,13 @@
 | IP01 | Create maintenance plan |
 | IP10 | Schedule maintenance plan |
 | IP30 | Deadline monitoring |
-| IA01 | Create task list |
+| IA01 | Create equipment task list |
 
 ### Settlement / KPI
 | T-code | Use |
 |--------|------|
 | KO88 | Order settlement |
-| IW65 | Counter reading |
+| IK11 | Create measurement document (counter reading) |
 
 ## Locale Considerations
 

@@ -3,17 +3,17 @@
 ## SPRO 경로
 `SPRO → Production Planning and Control (PP) → Master Planning → MRP`
 
-Primary T-codes: **MARC** (자재 마스터 MRP View), **OPU3** (MRP Profile), **OPU5** (Scheduling Margin Key)
+Primary T-codes: **MM02** (자재 마스터 MRP View, 테이블 MARC), **OMIZ** (MRP Area), **MD01N/MD01** (MRP 실행)
 
 ## 필수 선행 구성
 - [ ] 자재 마스터 기본정보 (MM01)
-- [ ] 회사코드/플랜트 (OC04)
-- [ ] 평가클래스 (OMSL)
+- [ ] 회사코드/플랜트 (OX10)
+- [ ] 평가클래스 (OMSK)
 
 ## 핵심 개념: MRP 유형 4가지
 
 ```
-MRP Type Selection (MARC-DISPR):
+MRP Type Selection (MARC-DISMM):
 ├─ PD: Materials Planning (MRP)
 │  ├─ 재주문점(ROP) 또는 시간계획 선택
 │  └─ 자동으로 구매요청(PR) 또는 생산오더(PD) 생성
@@ -39,10 +39,10 @@ T-code: **MM01** 또는 **MM02** (Material Master)
 
 화면:
 └─ MRP 1 View
-   ├─ MRP Type (DISPR): PD ← 선택
+   ├─ MRP Type (DISMM): PD ← 선택
    │  (다른 옵션: VB, VV, ND)
    │
-   ├─ MRP Controller (DISMM): 001
+   ├─ MRP Controller (DISPO): 001
    │  └─ 1000번대 = 원자재
    │  └─ 2000번대 = 중간제품
    │
@@ -138,7 +138,7 @@ T-code: **MM01** 또는 **MM02** (Material Master)
 ├─ Planned Independent Requirement (PIR)
 │  ├─ Demand Plan: January~June (0), Jul~Sep(1000/month), Oct~Dec(100/month)
 │  │  └─ 여름 성수기 vs 겨울 비수기
-│  └─ Forecast 입력: MC54 (또는 모듈 SOP)
+│  └─ Forecast: MP30 (자재별 예측 실행, 또는 SOP의 MC87)
 │
 ├─ Safety Stock: 200 EA
 │  ├─ 계절 변동성이 크므로 높음
@@ -176,7 +176,7 @@ T-code: **MM01** 또는 **MM02** (Material Master)
 
 ### 3단계: MRP Area 설정 (선택사항 — 대형사만)
 
-T-code: **OPU3** (Define MRP Profile)
+T-code: **OMIZ** (MRP Area)
 
 MRP Area는 같은 플랜트를 여러 MRP 영역으로 분할:
 
@@ -189,13 +189,13 @@ Plant 1000
 └─ MRP Area M3 (WH Area B): 분리 창고
 
 설정:
-└─ OPU3: Plant 1000 → M1, M2, M3 정의
+└─ OMIZ: Plant 1000 → M1, M2, M3 정의
    └─ MARC에서 각 자재의 MRP Area 지정
 ```
 
-### 4단계: Scheduling Margin Key (OPU5)
+### 4단계: Scheduling Margin Key
 
-T-code: **OPU5** (Define Scheduling Margin)
+SPRO 활동: **Define Scheduling Margin Key** (Floats). 키는 자재 마스터 MRP 2 뷰에 지정
 
 생산 일정 계산 시 안전여유(Scheduling Margin) 설정:
 
@@ -293,9 +293,9 @@ T-code: MM02 (Change Material Master)
 │  └─ Planned Delivery Time: 10 days ✓
 ```
 
-### 검증 2: OPU5에서 Scheduling Margin 확인
+### 검증 2: Scheduling Margin 확인
 ```
-T-code: OPU5 → Display Mode
+SPRO: Define Scheduling Margin Key
 ├─ Scheduling Margin Key 01:
 │  ├─ In-house Prod: 5/3 days ✓
 │  └─ External Proc: 10/5 days ✓
@@ -359,12 +359,12 @@ T-code: MD04
 ```
 **해결**: 공급자 P/L 정확히 MARC-DZEIT에 입력
 
-### 4. Low-level Code 미재계산 → MRP 순서 오류
-**문제**: BOM 변경 후 OMIW(Low-level Code) 실행 안 함
+### 4. Low-level Code 불일치 → MRP 순서 오류
+**문제**: BOM 대량 이관 등으로 Low-level Code가 실제 BOM 구조와 맞지 않음
 ```
 결과: MD01 → 부품이 상위 제품보다 먼저 주문 → 계획 틀림
 ```
-**해결**: 매 BOM 변경 후 반드시 OMIW 실행
+**해결**: Low-level Code는 BOM 변경 시 자동 갱신됨. 불일치가 의심되면 DISCALC로 재계산
 
 ## ECC vs S/4HANA 차이점
 
@@ -373,12 +373,11 @@ T-code: MD04
 | MRP Run | MD01/MD02 배치 | MD01N(Live) — 실시간 |
 | 실행 속도 | 시간대 | 분 단위 (HANA) |
 | Lot Sizing | 수동 선택 | 자동 최적화 |
-| Forecast | SOP/MC54 수동 | 머신러닝 기반 |
+| Forecast | MP30 / SOP(MC87) | 머신러닝 기반 |
 | Supply Chain | MM-focused | End-to-End(SD+PP+MM) |
-| Predictive MRP | 없음 | PPIS (선도형) |
 
 ## 참고 자료
 
 - **SAP 공식**: IMG → PP → Master Planning → MRP
-- **T-codes**: MM01/MM02(자재), MD01N(계획), MD04(검증), OPU5(마진)
-- **심화**: OMIW(Low-level), MC54(Forecast), CM01(Capacity)
+- **T-codes**: MM01/MM02(자재), MD01N(계획), MD04(검증), OMIZ(MRP Area)
+- **심화**: DISCALC(Low-level), MP30(Forecast), CM01(Capacity)

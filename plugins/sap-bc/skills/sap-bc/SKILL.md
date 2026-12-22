@@ -50,7 +50,7 @@ BC 이슈 보고 시 답변 전 아래 항목을 반드시 수집하세요.
 
 **Work Process Dump 분석 (ST22)**
 - 한국어 환경에서 자주 발생하는 덤프:
-  - `CONVT_CODEPAGE` — 한국어 Unicode 변환 오류 (SNOTE 2452523 계열)
+  - `CONVT_CODEPAGE` — 한국어 Unicode 변환 오류 (SAP Note 1929350)
   - `MESSAGE_TYPE_X` with 한글 메시지 — 한국어 메시지 클래스 번역 누락
   - `DBIF_RSQL_SQL_ERROR` + HANA Korean collation 이슈
 
@@ -91,7 +91,7 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
 ### 한국 상장사 내부통제 (K-SOX) 요구사항
 - **SoD (Segregation of Duties)**: FI 분개 입력자 ≠ 승인자, 마스터 생성 ≠ 승인
 - **권한 Recertification**: 분기별 PFCG 롤 재인증 (감사팀 제출)
-- 관련 T-code: SUIM (사용자 정보), S_BCE_68001398 (권한 추적)
+- 관련 T-code: SUIM (사용자 정보), S_BCE_68001398 (복합 조건별 사용자 조회)
 
 ### 자주 쓰는 권한 객체
 | 객체 | 설명 | 한국 특이점 |
@@ -116,11 +116,11 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
 ### BC 관점 이슈
 - 인증서 저장소: STRUST에 한국 공인인증서 등록 (한국정보인증/코스콤/NICE평가정보 루트 CA)
 - **TLS 1.2 이상** 필수 (KISA 가이드) — SAP Web Dispatcher `ssl/ciphersuites` 조정
-- XML 전자서명 오류 → SMICM 로그 + SSF00 파라미터 확인
+- XML 전자서명 오류 → SMICM 로그 + SSFA(SSF 애플리케이션 설정)·STRUST 인증서 확인
 
 **SAP Note 참조 키워드**
 - Korea e-Tax Invoice, KR Tax Invoice, Country Version Korea (CVI KR)
-- 대표 Note: **3092819** (S/4HANA Korea localization roadmap)
+- 관련 Note: **2738889** (Request for activation of South Korea), **2780200** (No ETax Invoice Created for South Korea)
 
 ---
 
@@ -148,7 +148,7 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
 
 ### Code Page
 - 한국 고객사는 Unicode(UTF-8/UTF-16) 표준 (비-Unicode ECC는 2020년 이후 거의 소멸)
-- 레거시 ECC → S/4 마이그레이션 시 **Unicode Conversion (SUMCT)** 사전 필수
+- 레거시 ECC → S/4 마이그레이션 시 **Unicode Conversion (SPUMG)** 사전 필수
 
 ### SAPGUI 한글 깨짐
 - **증상**: Transaction 화면 한글이 "??" 또는 `·`
@@ -182,8 +182,8 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
 | SMGW | Gateway 모니터 |
 | SM59 | RFC Destination |
 | BD54 | Logical System |
-| SWPM | Software Provisioning Manager |
-| SUM | Software Update Manager (업그레이드) |
+| SWPM (T-code 아님) | Software Provisioning Manager, OS에서 실행 |
+| SUM (T-code 아님) | Software Update Manager (업그레이드), OS에서 실행 |
 
 ---
 
@@ -199,7 +199,7 @@ BC 이슈 답변은 반드시 다음 구조를 따릅니다 (루트 원칙 — �
 - **Check**: `/usr/sap/trans/log/ULOG`, tp 버전, DEFAULT_PROFILE의 `rdisp/langs`
 - **Fix**: Unicode tp 버전 업그레이드, `sapcpe` 재실행, `NLS_LANG=KOREAN_KOREA.AL32UTF8` 설정
 - **Prevention**: 개발 단계부터 Unicode 표준 준수, SPDD/SPAU 자동화
-- **SAP Note**: 2452523, 1728283
+- **SAP Note**: 1929350 (CONVT_CODEPAGE dump after Unicode conversion)
 
 ---
 

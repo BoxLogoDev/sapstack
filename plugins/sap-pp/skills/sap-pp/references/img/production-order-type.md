@@ -3,10 +3,10 @@
 ## SPRO 경로
 `SPRO → Production Planning and Control (PP) → Production Orders → Production Order Type`
 
-Primary T-codes: **OPL8** (생산오더유형 정의), **OPL7** (번호범위), **OPU1** (확인프로파일)
+Primary T-codes: **OPJH** (생산오더유형 정의), **OPL8** (오더유형별 파라미터), **CO82** (번호범위), **OPK4** (확인 파라미터)
 
 ## 필수 선행 구성
-- [ ] 문서유형 번호범위 (OPL7)
+- [ ] 문서유형 번호범위 (CO82)
 - [ ] 이동유형 (OMJJ) — 생산 GR(Movement Type 101)
 - [ ] Work Center (CR01)
 
@@ -30,9 +30,9 @@ Production Order Type Selection:
 
 ## 구성 단계
 
-### 1단계: Production Order Type 정의 (OPL8)
+### 1단계: Production Order Type 정의 (OPJH, OPL8)
 
-T-code: **OPL8** (Define Production Order Types)
+T-code: **OPJH** (Order Types)로 유형을 만들고, **OPL8** (Order Type-Dependent Parameters)로 플랜트별 파라미터를 지정
 
 ```
 화면:
@@ -88,7 +88,7 @@ Order Type Code: PP01
 │  ├─ Description: "Standard Manufacturing"
 │  └─ Order Type Text: "표준 생산오더"
 │
-├─ Number Range Assignment (OPL7과 연계):
+├─ Number Range Assignment (CO82와 연계):
 │  └─ Number Range: 01 (1000000~1999999)
 │
 ├─ Costing:
@@ -167,7 +167,7 @@ Order Type Code: PP02
 │     ├─ Original PO Status: "Rework in Progress"
 │     └─ Rework PO Status: "Open"
 │
-└─ Number Range Assignment (OPL7):
+└─ Number Range Assignment (CO82):
    └─ Range 02: 2000000~2999999
 ```
 
@@ -209,9 +209,9 @@ Order Type Code: PP03
    └─ 자재는 수율 기준 자동 공제
 ```
 
-### 2단계: 번호범위 정의 (OPL7)
+### 2단계: 번호범위 정의 (CO82)
 
-T-code: **OPL7** (Number Ranges for Production Orders)
+T-code: **CO82** (Number Ranges for Production Orders)
 
 ```
 화면:
@@ -245,9 +245,9 @@ T-code: **OPL7** (Number Ranges for Production Orders)
 └────────────────────────────────────┘
 ```
 
-### 3단계: 확인프로파일(Confirmation Profile) 정의 (OPU1)
+### 3단계: 확인프로파일(Confirmation Profile) 정의 (OPK4)
 
-T-code: **OPU1** (Confirmation Profile)
+T-code: **OPK4** (Confirmation Profile)
 
 ```
 화면:
@@ -322,9 +322,9 @@ F: External Processing (외주)
 
 ## 구성 검증
 
-### 검증 1: OPL8에서 Order Type 확인
+### 검증 1: OPJH/OPL8에서 Order Type 확인
 ```
-T-code: OPL8 → Display Mode
+T-code: OPJH, OPL8 → Display Mode
 ├─ Order Type PP01: "Discrete Production" ✓
 │  ├─ Number Range: 01 ✓
 │  ├─ Confirmation Profile: PROD_CONF ✓
@@ -339,9 +339,9 @@ T-code: OPL8 → Display Mode
    └─ Backflushing: Yes ✓
 ```
 
-### 검증 2: OPL7 번호범위 확인
+### 검증 2: CO82 번호범위 확인
 ```
-T-code: OPL7 → Display Mode
+T-code: CO82 → Display Mode
 ├─ Range 01 (PP01): 1000000~1999999 ✓
 ├─ Range 02 (PP02): 2000000~2999999 ✓
 ├─ Range 03 (PP03): 3000000~3999999 ✓
@@ -351,9 +351,9 @@ T-code: OPL7 → Display Mode
    └─ PP03: 3000001 ✓
 ```
 
-### 검증 3: OPU1 확인프로파일 확인
+### 검증 3: OPK4 확인프로파일 확인
 ```
-T-code: OPU1 → Display Mode
+T-code: OPK4 → Display Mode
 ├─ Profile: PROD_CONF ✓
 ├─ Screen 1 (Header): Actual Dates Required ✓
 ├─ Screen 2 (Qty): Good/Scrap/Rework ✓
@@ -370,7 +370,7 @@ T-code: CO01 (Create Production Order)
 ├─ [Create]
 │
 └─ System:
-   ├─ Order Number: 1000568 (OPL7에서 자동) ✓
+   ├─ Order Number: 1000568 (CO82에서 자동) ✓
    ├─ BOM 자동 로드
    ├─ Routing 자동 로드
    ├─ Capacity Requirement 계산
@@ -411,19 +411,19 @@ T-code: CO11N (Confirmation)
 ```
 결과: CO11N 확인 → 화면 표시 오류 → 입력 불가능
 ```
-**해결**: OPU1 → Profile 정의 후 OPL8의 "Confirmation Profile" 필드에 할당
+**해결**: OPK4 → Profile 정의 후 OPL8의 "Confirmation Profile" 필드에 할당
 
 ### 2. 번호범위 소진 → Order Type 재정의 불가
-**문제**: OPL7에서 Range 01 = 1000000~1999999, 이미 1999998 발번
+**문제**: CO82에서 Range 01 = 1000000~1999999, 이미 1999998 발번
 ```
 결과: 다음 오더 생성 시 번호 오버플로우 → 오류
 ```
-**해결**: 미리 OPL7을 수정하여 상한선 증가 (예: 1000000~9999999)
+**해결**: 미리 CO82를 수정하여 상한선 증가 (예: 1000000~9999999)
 
 ### 3. 자동 GR Posting 비활성 → 수동 작업 증가
 **문제**: OPL8에서 "Auto GR Posting: No"
 ```
-결과: CO11N 확인 후 따로 MIGO(GI) + MB01(GR) 수동 작업 필요
+결과: CO11N 확인 후 따로 MIGO(GI 261) + MIGO(GR 101) 수동 작업 필요
 ```
 **해결**: OPL8 → "Auto GR Posting: Yes" (권장, MIGO 한 번만)
 
@@ -438,7 +438,7 @@ T-code: CO11N (Confirmation)
 
 | 항목 | ECC | S/4HANA 2020+ |
 |------|-----|-------------|
-| Order Type | OPL8 고정 | 동일 (유연성 증가) |
+| Order Type | OPJH/OPL8 고정 | 동일 (유연성 증가) |
 | Confirmation | CO11N | CO11N + Mobile App |
 | Backflush | 수동 옵션 | 자동화 (향후) |
 | Costing | Actual | Actual + Standard Hybrid |
@@ -448,5 +448,5 @@ T-code: CO11N (Confirmation)
 ## 참고 자료
 
 - **SAP 공식**: IMG → PP → Production Orders
-- **T-codes**: OPL8(유형), OPL7(번호범위), OPU1(프로파일), CO01(생성), CO11N(확인)
+- **T-codes**: OPJH(유형), OPL8(유형별 파라미터), CO82(번호범위), OPK4(프로파일), CO01(생성), CO11N(확인)
 - **심화**: CA01(라우팅), CS01(BOM), CM01(용량계획)

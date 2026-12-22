@@ -1,7 +1,7 @@
 {
   "name": "sapstack",
   "version": "2.4.0",
-  "description": "SAP development and operations knowledge for AI coding tools — 23 modules, a development stack, 20 agents, 22 commands, 90 symptoms, 112 SAP Notes and KBAs, 6 countries, 6 languages",
+  "description": "SAP development and operations knowledge for AI coding tools — 23 modules, a development stack, 20 agents, 22 commands, 90 symptoms, 101 SAP Notes and KBAs, 6 countries, 6 languages",
   "license": "MIT",
   "author": "BoxLogoDev",
   "keywords": [

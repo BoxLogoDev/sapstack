@@ -100,12 +100,14 @@ argument-hint: [회사코드] [회계연도]
 ## Phase 4 — 자산회계 연말 마감
 
 ### 4-1. AJAB — 자산회계 연말 마감
+- S/4HANA 1909부터는 **FAA_CMP** 사용
 - 닫힌 연도 추가 포스팅 차단
 - **Test Run** 필수
 - 오류 시 되돌리기 복잡
 
 ### 4-2. AJRW — 새 회계연도 열기
-- 필수 — 차년도 포스팅 전
+- ECC: 필수 — 차년도 포스팅 전
+- S/4HANA: 불필요 — FI 잔액 이월(FAGLGVTR)이 자산 연도도 함께 엶
 - Parallel ledger 별도 실행
 
 ---
@@ -118,17 +120,15 @@ argument-hint: [회사코드] [회계연도]
 - 이익잉여금 계정으로 P&L 이월
 
 ### 5-2. CO Carry Forward
-- **KEYT**: CCA carry forward
-- **2KET**: PCA carry forward
-- Secondary Cost Element 잔액
+- **KSCF**: 원가센터 약정(Commitment) 이월
+- **2KES**: PCA carry forward (ECC EC-PCA)
 
 ---
 
 ## Phase 6 — 재무제표 확정 & 공시
 
 ### 6-1. Preview & 검증
-- **F.01**: 재무상태표
-- **F.08** or **S_ALR_87012284**: 손익계산서
+- **F.01** or **S_ALR_87012284**: 재무상태표·손익계산서
 - 전기 대비 분석
 - Non-recurring items 분리
 
@@ -145,7 +145,7 @@ argument-hint: [회사코드] [회계연도]
 - 연결재무제표 (그룹사)
 
 ### 6-4. 연결 (Group Consolidation)
-- **ECC**: EC-CS (CX2X)
+- **ECC**: EC-CS (CX20)
 - **S/4**: Group Reporting
 - 회사 간 내부거래 제거
 - 환산 조정 (외화 자회사)
@@ -166,7 +166,7 @@ argument-hint: [회사코드] [회계연도]
 - Management letter 대응
 
 ### 감사 흔적
-- **S_ALR_87012276**: Audit Trail
+- **S_ALR_87012287**: Document Journal (전표 저널)
 - CHANGEDOCUMENT 분석
 - SU53 권한 실패 로그
 

@@ -26,12 +26,12 @@
 - Tolerance: **OMR6**
 
 ### Account Determination
-- **OMWB**: 계정 결정 (Transaction Key)
+- **OMWB**: 계정 결정 시뮬레이션
 - **OBYC**: Transaction Key → G/L 매핑
 - 주요 Key: BSX (재고), WRX (GR/IR), GBB (상계), PRD (가격차)
 
 ## 🇰🇷 특화
-- **전자세금계산서** 송장 수취 시 승인번호 연계 (J_1BNFE)
+- **전자세금계산서** 송장 수취 시 승인번호 연계 (eDocument 또는 연동 솔루션)
 - **부가세 자동 분리** — 한국 부가세 코드(MWSKZ) 매핑
 - **월마감 엄격** — 한국 제조업 표준
 

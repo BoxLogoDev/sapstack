@@ -15,7 +15,7 @@ SPRO (IMG)
 │   │   │   └── Equipment Hierarchies (장비 계층)
 │   │   ├── Functional Location (기능위치)
 │   │   │   ├── Define Functional Location Categories (기능위치 카테고리)
-│   │   │   ├── Edit Mask — Functional Location (IL01)
+│   │   │   ├── Edit Mask — Functional Location (OIPK)
 │   │   │   └── Functional Location Master (기능위치 마스터)
 │   │   ├── Measuring Points (측정점)
 │   │   │   ├── Measuring Point Categories
@@ -24,16 +24,16 @@ SPRO (IMG)
 │   │       └── Equipment BOM
 │   ├── Maintenance Planning
 │   │   ├── Maintenance Strategies (보전전략)
-│   │   │   ├── IP11 — Define Package for Maintenance Strategy
-│   │   │   ├── IP12 — Assign Package to Strategy
-│   │   │   └── IP13 — Define Maintenance Strategy Cycles
+│   │   │   ├── IP11 — Change Maintenance Strategies (전략과 패키지 정의)
+│   │   │   ├── IP12 — Display Maintenance Strategies
+│   │   │   └── IP13 — Package Order
 │   │   ├── Maintenance Plans (보전계획)
-│   │   │   ├── IA01 — Create Maintenance Plan (Time-based)
-│   │   │   ├── IA05 — Create Maintenance Plan (Counter-based)
-│   │   │   └── IA06 — Assign Maintenance Plan to Equipment/FL
+│   │   │   ├── IP41 — Add Single Cycle Plan (단일 주기, 시간/카운터)
+│   │   │   ├── IP42 — Add Strategy-Controlled Plan (전략 기반)
+│   │   │   └── IP43 — Add Multiple Counter Plan (다중 카운터)
 │   │   ├── Job Lists (작업목록)
-│   │   │   ├── IA01 — Create Job List (Time-based)
-│   │   │   └── IA05 — Create Job List (Counter-based)
+│   │   │   ├── IA01 — Create Equipment Task List
+│   │   │   └── IA05 — Create General Task List
 │   │   └── Deadline Monitoring (IP30 — 기한 모니터링)
 │   ├── Maintenance Orders
 │   │   ├── Order Management (오더 관리)
@@ -45,12 +45,12 @@ SPRO (IMG)
 │   │   │   │   └── PM09 — Notification-based (통보연계)
 │   │   │   ├── Order Completion Profile (결산프로파일)
 │   │   │   ├── Set Number Ranges (번호범위)
-│   │   │   └── Define Status Profile (BS01, BS02)
+│   │   │   └── Define Status Profile (BS02)
 │   │   ├── Cost Assignment (원가 할당)
 │   │   │   ├── Cost Centers (원가센터)
 │   │   │   ├── Internal Orders (내부오더)
 │   │   │   ├── WBS Elements (작업분해도)
-│   │   │   └── Settlement Rules (KO88 — 정산규칙)
+│   │   │   └── Settlement Profile (OKO7 — 정산프로파일, 정산 실행은 KO88)
 │   │   └── Notifications
 │   │       ├── Define Notification Types (통보유형)
 │   │       │   ├── M1 — Breakdown (고장 통보)
@@ -74,12 +74,12 @@ SPRO (IMG)
 ## 모듈별 구성 순서 (권장)
 
 ### 1단계: 마스터 데이터 기초 (1-2주)
-- 장비 카테고리 정의 (IM02)
-- 기능위치 카테고리 정의 (IL02)
+- 장비 카테고리 정의 (OIET)
+- 기능위치 카테고리 정의 (SPRO → 기능위치 카테고리)
 - 부서 조직도 (Maintenance Plant, Maintenance Planning Plant)
 
 ### 2단계: 계획 및 전략 (2-3주)
-- 보전전략 정의 (IP11, IP12, IP13)
+- 보전전략 정의 (IP11, 조회 IP12, 패키지 순서 IP13)
 - 보전계획 카테고리 및 스케줄링 파라미터
 
 ### 3단계: 오더 및 통보 (1-2주)
@@ -94,12 +94,12 @@ SPRO (IMG)
 
 | 구성 요소 | ECC 6.0 | S/4 HANA 2020+ |
 |---------|---------|----------------|
-| 장비 마스터 | T-code: IM01 | T-code: IM01 (동일) |
+| 장비 마스터 | T-code: IE01 | T-code: IE01 (동일) |
 | 기능위치 | T-code: IL01 | T-code: IL01 (동일) |
-| 보전계획 | IA01, IA05 | IA01, IA05 (동일) |
+| 보전계획 | IP41, IP42 | IP41, IP42 (동일) |
 | 오더 결산 | 자동/반자동 | 실시간 원가 (Real-time Costing) |
 | 예측보전 | N/A | IoT Gateway + Analytics Cloud |
-| 보고서 | PM30, PM38 | Fiori App: Asset Health, Maintenance Analytics |
+| 보고서 | IW39, MCI0 | Fiori App: Asset Health, Maintenance Analytics |
 
 ## 통합 포인트 (Interface Points)
 
@@ -129,5 +129,5 @@ SPRO (IMG)
 ## 추가 리소스
 
 - **SAP Help Portal**: help.sap.com → PM Module Documentation
-- **T-code IA38**: Maintenance Planning Workbench (전체 계획 현황 조회)
-- **T-code PM38**: List Maintenance Orders (보전오더 조회)
+- **T-code IP19**: Maintenance Scheduling Overview (전체 계획 일정 그래픽 조회)
+- **T-code IW39**: Display PM Orders (보전오더 조회)

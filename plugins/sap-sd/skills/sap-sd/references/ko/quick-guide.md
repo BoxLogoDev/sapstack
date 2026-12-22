@@ -20,7 +20,7 @@
 - **VOFM**: 루틴 (가격 결정 로직)
 
 ### Credit Management
-- **ECC**: FD32 (신용한도) + VKM1 (Order Block) + VKM3 (Delivery Block)
+- **ECC**: FD32 (신용한도) + VKM1 (차단 문서) + VKM5 (납품)
 - **S/4 FSCM**: UKM_BP (신용 세그먼트) + rule-based check
 - **FD33**: 한도 조회
 

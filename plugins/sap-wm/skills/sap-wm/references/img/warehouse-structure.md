@@ -4,10 +4,10 @@
 ```
 SPRO → Logistics Execution → Warehouse Management
 ├── Warehouse Organization
-│   ├── OX09 — Define Warehouse
-│   ├── OX01 — Define Storage Type
-│   ├── OX02 — Define Storage Section
-│   └── LS01N — Define Storage Bin
+│   ├── Warehouse Number (Enterprise Structure → Definition)
+│   ├── OMM7 — Define Storage Type
+│   ├── Define Storage Section
+│   └── LS01N / LS10 — Create / Generate Storage Bins
 └── Integration with MM
     ├── Plant → Warehouse Assignment
     └── Material-Warehouse Parameter
@@ -15,9 +15,9 @@ SPRO → Logistics Execution → Warehouse Management
 
 ## 구성 단계
 
-### 1단계: 창고 정의 (OX09)
+### 1단계: 창고 정의 (SPRO)
 
-**T-code: OX09**
+**경로: SPRO → Enterprise Structure → Definition → Logistics Execution → 창고번호 정의**
 
 ```
 Warehouse: 100
@@ -33,12 +33,11 @@ Warehouse: 100
 **필드**:
 - Warehouse Number = `100`
 - Description = `메인 창고`
-- Plant = `1000`
-- Block Movements (If Set) = 미체크 (운영 중)
+- Plant/Storage Location 연결은 창고번호 필드가 아니라 별도 할당 (테이블 T320, 아래 주의사항 2 참조)
 
-### 2단계: 저장소 유형 (OX01)
+### 2단계: 저장소 유형 (OMM7)
 
-**T-code: OX01** (Define Storage Type)
+**T-code: OMM7** (Storage Type Maintenance)
 
 | Storage Type | 설명 | 용도 |
 |-------------|------|------|
@@ -63,9 +62,9 @@ Storage Type 002:
 └── No Coordinates: (자유 배치)
 ```
 
-### 3단계: 보관 섹션 (OX02)
+### 3단계: 보관 섹션 (SPRO)
 
-**T-code: OX02**
+**경로: SPRO → Logistics Execution → Warehouse Management → Master Data에서 저장 섹션 정의** (테이블 T302)
 
 ```
 Storage Type 001 내 섹션 분류:
@@ -92,12 +91,12 @@ Section C: Finished Goods (완제품)
 Warehouse 100 의 모든 Bin 생성:
 
 Naming Convention (이름 규칙):
-Format: WH-ST-SEC-ROW-RACK-SHELF-BIN
-예: 100-001-A-01-02-03-05
+Format: ROW-RACK-SHELF (빈 번호는 최대 10자, 창고·저장유형·섹션은 별도 필드)
+예: 01-02-03
 
 Bin 예시:
-├── 100-001-A-01-01-01-01 (Warehouse 100, ST 001, Section A, Row 1, Rack 1, Shelf 1, Bin 1)
-├── 100-001-A-01-01-02-01
+├── 01-01-01 (Warehouse 100, ST 001, Section A, Row 1, Rack 1, Shelf 1)
+├── 01-01-02
 └── ... (총 1000개 이상 가능)
 
 Bin 속성:
@@ -108,19 +107,18 @@ Bin 속성:
 └── Capacity (Optional): Max Weight 500kg, Volume 2m³
 ```
 
-**자동 생성 (권장)**:
+**자동 생성 (권장)**: T-code **LS10** (Generate Storage Bins)
 ```
-SPRO > WM → Bin Number Range
-→ Format: 100-001-A-{Sequential}
+SPRO에서 빈 구조(Storage Bin Structure) 정의
+→ 템플릿, 시작값, 종료값, 증가값 지정
 
-결과: 100-001-A-0001, 100-001-A-0002, ...
-     100-001-B-0001, ...
-     (Warehouse + ST + Section별 자동 채번)
+LS10 실행 → 01-01-01, 01-01-02, ... 일괄 생성
+     (Warehouse + Storage Type별로 구조 정의)
 ```
 
 ## 구성 검증
 
-**T-code: LS10** (Bin Display)
+**T-code: LX03** (Bin Status Report, 단건은 LS03N)
 
 ```
 Warehouse: 100
@@ -137,12 +135,11 @@ Storage Section: A
 
 ### 2. Plant-Warehouse 미할당
 ❌ **하지 말 것**: Warehouse 생성만 하고 Plant와 미연계
-✅ **권장**: SPRO → Materials Management → Plant-Warehouse Assignment 필수
+✅ **권장**: SPRO → Enterprise Structure → Assignment → Logistics Execution에서 할당 필수
 
 **설정**:
 ```
-SPRO > MM > Warehouse Assignment
-→ Plant 1000 → Default Warehouse 100 지정
+Plant 1000 + Storage Location 0001 → Warehouse 100 지정 (T320)
 ```
 
 ### 3. 저장 구조 혼란

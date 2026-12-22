@@ -35,7 +35,7 @@
 
 ## 📋 T-code
 - `/SAPSLL/*` 命名空间
-- 例: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/COMPLR3`, `/SAPSLL/PRODUCT_R3`
+- 例: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ 注意
 - CA 证书 (STRUST) 注册必须

@@ -89,7 +89,7 @@ analyze_object_dependencies() {
         "CUOB")
             # Customizing Object
             log_report "  Type: Customizing Object"
-            log_report "  Related Tables: NRIV, OBD1, OBA1"
+            log_report "  Related Tables: NRIV, T003"
             ;;
         *)
             log_report "  Type: $object_type (generic object)"
@@ -175,7 +175,7 @@ identify_affected_modules() {
         log_report ""
     fi
     
-    if echo "$keywords" | grep -Ei "MIGO|MIRO|MEKI" > /dev/null; then
+    if echo "$keywords" | grep -Ei "MIGO|MIRO|ME2" > /dev/null; then
         log_report "📊 Module: Materials Management (MM)"
         log_report "   Impact Level: MEDIUM"
         log_report "   Affected Processes: GR/GI, Invoice Receipt"
@@ -503,7 +503,7 @@ log "Checking transport import completion status..."
 # 2. Object activation 확인
 log "Verifying all objects activated successfully..."
 
-# 3. Consistency check (SE38 → Check → Consistency)
+# 3. Consistency check (SLIN: Extended Program Check)
 log "Running ABAP program consistency check..."
 
 # 4. Test execution (unit test, smoke test)

@@ -10,7 +10,7 @@ SPRO → Controlling → Product Costing
 
 - [ ] OKKP: 관리회계영역 정의
 - [ ] KS01: 원가센터 정의
-- [ ] KA06/FS00: 원가요소 정의
+- [ ] KA01·KA06/FS00: 원가요소 정의
 - [ ] MM02: 자재 마스터 정의 (자재번호, 평가클래스)
 
 ## 원가추정 변형 (T-code: OKKN)
@@ -137,17 +137,17 @@ Date: 01.01.2024
 | 관세 | 수입세 | 1,000 | O (수입재료) |
 | 보관료 | 창고 보관비 | 500 | △ (정책) |
 
-### Step 2: 제품 원가 계산 (T-code: CK40N)
+### Step 2: 제품 원가 일괄 계산 (Costing Run, T-code: CK40N)
 
 **SPRO 경로**: `SPRO → Controlling → Product Costing → Actual Costing → Product Cost Estimate`
 
 ```
-T-code: CK40N 실행
+T-code: CK40N 실행 (한 자재만 계산할 때는 CK11N)
 
-Product: PROD-001 (최종제품)
-Plant: 1001
+Costing Run: RUN2024 / 01.01.2024
 Costing Variant: V1
-Date: 01.01.2024
+Selection: Plant 1001, PROD-001 (최종제품)
+단계: Selection → Struct. Explosion → Costing → Analysis → Marking → Release
 ```
 
 **계산 프로세스**:
@@ -178,7 +178,7 @@ Date: 01.01.2024
    총합: 352,300 원
 ```
 
-**BOM 구조** (T-code: CS01 또는 MM02):
+**BOM 구조** (T-code: CS01):
 
 ```
 최종 제품 PROD-001
@@ -201,18 +201,20 @@ PROD-001 공정경로:
       └─ 시간: 0.3, 비용: 5,000
 ```
 
-### Step 3: 원가 전개 (T-code: CK24)
+### Step 3: 표준원가 확정과 차이 분석 (T-code: CK24, KKS1/KKS2, CKM3N)
 
-**SPRO 경로**: `SPRO → Controlling → Product Costing → Actual Costing → Variance Calculation`
+- **CK24**: 원가 추정을 Mark한 뒤 Release하여 표준가로 확정 (CK40N의 Marking/Release 단계와 같음)
+- **KKS1 / KKS2**: 생산오더 차이 계산 (일괄 / 개별)
+- **CKM3N**: 자재별 표준가와 실제가 차이 조회
 
 **목적**: 표준 원가 vs 실제 원가 비교
 
 ```
-T-code: CK24 실행
+T-code: CKM3N 실행
 
-Product: PROD-001
+Material: PROD-001
+Plant: 1001
 Period: 202401
-Variant: V1
 
 결과:
   표준 원가: 352,300 원
@@ -228,12 +230,12 @@ Variant: V1
 
 ---
 
-## 자재원장 (Material Ledger, T-code: CKML)
+## 자재원장 (Material Ledger, T-code: CKM3N)
 
 **용도**: 자재별 가격 변동 추적 (S/4HANA 필수)
 
 ```
-T-code: CKML 실행
+T-code: CKM3N 실행
 
 Material: HW-COMP-001
 Plant: 1001
@@ -254,13 +256,13 @@ Period: 202401
 
 ## S/4HANA 신 원가 계산
 
-### 신 자재원장 활성화 (S_BCE_68001639)
+### 자재원장 활성화 (T-code: OMX1, 평가 영역별)
 
 ```
 기존 (ECC):
   - CK11N: 자재 원가 독립 계산
   - CK40N: 제품 원가 독립 계산
-  - CKML: 별도 추적
+  - CKM3N: 자재원장을 켠 경우 별도 추적
 
 신 (S/4):
   - 자재원장 필수
@@ -290,11 +292,11 @@ Period: 202401
    - 가공비 귀속 (CO 거래)
    
 2. 원가 계산
-   - CK40N 실행
-   - 차이 분석 (CK24)
+   - 생산오더 차이 계산 (KKS1 / KKS2)
+   - 차이 분석 (CKM3N)
    
 3. 평가 조정
-   - CKML 확인
+   - CKM3N 확인
    - 자재원장 조정 전기
    
 4. 보고
@@ -335,9 +337,10 @@ Period: 202401
 | **OKKN** | 원가변형 정의 | 초기 설정 |
 | **OKTZ** | 원가구성 정의 | 초기 설정 |
 | **CK11N** | 자재 원가 계산 | 월초 |
-| **CK40N** | 제품 원가 계산 | 월말 |
-| **CK24** | 원가 전개/차이 | 월말 |
-| **CKML** | 자재원장 | 검증 |
+| **CK40N** | 제품 원가 일괄 계산 | 표준원가 갱신 시 |
+| **CK24** | 표준원가 확정 (Mark/Release) | 표준원가 갱신 시 |
+| **KKS1 / KKS2** | 생산오더 차이 계산 (일괄/개별) | 월말 |
+| **CKM3N** | 자재 가격 분석 (자재원장) | 월말, 검증 |
 | **CS01** | BOM 생성 | 제품개발 |
 | **CA01** | 공정경로 | 제품개발 |
 
@@ -350,4 +353,5 @@ Period: 202401
 - [ ] CA01: 공정경로 정의
 - [ ] CK11N: 자재 원가 테스트
 - [ ] CK40N: 제품 원가 테스트
-- [ ] CK24: 차이 분석 프로세스 수립
+- [ ] CK24: 표준원가 Mark/Release 승인 절차 수립
+- [ ] KKS1·CKM3N: 차이 분석 프로세스 수립

@@ -68,29 +68,29 @@ model: sonnet
 ### 유동성 계획 (Liquidity Planning)
 - **FF7A** — 현금 잔액(Cash Position) 조회 (계좌, 통화, 잔액)
 - **FF7B** — 유동성 예측(Liquidity Forecast) (미래 현금 흐름 계획)
-- **FF7C** — 자금 조달(Financing) (차입, 투자 계획)
-- **FMCG** — 자금 모니터(FMS) (실제 vs 계획 비교)
+- **FF63** — 계획 메모 레코드(Memo Record) 생성 (전표에 없는 예상 입출금)
+- **FTR_CREATE** — 금융거래 생성 (차입, 투자 — Transaction Manager 사용 시)
 
 ### 현금관리 (Cash Management)
-- **FF_5** — 은행명세서(Bank Statement) 입력/조회
-- **FEBKA** — 은행 계정마스터 (계좌번호, 은행코드)
+- **FF_5** — 전자 은행명세서(Bank Statement) 반입
+- **FF_6** — 은행명세서 조회 (헤더 테이블 FEBKA)
 - **FI12** — 하우스뱅크 생성 (HOUSBANK, BANKL, BANKN)
-- **FF_2** — 은행 대체 조정(Netting) (다중 계좌 통합)
+- **FF73** — 자금 집중(Cash Concentration) (다중 계좌 통합)
 
 ### 지급 실행 (Payment)
 - **F110** — 지급 실행(Payment Program)
    - 공급사 그룹화 (Payment Method, Payment Term)
    - 결제 방식 선택 (계좌이체, 수표, 환어음)
    - 예약 기간(Payment Block) 검증
-- **F111** — 결제 일정(Payment Proposal) 모니터링
-- **F112** — 결제 예약(Payment Request) 수정
+- **F111** — 지급요청(Payment Request) 기반 지급 실행
+- **F8BT** — 지급요청 조회
 
 ### 은행 연동
 - **Direct Link** — 실시간 은행 연동 (SWIFT, SEPA)
 - **MT940** — 은행 명세서 파일 포맷 (탭구분, 정렬번호)
 - **DMEE** — 지급 메시지 생성(Payment Format)
    - Korean DMEE: 계좌이체 (CD_EFT_KR)
-   - 우편환(MT103), 환어음(RM) 포맷
+   - 고객 송금(MT103), 환어음(RM) 포맷
 - **eBANKING** — 은행 포탈 연동 (별도 인증)
 
 ### 캐시 풀링
@@ -113,9 +113,9 @@ model: sonnet
 - **한글 지원** — 수취인명, 적금/대출명 한글 필수
 
 ### FI-TR 연동
-- **T-code FBZP** — 자동분개 생성 (FI 계정 → TR 계정)
+- **FBZP** — 지급 프로그램 구성 (지급방법, 은행 결정, 은행 계정)
 - **House Bank Selection** — 회사코드별 기본 하우스뱅크 설정
-- **Payment Difference** — 외화 환율차익/손실 처리 (FCML/FCMH)
+- **Payment Difference** — 외화 환율차익/손실 처리 (계정 결정 OBA1)
 
 ### 캐시 풀링 (한국 규제)
 - **규제 제약** — 해외 송금은 외환당국 신고 필수 (천만 원 초과)

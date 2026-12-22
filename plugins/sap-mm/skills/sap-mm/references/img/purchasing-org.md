@@ -1,436 +1,172 @@
 # 구매조직(Purchasing Organization) IMG 구성 가이드
 
 ## SPRO 경로
-`SPRO → Materials Management → Purchasing → Organization → (여러 하위 활동)`
+- 정의: `SPRO → Enterprise Structure → Definition → Materials Management → Maintain Purchasing Organization`
+- 할당: `SPRO → Enterprise Structure → Assignment → Materials Management`
+- 구매그룹: `SPRO → Materials Management → Purchasing → Create Purchasing Groups`
+- PO 승인: `SPRO → Materials Management → Purchasing → Purchase Order → Release Procedure for Purchase Orders`
 
-Primary T-codes: **OM00** (Org. Assignment), **OME4** (Purchasing Groups), **ME28** (Release Strategy)
+Primary T-codes: **OX08** (구매조직 정의), **OX01** (회사코드 할당), **OX17** (플랜트 할당), **OME4** (구매그룹)
 
 ## 필수 선행 구성
-- [ ] 회사코드 정의 (OB22)
-- [ ] 플랜트 정의 (OC04)
+- [ ] 회사코드 정의 (OX02)
+- [ ] 플랜트 정의 (OX10) 및 회사코드 할당 (OX18)
 - [ ] 계정결정 (OBYC)
 
 ## 핵심 개념: Organizational Hierarchy
 
 ```
 Client (시스템 최상위)
-    ↓
-Company Code (회사코드, 회계 단위)
-    ├─ Plant 1 (플랜트, 재고 단위)
-    ├─ Plant 2
-    └─ Plant N
-        ↓
-    Purchasing Organization (구매조직, 조달 단위)
-        ├─ Purchasing Group (구매그룹, 구매 담당자)
-        └─ Vendor (공급자)
+    └─ Company Code (회사코드, 회계 단위)
+        └─ Plant (플랜트, 재고 단위)
+
+Purchasing Organization (구매조직, 조달 단위)
+    ├─ 회사코드에 할당 (OX01) — 생략하면 여러 회사코드를 대상으로 구매 가능
+    └─ 플랜트에 할당 (OX17) — 한 플랜트에 여러 구매조직 할당 가능
+
+Purchasing Group (구매그룹, 구매 담당)
+    └─ 구매조직과 독립된 키. 조직 구조상 할당 관계는 없음
 ```
 
 ## 구성 단계
 
-### 1단계: 구매조직 정의 (OM00)
+### 1단계: 구매조직 정의 (OX08)
 
-T-code: **OM00** (Organizational Units — Purchasing Organization)
+T-code: **OX08** (Define Purchasing Organization)
 
-```
-화면 구조:
-┌─────────────────────────────────┐
-│ Organizational Units (Hierarchy) │
-├─────────────────────────────────┤
-│ Client: 001 (최상위)             │
-│ └─ Company Code: 1000            │
-│    ├─ Plant: 1000 (Berlin)       │
-│    │  └─ Purchasing Org: 1000    │
-│    │     ├─ Name: "PO 1000 (DE)" │
-│    │     └─ Currency: EUR         │
-│    ├─ Plant: 2000 (Hamburg)      │
-│    │  └─ Purchasing Org: 2000    │
-│    │     ├─ Name: "PO 2000 (DE)" │
-│    │     └─ Currency: EUR         │
-│    └─ Plant: 9999 (Central)      │
-│       └─ Purchasing Org: 9999    │
-│          ├─ Name: "Central PO"   │
-│          └─ Currency: EUR         │
-└─────────────────────────────────┘
-```
+| 구매조직 | 명칭 (예시) | 용도 |
+|---------|------------|------|
+| 1000 | 플랜트 1000 구매 | 플랜트별 구매 |
+| 2000 | 플랜트 2000 구매 | 플랜트별 구매 |
+| 9999 | 중앙 구매 | 여러 플랜트의 계약·단가 협상 |
 
-#### OM00 기본 설정
-
-**구매조직 1000 (Berlin Plant용):**
-
-```
-Organizational Unit: Purchasing Organization
-├─ Code: 1000
-├─ Org. Unit Name: "PO 1000 (Berlin)"
-├─ Company Code: 1000
-├─ Default Currency: EUR
-├─ Language: DE (독일어)
-├─ Responsible User:
-│  └─ Chief Purchaser: (사용자ID 할당)
-└─ Contact Data:
-   ├─ Address: Unter den Linden 1, 10117 Berlin
-   └─ Phone: +49-30-xxx-xxxx
-```
-
-**구매조직 2000 (Hamburg Plant용):**
-
-```
-Code: 2000
-├─ Org. Unit Name: "PO 2000 (Hamburg)"
-├─ Company Code: 1000
-├─ Default Currency: EUR
-├─ Language: DE
-├─ Responsible User: (Hamburg Procurement Manager)
-└─ Contact Data: (Hamburg address)
-```
-
-**구매조직 9999 (중앙 구매 조직 — Cross-Plant PO용):**
-
-```
-Code: 9999
-├─ Org. Unit Name: "Central Purchasing Organization"
-├─ Company Code: 1000
-├─ Default Currency: EUR
-├─ Scope: Multiple Plants (1000, 2000 모두)
-├─ Authority: 모든 카테고리 구매 권한
-└─ Use Case:
-   ├─ Framework Agreements (원자재 계약)
-   └─ Centralized Vendor Management
-```
+여기서는 코드와 명칭만 정의합니다. 통화와 회사코드는 이 화면에서 지정하지 않습니다.
 
 ### 2단계: 구매조직에 회사코드/플랜트 할당
 
-같은 T-code OM00에서:
+1. **OX01** — 회사코드에 구매조직 할당. 여러 회사코드에 걸친 구매조직이면 비워 둡니다.
+2. **OX17** — 플랜트에 구매조직 할당. 이 할당이 없으면 해당 플랜트로 PO를 만들 수 없습니다.
 
 ```
-Company Code: 1000
-├─ Purchasing Organization: 1000 (Berlin)
-│  └─ Assignments:
-│     ├─ Plant: 1000 ✓
-│     └─ Can purchase from this plant
-├─ Purchasing Organization: 2000 (Hamburg)
-│  └─ Assignments:
-│     ├─ Plant: 2000 ✓
-│     └─ Can purchase from this plant
-└─ Purchasing Organization: 9999 (Central)
-   └─ Assignments:
-      ├─ Plant: 1000 ✓
-      ├─ Plant: 2000 ✓
-      └─ Can purchase for multiple plants
+구매조직 1000 → 플랜트 1000
+구매조직 2000 → 플랜트 2000
+구매조직 9999 → 플랜트 1000, 플랜트 2000
 ```
 
 ### 3단계: 구매그룹 정의 (OME4)
 
-T-code: **OME4** (Define Purchasing Groups)
+T-code: **OME4** (Purchasing Groups)
 
-```
-화면 구조:
-┌─────────────────────────────────┐
-│ Purchasing Group Maintenance    │
-├─────────────────────────────────┤
-│ Purchasing Organization: 1000   │
-│                                 │
-│ Group 01:                       │
-│ ├─ Code: 01                     │
-│ ├─ Name: "Raw Materials"        │
-│ ├─ Description: "원자재 구매"   │
-│ ├─ Responsible User: JOHN       │
-│ └─ Email: john@company.de       │
-│                                 │
-│ Group 02:                       │
-│ ├─ Code: 02                     │
-│ ├─ Name: "Services"             │
-│ ├─ Description: "용역/서비스"   │
-│ ├─ Responsible User: MARY       │
-│ └─ Email: mary@company.de       │
-│                                 │
-│ Group 03:                       │
-│ ├─ Code: 03                     │
-│ ├─ Name: "Fixed Assets"         │
-│ ├─ Responsible User: ROBERT     │
-│ └─ Email: robert@company.de     │
-└─────────────────────────────────┘
-```
+| 구매그룹 | 명칭 (예시) |
+|---------|------------|
+| 001 | 원자재 |
+| 002 | 용역/서비스 |
+| 003 | 자산 |
 
-#### OME4 구매그룹별 책임 및 권한
+- 코드(3자리), 명칭, 연락처를 관리합니다.
+- 승인 한도와 승인자는 여기가 아니라 4단계 Release Procedure에서 정합니다.
 
-**그룹 01: 원자재(Raw Materials)**
+### 4단계: Release Strategy 설정 (SPRO)
 
-```
-Code: 01
-├─ Name: "Raw Materials"
-├─ Categories: RM(원자재), C(부품)
-├─ Typical Vendors: 공급사 A, 공급사 B, 공급사 C
-├─ Responsible Person: JOHN (ID: 123456)
-├─ Phone/Email: john@company.de
-├─ Approval Limit: 100,000 EUR
-├─ Release Strategy: CL20N (2-step)
-│  ├─ Step 1: Purchasing Group Manager (JOHN)
-│  └─ Step 2: Director of Procurement (BOSS)
-└─ Commodity Code: HS 8471** (ECC 내부)
-```
+경로: `SPRO → Materials Management → Purchasing → Purchase Order → Release Procedure for Purchase Orders`
 
-**그룹 02: 용역/서비스(Services)**
+1. **특성 생성 (CT04)** — PO 금액, 구매조직, 구매그룹 등. 통신 구조 CEKKO의 필드를 참조합니다.
+2. **클래스 생성 (CL02)** — 클래스 유형 032에 특성을 넣습니다.
+3. **SPRO에서 Release Procedure 정의**
+   - Release Group
+   - Release Code (승인 단계)
+   - Release Indicator (승인 상태별 PO 처리 범위)
+   - Release Strategy (승인 코드의 선후 관계 + 특성값)
+4. **권한** — 승인자 역할에 권한 오브젝트 M_EINK_FRG 부여
 
-```
-Code: 02
-├─ Name: "Services"
-├─ Categories: SRV(용역)
-├─ Typical Vendors: Consulting firms, Logistics
-├─ Responsible Person: MARY (ID: 234567)
-├─ Approval Limit: 50,000 EUR
-├─ Release Strategy: CL20N (1-step 또는 2-step)
-└─ Special Handling: Invoicing via Project Cost (CO)
-```
-
-**그룹 03: 자산(Fixed Assets)**
-
-```
-Code: 03
-├─ Name: "Fixed Assets"
-├─ Categories: FA(고정자산)
-├─ Typical Vendors: Machinery suppliers, IT vendors
-├─ Responsible Person: ROBERT (ID: 345678)
-├─ Approval Limit: 500,000 EUR (높음)
-├─ Release Strategy: CL20N (3-step)
-│  ├─ Step 1: Purchasing Group (ROBERT)
-│  ├─ Step 2: Finance Director
-│  └─ Step 3: CEO Approval (금액 초과 시)
-└─ Integration: Fixed Asset Master (AA)로 자산화
-```
-
-### 4단계: Release Strategy 설정 (ME28)
-
-T-code: **ME28** (Purchasing Document Release Strategy)
-
-Release Strategy는 PO(Purchase Order) 생성 후 자동으로 승인 프로세스를 트리거함:
-
-```
-화면:
-┌──────────────────────────────────┐
-│ Release Strategy Maintenance      │
-├──────────────────────────────────┤
-│ Purchasing Organization: 1000    │
-│ Release Strategy: 01(2-Step)     │
-│                                  │
-│ Strategy Name: "Standard 2-Way"  │
-│ Description: "일반 구매오더"     │
-│                                  │
-│ Release Codes:                   │
-│ ├─ Code 1: PG Manager (JOHN)    │
-│ │  └─ Limit: 50,000 EUR          │
-│ ├─ Code 2: Procurement Director  │
-│ │  └─ Limit: 100,000 EUR         │
-│ └─ Code 3: CEO (금액 초과)       │
-│                                  │
-│ Item Category Applicability:     │
-│ ├─ Item Cat 100: RM 구매 ✓       │
-│ └─ Item Cat 110: 용역 ✓          │
-└──────────────────────────────────┘
-```
+승인 실행: **ME29N** (PO 개별), **ME28** (PO 일괄). 두 T-code는 구성이 아니라 승인 실행용입니다.
 
 #### Release Strategy 결정 로직
 
 ```
 PO 생성 (ME21N)
     ↓
-Release Strategy Check (CL20N의 Release Code)
-    ├─ PO Amount: 35,000 EUR
-    ├─ Purchasing Group: 01 (Raw Materials)
-    ├─ User: JOHN (PG Manager)
-    │
-    └─ Strategy Match: 01 (2-Way)
-       ├─ Level 1: JOHN ≤ 50,000 EUR ✓
-       │  └─ Status: "Release 1 Approved"
-       ├─ Level 2: Director ≤ 100,000 EUR
-       │  └─ Status: "Awaiting Release 2"
-       └─ Workflow Notification:
-          └─ Director 받은 편지함에 PO 승인 요청 표시
+PO 값(금액, 구매조직, 구매그룹 등)을 클래스 특성값과 비교
+    ├─ 일치 → Release Strategy 할당 → 승인 전까지 출력 등 차단
+    └─ 불일치 → 승인 대상 아님
 ```
 
-### 5단계: 조직 계층 검증 (BOM-계층 조회)
+### 5단계: 조직별 구매 내역 조회
 
-T-code: **OME6** (Summarized Info — Purchasing Groups)
-
-```
-조회:
-Purchasing Organization: 1000
-    ├─ Group 01 (Raw Materials)
-    │  ├─ Vendor: 100001 (공급사 A)
-    │  ├─ Vendor: 100002 (공급사 B)
-    │  └─ (30+ 공급자)
-    ├─ Group 02 (Services)
-    │  ├─ Vendor: 200001 (Consulting A)
-    │  └─ (10+ 용역사)
-    └─ Group 03 (Fixed Assets)
-       ├─ Vendor: 300001 (Machinery Inc)
-       └─ (5+ 자산 공급자)
-```
+- **ME2N** — PO 번호별 조회 (구매조직·구매그룹으로 선택)
+- **ME2L** — 공급업체별 조회 (구매조직·구매그룹으로 선택)
 
 ## 실제 구매 프로세스에서의 역할
 
 ### 프로세스 흐름
 
 ```
-1. 자재 요청 (MR) / 구매요청 (PR)
-   └─ Requesting Plant: 1000 (Berlin)
-   └─ Material: TEST-RM-001
-   └─ Qty: 100 EA
-   
-2. Purchasing Org 결정 (자동)
-   └─ Plant 1000 → Purchasing Org 1000 (Berlin)
-   
-3. Purchasing Group 결정 (자동 또는 수동)
-   └─ Material Type: RM → Group 01 (Raw Materials)
-   └─ Responsible: JOHN
-   
-4. Vendor Selection
-   └─ Group 01 공급자 목록에서 선택
-   └─ Vendor: 100001 (공급사 A)
-   
-5. PO 생성 (ME21N)
-   ├─ Purchasing Org: 1000
-   ├─ Purchasing Group: 01
-   ├─ Vendor: 100001
-   ├─ PO Amount: 10,000 USD
-   └─ Status: "For Release"
-   
-6. Release Strategy 자동 실행 (CL20N)
-   ├─ Strategy: 01 (2-Way)
-   ├─ Level 1: JOHN (PG Manager) 승인
-   │  └─ Status: "Release 1"
-   ├─ Level 2: Director 승인
-   │  └─ Status: "Release 2"
-   └─ Final Status: "Released"
-   
-7. Goods Receipt (MIGO)
-   └─ PO Qty: 100 EA 수입고 확인
-   
-8. Invoice Verification (MIRO)
-   └─ Tolerance Check (OMR6, OMRM)
-   └─ Finance 자동 전기
+1. 구매요청 (ME51N): 플랜트, 자재, 수량
+2. 구매그룹: 자재 마스터 Purchasing 뷰의 값이 기본으로 제안됨
+3. 공급원 결정 → PO 생성 (ME21N): 구매조직, 구매그룹, 회사코드 입력
+4. Release Strategy 할당 시 승인 (ME29N / ME28)
+5. 입고 (MIGO)
+6. 송장 검증 (MIRO): 허용한도 검사 (OMR6)
 ```
 
 ## 구성 검증
 
-### 검증 1: OM00에서 조직 구조 확인
-```
-T-code: OM00 → Display Mode (Organizational Units)
-├─ Company Code: 1000
-├─ Purchasing Org 1000: ✓ (Berlin)
-├─ Purchasing Org 2000: ✓ (Hamburg)
-└─ Purchasing Org 9999: ✓ (Central)
-   └─ Plants assigned: 1000, 2000 ✓
-```
+### 검증 1: 조직 구조 확인
+- [ ] OX08: 구매조직 존재
+- [ ] OX01 / OX17: 회사코드·플랜트 할당
 
-### 검증 2: OME4에서 구매그룹 확인
-```
-T-code: OME4 → Display Mode
-├─ Purchasing Organization: 1000
-├─ Group 01 (Raw Materials): ✓
-├─ Group 02 (Services): ✓
-└─ Group 03 (Fixed Assets): ✓
-   ├─ Responsible: JOHN, MARY, ROBERT ✓
-   └─ Email notifications 설정 ✓
-```
+### 검증 2: 구매그룹 확인
+- [ ] OME4: 구매그룹 존재
 
-### 검증 3: ME28에서 Release Strategy 확인
-```
-T-code: ME28 → Display Mode
-├─ Purchasing Organization: 1000
-├─ Release Strategy 01 (2-Way):
-│  ├─ Level 1: JOHN (50,000 EUR) ✓
-│  ├─ Level 2: Director (100,000 EUR) ✓
-│  └─ Level 3: CEO (unlimited) ✓
-└─ Strategy applies to Group 01, 02 ✓
-```
+### 검증 3: Release Strategy 확인
+- [ ] SPRO Release Procedure의 Release Strategy에서 Release Simulation 실행
+- [ ] CL30N: 클래스 유형 032에서 PO 특성값으로 검색 → 전략 1건만 조회
 
 ### 검증 4: 실제 PO 생성으로 테스트 (ME21N)
-```
-T-code: ME21N (Create PO)
-├─ Purchasing Organization: 1000 ✓
-├─ Purchasing Group: 01 (자동 할당) ✓
-├─ Vendor: 100001 ✓
-├─ PO Amount: 35,000 EUR
-└─ [Save]
-   ├─ Status: "For Release" ✓
-   ├─ Release Level 1 (JOHN): Awaiting ✓
-   └─ Release Level 2 (Director): Pending ✓
-```
+- [ ] 승인 기준에 맞는 PO → 헤더에 Release strategy 탭 표시
+- [ ] 승인 기준 밖 PO → 탭 없음
 
-### 검증 5: Release Strategy 실행 (CL20N)
-```
-T-code: CL20N (Release Codes)
-└─ Purchasing Organization: 1000
-   ├─ Release Code 1: JOHN (User ID: 123456)
-   ├─ Release Code 2: Director (User ID: 666666)
-   └─ Both users receive workflow notification ✓
-```
+### 검증 5: 승인 실행 (ME29N)
+- [ ] 승인자 사용자로 승인 → Release 상태 변경
+- [ ] 권한 없는 사용자 → 승인 불가
 
 ## 중앙 구매조직(Central Purchasing Org) 운영 예시
 
 ### 시나리오: 다중 플랜트 Framework Agreement
 
 ```
-상황:
-├─ 회사코드: 1000 (전체)
-├─ Plant 1000 (Berlin): 월 1000 EA 원자재 필요
-├─ Plant 2000 (Hamburg): 월 800 EA 동일 자재 필요
-└─ 공급자: 공급사 A (단가 협상 가능)
-
-중앙 구매조직 사용:
-├─ Purchasing Org: 9999 (Central)
-├─ Strategy: Framework Agreement (FB, Release Order)
-│  ├─ Framework Qty: 1800 EA/Month
-│  ├─ Unit Price: 100 USD/EA (협상가)
-│  └─ Validity: Jan 2026 ~ Dec 2026
-│
-└─ 각 플랜트의 실행:
-   ├─ Plant 1000: 1000 EA/Month (Release Order)
-   ├─ Plant 2000: 800 EA/Month (Release Order)
-   └─ 중앙이 단가 교섭 → 양쪽 플랜트 공급
+구매조직 9999 (OX17로 플랜트 1000, 2000에 할당)
+├─ 기본계약 생성 (ME31K): 단가와 유효기간 합의
+└─ 플랜트별 PO (ME21N)가 기본계약을 참조
 ```
 
 ## 주의사항
 
-### 1. Purchasing Org 중복 정의 → 혼란
-**문제**: Plant 1000에 대해 Purchasing Org를 1000과 1001 두 개 정의
-```
-결과: PO 생성 시 어느 Org 선택할지 불명확 → 데이터 무결성 문제
-```
-**해결**: OM00 → Plant당 1개 Purchasing Org만 할당 (또는 중앙조직으로 통합)
+### 1. 한 플랜트에 여러 구매조직 할당 → 선택 오류
+**문제**: 플랜트 1000에 구매조직 1000과 9999가 모두 할당됨
+**해결**: 할당 자체는 표준 기능입니다. 어떤 품목을 어느 구매조직이 사는지 기준을 정하고, 권한 오브젝트 M_BEST_EKO로 사용자별 구매조직을 제한합니다.
 
-### 2. Release Strategy 누락 → PO 승인 프로세스 불작동
-**문제**: ME28에서 Release Strategy 설정 안 함
-```
-결과: PO 생성 → 자동 "Released" 상태 → 승인 프로세스 무시
-```
-**해결**: ME28 → Strategy 정의 후 CL20N에서 Release Code 할당
+### 2. Release Strategy 누락 → PO가 승인 없이 처리됨
+**문제**: 조건에 맞는 전략이 없으면 PO는 승인 대상이 아닌 것으로 처리됨
+**해결**: 금액 구간에 빈 곳이 없는지 특성값을 확인하고 Release Simulation으로 점검
 
-### 3. 구매그룹 미할당 → 책임자 불명확
-**문제**: OME4에서 Group 01의 Responsible User 미설정
-```
-결과: 자재 문제 발생 시 담당자 추적 불가
-```
-**해결**: OME4 → 모든 그룹에 Responsible User + Email 필수 입력
+### 3. Release Strategy 특성값 중복 → 전략 결정 불가
+**문제**: 같은 PO 값에 전략 2개 이상이 맞음
+**해결**: CL30N으로 중복을 찾아 특성값 범위를 나눔
 
-### 4. 권한 한도 설정 오류 → 비용통제 실패
-**문제**: CL20N에서 Release Code의 금액 한도를 너무 높게 설정 (예: 1M USD)
-```
-결과: 관리자의 승인 역할 무의미 → 무제한 PO 생성 가능
-```
-**해결**: CL20N → 현실적 한도 설정 (Org 규모별 위험도 고려)
+### 4. 금액 구간 설정 오류 → 비용통제 실패
+**문제**: 1차 승인만 필요한 금액 구간을 너무 높게 설정
+**해결**: 회사 위임전결 규정의 금액 구간과 일치시킴
 
 ## ECC vs S/4HANA 차이점
 
 | 항목 | ECC | S/4HANA |
 |------|-----|---------|
-| OM00 구조 | Plant → Purchasing Org 1:1 | Plant → Purchasing Org N:1 (Central 강화) |
-| OME4 그룹 | 자유정의 | 표준 그룹 + Custom 확장 |
-| ME28 Release | 수동 정의 | Workflow 자동화 (BRF+) |
-| Approval 승인 | CL20N (코드 기반) | Exception Mgmt (Workflow 기반) |
+| 구매조직 정의·할당 | OX08, OX01, OX17 | 동일 |
+| 구매그룹 | OME4 | 동일 |
+| PO 승인 | Release Strategy (클래스 기반) | Release Strategy 또는 Flexible Workflow |
 
 ## 참고 자료
 
-- **SAP 공식**: IMG → MM → Purchasing → Organization
-- **T-codes**: OM00(조직), OME4(그룹), ME28(Release Strategy), CL20N(Release Code)
-- **심화**: SOOD(Purchasing Doc Approval), MEPO(Purchase Order Analysis)
+- **T-codes**: OX08(구매조직), OX01/OX17(할당), OME4(구매그룹), CT04/CL02(특성/클래스), ME28/ME29N(승인 실행)
+- **조회**: ME2N, ME2L, ME80FN(구매 리포팅)

@@ -15,7 +15,7 @@
 ### 1. Codepage-Dump (CONVT_CODEPAGE)
 - Symptom: `CONVT_CODEPAGE` ABAP-Dump
 - Ursache: Unicode-Konvertierungsfehler (Legacy Non-Unicode)
-- Fix: SNOTE-2452523-Serie, korrektes `NLS_LANG` (`*.AL32UTF8`)
+- Fix: SAP Note 1929350, korrektes `NLS_LANG` (`*.AL32UTF8`)
 
 ### 2. STMS-Import-Fehler 8 (Multibyte-Kurztext)
 - Ursache: Multibyte-Objektnamen brechen tp-Parser

@@ -71,8 +71,8 @@ log_report ""
 # 예: ABAP RFC call via sapstack agent
 
 log_report "Checking Current Posting Periods:"
-log_report "  - Normal Posting Period (NBLO): [값]"
-log_report "  - Special Periods (NBLX): [값]"
+log_report "  - Normal Posting Period (T001B FRPE1~TOPE1): [값]"
+log_report "  - Special Periods (T001B FRPE2~TOPE2): [값]"
 log_report ""
 
 # 검증 로직
@@ -88,7 +88,7 @@ check_posting_period() {
     fi
     
     # 특수 기간 활성화 확인
-    log_report "✓ Special Periods (5-8) availability: OK"
+    log_report "✓ Special Periods (13-16) availability: OK"
 }
 
 # 모든 회사코드 순회
@@ -109,8 +109,8 @@ Timestamp: 2026-04-13T14:23:45+09:00
 System: D00, User: BPADMIN
 
 Checking Current Posting Periods:
-  - Normal Posting Period (NBLO): 03
-  - Special Periods (NBLX): 04-08
+  - Normal Posting Period (T001B FRPE1~TOPE1): 03
+  - Special Periods (T001B FRPE2~TOPE2): 13-16
 
 ✓ Company 1000: Period 03 (March)
 ✓ Company 1100: Period 03 (March)
@@ -150,7 +150,7 @@ log_report "Checking goods receipt vs invoice receipt discrepancies..."
 log_report ""
 
 # GR/IR 미결현황 조회
-# SE16N: MKGT (GR/IR Clearing) 테이블 쿼리
+# MB5S(GR/IR 잔액 목록) 또는 SE16N: EKBE (PO 이력) 테이블 조회
 # 실제 환경에서는 sapstack agent가 RFC로 조회
 
 check_gr_ir_clearing() {
@@ -165,7 +165,7 @@ check_gr_ir_clearing() {
         log_report "⚠️  HIGH: GR/IR Clearing Difference > KRW $threshold"
         log_report "   Amount: KRW $clearing_diff"
         log_report "   Days Outstanding: $days"
-        log_report "   Action: Investigate MKGT, adjust invoice or receipt"
+        log_report "   Action: Investigate MB5S, adjust invoice or receipt"
     fi
     
     if [ "$days" -gt 30 ]; then
@@ -179,8 +179,8 @@ check_gr_ir_clearing 30 100000
 
 log_report ""
 log_report "Action Items:"
-log_report "  1. MIRO: Check open invoices without matching GR"
-log_report "  2. MB1C: Check open GR without matching invoices"
+log_report "  1. MIR6: Check open invoices without matching GR"
+log_report "  2. MB5S: Check open GR without matching invoices"
 log_report "  3. 3-way matching: PO → GR → Invoice 검증"
 log_report ""
 
@@ -188,9 +188,9 @@ exit 0
 ```
 
 **조회 T-code**:
-- **MKGT**: GR/IR Clearing (T-code로 직접 조회)
-- **MIRO**: 송장 인수 (미결 송장 확인)
-- **MB1C**: 입고 현황 (미매칭 GR 확인)
+- **MB5S**: GR/IR 잔액 목록 (PO별 GR 수량과 IR 수량 차이, 미매칭 GR 확인)
+- **MIR6**: 송장 현황 (보류/차단된 송장 확인)
+- **MR11**: GR/IR 계정 유지보수 (시뮬레이션 먼저, 남은 차이 정리)
 
 ---
 
@@ -199,11 +199,12 @@ exit 0
 **목적**: 미처리 IDoc(Intermediate Document) 모니터링
 
 **IDoc Status**:
-- `12`: Ready to be sent
-- `14`: Error (transmission failed)
-- `22`: Inbound processing started
-- `51`: Error (inbound processing)
-- `53`: Error (application error)
+- `30`: Outbound IDoc ready for dispatch
+- `02`: Error passing data to port (outbound)
+- `64`: IDoc ready to be passed to application (inbound)
+- `51`: Error: application document not posted (inbound)
+- `56`: IDoc with errors added (inbound)
+- 참고: `53`은 Application document posted(정상 완료)
 
 **구현**:
 ```bash
@@ -225,8 +226,8 @@ log_report "Monitoring unprocessed IDocs..."
 log_report ""
 
 # 미처리 IDoc 조회
-# WE02: Inbound IDoc Processing / WE05: Outbound IDoc Processing
-# SE16N: EDISLOG (IDoc Log)
+# WE02 / WE05: IDoc 목록 조회 (수신, 송신 모두)
+# SE16N: EDIDC (Header), EDIDS (Status)
 
 check_idoc_errors() {
     local status=$1
@@ -236,34 +237,33 @@ check_idoc_errors() {
     log_report "Status $status ($desc): $count items"
     
     if [ "$count" -gt 0 ]; then
-        if [ "$status" = "51" ] || [ "$status" = "53" ]; then
-            log_report "  🔴 ERROR: Check WE02/WE05 → EDISLOG for details"
+        if [ "$status" = "51" ] || [ "$status" = "56" ]; then
+            log_report "  🔴 ERROR: Check WE02/WE05 → status record for details"
             log_report "  Action: Manually reprocess or contact system admin"
         fi
     fi
 }
 
 log_report "Current IDoc Status Summary:"
-check_idoc_errors "12" "Ready to send (outbound)" 0
-check_idoc_errors "14" "Transmission error" 2
-check_idoc_errors "22" "Inbound processing" 5
-check_idoc_errors "51" "Error (inbound app)" 1
-check_idoc_errors "53" "Error (inbound syntax)" 0
+check_idoc_errors "30" "Ready for dispatch (outbound)" 0
+check_idoc_errors "02" "Error passing data to port (outbound)" 2
+check_idoc_errors "64" "Ready to be passed to application (inbound)" 5
+check_idoc_errors "51" "Application document not posted (inbound)" 1
+check_idoc_errors "56" "IDoc with errors added (inbound)" 0
 log_report ""
 
 log_report "Action Items:"
-log_report "  1. WE02 (Inbound): Check status 51, 53 → Manual reprocess"
-log_report "  2. WE05 (Outbound): Check status 12, 14 → Resend"
-log_report "  3. EDISLOG: Query failed IDocs → Root cause analysis"
+log_report "  1. BD87 (Inbound): Check status 51, 56, 64 → Reprocess"
+log_report "  2. BD87 (Outbound): Check status 02, 30 → Resend"
+log_report "  3. WE02/WE05: Read status records of failed IDocs → Root cause analysis"
 log_report ""
 
 exit 0
 ```
 
 **조회 T-code**:
-- **WE02**: Inbound IDoc Processing (수신 IDoc)
-- **WE05**: Outbound IDoc Processing (송신 IDoc)
-- **EDISLOG**: IDoc Error Log
+- **WE02 / WE05**: IDoc 목록과 상태 레코드 조회 (방향과 상태로 선택)
+- **BD87**: IDoc 상태별 현황과 재처리
 
 ---
 
@@ -288,33 +288,33 @@ Generated: $(date)
 
 [ ] 1. CASH FLOW & RECEIVABLES
    [ ] AR Aging Report (FBL5N) - Review open items > 90 days
-   [ ] Credit Notes (MIRO) - All invoices matched
-   [ ] Payment Terms (OBB5) - Confirm due dates
+   [ ] Credit Memos (FBL5N) - Open credit memos cleared
+   [ ] Payment Terms (OBB8) - Confirm due dates
 
 [ ] 2. PAYABLES & ACCRUALS
-   [ ] AP Aging Report (FBL3N) - Review aged items
-   [ ] GR/IR Clearing (MKGT) - Clear old items
+   [ ] AP Aging Report (FBL1N) - Review aged items
+   [ ] GR/IR Clearing (MB5S, MR11) - Clear old items
    [ ] Accruals (Posting) - Month-end accruals entered
 
 [ ] 3. INVENTORY & COST
-   [ ] Material Valuation (MMBE) - Stock reconciliation
-   [ ] Variance Analysis (CKII) - WIP variances
-   [ ] Physical Inventory (MI03) - Cycle count completed
+   [ ] Material Valuation (MB5L) - Stock reconciliation
+   [ ] WIP and Variances (KKAO, KKS1) - Calculated
+   [ ] Physical Inventory (MI24) - Cycle count completed
 
 [ ] 4. FIXED ASSETS
    [ ] Asset Register (AW01N) - New additions recorded
    [ ] Depreciation Run (AFAB) - Depreciation posted
-   [ ] Retirements (ABVA) - Retirement processing completed
+   [ ] Retirements (ABAVN) - Retirement processing completed
 
 [ ] 5. GENERAL LEDGER
-   [ ] Trial Balance (FBL3N, FBL5N) - P&L and Balance Sheet
-   [ ] Reconciliation (F.34) - Ledger vs Sub-ledger
+   [ ] Trial Balance (S_ALR_87012277) - P&L and Balance Sheet
+   [ ] Reconciliation (F.03) - Ledger vs Sub-ledger
    [ ] Exchange Rate Differences (F.05) - Revaluation completed
 
 [ ] 6. COMPLIANCE
    [ ] Posting Periods (OB52) - Month closed
-   [ ] Tax Reports (SAPWEB_TAX) - Tax liability calculated
-   [ ] K-SOX Audit Log (SU53) - Reviewed sensitive transactions
+   [ ] Tax Reports (S_ALR_87012357) - Tax liability calculated
+   [ ] K-SOX Audit Log (SM20) - Reviewed sensitive transactions
 
 SIGN-OFF
 ========

@@ -28,16 +28,16 @@ Ask before answering:
 
 ### Period-End Sequence
 
-1. Repost FI → CO if needed: KB11N (manual reposting) / KB15N (activity allocation)
+1. Repost FI → CO if needed: KB11N (manual reposting) / KB15N (manual cost allocation)
 2. Enter statistical key figures: KB31N (required for assessment/distribution bases)
 3. Assessment cycles (actual): **KSU5** → cycle/segment → sender cost centers → receivers
 4. Distribution cycles (actual): **KSV5** → distribute primary costs (preserves cost element)
-5. Indirect activity allocation: KB65 (if applicable)
+5. Indirect activity allocation: KSC5 (if applicable)
 6. Variance analysis: S_ALR_87013611
 
 ### Cycle Configuration
 
-- KSU1 / KSV1 → create/change cycle → segments → sender/receiver rules
+- KSU1 / KSV1 (create), KSU2 / KSV2 (change) → cycle → segments → sender/receiver rules
 - Sender: cost center + cost element range
 - Receiver: cost center / order / WBS / cost objects
 - Receiver rule: fixed amounts / fixed percentages / variable percentages / statistical key figures
@@ -46,9 +46,9 @@ Ask before answering:
 
 | Error | Root Cause | Fix |
 |-------|-----------|-----|
-| "No valid receiver found" | Receiver in cycle not active or no postings | Check cycle segment receiver list: KSU1 |
+| "No valid receiver found" | Receiver in cycle not active or no postings | Check cycle segment receiver list: KSU3 (display) / KSU2 (change) |
 | "Period already closed for CO" | CO period locked | OKP1 → open period for controlling area |
-| "CO document not generated" | FI-CO reconciliation gap | KALC → reconciliation ledger update |
+| "CO document not generated" | FI-CO reconciliation gap | ECC: KALC → reconciliation ledger update. S/4HANA: FI and CO share ACDOCA, no KALC |
 | "Sender has no costs" | Nothing posted to sender cost center | KB11N or check primary cost posting |
 
 ---
@@ -60,8 +60,8 @@ Ask before answering:
 | Aspect | ECC (EC-PCA) | S/4HANA |
 |--------|-------------|---------|
 | Table | GLPCT / GLPCA | ACDOCA |
-| Period-end transfer | 1KEI (balance sheet items) | Automatic via Universal Journal |
-| Transfer prices | 1KE8 | Integrated in Universal Journal |
+| Period-end transfer | 1KEI (assets), 1KEH (material stocks), 1KEK (payables / receivables) | Automatic via Universal Journal |
+| Transfer prices | Parallel valuation (group / profit center view) in EC-PCA | Integrated in Universal Journal |
 | Reporting | KE5Z / S_ALR_87013326 | Fiori Profit Center app / KE5Z |
 
 ### Profit Center Derivation
@@ -78,14 +78,14 @@ Ask before answering:
 ### Order Lifecycle
 
 ```
-Create (KO01) → Release (KO02 / KOAB) → Post costs → Settle (KO88) → TECO → Close (CLSD)
+Create (KO01) → Release (KO02) → Post costs → Settle (KO88) → TECO → Close (CLSD)
 ```
 
 ### Configuration
 
-- Order type: OKT2 → drives settlement profile, number range, status management
+- Order type: KOT2_OPA → drives settlement profile, number range, status management
 - Settlement profile: OKO7 → allowed receivers (cost center / G/L / asset / WBS)
-- Budget: KO22 (budget entry) → OKOB (availability control tolerance)
+- Budget: KO22 (budget entry) → OKOB (budget profile with availability control)
 - Commitment management: orders can carry purchase order commitments
 
 ### Settlement (KO88 / KO8G)
@@ -102,7 +102,7 @@ Create (KO01) → Release (KO02 / KOAB) → Post costs → Settle (KO88) → TEC
 | "Order is locked" | KO02 → check status → release if in CRTD |
 | "No settlement rule defined" | KO02 → Settlement tab → create rule |
 | "Receiver not valid" | Check settlement profile allows this receiver type |
-| "Budget exceeded" | KO22 → increase budget or KO26 (supplement) |
+| "Budget exceeded" | KO24 → budget supplement, or KO22 → change original budget |
 
 ---
 
@@ -142,15 +142,15 @@ CK24                     → Mark (set as future std cost) → Release (activate
 
 ### Key Configuration
 
-- Derivation rules: KE4C / KE4I → derive characteristics from other data (customer → region / industry)
-- SD → CO-PA transfer: KE4C → condition type → value field mapping
-- Plan data: KE13 (manual planning) / KE1C (copy actual to plan)
+- Derivation rules: KEDR → derive characteristics from other data (customer → region / industry)
+- SD → CO-PA transfer: KE4I → condition type → value field mapping
+- Plan data: KEPM (manual entry and automatic methods such as copy, including actual to plan)
 
 ### Reporting
 
 - KE30: report painter → custom PA reports
 - KE24: line item display → drill down by characteristic
-- KE5T: profitability segment display
+- KE25: plan line item display
 
 ### S/4HANA CO-PA Notes
 

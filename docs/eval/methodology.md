@@ -1,6 +1,6 @@
 # sapstack 진단 품질 eval — 방법론
 
-> "112개 노트 보유"를 **"진단 정확도 X%"** 로 바꾸는 측정 기반.
+> "노트 개수"를 **"진단 정확도 X%"** 로 바꾸는 측정 기반.
 > gstack 의 qa/canary/devex-boomerang 규율을 SAP 진단 도메인으로 번역한 것.
 > 갭 분석 [`gstack-gap-analysis.md`](../gstack-gap-analysis.md) G4 구현.
 

@@ -80,7 +80,7 @@ symptoms:
     symptom_de: "F110 Proposal wird ausgeführt, wählt aber keine Positionen aus"
     symptom_vi: "F110 Proposal chạy nhưng không chọn bất kỳ mục nào"
     likely_modules: [FI]
-    first_check_tcodes: [F110, FBL1N, OB29]
+    first_check_tcodes: [F110, FBL1N, XK03, FBZP]
     typical_causes:
       - "오픈 아이템의 Due Date가 런 데이트(Run Date)를 넘어서 선택에서 빠진 경우"
       - "페이먼트 블록(ZAHLS) 걸려있음 — LFB1 또는 BSIK-ZLSPR 확인"
@@ -105,7 +105,7 @@ symptoms:
     first_check_tcodes: [F110, DMEE, OBPM1, OBPM4]
     typical_causes:
       - "페이먼트 메소드에 DMEE 포맷이 안 붙어있음"
-      - "DMEE Tree 자체에 오류 (OBPM1에서 검증)"
+      - "DMEE Tree 자체에 오류 (DMEE에서 검증)"
       - "한국 은행별 커스텀 포맷 버전이 안 맞음"
       - "하우스뱅크(HBKID) Account ID에 DMEE 참조 누락"
     evidence_needed:
@@ -160,7 +160,7 @@ symptoms:
         - "輸入品の場合は関税・通関手数料の配賦先"
     severity: high
     recurrence: frequent
-    related_sap_notes: ["549489"]
+    related_sap_notes: []
 
   - id: sym-mmbe-stock-mismatch
     symptom_ko: "MMBE 재고가 실물이랑 안 맞아요"
@@ -176,7 +176,7 @@ symptoms:
     symptom_de: "MMBE zeigt Bestandsmengendiskrepanzen gegenüber physischem Bestand"
     symptom_vi: "MMBE cho thấy sự không phù hợp về số lượng tồn kho so với số lượng thực tế"
     likely_modules: [MM, PP]
-    first_check_tcodes: [MMBE, MB51, MB52, MI31, SE16N]
+    first_check_tcodes: [MMBE, MB51, MB52, MI24, SE16N]
     typical_causes:
       - "역전표(102, 122 등 무브먼트 타입) 탔을 가능성"
       - "다른 플랜트나 스토락(Storage Location)으로 잘못 포스팅됨"
@@ -248,26 +248,26 @@ symptoms:
     recurrence: frequent
 
   - id: sym-foreign-currency-valuation-anomaly
-    symptom_ko: "F.5D 외화평가(FCV) 돌렸는데 숫자가 이상해요"
+    symptom_ko: "F.05/FAGL_FC_VAL 외화평가(FCV) 돌렸는데 숫자가 이상해요"
     symptom_ko_variants:
       - "환평가 결과 이상"
-      - "F.5D 이상치"
+      - "F.05 이상치"
       - "외화평가 D-1에 튀어요"
       - "FCV 결과 확인 필요"
-    symptom_en: "F.5D foreign currency valuation shows unexpected results"
-    symptom_zh: "F.5D外币评估(FCV)结果异常"
-    symptom_ja: "F.5D外貨評価(FCV)の結果が異常"
-    symptom_de: "F.5D Fremdwährungsbewertung zeigt unerwartete Ergebnisse"
-    symptom_vi: "Định giá ngoại tệ F.5D cho thấy kết quả không mong đợi"
+    symptom_en: "F.05/FAGL_FC_VAL foreign currency valuation shows unexpected results"
+    symptom_zh: "F.05/FAGL_FC_VAL外币评估(FCV)结果异常"
+    symptom_ja: "F.05/FAGL_FC_VAL外貨評価(FCV)の結果が異常"
+    symptom_de: "F.05/FAGL_FC_VAL Fremdwährungsbewertung zeigt unerwartete Ergebnisse"
+    symptom_vi: "Định giá ngoại tệ F.05/FAGL_FC_VAL cho thấy kết quả không mong đợi"
     likely_modules: [FI]
-    first_check_tcodes: [F.5D, OBA1, OB08, FAGLB03]
+    first_check_tcodes: [F.05, FAGL_FC_VAL, OBA1, OB08, FAGLB03]
     typical_causes:
-      - "환율 유형(OBA1) 잘못 세팅됨"
+      - "환차손익 계정결정(OBA1) 누락 또는 잘못 세팅됨"
       - "환율 테이블(OB08) 해당 일자 누락 또는 값 이상"
       - "GL 계정에 'Only balances in local currency' 체크 박힘"
-      - "Valuation Method(OBB8) 설정 검토 필요"
+      - "Valuation Method(OB59) 설정 검토 필요"
     evidence_needed:
-      - { type: transaction_log, target: "F.5D log", priority: critical }
+      - { type: transaction_log, target: "F.05/FAGL_FC_VAL log", priority: critical }
       - { type: table_export, target: "OB08 for period", priority: high }
     severity: high
     recurrence: occasional
@@ -289,7 +289,7 @@ symptoms:
     symptom_de: "VF01 Rechnungsdokument wird als unvollständig gespeichert"
     symptom_vi: "Tài liệu hóa đơn VF01 được lưu ở trạng thái không hoàn chỉnh"
     likely_modules: [SD, FI]
-    first_check_tcodes: [VF01, VF03, V.23, OVA2]
+    first_check_tcodes: [VF01, VF03, VA02, OVA2]
     typical_causes:
       - "필수 필드(Customer PO number 등) 안 채워짐"
       - "프라이싱(Pricing) 컨디션 누락"
@@ -297,7 +297,7 @@ symptoms:
       - "어카운팅 디터미네이션 누락 — GL 계정 매핑 확인"
     evidence_needed:
       - { type: screenshot, target: "VF01 error list", priority: critical }
-      - { type: transaction_log, target: "Incomplete log from V.23", priority: high }
+      - { type: transaction_log, target: "VA02 incompletion log of the reference order", priority: high }
     severity: medium
     recurrence: common
 
@@ -376,7 +376,7 @@ symptoms:
       - { type: work_process_sm50, target: "SM50 during dump", priority: high }
     severity: critical
     recurrence: occasional
-    related_sap_notes: ["649327", "1612283"]
+    related_sap_notes: ["649327"]
 
   # ═══════════════════════════════════════════════
   # BASIS — Transport, Authorization (2건)
@@ -572,14 +572,14 @@ symptoms:
     symptom_de: "KSU5 Bewertungszyklus Fehler (Sender/Empfänger Nichtübereinstimmung)"
     symptom_vi: "Lỗi chu kỳ đánh giá KSU5 (Không phù hợp giữa Người gửi/Người nhận)"
     likely_modules: [CO]
-    first_check_tcodes: [KSU5, RKEB, CCSSBA, KS01]
+    first_check_tcodes: [KSU5, KSU2, KSU3, KS03]
     typical_causes:
       - "배부 순환(Cycle)에 정의된 Sender/Receiver가 실제 코스트 센터와 불일치"
       - "순환(Cycle)이 동시에 2개 버전으로 활성화돼 있음"
       - "원가요소 할당 구조가 순환과 맞지 않음"
     evidence_needed:
       - { type: screenshot, target: "KSU5 error detail", priority: critical }
-      - { type: table_export, target: "CCSSBA for cycle definition", priority: high }
+      - { type: table_export, target: "T811C for cycle definition", priority: high }
     severity: high
     recurrence: occasional
 
@@ -596,7 +596,7 @@ symptoms:
     symptom_de: "KO88 Interne Bestellabrechnung schlägt fehl"
     symptom_vi: "Thanh toán đơn hàng nội bộ KO88 thất bại"
     likely_modules: [CO]
-    first_check_tcodes: [KO88, KO01, COBL, AUFK]
+    first_check_tcodes: [KO88, KO01, KO02, KOB1]
     typical_causes:
       - "내부오더 상태가 Settlement 불가 상태 (이미 정산됨 또는 삭제 예정)"
       - "정산 규칙(Settlement Rule) 정의 누락"
@@ -620,7 +620,7 @@ symptoms:
     symptom_de: "CO-PA Rentabilitätsanalyse-Varianzabweichung"
     symptom_vi: "Không phù hợp phương sai phân tích lợi nhuận CO-PA"
     likely_modules: [CO]
-    first_check_tcodes: [KE30, KEPM, COBL, KE50]
+    first_check_tcodes: [KE30, KE24, KEU5, KEAT]
     typical_causes:
       - "CO-PA 평가 방법(Valuation Method)이 FI-GL과 다름"
       - "센터 추적(Tracing Factor) 배분이 불완전"
@@ -644,10 +644,10 @@ symptoms:
     symptom_de: "Kostenelement wird nicht automatisch erstellt"
     symptom_vi: "Phần tử chi phí không được tạo tự động"
     likely_modules: [CO, FI]
-    first_check_tcodes: [KA01, KSTAR, FAGLB03, OKB9]
+    first_check_tcodes: [KA01, KA03, FS00, OKB9]
     typical_causes:
-      - "GL 계정 마스터에 'Cost Element Grouping' 배정 안 됨"
-      - "Auto Create Cost Element (OKB9) 활성화 안 돼있음"
+      - "S/4HANA: FS00의 GL 계정 유형·원가요소 범주(Cost Element Category) 설정 누락"
+      - "ECC: 원가요소 자동 생성 기본값(OKB2)·배치인풋(OKB3) 미설정"
       - "GL 계정이 진짜 비용성 계정이 아님 (자산·부채 계정)"
     evidence_needed:
       - { type: screenshot, target: "KA01 cost element search result", priority: high }
@@ -668,7 +668,7 @@ symptoms:
     symptom_de: "OKP1 CO-Periodesperre verhindert Buchung"
     symptom_vi: "Khóa kỳ CO OKP1 ngăn chặn việc ghi sổ"
     likely_modules: [CO]
-    first_check_tcodes: [OKP1, KA05, KEPM, COBL]
+    first_check_tcodes: [OKP1, OKP2, OB52]
     typical_causes:
       - "OKP1에서 해당 회계년도·기간·모듈(CO) 조합이 잠금 상태"
       - "누군가 Period Lock을 해제하지 않고 Finalization 진행함"
@@ -696,7 +696,7 @@ symptoms:
     symptom_de: "MD04 MRP-Ausnahmemeldungen (01/07/22/25)"
     symptom_vi: "Thông báo ngoại lệ MRP MD04 (01/07/22/25)"
     likely_modules: [PP, MM]
-    first_check_tcodes: [MD04, MD01, MD02, MDPP]
+    first_check_tcodes: [MD04, MD05, MD02, MM02]
     typical_causes:
       - "MRP 타입이 'Forecast'로 설정돼 있음 (자동 계획 불가)"
       - "Safety Stock이나 Reorder Point 설정이 부족"
@@ -720,14 +720,14 @@ symptoms:
     symptom_de: "CO11N Produktionsbestätigung schlägt fehl"
     symptom_vi: "Xác nhận sản xuất CO11N thất bại"
     likely_modules: [PP]
-    first_check_tcodes: [CO11N, CO09, PP01, AFVGD]
+    first_check_tcodes: [CO11N, CO03, CO13, CO14]
     typical_causes:
       - "작업(Operation)의 상태가 이미 'Confirmed' 또는 'Completed'"
       - "생산량(Actual Quantity)이 작업 계획량을 초과"
       - "활동 타입(Activity Type)에 계획된 인원·시간이 없음"
     evidence_needed:
       - { type: screenshot, target: "CO11N error detail", priority: critical }
-      - { type: table_export, target: "AFVGD for operation status", priority: high }
+      - { type: table_export, target: "AFVC/JEST for operation status", priority: high }
     severity: high
     recurrence: common
 
@@ -744,14 +744,14 @@ symptoms:
     symptom_de: "CM25 Kapazitätsüberlastungswarnung"
     symptom_vi: "Cảnh báo quá tải dung lượng CM25"
     likely_modules: [PP]
-    first_check_tcodes: [CM25, CR01, CR21, CRBD]
+    first_check_tcodes: [CM25, CM01, CR02, CR12]
     typical_causes:
       - "일정(Schedule)된 작업(Operation)들이 리소스(설비·작업센터) 용량 초과"
       - "작업센터 용량(Available Capacity) 정의가 너무 낮음"
       - "납기(Due Date)가 너무 몰려있음 (계획 병목)"
     evidence_needed:
       - { type: screenshot, target: "CM25 overload detail", priority: medium }
-      - { type: table_export, target: "CRCO capacity for work center", priority: high }
+      - { type: table_export, target: "KAKO capacity for work center", priority: high }
     severity: medium
     recurrence: common
 
@@ -768,7 +768,7 @@ symptoms:
     symptom_de: "CS13 BOM-Zerlegung schlägt fehl"
     symptom_vi: "Khai triển BOM CS13 thất bại"
     likely_modules: [PP, MM]
-    first_check_tcodes: [CS13, CS01, CS02, STPO]
+    first_check_tcodes: [CS13, CS01, CS02, CS03]
     typical_causes:
       - "BOM 구성 요소(Component)에 원재료가 존재하지 않음"
       - "BOM의 유효일자(Validity Date) 범위가 해당 기간을 포함하지 않음"
@@ -812,14 +812,14 @@ symptoms:
       - "SO 저장 실패"
     symptom_en: "VA02 blocks order save with incomplete status"
     likely_modules: [SD]
-    first_check_tcodes: [VA02, VA01, V.23, VBAK]
+    first_check_tcodes: [VA02, VA01, V.02, OVA2]
     typical_causes:
       - "필수 조건 데이터(조건·배송·청구 주소 등) 누락"
       - "자재 결정(Material Determination) 미완료"
       - "신용 체크에 'Block with incomplete' 설정돼있음"
     evidence_needed:
       - { type: screenshot, target: "VA02 incomplete list", priority: critical }
-      - { type: table_export, target: "VBAK order header status", priority: high }
+      - { type: table_export, target: "VBUK/VBUV order status and incompletion (S/4HANA: VBAK, VBUV)", priority: high }
     severity: medium
     recurrence: common
 
@@ -832,7 +832,7 @@ symptoms:
       - "SO 조건 누락"
     symptom_en: "VA01 pricing error (conditions not applied)"
     likely_modules: [SD]
-    first_check_tcodes: [VA01, VK11, V/08, KONV]
+    first_check_tcodes: [VA01, VK11, VK13, V/08]
     typical_causes:
       - "고객·자재별 조건(Condition) 정의 누락"
       - "조건 유효일자(Validity) 범위가 오늘 날짜를 포함하지 않음"
@@ -852,7 +852,7 @@ symptoms:
       - "출력 타입 미실행"
     symptom_en: "VF01 billing created but output document not issued"
     likely_modules: [SD, BC]
-    first_check_tcodes: [VF01, VF03, NACE, OVA6]
+    first_check_tcodes: [VF01, VF03, NACE, VV33]
     typical_causes:
       - "청구서 출력 타입(Output Type) 정의 누락 또는 미활성화"
       - "고객 마스터(KNA1)에서 출력 방식이 '보류중(Pending)'으로 설정"
@@ -892,7 +892,7 @@ symptoms:
       - "배송 지시 나뉨"
     symptom_en: "VL01N delivery unexpectedly split into multiple documents"
     likely_modules: [SD]
-    first_check_tcodes: [VL01N, VA03, LIKP, LIPS]
+    first_check_tcodes: [VL01N, VL03N, VA03, VTLA]
     typical_causes:
       - "배송 분할 규칙(Delivery Split Profile)이 자동 분할 설정"
       - "제품 특성(Part-of) 또는 스토리지 위치가 다름"
@@ -916,7 +916,7 @@ symptoms:
       - "PC00 wage type 에러"
     symptom_en: "PC00_M99 payroll run error (wage type rejected)"
     likely_modules: [HCM]
-    first_check_tcodes: [PC00_M99, PT01, PT50, MOLGA]
+    first_check_tcodes: [PC00_M99, PC_PAYRESULT, PE01, PA20]
     typical_causes:
       - "임금 타입(Wage Type)에 필요한 기본 데이터(급여 구성·공제·세금) 누락"
       - "급여 규칙(Payroll Rules) 국가별(KR/DE/US) 미설정"
@@ -936,14 +936,14 @@ symptoms:
       - "퀘타 평가 에러"
     symptom_en: "PT60 time evaluation shows remaining leave quota mismatch"
     likely_modules: [HCM]
-    first_check_tcodes: [PT60, PT65, PTEQ, PIQAP]
+    first_check_tcodes: [PT60, PT50, PA20]
     typical_causes:
       - "휴가 유형(Leave Type) 정의가 급여 년도 경계와 맞지 않음"
       - "인사 이동(Transfer, Promotion) 후 할당량 수동 조정 누락"
       - "장기 부재(Long-term Absence) 처리 중 중복 인식"
     evidence_needed:
       - { type: screenshot, target: "PT60 evaluation result", priority: critical }
-      - { type: table_export, target: "PIQAP quota master", priority: high }
+      - { type: table_export, target: "PA2006 absence quotas", priority: high }
     severity: medium
     recurrence: occasional
 
@@ -956,7 +956,7 @@ symptoms:
       - "조직 단위 불일치"
     symptom_en: "PA30 IT0001 organizational assignment mismatch"
     likely_modules: [HCM]
-    first_check_tcodes: [PA30, PA01, PA20, SECU]
+    first_check_tcodes: [PA30, PA20, PO13, PPOSE]
     typical_causes:
       - "조직 단위(Org Unit), 직책(Job) 정의가 유효 기간 범위를 벗어남"
       - "인사 이동 기록(PA30 IT0001) 중 생략된 기간 발견"
@@ -976,7 +976,7 @@ symptoms:
       - "4대보험 차이"
     symptom_en: "Four social insurances (Korea) notification amount mismatch"
     likely_modules: [HCM]
-    first_check_tcodes: [PA01, PC00_M99, MOLGA, PT01]
+    first_check_tcodes: [PC00_M99, PC_PAYRESULT, PA20, PE01]
     typical_causes:
       - "급여 계산 중 사회보험료 공제(Health/Pension/Employment/Industrial Injury Insurance) 비율 오류"
       - "근로자 구분(Regular/Temporary) 오류로 인한 보험 미적용"
@@ -1000,7 +1000,7 @@ symptoms:
       - "작업지시서 정산 실패"
     symptom_en: "KO88 PM order settlement fails"
     likely_modules: [PM, CO]
-    first_check_tcodes: [KO88, IW52, COBL, AUFK]
+    first_check_tcodes: [KO88, IW33, KOB1]
     typical_causes:
       - "보전 오더(Maintenance Order) 상태가 Settlement 불가 (이미 정산됨 또는 삭제 예정)"
       - "PM 오더 정산 규칙(Settlement) 정의 미설정"
@@ -1020,9 +1020,9 @@ symptoms:
       - "브레이크다운 노티피케이션"
     symptom_en: "IW21 equipment breakdown notification processing"
     likely_modules: [PM]
-    first_check_tcodes: [IW21, IW23, QMEL, IE02]
+    first_check_tcodes: [IW21, IW22, IW23, IW34]
     typical_causes:
-      - "Notification Type(IW21)이 자동으로 Maintenance Order를 생성하지 않음"
+      - "Notification Type에서 보전오더로 넘어가지 않음 (통보에서 오더 생성: IW34)"
       - "설비(Equipment) 또는 기능위치(FuncLoc) 정의 누락"
       - "응급 순위(Priority) 설정 오류로 인한 할당 지연"
     evidence_needed:
@@ -1040,14 +1040,14 @@ symptoms:
       - "PM 기한"
     symptom_en: "IP30 preventive maintenance schedule overdue"
     likely_modules: [PM]
-    first_check_tcodes: [IP30, IP01, IP10, IVPLAN]
+    first_check_tcodes: [IP30, IP03, IP10, IP24]
     typical_causes:
       - "예방보전 계획(Maintenance Plan)의 주기(Cycle) 또는 기한이 현실과 맞지 않음"
       - "설비 고장으로 인한 가동 중단 — 설비 기간 조정 필요"
-      - "정기점검 오더 생성 기한(Advanced Create Time) 설정 부족"
+      - "정기점검 오더 생성 기한(Call Horizon) 설정 부족"
     evidence_needed:
       - { type: screenshot, target: "IP30 overdue list", priority: high }
-      - { type: table_export, target: "IVPLAN maintenance plan", priority: high }
+      - { type: table_export, target: "MPLA/MHIS maintenance plan and call history", priority: high }
     severity: medium
     recurrence: common
 
@@ -1060,34 +1060,34 @@ symptoms:
       - "Equipment Status Lock"
     symptom_en: "IE02 equipment status change fails"
     likely_modules: [PM]
-    first_check_tcodes: [IE02, IE01, EQKTXHDR, EQKTXDATA]
+    first_check_tcodes: [IE02, IE03, IW38]
     typical_causes:
       - "설비의 현재 상태(Equipment Status)에서 대상 상태로의 전환이 허용되지 않음 (상태 다이어그램 제약)"
       - "활성 보전 오더가 설비에 할당되어 있어 변경 불가"
       - "설비가 회계 폐기 상태로 이미 기록됨"
     evidence_needed:
       - { type: screenshot, target: "IE02 status change attempt", priority: critical }
-      - { type: table_export, target: "EQKTXHDR equipment status history", priority: high }
+      - { type: table_export, target: "JEST/JCDS equipment status history", priority: high }
     severity: medium
     recurrence: occasional
 
   - id: sym-pm-counter-reading
-    symptom_ko: "IW65 카운터 읽기 오류 (마이너스/역전)"
+    symptom_ko: "IK11 카운터 읽기 오류 (마이너스/역전)"
     symptom_ko_variants:
       - "카운터 리딩 에러"
-      - "IW65 음수"
+      - "IK11 음수"
       - "계량기 역전"
       - "메터 판독 불가"
-    symptom_en: "IW65 counter reading error (negative/reversal)"
+    symptom_en: "IK11 counter reading error (negative/reversal)"
     likely_modules: [PM]
-    first_check_tcodes: [IW65, IW64, EQUI, EQCT]
+    first_check_tcodes: [IK11, IK12, IK17, IK03]
     typical_causes:
       - "카운터 판독값(Counter Reading)이 이전 값보다 낮아짐 (운영자 오류 또는 카운터 초기화)"
       - "카운터 정밀도(Rounding) 설정 오류로 마이너스 값이 발생"
       - "카운터 유형(Counter Type) 정의가 누적값(Cumulative)이 아님"
     evidence_needed:
-      - { type: screenshot, target: "IW65 counter entry error", priority: critical }
-      - { type: table_export, target: "EQCT counter master", priority: high }
+      - { type: screenshot, target: "IK11 counter entry error", priority: critical }
+      - { type: table_export, target: "IMPTT measuring point, IMRG measurement documents", priority: high }
     severity: medium
     recurrence: common
 
@@ -1100,14 +1100,14 @@ symptoms:
       - "Service Entry Sheet Error"
     symptom_en: "ML81N service entry sheet error"
     likely_modules: [PM, MM]
-    first_check_tcodes: [ML81N, ML81, ML85, SEREC]
+    first_check_tcodes: [ML81N, ML85, ME23N]
     typical_causes:
       - "서비스 구매 오더(Service PO) 항목의 수량 또는 금액이 입력 시트와 불일치"
       - "부외처리(External Service) 설정이 안 돼있음"
       - "송장(Invoice) 번호가 중복으로 입력됨"
     evidence_needed:
       - { type: screenshot, target: "ML81N entry detail", priority: critical }
-      - { type: table_export, target: "SEREC service entry", priority: high }
+      - { type: table_export, target: "ESSR/ESLL service entry sheet", priority: high }
     severity: medium
     recurrence: occasional
 
@@ -1124,14 +1124,14 @@ symptoms:
       - "IL 릴리즈 안 됨"
     symptom_en: "QA03 inspection lot stuck in REL status"
     likely_modules: [QM]
-    first_check_tcodes: [QA03, QA01, QALS, QAMR]
+    first_check_tcodes: [QA03, QA32, QE51N, QA11]
     typical_causes:
       - "검사 특성(Inspection Characteristic)의 평가 결과가 '검사 중단' 상태"
       - "부적합(Non-Conformance) 통보(Quality Notification)가 open 상태"
       - "사용 결정(Usage Decision, UD)이 정의되지 않았으나 필수로 설정"
     evidence_needed:
       - { type: screenshot, target: "QA03 status detail", priority: critical }
-      - { type: table_export, target: "QALS inspection result", priority: high }
+      - { type: table_export, target: "QALS inspection lot, QAMR results", priority: high }
     severity: high
     recurrence: common
 
@@ -1144,14 +1144,14 @@ symptoms:
       - "Usage Decision 재고 처리"
     symptom_en: "QA11 usage decision fails to convert stock"
     likely_modules: [QM, MM]
-    first_check_tcodes: [QA11, QA01, QALS, QAMR]
+    first_check_tcodes: [QA11, QA03, QA32, MB51]
     typical_causes:
       - "사용 결정(Usage Decision)이 '격리'(Blocked) 상태로 설정됨"
       - "스탁 전환(Stock Transfer) 매개변수(Parameter) 미정의"
       - "재고 이동(Movement Type) 자동화 설정 누락"
     evidence_needed:
       - { type: screenshot, target: "QA11 usage decision detail", priority: critical }
-      - { type: table_export, target: "QAMR result header", priority: high }
+      - { type: table_export, target: "QAVE usage decision", priority: high }
     severity: high
     recurrence: occasional
 
@@ -1164,14 +1164,14 @@ symptoms:
       - "Quality Notification 블로킹"
     symptom_en: "QM01 quality notification workflow interruption"
     likely_modules: [QM]
-    first_check_tcodes: [QM01, QM02, QM03, SWWL]
+    first_check_tcodes: [QM01, QM02, QM03, SWI1]
     typical_causes:
       - "Workflow가 정의되지 않았거나 비활성화 상태"
       - "통보 우선순위(Priority) 또는 불일치 사항(Defect) 분류가 올바르지 않아 라우팅 실패"
       - "담당자(Responsible) 역할 할당 누락"
     evidence_needed:
       - { type: screenshot, target: "QM01 notification status", priority: critical }
-      - { type: transaction_log, target: "SWWL workflow log", priority: high }
+      - { type: transaction_log, target: "SWI1 workflow log", priority: high }
     severity: medium
     recurrence: occasional
 
@@ -1184,7 +1184,7 @@ symptoms:
       - "Inspection Plan 미포함"
     symptom_en: "QA01 inspection plan not automatically assigned"
     likely_modules: [QM, MM]
-    first_check_tcodes: [QA01, QA06, QPLA, QA08]
+    first_check_tcodes: [QA01, QA02, QP03, QA08]
     typical_causes:
       - "자재(Material)·공급업체(Vendor) 별로 검사계획(Inspection Plan) 정의 누락"
       - "검사계획 유효 기간(Validity) 범위가 현재 날짜를 포함하지 않음"
@@ -1204,14 +1204,14 @@ symptoms:
       - "Certificate of Analysis 오류"
     symptom_en: "QC21 Certificate of Analysis generation fails"
     likely_modules: [QM]
-    first_check_tcodes: [QC21, QC22, QCMA, QCALC]
+    first_check_tcodes: [QC21, QC22, QC03, QC15]
     typical_causes:
       - "CoA 템플릿(Template) 정의 누락 또는 해당 자재에 미할당"
       - "검사 결과 데이터(QAMR)가 완전하지 않음"
-      - "CoA 계산 규칙(MIC: Master Inspection Characteristic) 오류"
+      - "성적서 프로파일(QC03)의 특성(MIC: Master Inspection Characteristic) 구성 오류"
     evidence_needed:
       - { type: screenshot, target: "QC21 generation error", priority: critical }
-      - { type: table_export, target: "QCMA CoA master", priority: high }
+      - { type: table_export, target: "QC03 certificate profile and assignment", priority: high }
     severity: medium
     recurrence: occasional
 
@@ -1220,21 +1220,21 @@ symptoms:
   # ═══════════════════════════════════════════════════════════════
 
   - id: sym-wm-to-confirmation-error
-    symptom_ko: "LT06 TO 확인 오류"
+    symptom_ko: "LT12 TO 확인 오류"
     symptom_ko_variants:
       - "Transfer Order 확인 실패"
-      - "LT06 에러"
+      - "LT12 에러"
       - "이관오더 컨펌 못 함"
       - "TO Confirmation 블로킹"
-    symptom_en: "LT06 Transfer Order confirmation error"
+    symptom_en: "LT12 Transfer Order confirmation error"
     likely_modules: [WM, MM]
-    first_check_tcodes: [LT06, LT01, LTAK, LTAP]
+    first_check_tcodes: [LT12, LT21, LT24, LS24]
     typical_causes:
       - "TO 항목(Line Item)의 원본 위치(Source Bin)에 실제 재고가 없음"
       - "대상 위치(Destination Bin) 용량 제약으로 인한 거부"
       - "재고 회계(Inventory Accounting) 차이로 인한 포스팅 실패"
     evidence_needed:
-      - { type: screenshot, target: "LT06 confirmation error", priority: critical }
+      - { type: screenshot, target: "LT12 confirmation error", priority: critical }
       - { type: table_export, target: "LTAP line items", priority: high }
     severity: high
     recurrence: common
@@ -1248,7 +1248,7 @@ symptoms:
       - "/SCWM/WAVE 블로킹"
     symptom_en: "/SCWM/WAVE wave release fails"
     likely_modules: [EWM]
-    first_check_tcodes: ["/SCWM/WAVE", "/SCWM/MON", "/SCWM/WHSE", "/SCWM/BOD"]
+    first_check_tcodes: ["/SCWM/WAVE", "/SCWM/MON", "/SCWM/PRDO"]
     typical_causes:
       - "파도(Wave) 요청의 자재나 수량이 현재 재고와 맞지 않음"
       - "피킹 전략(Picking Strategy) 정의 오류"
@@ -1268,7 +1268,7 @@ symptoms:
       - "저장 위치 불일치"
     symptom_en: "EWM putaway strategy results in incorrect bin assignment"
     likely_modules: [EWM]
-    first_check_tcodes: ["/SCWM/CONFIG", "/SCWM/ZONE", "/SCWM/PUTAWAY", "/SCWM/MON"]
+    first_check_tcodes: ["/SCWM/MON", "/SCWM/LS03", "/SCWM/SLOT"]
     typical_causes:
       - "Putaway 규칙(Rule)에서 '최적 빈(Best Fit)' 알고리즘이 불필요한 빈을 선택"
       - "Zone 구성이나 Aisle 정의가 현실 창고 레이아웃과 맞지 않음"
@@ -1288,13 +1288,13 @@ symptoms:
       - "리더 스캔 다름"
     symptom_en: "EWM RF scan mismatch (barcode vs material)"
     likely_modules: [EWM]
-    first_check_tcodes: ["/SCWM/RF", "/SCWM/BARCODE", "/SCWM/LABEL", "/SCWM/MON"]
+    first_check_tcodes: ["/SCWM/RFUI", "/SCWM/MON", "/SCWM/RSRC"]
     typical_causes:
       - "바코드(Barcode) 정의와 실제 물품의 바코드 불일치"
       - "RF 스캐너 설정에서 자재 검증 로직 오류"
       - "바코드 기한(Validity Date) 범위 만료"
     evidence_needed:
-      - { type: screenshot, target: "/SCWM/RF scan log", priority: critical }
+      - { type: screenshot, target: "/SCWM/RFUI scan screen", priority: critical }
       - { type: table_export, target: "EWM barcode master", priority: high }
     severity: medium
     recurrence: common
@@ -1308,7 +1308,7 @@ symptoms:
       - "Stock Discrepancy"
     symptom_en: "EWM-ERP stock discrepancy"
     likely_modules: [EWM, MM]
-    first_check_tcodes: ["/SCWM/MON", "/SCWM/CNT", "MMBE", "/SCWM/REPL"]
+    first_check_tcodes: ["/SCWM/MON", "MMBE", "SMQ1", "SMQ2"]
     typical_causes:
       - "EWM 실사(Physical Count)가 완료됐으나 ERP와 동기화되지 않음"
       - "ERP로부터 EWM으로의 입출고 전송 지연"
@@ -1332,7 +1332,7 @@ symptoms:
       - "Bank Statement Reconciliation"
     symptom_en: "FF_5 bank statement balance mismatch"
     likely_modules: [TR, FI]
-    first_check_tcodes: [FF_5, FF.5, FF_6, FBRA]
+    first_check_tcodes: [FF_5, FF_6, FEBAN, FBRA]
     typical_causes:
       - "은행에서 처리된 거래(fees, interest)가 SAP에 아직 계상되지 않음"
       - "미결(Outstanding) 수표가 아직 은행에 제출되지 않음"
@@ -1352,14 +1352,14 @@ symptoms:
       - "현금흐름 예측"
     symptom_en: "FF7B liquidity forecast calculation error"
     likely_modules: [TR]
-    first_check_tcodes: [FF7B, FF.7, FLFX, FLERRF]
+    first_check_tcodes: [FF7B, FF7A, FF63, FF65]
     typical_causes:
       - "현금 흐름(Cash Flow) 예측 매개변수 설정 오류"
       - "외화(Foreign Currency) 환율 업데이트 지연"
       - "신용한도(Credit Limit) 정의 누락"
     evidence_needed:
       - { type: screenshot, target: "FF7B forecast result", priority: high }
-      - { type: table_export, target: "FLERRF forecast parameter", priority: high }
+      - { type: table_export, target: "T035 planning groups", priority: high }
     severity: medium
     recurrence: occasional
 
@@ -1436,13 +1436,13 @@ symptoms:
       - "Integration Flow Failed"
     symptom_en: "CPI iFlow processing fails"
     likely_modules: [BC, BTP]
-    first_check_tcodes: ["/iwcb/moni", "/iwcb/mon_cpi", "/iwcb/launch", "SM59"]
+    first_check_tcodes: [SM59, STRUST, SLG1]
     typical_causes:
       - "iFlow의 메시지 매핑(Message Mapping) 오류"
       - "수신 시스템(Target System)의 RFC 또는 REST 엔드포인트 연결 실패"
       - "승인(Authorization) — CPI와 ERP 간 사용자 권한 불일치"
     evidence_needed:
-      - { type: screenshot, target: "/iwcb/moni iFlow error detail", priority: critical }
+      - { type: screenshot, target: "CPI tenant — Monitor Message Processing, error detail", priority: critical }
       - { type: transaction_log, target: "CPI message log", priority: high }
     severity: high
     recurrence: occasional
@@ -1460,7 +1460,7 @@ symptoms:
       - "보험 정산 불일치"
     symptom_en: "Korean four social insurances settlement amount error"
     likely_modules: [HCM, FI]
-    first_check_tcodes: [PC00_M99, PT01, MOLGA, PA01]
+    first_check_tcodes: [PC00_M99, PC_PAYRESULT, PA20, PE01]
     typical_causes:
       - "건강보험(Health Insurance) 보험료 계산 기준 오류 (최저보증금액 미반영)"
       - "고용보험(Employment Insurance) 사업주 부담금 누락"

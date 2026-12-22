@@ -31,55 +31,53 @@ SAP EWM (Enhanced Warehouse Management) 工作前确认:
 | T-code | 功能 |
 |--------|------|
 | **/SCWM/MON** | 集成监控仪表板 |
-| **/SCWM/ACT** | 活动查询 |
-| **/SCWM/AREA** | 区域与 bin 状态 |
+| **/SCWM/LS03** | 显示仓位 |
 
 ### 入库
 | T-code | 功能 |
 |--------|------|
-| **/SCWM/GOODS_IN** | 收货 |
-| **/SCWM/PUT_AWAY** | 上架指示 |
-| **/SCWM/PUTAWAY_MON** | 上架监控 |
+| **/SCWM/PRDI** | 维护内向交货单, 收货过账 |
+| **/SCWM/TODLV_I** | 创建上架仓库任务 |
+| **/SCWM/TO_CONF** | 确认仓库任务 (桌面) |
 
-流程: MM PO → EWM → /SCWM/GOODS_IN inbound delivery → 扫描 + QC → /SCWM/PUT_AWAY 自动 bin → RF 确认。
+流程: MM PO → EWM → /SCWM/PRDI inbound delivery → 扫描 + QC → /SCWM/TODLV_I 自动 bin → RF 确认。
 
 ### 出库
 | T-code | 功能 |
 |--------|------|
 | **/SCWM/WAVE** | 波次计划与执行 |
-| **/SCWM/PICK** | 拣货 |
+| **/SCWM/TODLV_O** | 创建拣货仓库任务 (不经波次) |
 | **/SCWM/PACK** | 打包与标签 |
-| **/SCWM/SHIP** | 发运确认 |
+| **/SCWM/PRDO** | 外向交货订单, 发货过账 |
 
-流程: SD SO → EWM → /SCWM/WAVE 分组 → /SCWM/PICK (条码) → /SCWM/PACK 箱型建议 → /SCWM/SHIP 快递签收。
+流程: SD SO → EWM → /SCWM/WAVE 分组 → /SCWM/RFUI (条码) → /SCWM/PACK 箱型建议 → /SCWM/PRDO 发货过账 → 快递签收。
 
 ### RF / 移动
 | T-code | 功能 |
 |--------|------|
 | **/SCWM/RFUI** | RF 终端基础 |
-| **/SCWM/RFUI_WAVE** | RF 拣货 (波次) |
-| **/SCWM/MOBILE** | 移动应用 (Fiori) |
+| **/SCWM/RSRC** | 维护 RF 资源 (用户, 叉车) |
 
 ### 结算 / 接口
 | T-code | 功能 |
 |--------|------|
-| **/SCWM/PI** | Physical interface (签收) |
-| **/SCWM/TM_INTERFACE** | 运输管理对接 |
-| **/SCWM/CONF** | 发运确认 + FI 过账 |
+| **/SCWM/PI_CREATE, /SCWM/PI_PROCESS** | 实物盘点 (创建 / 处理) |
+| **/SCWM/TU** | 运输单元 (装车, TM 对接) |
+| **VLPOD** | 签收 (ERP 交货单) |
 
 ## 🇨🇳 中国本地化
 
 ### 在线履约中心日常运营
-- 上午(06-12): 入库集中 — /SCWM/GOODS_IN + /SCWM/PUT_AWAY (目标: 收货→bin < 2h)
-- 正午(12-17): 拣货集中 — /SCWM/WAVE 分 3-4 波, 并行 /SCWM/PICK + /SCWM/PACK (300-500 行/h)
-- 傍晚(17-22): 快递揽收 — /SCWM/SHIP + /SCWM/PI (签收 API → 客户追踪)
+- 上午(06-12): 入库集中 — /SCWM/PRDI + /SCWM/TODLV_I (目标: 收货→bin < 2h)
+- 正午(12-17): 拣货集中 — /SCWM/WAVE 分 3-4 波, 并行 /SCWM/RFUI + /SCWM/PACK (300-500 行/h)
+- 傍晚(17-22): 快递揽收 — /SCWM/PRDO + VLPOD (签收 API → 客户追踪)
 
 ### 自动化集成
 - Sorter: /SCWM/PACK 分拣出口指示
-- AS/RS: /SCWM/PUT_AWAY 自动 bin 分配
+- AS/RS: /SCWM/TODLV_I 自动 bin 分配
 
 ### 退货中心
-- /SCWM/GOODS_IN (退货区单独 bin) → QC → 再发货 or 报废
+- /SCWM/PRDI (退货区单独 bin) → QC → 再发货 or 报废
 - 电商退货率高 (大促后) → 专门追踪必要
 
 ### 地址隐私
@@ -101,14 +99,14 @@ SAP EWM (Enhanced Warehouse Management) 工作前确认:
 | 症状 | 原因 | 诊断 | 解决 |
 |-----|------|------|-----|
 | 拣货延迟 (波次积压) | bin 不足/物品布局 | /SCWM/MON | 优化上架 (FIFO) |
-| 签收未对接 | /SCWM/PI 失败/快递 API | /SCWM/PI 日志 | 检查快递 API |
+| 签收未对接 | 未发货过账/快递 API | /SCWM/PRDO, VLPOD | 检查快递 API |
 | RF 错误 (找不到货) | 扫描数据不一致 | RF 日志 | 复核条码 |
-| 库存不一致 | 未确认收发货 | /SCWM/MON | 循环盘点 |
-| 性能下降 | 量 > 容量 | /SCWM/MON 性能页 | 调波次/扩容 |
+| 库存不一致 | 未确认收发货 | /SCWM/ERP_STOCKCHECK (EWM vs ERP) | 过账未清收发货, 循环盘点 |
+| 性能下降 | 量 > 容量 | /SCWM/MON, ST03N | 调波次/扩容 |
 
 ## 📊 KPI
 - 入库吞吐 (100-200/h)
-- 拣货准确率 (/SCWM/PICK 错误 < 0.5%)
+- 拣货准确率 (/SCWM/MON 错误 < 0.5%)
 - 配送时间 (订单→签收 < 30 分)
 - 库存准确率 (> 99.5%)
 - 系统可用度 (99.9% SLA)
@@ -118,22 +116,22 @@ SAP EWM (Enhanced Warehouse Management) 工作前确认:
 Inbound:
 ```
 MM PO → EWM 自动传输
-/SCWM/GOODS_IN: 登记 inbound delivery
+/SCWM/PRDI: 登记 inbound delivery
 扫描 + QC → 异常则退货指示
-/SCWM/PUT_AWAY: 自动 bin 分配 → RF 确认
+/SCWM/TODLV_I: 自动 bin 分配 → RF 确认
 ```
 
 Outbound:
 ```
 SD SO → EWM 自动传输
 /SCWM/WAVE: 分 3-4 波次
-/SCWM/PICK: 拣货 (条码) → RF 扫描确认
-/SCWM/PACK 箱型建议 → /SCWM/SHIP 快递签收
+/SCWM/RFUI: 拣货 (条码) → RF 扫描确认
+/SCWM/PACK 箱型建议 → /SCWM/PRDO 发货过账 → 快递签收
 ```
 
 RF 作业:
 ```
-1. 登录 → 选作业类型 (GOODS_IN/PICK/PACK)
+1. 登录 → 选作业类型 (入库 / 拣货 / 打包)
 2. 扫描产品条码或输入位置
 3. 系统比对预期数量 → 确认或告警
 4. 确认: RF 按钮 → 服务器即时更新
@@ -141,9 +139,9 @@ RF 作业:
 
 日常运营:
 ```
-06-12 入库: /SCWM/GOODS_IN + /SCWM/PUT_AWAY
-12-17 拣货: /SCWM/WAVE + /SCWM/PICK + /SCWM/PACK
-17-22 发运: /SCWM/SHIP + /SCWM/PI 快递揽收
+06-12 入库: /SCWM/PRDI + /SCWM/TODLV_I
+12-17 拣货: /SCWM/WAVE + /SCWM/RFUI + /SCWM/PACK
+17-22 发运: /SCWM/PRDO + VLPOD 快递揽收
 ```
 
 参考架构:
@@ -155,7 +153,7 @@ S/4HANA (Core) → RFC/OData
 
 退货:
 ```
-客户退货 → /SCWM/GOODS_IN (退货区 bin)
+客户退货 → /SCWM/PRDI (退货区 bin)
 QC → 良品: 再发货 / 不良: 报废或返厂
 /SCWM/MON 追踪; 留存期满清除地址
 ```

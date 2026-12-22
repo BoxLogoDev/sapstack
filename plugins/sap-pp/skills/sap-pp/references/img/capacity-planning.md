@@ -3,12 +3,12 @@
 ## SPRO 경로
 `SPRO → Production Planning and Control (PP) → Capacity Planning & Execution → Capacity Planning`
 
-Primary T-codes: **CR01** (Work Center 정의), **CAPP** (생산 달력), **CM01** (Workload Analysis), **CM25** (Capacity Leveling)
+Primary T-codes: **CR01** (Work Center 정의), **SCAL** (공장 달력), **CM01** (Workload Analysis), **CM25** (Capacity Leveling)
 
 ## 필수 선행 구성
-- [ ] 플랜트 (OC04)
+- [ ] 플랜트 (OX10)
 - [ ] 급여관리 조직 (Cost Center) — CO (Controlling)
-- [ ] 작업 달력 (SCAL 또는 CAPP)
+- [ ] 작업 달력 (SCAL)
 
 ## 핵심 개념: Work Center와 Capacity
 
@@ -149,9 +149,9 @@ Work Center: WC-EXT-001
    └─ Lead Time: 5 days (고정)
 ```
 
-### 2단계: 작업 달력(Working Calendar) 정의 (CAPP 또는 SCAL)
+### 2단계: 작업 달력(Working Calendar)과 Shift 정의 (SCAL, CR02)
 
-T-code: **CAPP** (Production Planning Calendar) 또는 **SCAL** (Shift Calendar)
+T-code: **SCAL** (Factory Calendar)에서 근무일과 휴일을, **CR02** (Change Work Center)의 Capacity에서 Work Center별 Shift를 정의
 
 ```
 화면:
@@ -307,7 +307,7 @@ Result (After):
 
 ### 검증 1: CR01에서 Work Center 확인
 ```
-T-code: CR01 → Display Mode
+T-code: CR03 (Display Work Center)
 ├─ Work Center WC-101:
 │  ├─ Category: 001 (Machine) ✓
 │  ├─ Count: 2 ✓
@@ -324,9 +324,9 @@ T-code: CR01 → Display Mode
    └─ Cost/Unit: 8 EUR ✓
 ```
 
-### 검증 2: CAPP/SCAL에서 달력 확인
+### 검증 2: SCAL과 CR03에서 달력과 Shift 확인
 ```
-T-code: CAPP (또는 SCAL)
+T-code: SCAL (근무일), CR03 (Shift)
 ├─ Factory Calendar: FACA ✓
 ├─ Plant: 1000 ✓
 ├─ Working Days:
@@ -409,12 +409,12 @@ T-code: CO01 (Create PO)
 **해결**: Utilization을 현실적으로 (85~90%) 설정
 
 ### 2. Shift 달력 미정의 → Scheduling 오류
-**문제**: CR01에서 Shift 정의 후 CAPP에서 Work Center 미할당
+**문제**: Work Center의 Capacity에 Shift와 공장 달력 미지정
 ```
 결과: MD01 → CO01 계획 시 2-shift WC가 1-shift로 계산
       가능일정 2주 → 실제 필요 4주
 ```
-**해결**: CAPP → Work Center마다 Shift 명확히 할당
+**해결**: CR02 → Capacity → Work Center마다 Shift 명확히 할당
 
 ### 3. Setup Time 과소 평가 → 실제 용량 부족
 **문제**: CR01에서 Setup Time = 0 (무시)
@@ -437,7 +437,7 @@ T-code: CO01 (Create PO)
 | 항목 | ECC | S/4HANA 2020+ |
 |------|-----|-------------|
 | CR01 | 고정 구조 | 동일 (확장 가능) |
-| Calendar | CAPP/SCAL 분리 | 통합 (SCAL) |
+| Calendar | SCAL + Work Center Capacity | 동일 |
 | CM01 Analysis | 정적 스냅샷 | 동적 (실시간) |
 | CM25 Leveling | 수동 규칙 | AI 최적화 (향후) |
 | Constraint-based | Infinite 중심 | Finite 자동 감지 |
@@ -446,5 +446,5 @@ T-code: CO01 (Create PO)
 ## 참고 자료
 
 - **SAP 공식**: IMG → PP → Capacity Planning
-- **T-codes**: CR01(Work Center), CAPP(Calendar), CM01(분석), CM25(Leveling)
-- **심화**: CA01(Routing에서 시간), PPIS(Predictive Scheduling)
+- **T-codes**: CR01(Work Center), SCAL(Calendar), CM01(분석), CM25(Leveling)
+- **심화**: CA01(Routing에서 시간)

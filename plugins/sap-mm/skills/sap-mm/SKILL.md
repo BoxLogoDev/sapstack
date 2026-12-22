@@ -81,7 +81,7 @@ Shortcut flows:
 | Q | Quantity variance | MRBR |
 | P | Price variance | MRBR |
 
-**Parked invoices**: MIR7 (park) → MIRA (mass release) / MIR4 (display)
+**Parked invoices**: MIR7 (park) → MIR6 (list and process) / MIR4 (display)
 
 **Credit memos**: MIRO → transaction = Credit Memo → reverses original invoice logic
 
@@ -91,7 +91,7 @@ Shortcut flows:
 
 **Physical inventory process**
 1. MI01: create physical inventory document → print count sheet
-2. MI04: enter count results (or MI09 if system count differs)
+2. MI04: enter count results (or MI09 to enter counts without a prior document)
 3. MI07: post inventory differences → generates MM document + FI document
 4. MI20: list of inventory differences for review
 

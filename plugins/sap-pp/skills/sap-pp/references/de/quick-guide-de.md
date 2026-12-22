@@ -17,15 +17,15 @@
 
 ### MRP
 - **MD01**: MRP-Lauf (gesamt — i. d. R. nicht empfohlen)
-- **MD02**: MRP-Lauf (Einzelmaterial)
-- **MD03**: MRP-Lauf (Einzelmaterial, mehrstufig)
-- **MD41/MD43**: Planungsauswertung
+- **MD02**: MRP-Lauf (Einzelmaterial, mehrstufig)
+- **MD03**: MRP-Lauf (Einzelmaterial, einstufig)
+- **MD41/MD43**: MPS-Lauf (Einzelposition, mehrstufig / interaktiv)
 - S/4HANA: **MRP Live** (CDS + HANA Push-down)
 
 ### Fertigungsaufträge
 - **CO01/CO02**: Fertigungsauftrag anlegen/ändern
 - **CO11N**: Rückmeldung (Confirmation)
-- **CO15**: Rückmeldung stornieren
+- **CO13**: Rückmeldung stornieren
 - **COGI**: Liste fehlgeschlagener Auto-Wareneingänge bearbeiten
 
 ### Serienfertigung
@@ -39,4 +39,4 @@
 
 ## ⚠️ Hinweise
 - Gesamt-MRP (MD01) nur **außerhalb der Betriebszeit**
-- Nach Stücklistenänderung Low-Level-Code-Neuberechnung erforderlich (**OMIW**)
+- SAP pflegt den Low-Level-Code bei Stücklistenänderungen automatisch; bei Inkonsistenzen mit **DISCALC** neu berechnen

@@ -11,8 +11,8 @@ Trước khi làm SAP WM (Warehouse Management) xác nhận:
 - **S/4HANA**: WM **đã ngừng** — bắt buộc chuyển EWM
 
 ### 2. Chế độ cấu hình WM
-- **Standard WM**: lưu trữ đơn giản, DC nhỏ
-- **Lean WM**: chức năng nâng cao, DC lớn
+- **Standard WM**: quản lý tồn theo bin (quant), có putaway/picking strategy
+- **Lean WM**: không quản lý tồn theo bin; transfer order chỉ dùng làm danh sách picking
 
 ### 3. Cấu hình barcode/RF
 - Dùng RF terminal
@@ -29,34 +29,35 @@ Trước khi làm SAP WM (Warehouse Management) xác nhận:
 ### Inbound (Nhập)
 | T-code | Chức năng |
 |--------|------|
-| **LT01** | Nhập hàng (Goods Receipt) |
-| **LT04** | Trạng thái nhập |
-| **LT03** | Hủy/sửa nhập |
+| **MIGO** | Ghi nhận nhập hàng (tạo transfer requirement, TR) |
+| **LT04** | Tạo transfer order (TO) cất hàng từ TR |
+| **LT12** | Xác nhận TO |
+| **LT15** | Hủy TO |
 
-Luồng: tham chiếu PO → nhập/scan số lượng → gợi ý bin → xác nhận (cập nhật tồn tức thì).
+Luồng: MIGO tham chiếu PO → TR → LT04 gợi ý bin → LT12 hoặc RF xác nhận (cập nhật tồn theo bin).
 
 ### Storage (Lưu trữ)
 | T-code | Chức năng |
 |--------|------|
-| **LS01N** | Tổng quan tồn kho |
-| **LS01** | Tồn theo bin |
+| **LX02** | Danh sách tồn kho |
+| **LS24 / LS25** | Quant theo vật tư / theo bin |
 
-LS01N: tồn real-time theo bin, theo dõi hàng lỗi, cảnh báo hàng chậm luân chuyển.
+LX02: tồn hiện tại theo bin, gồm cả loại tồn (kiểm tra chất lượng, bị khóa). Hàng chậm luân chuyển: LX14 (tần suất di chuyển).
 
 ### Outbound (Xuất)
 | T-code | Chức năng |
 |--------|------|
-| **LB01** | Tạo danh sách picking |
-| **LI01N** | Xuất hàng (Goods Issue) |
-| **LI04** | Trạng thái xuất |
+| **LT03** | Tạo TO picking cho delivery |
+| **VL02N** | Post goods issue |
+| **VL06G** | Danh sách delivery chờ goods issue |
 
-Luồng: tham chiếu SO → LB01 chỉ thị picking (có barcode) → pick + scan xác nhận → LI01N xuất cuối → FI giảm tồn.
+Luồng: delivery → LT03 TO picking (in bằng LT31) → pick + xác nhận TO (LT12 hoặc RF) → VL02N goods issue → giảm tồn IM và FI.
 
 ## 🇻🇳 Bản địa hóa Việt Nam
 
 ### Vận hành DC online hằng ngày
 - Lượng ngày: trung tâm fulfillment lớn
-- Sáng nhập (LT01) + chuẩn bị picking (LB01) → chiều picking + xuất (LI01N) → tối đơn vị vận chuyển lấy hàng + chốt
+- Sáng nhập (MIGO) + chuẩn bị picking (LT03) → chiều picking + xuất (VL02N) → tối đơn vị vận chuyển lấy hàng + chốt
 
 ### Vận hành barcode/RF
 - Tự in barcode khi nhập → dán vào bin
@@ -65,7 +66,7 @@ Luồng: tham chiếu SO → LB01 chỉ thị picking (có barcode) → pick + s
 
 ### Xử lý hoàn trả
 - Quy trình: khách trả → nhập → kiểm tra chất lượng → xuất lại hoặc loại bỏ
-- Bin khu hoàn trả riêng, theo dõi qua LS01N
+- Bin khu hoàn trả riêng, theo dõi qua LX02
 - Tỷ lệ hoàn trả TMĐT cao → xử lý WM hiệu quả là thiết yếu
 
 ## ⚠️ WM vs EWM & chuyển đổi
@@ -84,38 +85,38 @@ Chuyển đổi: ECC+WM → S/4HANA+EWM khuyến nghị (dự án 6-12 tháng, �
 
 | Triệu chứng | Nguyên nhân | Chẩn đoán | Khắc phục |
 |------------|------------|-----------|-----------|
-| Nhập trễ | lỗi bin/phân bổ | log LT01 | cấu hình lại storage strategy |
-| Sót xuất | LI01N chưa xác nhận | LI04 | xác nhận hàng loạt |
+| Nhập trễ | lỗi bin/phân bổ | LB10 (TR còn mở) | kiểm tra tồn/khóa bin, sửa putaway strategy trong Customizing |
+| Sót xuất | chưa post goods issue | VL06G | xác nhận TO picking còn mở rồi post hàng loạt |
 | Lỗi barcode | pin/mạng RF | log terminal | kiểm tra WiFi, sạc |
-| Lệch tồn | chưa xác nhận nhập/xuất | LS01N vs thực tế | cycle count |
+| Lệch tồn | TO chưa xác nhận | LX23 (IM vs WM), LX02 vs thực tế | xác nhận TO, cycle count (LX26) |
 
 ## 📊 KPI
-- Throughput nhập (LT01 số ngày)
-- Độ chính xác xuất (tỷ lệ lỗi LI01N, mục tiêu < 1%)
-- Độ chính xác tồn (LS01N vs thực tế, mục tiêu < 0.5%)
+- Throughput nhập (MIGO số ngày)
+- Độ chính xác xuất (tỷ lệ lỗi VL02N, mục tiêu < 1%)
+- Độ chính xác tồn (LX02 vs thực tế, mục tiêu < 0.5%)
 
 ## Chi tiết luồng (Process Flows)
 
-Nhập (LT01):
+Nhập (MIGO → LT04 → LT12):
 ```
-1. Nhập chứng từ (tham chiếu PO)
-2. Nhập/scan số lượng nhận
-3. bin tự gợi ý hoặc thủ công
-4. Xác nhận → cập nhật master tồn tức thì
+1. MIGO: ghi nhận nhập (tham chiếu PO)
+2. Nhập/scan số lượng nhận → tạo TR
+3. LT04: bin tự gợi ý hoặc thủ công
+4. LT12: xác nhận TO → cập nhật tồn theo bin
 ```
 
-Xuất (LB01 → LI01N):
+Xuất (LT03 → LT12 → VL02N):
 ```
-1. Tham chiếu SO hoặc tạo thủ công
-2. LB01: chỉ thị picking (barcode)
-3. Kho: pick + scan barcode xác nhận
-4. LI01N: xuất cuối → FI giảm tồn
+1. Tạo delivery từ SO
+2. LT03: TO picking (in hoặc RF)
+3. Kho: pick + scan → xác nhận TO (LT12 hoặc RF)
+4. VL02N: goods issue → giảm tồn IM và FI
 ```
 
 Vận hành hằng ngày:
 ```
-Sáng: nhập (LT01) + chuẩn bị picking (LB01)
-Chiều: thực hiện picking + xuất (LI01N)
+Sáng: nhập (MIGO) + chuẩn bị picking (LT03)
+Chiều: thực hiện picking + xuất (VL02N)
 Tối: đơn vị VC lấy hàng + chốt
 ```
 

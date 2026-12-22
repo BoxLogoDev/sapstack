@@ -19,15 +19,15 @@ SPRO → Plant Maintenance → Maintenance Orders → Notifications
 ## 필수 선행 구성
 - [ ] Plant 및 Maintenance Plant 정의 완료
 - [ ] Maintenance Order Types (PM01~PM09) 정의 완료
-- [ ] Notification Types 기본 구조 정의 필요 (T-code: QM01)
+- [ ] Notification Types 기본 구조 정의 필요 (SPRO → PM → Notifications → Define Notification Types)
 - [ ] Work Centers (보전팀) 정의 (SPRO > PP)
 - [ ] Cost Centers 정의 (FI)
 
 ## 구성 단계
 
-### 1단계: 통보유형 정의 (QM01)
+### 1단계: 통보유형 정의
 
-**T-code: QM01** (Create Notification Type)
+**SPRO 경로**: Plant Maintenance → Maintenance Orders → Notifications → Define Notification Types
 
 SAP의 통보(Notification) 기능은 품질관리(QM)와 보전(PM)을 통합합니다.
 
@@ -209,7 +209,7 @@ SPRO > Plant Maintenance > Maintenance Orders > Notifications
 Cause Code        = BEARING_WEAR
 Cause Group       = 01 (부품 마모)
 Description       = 베어링 마모로 인한 고장
-Preventive Action = IA06 (보전계획: 50H 베어링 점검)
+Preventive Action = IP42 (보전계획: 50H 베어링 점검)
 Material Link     = 베어링 부품 (구매 자동화)
 ```
 
@@ -257,7 +257,7 @@ Rule 3: 서비스/외주 (Supplier Issue)
 ├── Condition: Notification Type = M4 (Service Request)
 ├── Partner Type = Vendor (공급업체)
 ├── Partner Selection = Equipment의 제조사
-│   └─→ Equipment IM01 → Manufacturer = 공급사 A
+│   └─→ Equipment IE03 → Manufacturer = 공급사 A
 │   └─→ Partner Determination 자동 조회
 └── Assignment: 자동 이메일 발송
 ```
@@ -292,7 +292,7 @@ Line 2:
 
 ### 4단계: 통보 프로파일 (Notification Profile)
 
-**T-code: QM01의 "Catalog Profile" 탭**
+**설정 위치**: 통보유형 정의의 Catalog Profile
 
 각 통보유형이 어떤 카탈로그를 사용할지 정의합니다.
 
@@ -362,7 +362,7 @@ Notification Type = M1
    └── Activity Code 드롭다운 → REPLACE_BEARING, OIL_CHANGE, ... 확인
    ```
 
-**T-code: IW22** (Notification List — 모니터링)
+**T-code: IW29** (Display Notifications — 모니터링)
 
 ```
 실행:
@@ -470,6 +470,6 @@ Step 4: Order Completion (오더 완료)
 ```
 
 ## 다음 단계
-- 보전계획 스케줄링 (IA37, IP30) — `preventive-maintenance.md` 참조
+- 보전계획 스케줄링 (IP10, IP30) — `preventive-maintenance.md` 참조
 - 고장 원인 분석 및 RCA (Root Cause Analysis)
 - 보전비 분석 및 ROI 계산 (KPI)

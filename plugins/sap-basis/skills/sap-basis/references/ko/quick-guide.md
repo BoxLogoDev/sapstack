@@ -39,7 +39,8 @@
 
 ### RFC / Integration
 - **SM59**: RFC Destination
-- **SMQR/SMQS**: qRFC Monitor
+- **SMQ1/SMQ2**: qRFC Monitor (Outbound/Inbound)
+- **SMQR/SMQS**: QIN/QOUT Scheduler 등록
 - **BD54**: Logical System
 
 ## 🇰🇷 특화 (sap-bc로 이동)

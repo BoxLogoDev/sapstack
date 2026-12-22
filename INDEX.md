@@ -84,7 +84,7 @@ sapstack/
 
 1. `country/README.md` 읽기 (CVI 개념)
 2. `country/korea.md` 섹션 2 읽기 (부가세 규정)
-3. SAP 구성: T코드 FTXP, VOFI 참조
+3. SAP 구성: T코드 FTXP(세금코드), OBQ1(세금 조건 유형) 참조
 
 ### 시나리오 2: "온프레미스 SAP에서 AI에게 데이터를 어떻게 보내나요?"
 
@@ -96,7 +96,7 @@ sapstack/
 
 1. `bridge/README.md` 읽기 (OData 패턴)
 2. `bridge/odata-pattern.md` 읽기 (JavaScript/Python 코드)
-3. OAuth 2.0 설정 (T코드: /IWFND/MAINT_OAUTH)
+3. OAuth 2.0 설정 (T코드: SOAUTH2)
 
 ---
 

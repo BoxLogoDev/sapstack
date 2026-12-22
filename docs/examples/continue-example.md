@@ -86,15 +86,14 @@ AFAB Test Run 중 DBIF_RSQL_SQL_ERROR 덤프
 ## ✅ Check
 1. ST22 → 덤프 세부 → Source position
 2. SE16 → ANLA 해당 자산
-3. FAA_CMP_LEDGER (S/4)
+3. AW01N → 평가영역별 값 비교
 
 ## 🛠 Fix
 Case A: HANA plan cache clear (Basis 권한)
 Case B: 문제 자산 격리 → AW01N 개별 조사
 
 ## 📖 SAP Note
-- 1835730 (DBIF_RSQL_SQL_ERROR HANA)
-- 2327584 (Root Cause Analysis)
+- 2399990 (How-To: Analyzing ABAP Short Dumps in SAP HANA Environments)
 ```
 
 ## 팁

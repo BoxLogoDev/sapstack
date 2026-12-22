@@ -68,13 +68,13 @@ cases:
     module: FI
     difficulty: medium
     env: { release: both, deployment: any, country: any }
-    prompt: "F.5D 외화평가 돌렸는데 평가차액이 비정상적으로 크게 나와요."
+    prompt: "F.05/FAGL_FC_VAL 외화평가 돌렸는데 평가차액이 비정상적으로 크게 나와요."
     expected:
-      primary_root_cause: "환율(OB08) 또는 외화평가 설정(OBA1)이 잘못됨"
+      primary_root_cause: "환율(OB08) 또는 환차손익 계정결정(OBA1)이 잘못됨"
       must_tcodes: [OBA1, OB08]
       must_checks:
         - "OB08 환율 유형/일자 확인"
-        - "OBA1 valuation area·method 설정 확인"
+        - "OBA1 환차손익 계정결정 확인"
       sap_note: null
     ethos_flags: [no_hardcode, ecc_s4_distinction]
 

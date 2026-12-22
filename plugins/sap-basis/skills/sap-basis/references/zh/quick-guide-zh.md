@@ -41,7 +41,8 @@
 
 ### RFC / Integration
 - **SM59**: RFC Destination
-- **SMQR/SMQS**: qRFC Monitor
+- **SMQ1/SMQ2**: qRFC Monitor (Outbound/Inbound)
+- **SMQR/SMQS**: QIN/QOUT Scheduler 注册
 - **BD54**: Logical System
 
 ## 🇨🇳 中国本地化

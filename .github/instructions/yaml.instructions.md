@@ -30,13 +30,13 @@ applyTo: "**/*.yaml,**/*.yml"
 - 확인된 SAP Note 번호만 (SAP Support Portal에서 검색 가능해야 함)
 - 엔트리 형식:
   ```yaml
-  - id: "1234567"
+  - id: "123456"
     title: "Note 제목"
     keywords: [영문, 한국어]
     modules: [FI, CO]
     release: both | ecc_only | s4_only
     category: migration | korea | dump | config | performance | security
-    url: https://launchpad.support.sap.com/#/notes/1234567
+    url: https://launchpad.support.sap.com/#/notes/123456
   ```
 
 ### `.sapstack/config.example.yaml`

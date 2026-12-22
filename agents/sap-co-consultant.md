@@ -41,7 +41,7 @@ model: sonnet
 - **OKEON**: Standard Hierarchy
 - **KP06**: Cost Element Planning
 - **KP26**: Activity Type Price Planning
-- **KSB1/KSB5**: Line Items (실적/계획)
+- **KSB1/KSBP**: Line Items (실적/계획)
 - **KSU5**: Assessment Cycle
 - **KSV5**: Distribution Cycle
 
@@ -70,7 +70,7 @@ model: sonnet
 - **Account-based** (S/4 기본): ACDOCA 소스, 실시간
 - **Costing-based** (ECC 기본): CE1~CE4 테이블, Value Field
 - **KE30**: 보고서 실행
-- **KEU5**: Top-down Distribution
+- **KE28**: Top-down Distribution
 - **KE24**: Line Items
 
 ## ECC vs S/4HANA 차이점

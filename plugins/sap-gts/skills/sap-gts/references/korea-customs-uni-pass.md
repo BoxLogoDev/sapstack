@@ -168,9 +168,9 @@ UNI-PASS는 한국 자체 EDI 포맷을 사용합니다 (UN/EDIFACT 기반 변�
 ## 모니터링
 
 ### GTS 측
-- **/SAPSLL/SPL_AUDIT** — SPL screening
-- **/SAPSLL/CTSCUST_R3** — Customs document 조회
-- **/SAPSLL/LCLOG** — License log
+- **/SAPSLL/SPL_AT_BP**, **/SAPSLL/SPL_AT_DOC** — SPL screening 감사 이력 (Business Partner / 문서)
+- **/SAPSLL/CUOR03** — Customs document 조회
+- **/SAPSLL/LCLIC04** — 보유 License 조회 (사용 문서는 **/SAPSLL/LCLIC05**)
 
 ### SAP 통합 측
 - **SM59** — Destination test

@@ -56,7 +56,7 @@ SAP 시스템 성능을 **레이어별로** 체계적으로 진단합니다:
   - Statistics Service 상태
 
 ### Oracle (ECC)
-- **DB02** (ECC) / **DB02 / DB02_OLD**: Tablespace, Table stats
+- **DB02** / **DB02OLD** (구 화면): Tablespace, Table stats
 - **ST04** (ECC): Oracle performance
 - **DB13**: Backup / Reorg 스케줄
 - 체크:
@@ -205,4 +205,4 @@ Layer 1~5 모두
 ## 참조
 - `plugins/sap-basis/skills/sap-basis/SKILL.md`
 - `plugins/sap-abap/skills/sap-abap/SKILL.md` — 성능 패턴
-- `data/sap-notes.yaml` — Note 2161145, 2498770, 1982490
+- `data/sap-notes.yaml` — Note 2000000 (FAQ: SAP HANA Performance Optimization), 1662726 (Optimization of select with FOR ALL ENTRIES on SAP HANA database)

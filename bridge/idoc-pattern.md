@@ -81,7 +81,7 @@ IDoc은 SAP의 **레거시이지만 여전히 핵심**인 비동기 메시지 �
 
 ### "Tax code not found" (상태 51)
 - 원인: 송신 시스템 세금코드와 수신 시스템 매핑 불일치
-- 해결: OBYZ 또는 mapping table 보강
+- 해결: OBCD(EDI 세금코드 매핑) 또는 mapping table 보강
 
 ## 보안 고려사항
 
@@ -96,6 +96,6 @@ IDoc은 SAP의 **레거시이지만 여전히 핵심**인 비동기 메시지 �
 - 망분리 환경: IDoc Port를 별도 격리된 서버로 분리
 
 ## 관련 SAP Note
-- 88153: IDoc 처리 일반 가이드
-- 1597937: Application status 51 처리
-- 1041859: Partner Profile 설정
+번호를 확인한 Note가 아직 없습니다. SAP for Me에서 아래 검색어로 찾으세요 (컴포넌트 BC-MID-ALE).
+- `IDoc status 51`과 상태 레코드의 메시지 번호
+- `WE20 partner profile`

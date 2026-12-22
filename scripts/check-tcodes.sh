@@ -6,7 +6,8 @@
 #   2. 모든 SKILL.md와 plugins/sap-dev/**/*.md에서 T-code 패턴 추출
 #      - 패턴: 대문자 2~8자 + 선택적 숫자/하이픈 (예: FB01, ME21N, F-02, FAGL_FC_VAL)
 #   3. 문서에 있으나 리스트에 없는 T-code를 경고로 출력
-#   4. sap-dev 문서는 글자로만 된 이름(SPAU, STAD 등)도 검사한다. 3~12자 대문자 단어는
+#   4. 저장소 전체에서 data/tcodes-invalid.yaml에 있는 이름(지어낸 T-code)을 찾는다
+#   5. sap-dev 문서는 글자로만 된 이름(SPAU, STAD 등)도 검사한다. 3~12자 대문자 단어는
 #      등록돼 있거나 LETTER_WORDS에 있어야 한다.
 #
 # 한계:
@@ -196,6 +197,7 @@ scan_file() {
       /```/ { code = !code; next }
       !code { print }
     ' "$file" \
+    | sed -E 's#/[A-Z0-9]+/[A-Z0-9_]+# #g' \
     | { grep -oE "$TCODE_PATTERN" || true; } \
     | sed 's/[.-]*$//' \
     | { grep -vxF "$KNOWN_TCODES"$'\n'"$FALSE_POSITIVES" || true; } \
@@ -233,6 +235,35 @@ done < <({ find plugins -name SKILL.md -type f; find plugins/sap-dev -name '*.md
 
 # 루트 agents / commands는 스캔하지 않음
 # → 서술형이라 가상 T-code가 섞이기 쉬워 별도 처리
+
+# 저장소 전체에서 data/tcodes-invalid.yaml의 이름을 찾는다
+INVALID_YAML="data/tcodes-invalid.yaml"
+INVALID_FOUND=$(git ls-files -- '*.md' '*.mdc' '*.yaml' '*.yml' '*.json' '*.ts' '*.js' '*.html' '*.tmpl' '.windsurfrules' \
+  | grep -vE '(^|/)(CHANGELOG\.md|package-lock\.json)$|^scripts/|^data/tcodes-invalid\.yaml$' \
+  | while IFS= read -r f; do [[ -f "$f" ]] && printf '%s\n' "$f"; done \
+  | tr '\n' '\0' \
+  | xargs -0 awk -v list="$INVALID_YAML" '
+      BEGIN {
+        while ((getline x < list) > 0)
+          if (split(x, p, "\"") >= 3 && x ~ /^"/) bad[p[2]] = (p[4] != "" ? " → " p[4] : "")
+      }
+      {
+        s = $0
+        while (match(s, /[A-Z0-9_\/][A-Z0-9_\/.-]*/)) {
+          w = substr(s, RSTART, RLENGTH); pre = RSTART > 1 ? substr(s, RSTART - 1, 1) : ""
+          s = substr(s, RSTART + RLENGTH)
+          if (pre ~ /[a-z]/ || s ~ /^[a-z]/) continue
+          sub(/[.\/-]+$/, "", w)
+          if (w in bad) { print FILENAME ":" FNR ": " w bad[w]; continue }
+          # VA01/VA02처럼 이어 쓴 것
+          if (w !~ /^\//) { n = split(w, q, "/"); for (i = 1; n > 1 && i <= n; i++) if (q[i] in bad) print FILENAME ":" FNR ": " q[i] bad[q[i]] }
+        }
+      }')
+if [[ -n "$INVALID_FOUND" ]]; then
+  echo "❌ 존재하지 않거나 확인되지 않은 T-code (data/tcodes-invalid.yaml):"
+  sed 's/^/   /' <<< "$INVALID_FOUND"
+  UNKNOWN_FOUND=$((UNKNOWN_FOUND + $(wc -l <<< "$INVALID_FOUND")))
+fi
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

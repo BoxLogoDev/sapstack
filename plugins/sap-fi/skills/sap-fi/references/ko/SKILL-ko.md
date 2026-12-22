@@ -29,11 +29,12 @@ FI 이슈가 보고되면 답변 전에 반드시 다음을 수집하세요:
 - **DME 파일 미생성**: DMEE → 지급 매체 트리 포맷이 지급방법에 할당되었는지
 
 ### 원천세 누락
-- WTAD → 원천세 유형이 회사코드에 할당되지 않음
+- 원천세 유형이 회사코드에 할당되지 않음
 - SPRO → FI → 원천세 → Extended Withholding Tax → 회사코드 → 원천세 유형 할당
+- 벤더 마스터에 원천세 유형/코드 입력 여부 (XK03 → 원천세 데이터, 테이블 LFBW)
 
 ### 벤더 마스터 이중 승인 (Dual Control)
-- FKMT → 두 번째 승인 대기 중인 변경
+- FK08 (개별) / FK09 (리스트) → 민감 필드 변경의 두 번째 승인(확인)
 - LFA1 / LFB1 테이블의 필드 변경 로그 확인
 
 ### 재집계 계정(Reconciliation Account) 직접 포스팅 불가
@@ -56,7 +57,7 @@ FI 이슈가 보고되면 답변 전에 반드시 다음을 수집하세요:
 ### 여신 관리
 - **ECC**: FD32 → Credit Control Area별 여신 한도
 - **S/4HANA FSCM**: UKM_BP → 신용 세그먼트 → 한도 / 규칙 기반 체크
-- **차단 주문 해제**: VKM1 (오더) / VKM3 (출하)
+- **차단 문서**: VKM1 (차단된 SD 문서 리스트) → VKM3 (판매오더) / VKM5 (출하)에서 해제
 
 ### 선수금 프로세스 (AR)
 - **요청**: F-37 (Special G/L indicator F)
@@ -68,7 +69,7 @@ FI 이슈가 보고되면 답변 전에 반드시 다음을 수집하세요:
 ## 4. GL — 총계정원장
 
 ### 필드 상태 충돌 (가장 제한적 규칙 적용)
-- **세 가지 소스 확인**: OBC4 (문서유형 FSG) + OB14 (Posting Key FSG) + FS00 (계정 FSG)
+- **세 가지 소스 확인**: G/L 계정의 필드상태그룹 (FS00에서 할당, OBC4에서 정의) + 전기키 (OB41) + G/L 계정그룹 (OBD4)
 - **규칙**: Required > Optional > Suppressed — 어느 하나라도 Required면 해당 필드는 Required
 
 ### 기간 제어
@@ -100,7 +101,7 @@ FI 이슈가 보고되면 답변 전에 반드시 다음을 수집하세요:
 | F | 선수금 | F-48 | F-29 |
 | — | 선수금 청산 | F-54 | F-39 |
 | B/G | 보증 (통계성) | F-55 | F-49 |
-| W/V | 어음 (Bills of Exchange) | F-36 | F-33 |
+| W/V | 어음 (Bills of Exchange) | F-40 | F-36 |
 
 **설정 확인 경로**:
 - **OBXT** → AP 특수원장 → 자동 계정 결정
@@ -164,7 +165,7 @@ FI 이슈가 보고되면 답변 전에 반드시 다음을 수집하세요:
 | 5 | Open Item 청산 (시뮬) | F.13 | ✓ | ✓ |
 | 6 | Open Item 청산 (실행) | F.13 | ✓ | ✓ |
 | 7 | FC 평가 | F.05 / FAGL_FC_VAL | F.05 | FAGL_FC_VAL |
-| 8 | 회사 간 조정 | F.19 / FBICR | ✓ | ✓ |
+| 8 | 회사 간 조정 | FBICR1 / FBICR3 | ✓ | ✓ |
 | 9 | Accruals (차월 역분개) | FBS1 → F.81 | ✓ | ✓ |
 | 10 | 자산 감가상각 (Test 먼저) | AFAB | ✓ | ✓ |
 | 11 | CO 배부 | KSU5 / KSV5 | ✓ | ✓ |
@@ -179,7 +180,7 @@ FI 이슈가 보고되면 답변 전에 반드시 다음을 수집하세요:
 |------|-----|---------|
 | GL 라인 아이템 테이블 | BSEG + BSID/BSAD/BSIK/BSAK | **ACDOCA (Universal Journal)** |
 | 자산회계 | Classic AA 또는 New AA | **New Asset Accounting만** |
-| 여신 관리 | FD32 | **FSCM / UKM_MY_LIMIT** |
+| 여신 관리 | FD32 | **FSCM / UKM_BP** |
 | 독촉 | F150 | F150 (동일) |
 | 외화평가 | F.05 | **FAGL_FC_VAL** |
 | 잔액 이월 | F.16 | **FAGLGVTR** |
@@ -204,10 +205,10 @@ FI 이슈가 보고되면 답변 전에 반드시 다음을 수집하세요:
 - CVI KR (Country Version Korea) 관련 설정은 `sap-bc` 플러그인 참조
 
 ### 자주 참조하는 SAP Note (data/sap-notes.yaml)
-- **3092819** — Country Version Korea S/4HANA Localization Roadmap
-- **2269324** — S/4HANA Simplification List
-- **2214213** — FI/CO Conversion in S/4HANA
-- **2265093** — Business Partner Migration
+- **2738889** — Request for activation of South Korea
+- **2269324** — Compatibility Scope Matrix for SAP S/4HANA
+- **2332030** — Conversion of Financial Accounting to SAP S/4HANA
+- **2265093** — S4TWL - Business Partner Approach
 
 ---
 

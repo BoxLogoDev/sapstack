@@ -72,8 +72,8 @@ Bank file received → FF.5 (import) / FEBP (post) → Parsing → Account assig
 |-------|-----------|-----|
 | "No account found" | G/L account not mapped to bank account | FI12 → house bank → G/L account |
 | "Posting rule not found" | Transaction type not mapped | OT83 → transaction types → posting rules |
-| "Amount mismatch" | Tolerance exceeded for automatic clearing | FBZP → tolerance settings |
-| "Note to payee not found" | Reference format doesn't match search string | OT83 → search string config |
+| "Amount mismatch" | Tolerance exceeded for automatic clearing | OBA0 (G/L) / OBA3 (customer) → tolerance groups |
+| "Note to payee not found" | Reference format doesn't match search string | OTPM → search string definition |
 
 ### House Bank Setup (FI12)
 
@@ -143,11 +143,14 @@ FI12:
 | T-code | Purpose |
 |--------|---------|
 | FCHI | Define check lots (number ranges) |
-| FCHV | Void check |
-| FCH5 | Void issued check |
-| FCH6 | Reprint check |
+| FCHV | Define void reason codes |
+| FCH3 | Void unused checks |
+| FCH9 | Void issued check |
+| FCH5 | Create check information (manual assignment) |
+| FCH6 | Change check information / cash check |
+| FCH7 | Reprint check |
 | FCHN | Check register report |
-| FCHK | Check information display |
+| FCH1 | Check information display |
 
 ---
 
@@ -155,18 +158,18 @@ FI12:
 
 **Money Market**
 - FTR_CREATE → transaction type MM (money market) → create deal
-- TM01 → display / change money market transactions
+- FTR_EDIT → display / change / settle the transaction (TM01 creates a fixed-term deposit)
 
 **FX (Foreign Exchange)**
 - FTR_CREATE → transaction type FX → create FX deal
-- FX10 → FX deal monitor
+- FTR_00 → collective processing / overview of deals
 
 **Exposure Management**
-- TPM_FC_EXPOSURE → foreign currency exposure overview
-- Hedging relationship: TM_HEDGE → assign hedge instrument to exposure
+- TEM20 → exposure analysis (raw exposures: TEM10)
+- Hedging relationship: THMEX → Hedge Management, assign hedge instrument to exposure
 
 **Mark-to-Market Valuation**
-- TPM10 → periodic valuation of financial instruments
+- TPM1 → periodic valuation of financial instruments (TPM10 fixes / posts / reverses transactions)
 - Integrates to FI via posting specifications
 
 ---

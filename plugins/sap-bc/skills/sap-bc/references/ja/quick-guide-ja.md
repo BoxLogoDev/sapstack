@@ -15,7 +15,7 @@
 ### 1. 文字コード dump (CONVT_CODEPAGE)
 - 症状: `CONVT_CODEPAGE` ABAP dump
 - 原因: Unicode 変換失敗 (レガシー non-Unicode)
-- 解決: SNOTE 2452523 系列, `NLS_LANG=*.AL32UTF8`
+- 解決: SAP Note 1929350, `NLS_LANG=*.AL32UTF8`
 
 ### 2. STMS import エラー 8 (日本語ショートテキスト)
 - 原因: 日本語オブジェクト名で tp パーサ誤動作

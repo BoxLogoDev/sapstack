@@ -64,7 +64,7 @@
 ### Quản lý chất lượng nhà cung cấp
 - Tăng cường kiểm tra đầu vào (Inspection Type 01)
 - Đánh giá NCC (ME61): tự phản ánh điểm chất lượng
-- Không đạt → quality notification (Q3) → yêu cầu hành động khắc phục
+- Không đạt → quality notification (Q2) → yêu cầu hành động khắc phục
 
 ## Liên quan
 - `../../SKILL.md` — nội dung chi tiết

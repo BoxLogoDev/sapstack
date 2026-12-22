@@ -4,12 +4,12 @@
 ```
 SPRO → Plant Maintenance → Master Data
 ├── Equipment
-│   ├── Define Equipment Categories (IM02)
-│   ├── Equipment Master (IM01)
+│   ├── Define Equipment Categories (OIET)
+│   ├── Equipment Master (IE01)
 │   └── Equipment Hierarchies
 └── Functional Location
-    ├── Define Functional Location Categories (IL02)
-    ├── Edit Mask — Functional Location (IL01)
+    ├── Define Functional Location Categories
+    ├── Edit Mask — Functional Location (OIPK)
     └── Functional Location Master (IL01)
 ```
 
@@ -23,7 +23,7 @@ SPRO → Plant Maintenance → Master Data
 
 ### 1단계: 장비 카테고리 정의 (Equipment Categories)
 
-**T-code: IM02**
+**T-code: OIET**
 
 - **카테고리명**: 예) ROTATING (회전 기계), STATIC (정적 설비), BUILDING (건물 설비)
 - **필드**:
@@ -44,13 +44,13 @@ SPRO → Plant Maintenance → Master Data
 
 ### 2단계: 장비 마스터 생성 (Equipment Master)
 
-**T-code: IM01** (신규: IM01_CREATE, 변경: IM01)
+**T-code: IE01** (신규: IE01, 변경: IE02)
 
 | 탭 | 필드 | 입력 값 | 비고 |
 |----|------|--------|------|
 | Basic Data | Equipment Number | `MOT-PRESS-01` | 수동 또는 자동 채번 |
 | | Description | `메인 프레스 모터` | 한국어 허용 |
-| | Equipment Category | `ROTATING` | IM02에서 정의 |
+| | Equipment Category | `ROTATING` | OIET에서 정의 |
 | | Manufacturer | `제조사 A` | 부품 구성 시 필요 |
 | | Manufacturer Serial Number | `SN12345` | warranty 추적용 |
 | Organization | Plant | `1000` | Maintenance Plant 필수 |
@@ -72,7 +72,7 @@ SPRO → Plant Maintenance → Master Data
 
 ### 3단계: 기능위치 카테고리 (Functional Location Categories)
 
-**T-code: IL02**
+**SPRO 경로**: Functional Location → Define Functional Location Categories
 
 | 카테고리 | 설명 | 예시 |
 |---------|------|------|
@@ -84,11 +84,11 @@ SPRO → Plant Maintenance → Master Data
 **필드**:
 - Category = `PLANT`
 - Description = `Production Equipment`
-- Edit Mask Pattern (다음 단계 IL01 참조)
+- Edit Mask Pattern (다음 단계 OIPK 참조)
 
-### 4단계: 기능위치 Edit Mask 설정 (IL01 → Edit Mask)
+### 4단계: 기능위치 Edit Mask 설정 (OIPK)
 
-**T-code: IL01** (범위: Edit Mask)
+**T-code: OIPK** (Structure Indicator / Edit Mask)
 
 기능위치 번호 형식을 정의하여 자동 채번 및 계층 구조 지원
 
@@ -119,7 +119,7 @@ Format: PPPP-AAAA-LLLL-SS-EE
 |------|--------|------|
 | Functional Location | `Plant-01-AREA-01-LINE-01-S01-E01` | Edit Mask 따름 |
 | Description | `메인 프레스 기계` | 한국어 가능 |
-| Category | `PLANT` | IL02에서 정의 |
+| Category | `PLANT` | 3단계에서 정의 |
 | Plant | `1000` | 설비 소재 공장 |
 | Superior FL | `Plant-01-AREA-01-LINE-01` | 상위 기능위치 (선택) |
 | Asset Number | `100000001` | FI Asset와 link (권장) |
@@ -132,7 +132,7 @@ Format: PPPP-AAAA-LLLL-SS-EE
 
 ### 6단계: 장비 ↔ 기능위치 할당 규칙
 
-**T-code: IM01 또는 IL01**
+**T-code: IE02 또는 IL02**
 
 | 할당 방식 | 사용 시나리오 | 예시 |
 |---------|------------|------|
@@ -150,13 +150,13 @@ Format: PPPP-AAAA-LLLL-SS-EE
 
 ## 구성 검증
 
-**T-code: IL10** (Functional Location List) 또는 **IM05** (Equipment List)
+**T-code: IH06** (Functional Location List) 또는 **IH08** (Equipment List)
 
 - 예상 결과: 생성된 FL 또는 Equipment 목록 확인
 - 계층 구조 검증: 상위-하위 관계 정상 연결
 - Cost Center 할당 확인: PM 오더 자동 흡수 테스트
 
-**T-code: IM10**
+**T-code: IH08**
 ```
 Execute → Equipment List
 ├── Plant = 1000
@@ -198,7 +198,7 @@ Asset: 100000001
 **분리 필요 시** (고급):
 - Plant 1000 = 생산 담당 (MM, PP)
 - Maintenance Planning Plant 1000 = 보전 담당 (PM, IA)
-- T-code: OBU2 (Plant → Maintenance Plant 할당)
+- 설정: SPRO → Enterprise Structure → Assignment → Plant Maintenance (Plant → Maintenance Planning Plant 할당)
 
 ### 5. Cost Center 누락 시 오류
 ❌ **하지 말 것**: Cost Center 미할당 → PM 오더 생성 시 오류
@@ -207,7 +207,7 @@ Asset: 100000001
 **오류 메시지**:
 ```
 "No cost center assigned to Equipment XXX"
-→ IM01 → Cost Center 필드 필수 입력
+→ IE02 → Cost Center 필드 필수 입력
 ```
 
 ### 6. 한국 현장 특수성
@@ -236,13 +236,13 @@ Asset: 100000001
    └── Plant-01-AREA-PRESS-LINE-03
    ```
 
-3. **장비 생성** (PM → IM01)
+3. **장비 생성** (PM → IE01)
    ```
    MOT-PRESS-01, MOT-PRESS-02, MOT-PRESS-03 (모터)
    PUMP-PRESS-01, PUMP-PRESS-02, PUMP-PRESS-03 (유압펌프)
    ```
 
-4. **할당 검증** (IL10, IM05)
+4. **할당 검증** (IH06, IH08)
    ```
    Plant-01-AREA-PRESS-LINE-01
    ├── MOT-PRESS-01 (Cost Center: 6500)
@@ -253,7 +253,7 @@ Asset: 100000001
 ## 확장 기능
 
 ### 다중 레벨 BOM (Bill of Materials)
-**T-code: CA01** (Create BOM)
+**T-code: IB01** (Create Equipment BOM)
 
 프레스 기계 BOM:
 ```
@@ -267,7 +267,7 @@ Equipment: MOT-PRESS-01 (Header)
 ```
 
 ### Measuring Points (측정점)
-**T-code: IA41** (Create Measuring Point)
+**T-code: IK01** (Create Measuring Point)
 
 진동 모니터링:
 ```
@@ -291,6 +291,6 @@ Equipment: MOT-PRESS-01
 - 바코드 스캔: Equipment Number 빠른 입력
 
 ## 다음 단계
-- 보전전략 정의 (IP11, IP12, IP13) — `preventive-maintenance.md` 참조
-- 보전계획 및 일정 구성 (IA01, IA05)
+- 보전전략 정의 (IP11) — `preventive-maintenance.md` 참조
+- 보전계획 및 일정 구성 (IP41/IP42, IP10)
 - 보전 오더유형 정의 (PM01, PM02)

@@ -13,8 +13,8 @@
 ### Phase 1: Pre-flight 검사 (T-5일)
 
 #### 1. 미처리 Warehouse Order 정리
-- [ ] **미결 WO 현황 검토** — T-code: /SCWM/ORD
-  - 필터: Status ≠ 'Completed' AND Created ≤ 당월
+- [ ] **미결 WO 현황 검토** — T-code: /SCWM/MON
+  - 필터: 미완료(Open / In Process) WO AND 생성일 ≤ 당월 말일
   - 조치:
     ```
     - 진행 중(Started): 월말 전 완료 추진
@@ -23,7 +23,7 @@
     ```
 
 #### 2. Physical Inventory(실사) 계획 확인
-- [ ] **/SCWM/PI Physical Inventory 준비** — T-code: /SCWM/PI
+- [ ] **Physical Inventory 준비** — T-code: /SCWM/PI_CREATE
   - 정책:
     ```
     EWM은 Annual Count(연 1회 전수) 또는 Cycle Count(월 순환) 지원
@@ -42,7 +42,7 @@
     ```
 
 #### 3. EWM-ERP 재고 대사 사전 확인
-- [ ] **EWM vs MM 재고 비교** — T-code: /SCWM/INV + MMBE
+- [ ] **EWM vs MM 재고 비교** — T-code: /SCWM/ERP_STOCKCHECK (상세: /SCWM/MON + MMBE)
   - 확인:
     ```
     EWM 재고(상세: 빈별 LPN)
@@ -58,20 +58,20 @@
 ### Phase 2: 월 마감 실행 (T-day)
 
 #### 4. Physical Inventory 실행
-- [ ] **/SCWM/PI 물리적 실사** — T-code: /SCWM/PI
+- [ ] **물리적 실사** — T-code: /SCWM/PI_CREATE, /SCWM/PI_COUNT, /SCWM/PI_PROCESS
   - 프로세스:
     ```
-    1. PI 문서 생성 (/SCWM/PI)
+    1. PI 문서 생성 (/SCWM/PI_CREATE)
        - 범위: 대상 저장유형 선택
        - 실사 방법: Annual 또는 Cycle
        - 실사 담당자 배정
     
-    2. 현장 실사 (RF 또는 수동)
+    2. 현장 실사 (RF는 /SCWM/RFUI, 수동 입력은 /SCWM/PI_COUNT)
        - LPN(License Plate): 바코드 스캔 또는 입력
        - 수량 확인: 물리적 수량 입력
        - 위치 검증: 현재 위치 확인
     
-    3. 시스템 비교
+    3. 시스템 비교 및 전기 (/SCWM/PI_PROCESS)
        - 시스템 재고(LPN) vs 물리 수량 비교
        - 차이(Variance) 자동 계산
     
@@ -82,12 +82,12 @@
     ```
 
 #### 5. EWM-ERP 재고 동기화
-- [ ] **Goods Issue(GI) 최종 정산** — T-code: /SCWM/MON
+- [ ] **재고 차이 전기** — T-code: /SCWM/DIFF_ANALYZER
   - 조치:
     ```
     PI 차이 반영:
-    1. EWM에서 조정 이동 생성
-    2. 차이가 ERP(MM)로 자동 동기화
+    1. /SCWM/DIFF_ANALYZER에서 차이 확인 후 전기
+    2. 차이가 ERP(MM) 자재문서로 반영 (/SCWM/ERP_STOCKCHECK로 확인)
     3. 원가 영향: 차이 금액 계상
     
     예시:
@@ -133,7 +133,7 @@
     ```
 
 #### 8. 설비/자원 성능 평가
-- [ ] **월별 Resource 성능** — T-code: /SCWM/RES
+- [ ] **월별 Resource 성능** — T-code: /SCWM/MON
   - 평가:
     ```
     RF 터미널:
@@ -154,14 +154,14 @@
 ### Phase 3: 검증 (T+3일)
 
 #### 9. PI 차이 대사 및 원가 반영
-- [ ] **물리 실사 차이와 FI 대사** — T-code: /SCWM/INV + FB01
+- [ ] **물리 실사 차이와 FI 대사** — T-code: /SCWM/DIFF_ANALYZER + MB5L
   - 대사:
     ```
     EWM 차이 금액:
     - 부품별 재고 차이 × 단가 = 차이 금액
     
     FI 기록:
-    - 재고 계정 변동 확인 (자동 포스팅)
+    - 재고 계정 변동 확인 (자동 포스팅, MB5L로 재고 금액 대사)
     - 손실/증가 계정 기록
     
     일치 여부: 100% 일치 목표
@@ -190,7 +190,7 @@
 ### Phase 4: 마감 확인 (T+5일)
 
 #### 11. EWM 마감 Lock
-- [ ] **/SCWM/ARC 아카이빙 (선택사항)**
+- [ ] **월별 결과 보관 및 아카이빙 (선택사항, SARA)**
   - 조치:
     ```
     월별 마감 보고서:

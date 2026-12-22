@@ -27,12 +27,13 @@ SPRO → Logistics Execution → Warehouse Management
 
 | 업무 | T-code | 설명 |
 |------|--------|------|
-| 창고 정의 | OX09 | Warehouse Number 생성 |
-| 보관위치 생성 | LS01N | Storage Bin 자동/수동 생성 |
-| 이동요청 생성 | LT01 | 재고 이동 요청 |
+| 창고 정의 | SPRO | Enterprise Structure → Definition → Logistics Execution에서 Warehouse Number 정의 |
+| 보관위치 생성 | LS01N / LS10 | Storage Bin 개별 생성 / 일괄 생성 |
+| 이동요청(TR) 생성 | LB01 | Transfer Requirement 생성 |
+| 이동오더(TO) 생성 | LT01 / LT04 | 수동 생성 / TR 기준 생성 |
 | 입고 처리 | MIGO | Goods Receipt + WM 통합 |
-| 출고 처리 | MIGO | Goods Issue + WM 통합 |
-| 재고 조회 | MB52 | Warehouse별 재고 현황 |
+| 출고 처리 | LT03 → VL02N | 납품 기준 피킹 TO → Goods Issue |
+| 재고 조회 | LX02 | 빈 단위 WM 재고 목록 (저장위치 단위 MM 재고는 MB52) |
 
 ## 창고 구조
 
@@ -53,15 +54,15 @@ Plant (1000)
 
 | 기능 | ECC WM | S/4 EWM |
 |------|--------|---------|
-| 이동요청 | 수동 (LT01) | 자동 (Task 생성) |
+| 이동요청 | 수동 또는 자동 TO (LT01, LT04) | 자동 (Task 생성) |
 | 입출고 | 2단계 이동 | Wave/Task 기반 |
 | 바코드 | 제한적 | 완전 지원 (RF) |
 | 최적화 | 수동 | AI 기반 (MFCS) |
 
 ## 필수 설정
 
-- [ ] Warehouse Number 정의 (OX09)
-- [ ] Storage Type 정의 (OX01)
+- [ ] Warehouse Number 정의 (SPRO)
+- [ ] Storage Type 정의 (OMM7)
 - [ ] Storage Bin 생성 (LS01N)
 - [ ] Putaway/Picking Strategy 설정
 - [ ] Material-Warehouse 할당
@@ -72,4 +73,4 @@ WM은 ECC 환경에서만 권장. S/4라면 **EWM (Embedded WM)** 사용.
 
 ## 다음 단계
 - 창고 구조 상세 — `warehouse-structure.md` 참조
-- 이동유형 및 전략 — `movement-type-wm.md`, `putaway-picking-strategy.md` 참조
+- 이동유형 및 전략 — `movement-type-and-strategy.md`, `putaway-picking-strategy.md` 참조

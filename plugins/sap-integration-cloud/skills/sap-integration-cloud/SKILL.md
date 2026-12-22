@@ -108,8 +108,7 @@ allowed-tools: Read, Grep, Glob
 
 ## 8. SAP Notes & References
 
-- SAP Note 2733913 — CPI Capacity Sizing
-- SAP Note 3040983 — Datasphere General
+- SAP Notes: search SAP for Me for "Cloud Integration sizing" or "SAP Datasphere"
 - Integration Suite Discovery Center: https://api.sap.com
 - Datasphere Help: https://help.sap.com/docs/SAP_DATASPHERE
 

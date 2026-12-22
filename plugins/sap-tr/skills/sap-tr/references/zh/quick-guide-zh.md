@@ -10,8 +10,8 @@
 ## 📚 要点
 
 ### Cash Management
-- **FF7A**: 现金头寸
-- **FF7B**: 流动性预测
+- **FF7A** (ECC): 现金头寸
+- **FF7B** (ECC，S/4HANA 使用 Fiori 应用): 流动性预测
 - **FLQDB / FLQITEM**: Liquidity Item 主数据
 - 银行对账单上传: **FF_5**, **FEBAN**
 

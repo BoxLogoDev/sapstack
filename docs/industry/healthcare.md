@@ -26,15 +26,15 @@
 ## 3. IS-H (Industry Solution Healthcare)
 
 ### 3.1 환자 마스터
-- **NPTAB**: Patient Master
-- **NPVS**: Visit Schedule
-- **NIN1**: Patient Admission
-- **NEDR**: Emergency Registration
+- **NP01/NP02/NP03**: Patient Master (생성/변경/표시)
+- **NP11**: Inpatient Admission
+- **NP40**: Outpatient Case
+- **NP41**: Outpatient Visit
 
 ### 3.2 진료 흐름
 ```
-1. 환자 등록 (NEDR/NIN1)
-2. Visit 생성 (NPVS)
+1. 환자 등록 (NP01) → 입원 접수 (NP11)
+2. Visit 생성 (NP41)
 3. 진료 서비스 기록 (Service Documentation)
 4. 처방·검사 발행
 5. Insurance Verification
@@ -44,7 +44,7 @@
 ```
 
 ### 3.3 청구 (Patient Billing)
-- **N9CR**: Case (case-based billing)
+- **NA30N**: Case Billing
 - DRG (Diagnosis Related Group) 기반 정산
 - 한국: NHIS (국민건강보험) DRG
 
@@ -58,7 +58,7 @@
 ### 4.2 핵심 T-code
 - **MIGO**: 입출고 (batch 입력)
 - **MSC1N/2N/3N**: Batch 마스터
-- **VFP1**: Period-end 의약품 stock
+- **MB52**: 의약품 재고 조회 (월말 점검)
 
 ## 5. 의료기기 (Medical Device)
 
@@ -94,7 +94,7 @@
 
 ### Patient Master Duplicate
 - 원인: 동일 환자 다른 ID로 재등록
-- 해결: NPTAB → Merge → audit log
+- 해결: NP06 → Merge → audit log
 
 ### Insurance Verification Fail
 - 원인: 보험사 시스템 동기화 안 됨
@@ -106,7 +106,7 @@
 
 ### Recall 발생 시 영향 환자 식별
 - 원인: Lot/Serial 추적 미흡
-- 해결: NPTAB Patient Allergy + Medication History → 영향 환자 식별
+- 해결: MB56 (Batch Where-Used) + Medication History → 영향 환자 식별
 
 ## 8. 다국적 헬스케어 그룹
 
@@ -117,9 +117,7 @@
 
 ## 9. 관련 SAP Note
 
-- 2010023 — IS-H Configuration Best Practices
-- 2701231 — Patient Master Data Management
-- 3010256 — Healthcare GDPR/HIPAA Configuration
+- 이 저장소에 등록된 Note 없음. SAP for Me에서 컴포넌트 IS-H로 검색
 
 ## 10. 연관 sapstack 모듈
 

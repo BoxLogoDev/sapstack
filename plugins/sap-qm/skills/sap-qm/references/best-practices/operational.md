@@ -63,7 +63,7 @@
     ```
 
 ### 공급업체 품질 점수 모니터링
-- [ ] **공급업체 품질 KPI** — T-code: QE3 / QQR
+- [ ] **공급업체 품질 KPI** — T-code: MCVC / ME61
   - 왜: 공급업체 선정, 단가 협상, 부품 신뢰성 평가
   - 빈도: 월 1회(월말)
   - 세부:
@@ -82,7 +82,7 @@
     ```
 
 ### 검사계획 유효성 검증
-- [ ] **QP01 검사계획 유효성** — T-code: QP01
+- [ ] **검사계획 유효성** — T-code: QP03 (수정: QP02)
   - 왜: 불필요한 과잉 검사 제거 (비용 절감), 필요한 검사 보장
   - 빈도: 월 1회(목요일)
   - 세부:
@@ -107,7 +107,7 @@
     ```
 
 ### SPC(Statistical Process Control) 관리도 추이
-- [ ] **SPC 관리도 모니터링** — T-code: QCC / QSU
+- [ ] **SPC 관리도 모니터링** — T-code: QGC1 / QGC2
   - 왜: 공정 변동성 조기 감지, 예방 조치
   - 빈도: 주 1회
   - 세부:
@@ -144,11 +144,11 @@
 | T-Code | 영문명 | 용도 | 접근권 |
 |--------|--------|------|--------|
 | QA33 | Inspection Lots | 미결 검사 조회 | QM-IPT |
-| QA32 | Usage Decision | 사용결정 | QM-IPT |
+| QA32 | Change Data for Inspection Lot | 사용결정 | QM-IPT |
 | QM10 | Quality Notifications | 품질통보 | QM-NOT |
-| QP01 | Inspection Plan | 검사 계획 | QM-IPT |
-| QP02 | Insp. Characteristics | 검사 특성 | QM-IPT |
-| QE3 | Supplier Quality | 공급업체 품질 | QM-SCN |
+| QP03 | Display Inspection Plan | 검사 계획 | QM-IPT |
+| QP02 | Change Inspection Plan | 검사계획·특성 변경 | QM-IPT |
+| MCVC | QMIS: Vendor Analysis | 공급업체 품질 | QM-SCN |
 
 ---
 
@@ -165,8 +165,8 @@
 
 ## 연계 프로세스
 
-- **MM**: QA32 사용결정 → MIGO(입고) 또는 MB1C(폐기) 자동 연계
-- **PP**: 부적합 로트 → MB1C 폐기 → 재생산오더 필요 여부 검토
+- **MM**: QA32 사용결정 → 검사스톡 전기(가용/차단/폐기), 차단재고 폐기는 MIGO(이동유형 555)
+- **PP**: 부적합 로트 → MIGO 폐기 → 재생산오더 필요 여부 검토
 - **SD**: 완성품 검사 → FI 출고 인정(Billing)
 
 ---

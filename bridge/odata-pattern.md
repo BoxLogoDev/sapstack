@@ -65,7 +65,7 @@
 | **성능** | 낮음 | 높음 |
 | **보안** | Basic Auth | OAuth, API Key |
 
-**마이그레이션**: OData v2 → v4 적극 권장 (SAP Note 2768837)
+**마이그레이션**: OData v2 → v4 적극 권장 (쓰려는 서비스의 v4 제공 여부는 SAP Business Accelerator Hub에서 확인)
 
 ---
 
@@ -129,15 +129,14 @@ T코드: SU01 (사용자 관리)
 권한 할당 (T코드: PFCG):
   - 역할: Z_OData_READ
     - 권한:
-      - /IWFND/RT_READ (OData 읽기)
-      - /IWFND/RT_EXECUTE (OData 실행, 쓰기)
-      - S_SERVICE (서비스 접근)
+      - S_SERVICE (활성화한 OData 서비스별 접근)
+      - 서비스가 읽고 쓰는 업무 데이터의 권한 객체 (읽기 전용이면 ACTVT 03만)
 ```
 
 ### Step 3: OAuth 2.0 설정 (권장)
 
 ```
-T코드: /IWFND/MAINT_OAUTH (OAuth 설정)
+T코드: SOAUTH2 (OAuth 2.0 설정)
   → OAuth Client 생성
 
 필드:
@@ -573,12 +572,13 @@ Accept: application/json
 
 ## 주요 SAP Note
 
-| SAP Note | 제목 |
+번호와 제목을 확인한 Note가 아직 없습니다. SAP for Me에서 아래 검색어로 찾으세요.
+
+| 검색어 | 컴포넌트 |
 |----------|------|
-| **2768837** | OData v2 → v4 마이그레이션 |
-| **2124458** | OData 성능 최적화 |
-| **2341844** | RFC vs OData 선택 가이드 |
-| **2288952** | OAuth 2.0 in SAP |
+| `Gateway OData performance` | OPU-GW |
+| `/IWFND/ERROR_LOG`의 오류 문구 | OPU-GW |
+| `OAuth 2.0 SOAUTH2` | BC-SEC-LGN |
 
 ---
 

@@ -17,7 +17,7 @@
 ### Purchase Requisition
 - **ME51N / ME52N / ME53N** — Create / Change / Display PR
 - Account Assignment: cost center (K), order (F), asset (A), project (P)
-- Release strategy: T-code OMGS (config), CL30 (release group/strategy)
+- Release strategy: SPRO release procedure (group, code, strategy); class CL02 and characteristics CT04; CL30 to find strategies by value
 
 ### Purchase Order
 - **ME21N / ME22N / ME23N** — Create / Change / Display PO
@@ -83,7 +83,7 @@
 ## 🌐 Common Localization Notes
 
 - Tax codes per country (see country/{iso}.md for specifics)
-- E-invoice mandatory in many regions (KR/VN/MX/IT/BR) — config via DMEE
+- E-invoice mandatory in many regions (KR/VN/MX/IT/BR) — via SAP Document and Reporting Compliance / eDocument (EDOC_COCKPIT)
 - Customs integration for cross-border (use sap-gts where needed)
 
 ## ⚠️ Out of Scope

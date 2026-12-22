@@ -69,11 +69,11 @@ SPRO (IMG)
 
 | 영역 | SPRO 경로 | 주요 T-code |
 |------|----------|-----------|
-| **Cross-Process** | SCM → EWM → Cross-Process Settings | /SCWM/MONI, /SCWM/MDEF |
-| **Goods Receipt** | SCM → EWM → Inbound Processing | /SCWM/INIT, /SCWM/STRAT |
-| **Goods Issue** | SCM → EWM → Outbound Processing | /SCWM/WAVE, /SCWM/PICK |
-| **Resources** | SCM → EWM → Master Data | /SCWM/DEFAB, /SCWM/BIN |
-| **RF Framework** | SCM → EWM → RF Framework | /SCWM/RFUI, /SCWM/TRANS |
+| **Cross-Process** | SCM → EWM → Cross-Process Settings | SPRO (Warehouse Process Type), /SCWM/MON |
+| **Goods Receipt** | SCM → EWM → Goods Receipt Process | SPRO (Strategies), /SCWM/PRDI, /SCWM/TODLV_I |
+| **Goods Issue** | SCM → EWM → Goods Issue Process | /SCWM/WAVE, /SCWM/TODLV_O, /SCWM/PRDO |
+| **Resources** | SCM → EWM → Master Data | /SCWM/LS01, /SCWM/RSRC |
+| **RF Framework** | SCM → EWM → Mobile Data Entry | SPRO (RF Framework), /SCWM/RFUI (실행) |
 
 ## 프로세스 흐름도
 

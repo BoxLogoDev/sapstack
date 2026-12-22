@@ -47,12 +47,12 @@
 
 ### 4.2 Batch Determination
 - 자동 선택 (FEFO·priority·characteristic)
-- T-code: VCH1 (변경/표시 strategy)
+- T-code: VCH1 (strategy 생성)
 
 ### 4.3 추적성 (Genealogy)
 - Forward: "이 batch는 어떤 제품/창고/고객으로 갔나?"
 - Backward: "이 제품 (출하 batch)은 어떤 원료에서 만들어졌나?"
-- T-code: VL02N (Outbound Delivery) → Batch Document Flow
+- T-code: MB56 (Batch Where-Used List)
 
 ## 5. GxP 컴플라이언스
 
@@ -77,9 +77,9 @@
 | T-code | 용도 |
 |---|---|
 | **CG02** | Substance Master |
-| **CG34** | Safety Data Sheet (MSDS) |
-| **CR02** | Resource (Hazard 분류 포함) |
-| **CGV1/CGV2** | Compliance — REACH·CLP·OSHA |
+| **CG50** | Safety Data Sheet (MSDS) 리포트 편집 |
+| **CRC2** | Resource 변경 |
+| **CG54** | Report Information System |
 
 ## 7. 위험물 운송 (TM-Hazmat)
 
@@ -124,9 +124,7 @@
 
 ## 10. 관련 SAP Note
 
-- 2419822 — Batch Management Best Practices
-- 2701018 — EBR Configuration Guide
-- 3010175 — GxP Compliance in S/4
+- 이 저장소에 등록된 Note 없음. SAP for Me에서 `Batch Management`, `Electronic Batch Record`로 검색 (컴포넌트 LO-BM, PP-PI)
 
 ## 11. 연관 sapstack 모듈
 

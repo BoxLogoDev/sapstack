@@ -33,7 +33,7 @@
 
 ## T-code
 - `/SAPSLL/*` 네임스페이스
-- 예: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/COMPLR3`, `/SAPSLL/PRODUCT_R3`
+- 예: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ 주의
 - 공인인증서 (STRUST) 등록 필수

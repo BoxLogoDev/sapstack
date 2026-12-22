@@ -8,9 +8,9 @@
 | 2 | Enter statistical key figures | KB31N | Required as allocation base |
 | 3 | CO assessment cycles (actual) | KSU5 | Test run first |
 | 4 | CO distribution cycles (actual) | KSV5 | Test run first |
-| 5 | Indirect activity allocation | KB65 | If applicable |
+| 5 | Indirect activity allocation | KSC5 | If applicable |
 | 6 | Internal order settlement | KO8G | Collective settlement — simulate first |
-| 7 | Product cost collector settlement | KKS1 | If product cost collectors active |
+| 7 | Product cost collector settlement | CO88 | If product cost collectors active. Calculate variances first (KKS5) |
 | 8 | WBS/Project settlement | CJ88 | If PS module active |
 | 9 | Material Ledger period-end closing | CKMLCP | S/4HANA mandatory |
 | 10 | CO-PA transfer check | KE24 | Verify line items transferred from billing |
@@ -39,7 +39,7 @@ Receiver types per segment:
 | Error | Cause | Resolution |
 |-------|-------|-----------|
 | "Period not open" | CO period locked | OKP1 → unlock for controlling area |
-| "No receiver found" | Cycle receiver not active or no costs | KSU1 → check receiver validity |
+| "No receiver found" | Cycle receiver not active or no costs | KSU3 → check receiver validity |
 | "Cycle already executed" | Already ran for this period | KSU5 → reverse previous run first |
 | "Activity price missing" | KP26 not maintained | KP26 → enter plan activity price |
 | "Settlement rule missing" | Internal order has no rule | KO02 → Settlement tab → create rule |

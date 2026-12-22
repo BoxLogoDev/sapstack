@@ -125,13 +125,13 @@
 | 조건 레코드 | **Condition Record** | VK11 |
 | 고객마스터 | **Customer Master** | XD01 (ECC) / BP (S/4) |
 | 여신관리 | Credit Management | FD32 / UKM_BP |
-| 리베이트 | **Rebate** | VB01~VB07 |
+| 리베이트 | **Rebate** | VBO1~VBO3, VB(7 |
 | 출하 Due List | **Delivery Due List** | VL10A |
 | 빌링 Due List | **Billing Due List** | VF04 |
 | Copy Control | Copy Control | VTFA/VTFL |
 | 파트너 기능 | **Partner Function** | Sold-to, Ship-to, Bill-to, Payer |
 | 수익 인식 | **Revenue Recognition** | IFRS 15 대응 |
-| Incomplete Log | Incompletion Log | VOV0 |
+| Incomplete Log | Incompletion Log | OVA2 |
 
 ---
 
@@ -152,7 +152,7 @@
 | 능력 계획 | **Capacity Planning** | CM01~CM50 |
 | 독립 요구 | **Planned Independent Requirement** (PIR) | MD61 |
 | 종속 요구 | **Dependent Requirement** | BOM 폭발 |
-| 낮은 수준 코드 | **Low Level Code** | OMIW |
+| 낮은 수준 코드 | **Low Level Code** | MARA-DISST (필드) |
 | 리드타임 | Lead Time | |
 | Recipe (공정산업) | **Master Recipe** | PP-PI |
 
@@ -164,7 +164,7 @@
 |-------|---------|------|
 | 인사정보 | Personnel Administration (PA) | |
 | 조직관리 | **Organizational Management** (OM) | |
-| 급여 | **Payroll** | PC00_M46_CALC (Korea) |
+| 급여 | **Payroll** | PC00_M41_CALC (Korea) |
 | 근태관리 | **Time Management** | PT60 |
 | 인포타입 | **Infotype** | 0001~9999 |
 | 포지션 | **Position** | PO13 |

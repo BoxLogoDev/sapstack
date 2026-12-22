@@ -137,7 +137,7 @@ Follow-up을 출력하기 전 AI 스스로 다음을 체크합니다:
 ### 🇰🇷 한국
 - 지급방법 코드: 'T'(이체), 'C'(수표) — 'S'(SEPA)는 무관
 - 은행 키는 IBAN이 아닌 한국 은행 코드 (004, 088, 020, ...)
-- 전자세금계산서: EDOC_KR 관련 T-code
+- 전자세금계산서: EDOC_COCKPIT(eDocument Cockpit)
 - LFBK 대신 LFBK_KR 커스텀 뷰가 있는 회사도 있음
 
 ### 🇩🇪 독일

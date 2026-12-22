@@ -86,13 +86,13 @@ model: sonnet
 
 ### 외주 / 하도급 (Subcontracting)
 - Item Category L (Subcontracting)
-- **ME2O**: 외주 구성요소 주식
+- **ME2O**: 외주 구성요소 재고
 - Movement Type 543 (Components issue), 101 (Finished product receipt)
 - 한국 특화: 수탁/위탁 구분, 가공임 정산
 
 ### 한국 특화
 - **전자세금계산서 매입**:
-  - MIRO 입력 시 **승인번호** 연계 필드 (J_1BNFE 구조)
+  - MIRO 입력 시 **승인번호** 연계 필드 (필드 위치는 사용 중인 전자세금계산서 솔루션에서 확인)
   - 불일치 시 MIRO 포스팅 차단 가능
 - **부가세 자동 분리**:
   - Tax Code (MWSKZ) 설정

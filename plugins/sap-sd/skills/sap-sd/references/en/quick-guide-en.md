@@ -22,7 +22,7 @@
 - **VOFM**: Routines (pricing logic)
 
 ### Credit Management
-- **ECC**: FD32 (credit limit) + VKM1 (order block) + VKM3 (delivery block)
+- **ECC**: FD32 (credit limit) + VKM1 (blocked documents) + VKM5 (deliveries)
 - **S/4 FSCM**: UKM_BP (credit segment) + rule-based check
 - **FD33**: Display limit
 

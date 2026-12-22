@@ -4,7 +4,7 @@
 ```
 SPRO → Logistics Execution → Warehouse Management
 ├── Movement Type (이동유형)
-│   ├── Define Movement Type (SPRO)
+│   ├── Define Movement Type (OMLJ)
 │   └── 2-Step Movement: GR → Storage
 ├── Putaway Strategy (적치 전략)
 │   ├── Fixed Bin
@@ -25,7 +25,7 @@ SPRO → Logistics Execution → Warehouse Management
 
 ### 1단계: WM 이동유형 정의
 
-**T-code: SPRO > Logistics Execution > Warehouse Management > Movement Type**
+**T-code: OMLJ** (WM 이동유형) / **OMLR** (재고관리 인터페이스: MM ↔ WM 이동유형 연결)
 
 MM(자재관리) 이동유형과 WM 이동유형을 연계합니다.
 
@@ -36,20 +36,22 @@ MM Movement Type: 101 (Goods Receipt)
 └─→ 자동으로 WM 2-Step Movement 생성:
 
 Step 1: GR Post → Inbound Staging (ST 010)
-├── System: MM01 입고 처리
+├── System: MIGO 입고 처리
 ├── Stock: 검사 스톡 또는 Q-Stock
 └─→ Storage Bin: 010-01-01-01 (입고 존 기본 위치)
 
-Step 2: Putaway Task 자동 생성
-├── System: WM에서 자동 발생
-├── Task: "Move from Inbound → Storage (001)"
+Step 2: Putaway TR 생성 → TO로 적치
+├── System: TR은 입고 시 자동, TO는 LT04 또는 자동 TO 설정(OMKX)
+├── TO: "Move from Inbound → Storage (001)"
 ├── Putaway Strategy: 자재 특성에 따라 자동 배치
 └─→ Storage Bin: 001-A-01-01-01-01 (고정 bin) 또는 002-001-005 (개방 영역)
 ```
 
 ### 2단계: 적치 전략 (Putaway Strategy) 정의
 
-**T-code: SPRO > WM → Putaway Strategy**
+**T-code: OMMK** (적치/불출 전략) / **OMLY** (저장유형 탐색)
+
+아래 Strategy Code와 Rules는 설계 예시 이름이며, SAP 표준 지시자는 `putaway-picking-strategy.md`를 참조합니다.
 
 #### 전략 1: 고정 빈 (Fixed Bin)
 
@@ -96,7 +98,7 @@ Rules:
 
 ### 3단계: 피킹 전략 (Picking Strategy) 정의
 
-**T-code: SPRO > WM → Picking Strategy**
+**T-code: OMLQ** (FIFO) / **OMLS** (LIFO) / **OMM9** (Large/Small)
 
 #### 전략 1: FIFO (First In, First Out)
 
@@ -159,26 +161,26 @@ Benefits:
 
 ## 구성 검증
 
-**T-code: LT01** (Display/Change Transfer Requirement)
+**T-code: LB03** (Display Transfer Requirement) / **LT22** (저장유형별 TO 조회)
 
 ```
 테스트 1: GR 입고 시 2-Step Movement
 ├── MIGO: 입고 처리 (MM)
-├── Auto-create: Inbound Staging Task (WM)
-└─→ LS14 (Putaway List) 확인 ✅
+├── Auto-create: Putaway TR (WM)
+└─→ LB10 (저장유형별 TR 목록) 확인 ✅
 
-테스트 2: Putaway Task 확인
-├── T-code: LS10 (Bin Display)
+테스트 2: Putaway TO 확인
+├── T-code: LX02 (Stock List)
 ├── Inbound Bin (010): GR 수량 확인
 ├── Fixed Bin (001): 아직 0 (putaway 미완료)
-└─→ LS14에서 putaway 실행 후 확인
+└─→ LT04로 TO 생성, LT12로 확인 후 재조회
 
 테스트 3: Picking 자동화
 ├── SO (판매오더) 생성
-├── Delivery 생성 (WEDO)
-└─→ Auto-create: Picking Task (LS14)
-    ├── Picking Route: Zone-based 순서
-    └─→ 수행 후 Goods Issue (MIGO)
+├── Delivery 생성 (VL01N)
+└─→ Picking TO 생성 (LT03)
+    ├── 출고 빈: 불출 전략에 따라 제안
+    └─→ TO 확인(LT12) 후 Goods Issue (VL02N)
 ```
 
 ## 주의사항

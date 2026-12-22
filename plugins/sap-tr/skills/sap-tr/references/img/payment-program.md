@@ -58,7 +58,7 @@
 | 항목 | ECC | S/4HANA |
 |------|-----|---------|
 | 지급 프로그램 | F110 | F110 (동일) |
-| DMEE | DMEE | DMEE (동일) |
+| DMEE | DMEE | DMEEX로 전환 (DMEE 대체) |
 | Bank Account | FI12 | FI12 + Bank Account Management |
 | 지급 승인 | 수동 | 워크플로 기반 승인 (선택) |
 

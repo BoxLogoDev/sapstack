@@ -37,7 +37,7 @@ model: sonnet
 - **VOV8**: 판매오더 유형 설정 (OR, RE, CR 등)
 - **VOV6**: Schedule Line Categories
 - **VOV7**: Item Categories
-- **Incompletion Log**: VOV0 → 필수 필드 체크
+- **Incompletion Log**: OVA2 → 필수 필드 체크
 
 ### Pricing
 - **V/08**: Pricing Procedure
@@ -52,7 +52,7 @@ model: sonnet
 - **VL10A/VL10B**: Delivery Due List
 - **VL06O**: Outbound Delivery Monitor
 - **VL09**: Reverse PGI
-- **LT0A** (WM): Transfer Order
+- **LT03** (WM): 납품 기준 Transfer Order 생성
 
 ### Billing
 - **VF01/VF02/VF03**: Billing
@@ -74,7 +74,7 @@ model: sonnet
 - Quality Return (QM 연계)
 
 ### Rebate (리베이트)
-- **VB01~VB07**: Rebate Agreement
+- **VBO1/VBO2/VBO3** (ECC): Rebate Agreement 생성/변경/조회 (S/4는 Condition Contract, WCOCO)
 - Condition Type BO (Rebate Basis)
 - Settlement 주기 (Quarter/Year)
 
@@ -82,7 +82,7 @@ model: sonnet
 
 ### 전자세금계산서 (E-Tax Invoice)
 - VF01 빌링 포스팅 시 자동 생성
-- **J_1BNFE** 구조 (Country Version — Brazil 재활용)
+- 전송 상태는 **EDOC_COCKPIT** (SAP DRC/eDocument 사용 시)
 - 국세청 승인번호 연계
 - SAP DRC 또는 3rd-party (이카운트/비즈플레이/SmartBill)
 

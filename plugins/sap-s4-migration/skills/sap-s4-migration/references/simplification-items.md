@@ -33,7 +33,7 @@
 
 | Topic | What changes | First action | SAP Note |
 |---|---|---|---|
-| Inventory data model | MATDOC is the storage. MKPF and MSEG remain readable | Find writes and appends on MKPF and MSEG | 2206980, 2238690, 2236753 (CG) |
+| Inventory data model | MATDOC is the storage. MKPF and MSEG remain readable | Find writes and appends on MKPF and MSEG | 2206980 (CG) |
 | SD data model | Status tables VBUK and VBUP and index tables simplified | Find direct reads and writes | 2198647, 2224436 (CG) |
 | SD pricing | KONV data moved, field lengths changed | Find reads on KONV, check pricing routines (VOFM) | 2267308 (CG) |
 | SD revenue recognition | Replaced by Revenue Accounting and Reporting | Clarify before the project: the target is an own work package | 2225170, 2227824 (CG) |

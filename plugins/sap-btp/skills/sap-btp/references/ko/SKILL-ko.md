@@ -250,11 +250,12 @@ cf deploy mta_archives/my-app_1.0.0.mtar
 cf apps
 ```
 
-## 13. 자주 참조하는 SAP Note
-- **2637517** — Integration Suite Basics
-- **2533767** — OData Services S/4HANA Best Practices
-- **2925499** — Cloud Connector Setup
-- **2138575** — RAP Getting Started
+## 13. SAP Note 검색 키워드
+SAP for Me에서 아래 키워드로 검색합니다.
+- Integration Suite, Cloud Integration
+- OData, SAP Gateway
+- Cloud Connector (컴포넌트 BC-MID-SCC)
+- ABAP RESTful Application Programming Model (RAP)
 
 ## 14. 관련
 - `quick-guide.md`

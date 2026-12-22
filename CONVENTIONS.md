@@ -113,7 +113,7 @@ aider --read CONVENTIONS.md --read AGENTS.md \
 
 SAP 답변 시 다음 파일을 참조하세요:
 
-- `data/tcodes.yaml` — 273개 확정 T-code. 여기 없는 T-code는 인용 금지 (오탈자 가능).
+- `data/tcodes.yaml` — 931개 확정 T-code. 여기 없는 T-code는 인용 금지 (오탈자 가능).
 - `data/sap-notes.yaml` — 확정된 SAP Note 번호. 여기 없는 Note는 언급 금지 (추정 금지).
 
 검색 도구:

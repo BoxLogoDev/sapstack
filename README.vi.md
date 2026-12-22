@@ -109,7 +109,7 @@ Các tình huống hay gặp đều có lệnh. Đủ 22 lệnh nằm trong [hư
 
 Mỗi module có một skill tiếng Anh và hướng dẫn nhanh bằng tiếng Hàn, Anh, Trung, Nhật, Đức và Việt. Có 76 hướng dẫn IMG cho 16 module. `sap-bc` nói về các chủ đề Basis ở Hàn Quốc như tách mạng, hóa đơn thuế điện tử và K-SOX.
 
-Dữ liệu dùng chung nằm trong [`data/`](data/): danh mục T-code, 90 triệu chứng (tiếng Hàn và tiếng Anh, khoảng một phần tư có thêm tiếng Nhật, Trung, Đức và Việt), 112 SAP Note và KBA, từ đồng nghĩa, trình tự khóa sổ 24 bước và 3 ngành. [`country/`](country/) có tài liệu cho 6 quốc gia.
+Dữ liệu dùng chung nằm trong [`data/`](data/): danh mục T-code, 90 triệu chứng (tiếng Hàn và tiếng Anh, khoảng một phần tư có thêm tiếng Nhật, Trung, Đức và Việt), 101 SAP Note và KBA, từ đồng nghĩa, trình tự khóa sổ 24 bước và 3 ngành. [`country/`](country/) có tài liệu cho 6 quốc gia.
 
 ## Công cụ khác
 

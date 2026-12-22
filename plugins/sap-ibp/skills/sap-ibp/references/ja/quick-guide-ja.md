@@ -55,8 +55,8 @@ IBP は BTP SaaS — SAP GUI T-code なし。代わりに:
 
 連携側 S/4 T-code:
 - **MD01N/MD02** — MRP (PIR 受信後に実行)
-- **CO40/CO41** — 製造オーダ変換 (PIR → Production Order)
-- **VOFM/VFX3** — 受注 (Response & Supply 結果)
+- **CO40/CO41** — 計画手配を製造オーダに変換 (PIR → MRP → 計画手配 → 製造オーダ)
+- **VA02/VA05** — 受注 (Response & Supply 結果)
 
 ## 🚨 よくある問題
 

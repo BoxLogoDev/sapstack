@@ -64,7 +64,7 @@
 ### Lieferanten-Qualitätsmanagement
 - Verschärfte Wareneingangsprüfung (Inspection Type 01)
 - Lieferantenbeurteilung (ME61): Qualitätsscore automatisch
-- Nichtkonformität → Qualitätsmeldung (Q3) → Korrekturmaßnahme
+- Nichtkonformität → Qualitätsmeldung (Q2) → Korrekturmaßnahme
 
 ## Verwandt
 - `../../SKILL.md` — vollständiger Inhalt

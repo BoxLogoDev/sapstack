@@ -29,7 +29,7 @@
         ↓ (SAP NetWeaver Gateway)
 ┌──────────────────────────────────────────────┐
 │ SAP Gateway / RFC Dispatcher                │
-│ (T코드: SM04, RZ04)                         │
+│ (T코드: SMGW, SM59)                         │
 └──────────────────────────────────────────────┘
         ↓ (SAP 내부 프로토콜)
 ┌──────────────────────────────────────────────┐
@@ -121,9 +121,8 @@ T코드: SU01 (사용자 관리)
 권한 할당 (T코드: PFCG):
   - 역할: Z_RFC_READ_ONLY
     - 권한:
-      - /n/usr/01 (거래 실행 허용 안함)
-      - /n/usr/45 (BAPI 호출만 허용)
-      - S_RFC (RFC 실행)
+      - S_TCODE (부여하지 않음: 거래 실행 불가)
+      - S_RFC (필요한 함수 그룹/모듈만 RFC 실행 허용)
       - S_BTCH_JOB (배치 작업 실행, 선택)
 
 보안 정책:
@@ -174,7 +173,7 @@ T코드: PFCG (역할 관리)
 
   - S_RFC
     - RFC_NAME: Z_* (기타 BAPI)
-    - RFC_TYPE: FUNCTION, BAPI
+    - RFC_TYPE: FUNC (함수모듈), FUGR (함수 그룹)
 
   - S_TABU_DIS (테이블 접근)
     - DICBERCLS: ZTRANS (투명 테이블, 읽기만)
@@ -469,12 +468,13 @@ finally:
 
 ## 주요 SAP Note
 
-| SAP Note | 제목 |
+번호와 제목을 확인한 Note가 아직 없습니다. SAP for Me에서 아래 검색어로 찾으세요.
+
+| 검색어 | 컴포넌트 |
 |----------|------|
-| **2128107** | RFC 연결 문제 해결 |
-| **2342213** | BAPI 문서 및 가이드 |
-| **2903362** | RFC 감시 추적 (Audit Trail) |
-| **2341844** | RFC vs OData 비교 |
+| `RFC_ERROR_COMMUNICATION`, `RFC_ERROR_SYSTEM_FAILURE` | BC-MID-RFC |
+| `S_RFC authorization` | BC-MID-RFC |
+| PyRFC, NW RFC SDK의 오류 문구 | BC-MID-RFC-SDK |
 
 ---
 
@@ -483,7 +483,7 @@ finally:
 - [SAP PyRFC Documentation](https://github.com/SAP/PyRFC)
 - [SAP BAPI Reference](https://help.sap.com/docs/SAP_NW/61c8dc8b3b3e4b5b3e3e4b5b3e3e4b5b/819f7f7eb2e04e0e8d8c0d5b2f1a1b1b.html)
 - [Secure Network Communication (SNC)](https://help.sap.com/docs/SNC)
-- SAP Note 검색: SM04, SM59, SU01 (RFC 연결/사용자/권한)
+- SAP Note 검색: SMGW, SM59, SU01 (RFC 연결/사용자/권한)
 
 ---
 

@@ -49,7 +49,8 @@ argument-hint: [--brownfield|--greenfield|--selective|--auto]
 - 한국 Localization 특화 주의사항
 
 ### 4. 후속 권장
-- SAP Readiness Check 실행 (`/n/SDF/RC_START_CHECK`)
+- SAP Readiness Check 실행 (Note 2913617)
+- Simplification Item Check 실행 (SA38 → 리포트 `/SDF/RC_START_CHECK`, Note 2399707)
 - Custom Code ATC 실행 (`/n ATC` with S4HANA_READINESS variant)
 - Simplification Item Catalog 다운로드
 

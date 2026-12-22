@@ -38,11 +38,12 @@ Top issues with T-code + table-level diagnosis:
 - DME file not generated: DMEE → payment medium tree format assigned to payment method
 
 **Withholding tax missing**
-- WTAD → withholding tax type not assigned to company code
+- Withholding tax type not assigned to company code
 - SPRO → FI → Withholding Tax → Extended Withholding Tax → Company Code → Assign Withholding Tax Types
+- Vendor master: withholding tax type / code maintained (XK03 → withholding tax data, table LFBW)
 
 **Vendor master dual control**
-- FKMT → pending changes awaiting second approval
+- FK08 (single vendor) / FK09 (list) → confirm pending changes to sensitive fields
 - Check: LFA1/LFB1 tables → field change log
 
 **Reconciliation account cannot be posted directly**
@@ -65,7 +66,7 @@ Top issues with T-code + table-level diagnosis:
 **Credit management**
 - ECC: FD32 → credit limit per credit control area
 - S/4HANA FSCM: UKM_BP → credit segment → limit / rule-based check
-- Release blocked orders: VKM1 (orders) / VKM3 (deliveries)
+- Blocked documents: VKM1 (list of blocked SD documents) → release in VKM3 (sales orders) / VKM5 (deliveries)
 
 **Down payment process (AR)**
 - Request: F-37 (Special G/L indicator F)
@@ -77,7 +78,7 @@ Top issues with T-code + table-level diagnosis:
 ## 4. GL — General Ledger
 
 **Field status conflict (most restrictive rule wins)**
-- Check three sources: OBC4 (document type FSG) + OB14 (posting key FSG) + FS00 (G/L account FSG)
+- Check three sources: G/L account field status group (assigned in FS00, defined in OBC4) + posting key (OB41) + G/L account group (OBD4)
 - Rule: Required > Optional > Suppressed — if any source requires, field is required
 
 **Posting period control**
@@ -109,7 +110,7 @@ Top issues with T-code + table-level diagnosis:
 | F    | Down Payment | F-48 | F-29 |
 | —    | Down Payment Clearing | F-54 | F-39 |
 | B/G  | Guarantee (statistical) | F-55 | F-49 |
-| W/V  | Bills of Exchange | F-36 | F-33 |
+| W/V  | Bills of Exchange | F-40 | F-36 |
 
 Configuration check path:
 - OBXT → AP Special G/L → automatic account determination
@@ -169,7 +170,7 @@ Universal clearing process:
 | 5 | Open item clearing (simulate) | F.13 | ✓ | ✓ |
 | 6 | Open item clearing (actual) | F.13 | ✓ | ✓ |
 | 7 | FC valuation | F.05 / FAGL_FC_VAL | F.05 | FAGL_FC_VAL |
-| 8 | Intercompany recon | F.19 / FBICR | ✓ | ✓ |
+| 8 | Intercompany recon | FBICR1 / FBICR3 | ✓ | ✓ |
 | 9 | Accruals (reverse next period) | FBS1 → F.81 | ✓ | ✓ |
 | 10 | Asset depreciation (test first) | AFAB | ✓ | ✓ |
 | 11 | CO allocations | KSU5 / KSV5 | ✓ | ✓ |
@@ -184,7 +185,7 @@ Universal clearing process:
 |-------|-----|---------|
 | GL line item tables | BSEG + BSID/BSAD/BSIK/BSAK | ACDOCA (Universal Journal) |
 | Asset Accounting | Classic AA or New AA | New Asset Accounting only |
-| Credit management | FD32 | FSCM / UKM_MY_LIMIT |
+| Credit management | FD32 | FSCM / UKM_BP |
 | Dunning | F150 | F150 (same) |
 | FC Valuation | F.05 | FAGL_FC_VAL |
 | Balance carryforward | F.16 | FAGLGVTR |

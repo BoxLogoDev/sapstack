@@ -9,8 +9,8 @@ SPRO → Personnel Management → Personnel Administration
 ## 필수 선행 구성
 
 - [ ] 조직 관리 (Organizational Management) 완료 — T-code: PPOCE
-- [ ] 급여 영역 (Payroll Area) 정의 — T-code: PA03
-- [ ] Country Grouping = 10 (한국) 설정
+- [ ] 급여 영역 (Payroll Area) 정의 — SPRO (V_T549A), 제어 레코드는 T-code: PA03
+- [ ] Country Grouping = 41 (한국) 설정
 
 ## 구성 단계
 
@@ -79,11 +79,11 @@ Infotype = 직원 정보의 논리적 그룹 (0001~0999)
 | **0008** | Basic Pay | 기본급 | 필수 | 월간 |
 | **0014** | Recurring Deductions | 공제 | 조건부 | 월간 |
 | **0015** | Additional Payments | 추가 지급 | 조건부 | 월간 |
-| **0021** | Bank Details | 은행계좌 | 필수 | 유효 |
+| **0009** | Bank Details | 은행계좌 | 필수 | 유효 |
 | **0041** | Date Specifications | 날짜 | 필수 | 유효 |
 
 ```
-T-code: PA60 (Infotype Display)
+T-code: PA20 (Display HR Master Data)
 - 0000: 입사일, 이직일, 직급 변경 등 주요 사건 기록
 - 0001: 직급, 조직단위, 직위 할당
 - 0002: 성명, 생년월일, 국적 (수정 불가)
@@ -114,7 +114,7 @@ T-code: PA04 - Personnel Number Ranges
 T-code: SPRO → Payroll Integration
 - Infotype 0008 (급여) → Wage Type로 자동 변환
 - Infotype 0014 (공제) → Deduction Rule 매핑
-- 월간 급여 실행 전 PA60에서 급여 정보 검증
+- 월간 급여 실행 전 PA20에서 급여 정보 검증
 
 한국 특화:
 - 국민연금: Infotype 0014로 1호 공제 (월 4.5%)
@@ -144,7 +144,7 @@ T-code: SPRO → Employment Terms and Conditions
 ### 6단계: 직급 및 급여 등급 (Salary Grades)
 
 ```
-T-code: PA_SALARY_GRADE 또는 S_PH9_46000206
+SPRO → Personnel Administration → Payroll Data → Basic Pay
 
 급여 등급 정의:
 - Grade L1: Intern (인턴) — 기본급 2,500,000 KRW
@@ -165,7 +165,7 @@ S/4 차이:
 ## 구성 검증
 
 ```
-T-code: PA60 (Infotype Display)
+T-code: PA20 (Display HR Master Data)
 - 특정 사원 선택 → Infotype 0001, 0002, 0008 데이터 확인
 - 조직 배정, 급여 데이터가 정확하게 입력되었는지 확인
 
@@ -176,7 +176,7 @@ T-code: PA30 (Employee Master Data)
 - 급여: Grade L2 선택 시 자동 적용
 
 T-code: PA03 (Payroll Control Record)
-- 월간 급여 실행 전 PC00_M99_CALC 테스트
+- 월간 급여 실행 전 PC00_M41_CALC_SIMU 테스트
 - Infotype 0008 변경 사항이 급여에 반영되는지 확인
 ```
 
@@ -186,7 +186,7 @@ T-code: PA03 (Payroll Control Record)
 
 1. **조직 배정 없이 급여 실행**
    - 문제: 급여 계산 후 조직 배정 변경 시 급여 재계산 필요
-   - 해결: PA 구성 완료 → OM과 동기화 (RHINTE00) → 급여 실행
+   - 해결: PA 구성 완료 → OM과 동기화 (점검: OOPP) → 급여 실행
 
 2. **Infotype 0001 (조직 배정) 중복 유효 기간**
    - 문제: 2024-01-01 ~ 12-31, 2024-01-01 ~ 03-31 두 기간 설정
@@ -198,10 +198,10 @@ T-code: PA03 (Payroll Control Record)
 
 4. **급여 등급과 Infotype 0008 불일치**
    - 예: Grade L2는 3,000,000이지만 Infotype 0008에 2,500,000 입력
-   - 확인: 매달 급여 실행 전 PA60에서 검증
+   - 확인: 매달 급여 실행 전 PA20에서 검증
 
 5. **국가별 세금 설정 누락**
-   - 문제: Country = 10 (한국)이지만 세금 계산 규칙 미설정
+   - 문제: Country = 41 (한국)이지만 세금 계산 규칙 미설정
    - 해결: SPRO → Payroll → Tax configuration에서 RT10, RT20 설정
 
 ### ECC 특정 주의사항
@@ -211,7 +211,7 @@ T-code: PA03 (Payroll Control Record)
 
 ### S/4HANA 특정 주의사항
 
-- OM과 PA 통합 강화: RHINTE00 동기화 자동화 권장
+- OM과 PA 통합 강화: 조직 배정 동기화 자동화 권장
 - Enterprise Roles: 직원 조직 배정이 Fiori 권한과 연동 (주의 필요)
 
 ---

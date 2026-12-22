@@ -10,8 +10,8 @@
 ## 📚 Essentials
 
 ### Cash Management
-- **FF7A**: Cash position
-- **FF7B**: Liquidity forecast
+- **FF7A** (ECC): Cash position
+- **FF7B** (ECC; S/4HANA uses Fiori apps): Liquidity forecast
 - **FLQDB / FLQITEM**: Liquidity Item master
 - Bank statement upload: **FF_5**, **FEBAN**
 

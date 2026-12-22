@@ -38,7 +38,7 @@
 - **PP01/PO13**: 포지션 생성/변경
 - **PPOCE**: Org Structure 생성 (Enjoy)
 - **PPOME**: Org Structure 변경
-- **PA20 → Infotype 1001**: 관계 조회
+- **PP01 → Infotype 1001**: 관계 조회
 
 ### Object Types
 - O = Organizational Unit
@@ -63,14 +63,14 @@
 ## 5. Payroll (한국)
 
 ### 핵심 트랜잭션
-- **PC00_M46_CALC**: 한국 Payroll 계산
-- **PC00_M46_CEDT**: 급여명세서
-- **PC00_M46_CDTA**: Payment Data (지급)
-- **PC00_M46_TXR**: 원천세 신고
+- **PC00_M41_CALC**: 한국 Payroll 계산
+- **PC00_M41_CEDT**: 급여명세서
+- **PC00_M41_CDTA**: Payment Data (지급)
+- **PC41**: 한국 급여 메뉴 (원천세 신고 자료 등 후속 리포트)
 - **PC00_M99_CIPE**: FI Posting
 
 ### Schema / PCR
-- **PE01**: Payroll Schema (KR4*)
+- **PE01**: Payroll Schema
 - **PE02**: PCR (Personnel Calculation Rule)
 - **PE03**: Features (공용 규칙)
 
@@ -90,7 +90,7 @@
 
 ### 흐름
 ```
-PC00_M46_CALC (급여 계산)
+PC00_M41_CALC (급여 계산)
        ↓
 PC00_M99_CIPE (FI Posting Run)
        ↓
@@ -100,7 +100,7 @@ FI Document 생성 (FB03 조회 가능)
 ### 설정
 - **Symbolic Accounts** → G/L 매핑
 - **Employee Grouping**
-- **OBYS**: FI Posting Characteristics
+- **OBYE / OBYG**: HR 전기용 G/L 계정 할당 (T030)
 
 ## 7. ESS / MSS (Self-Service)
 
@@ -120,7 +120,7 @@ FI Document 생성 (FB03 조회 가능)
 ### 자주 쓰는 Report
 - **RPTIME00**: Time Evaluation Driver
 - **RPTQTA00**: Quota Generation
-- **RPCEDTK0**: 한국 급여명세서
+- **PC00_M41_CEDT**: 한국 급여명세서 (T-code)
 
 ### 권한 관리 (K-SOX)
 - **P_ORGIN**: 인포타입별 접근 제어

@@ -55,8 +55,8 @@ IBP is BTP SaaS — no SAP GUI T-codes. Instead:
 
 Integration-side S/4 T-codes:
 - **MD01N/MD02** — MRP (after PIR receipt)
-- **CO40/CO41** — production order conversion (PIR → Production Order)
-- **VOFM/VFX3** — sales orders (Response & Supply results)
+- **CO40/CO41** — convert planned orders to production orders (PIR → MRP → planned order → production order)
+- **VA02/VA05** — sales orders (display / confirmations from Response & Supply)
 
 ## 🚨 Common Issues
 

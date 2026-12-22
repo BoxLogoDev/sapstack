@@ -36,8 +36,8 @@ Non-Unicode → Unicode 변환 후 한글 Short Text 처리 코드에서 CONVT_C
 
 ### Offline Note 확보 (망분리 핵심)
 1. **외부망 PC**에서 SAP Launchpad 접속
-2. Note **2452523** (CONVT_CODEPAGE 관련) 다운로드
-3. Note **1728283** (NLS_LANG for Oracle)
+2. Note **1929350** (Unicode 변환 후 CONVT_CODEPAGE 덤프) 다운로드
+3. Oracle 기반이면 `NLS_LANG Oracle`로 추가 검색
 4. SHA256 해시 검증
 5. USB 암호화 반입 → 내부 **SNOTE**에 수동 업로드
 
@@ -86,10 +86,8 @@ READ DATASET file INTO lv_text.
 - [ ] KISA 가이드 준수 확인
 
 ## 📖 SAP Note (data/sap-notes.yaml)
-- **2452523** — Unicode Conversion Code Page Issues
-- **1728283** — NLS_LANG Oracle
-- **1814087** — Korean Unicode SAPGUI 한글 깨짐
-- **1785535** — ST22 Dump Analysis
+- **1929350** — CONVT_CODEPAGE dump after Unicode conversion
+- **2447563** — Basic check points for Garbled Characters issue in SAPGUI
 ```
 
 ## 📚 배운 것

@@ -87,7 +87,7 @@ ST22 Dump
 - Unit Test (ABAP Unit): 동적 호출 경로 테스트
 - Interface Documentation: FORM/METHOD 매개변수 명확히
 
-**관련 Note**: 168734 (ABAP Type Safety)
+**Note 검색**: SAP for Me에서 런타임 오류 이름과 프로그램명으로 검색 (컴포넌트 BC-ABA-LA)
 
 ---
 
@@ -143,7 +143,7 @@ ST22 Dump
 
 3. Exception 로깅
    - 예외 발생 시 log table 또는 application log에 기록
-   - TM30: 나중에 분석 가능
+   - SLG1: 나중에 분석 가능
 
 4. Background Job 대체
    - SUBMIT ... VIA JOB: 비동기 작업 시 exception handling 강화 필수
@@ -151,11 +151,11 @@ ST22 Dump
 ```
 
 **예방**:
-- Static Analysis: SE37 또는 Code Analyzer (SCI)에서 uncaught exception 경고
+- Static Analysis: Extended Program Check(SLIN) 또는 Code Inspector(SCI)에서 uncaught exception 경고
 - ABAP Code Inspector: 모든 PERFORM/CALL METHOD에 TRY-CATCH 확인
-- Log Monitoring: Application Log (TM80) 정기 리뷰
+- Log Monitoring: Application Log (SLG1) 정기 리뷰
 
-**관련 Note**: 177543 (Exception Handling in ABAP)
+**Note 검색**: SAP for Me에서 덤프에 나온 예외 클래스명으로 검색 (컴포넌트 BC-ABA-LA)
 
 ---
 
@@ -186,8 +186,8 @@ ST22 Dump
 2. **SE16N**: 테이블 내용 확인
    - 데이터 존재 여부, 크기
 
-3. **Transaction SU53**: 권한 로그
-   - 해당 테이블에 대한 권한 부족 여부
+3. **DB02 / DBACOCKPIT**: DB 상태 확인
+   - 테이블 공간, DB lock 대기 여부
 
 **흔은 원인**:
 - [40%] Table Lock: 다른 사용자가 UPDATE 중
@@ -200,12 +200,12 @@ ST22 Dump
 **해결**:
 ```
 1. Lock Timeout
-   - SM04: 사용자 activity 확인
-   - 혹은 DB 시스템 관리자에 Lock holder 추적 요청
+   - SM12: SAP lock 엔트리와 보유 사용자 확인
+   - DB lock은 DB02/DBACOCKPIT에서 확인하거나 DB 시스템 관리자에 Lock holder 추적 요청
    - 긴급 시: 해당 사용자 세션 kill (위험)
 
 2. Performance Tune
-   - SE30: ABAP Runtime Analysis (성능 분석)
+   - SAT: ABAP Runtime Analysis (성능 분석, 구버전은 SE30), ST05: SQL trace
    - SQL 쿼리 최적화 (Index 추가, WHERE 조건 개선)
 
 3. Table Space
@@ -237,7 +237,7 @@ ST22 Dump
 - Batch Window: 대량 처리는 System off-peak 시간(야간)에 실행
 - Monitoring: ST04 (DB Monitor) 정기 확인
 
-**관련 Note**: 161234 (SQL Performance)
+**관련 Note**: 2000000 (FAQ: SAP HANA Performance Optimization), 2399990 (How-To: Analyzing ABAP Short Dumps in SAP HANA Environments) — HANA DB인 경우
 
 ---
 
@@ -265,7 +265,7 @@ ST22 Dump
    - Source Code: 변환하는 코드 라인
 
 2. **데이터 소스 확인**
-   - File upload (SE16): CSV 파일 내용 검토
+   - File upload (서버 파일은 AL11): CSV 파일 내용 검토
    - Batch Input (BDC): 입력 데이터 형식 확인
 
 **흔은 원인**:
@@ -313,7 +313,7 @@ ST22 Dump
 - Validation rule: ABAP 프로그램에서 CONVERT 전 검증
 - User Training: Input rule 교육 (예: "숫자만 입력")
 
-**관련 Note**: 145672 (ABAP Type System)
+**Note 검색**: SAP for Me에서 `CONVT_NO_NUMBER`와 프로그램명으로 검색 (컴포넌트 BC-ABA-LA)
 
 ---
 
@@ -384,7 +384,7 @@ ST22 Dump
 - Type browser (SE11): 복잡한 structure는 사전에 type 확인
 - Code Review: OOP casting 코드는 필수 review
 
-**관련 Note**: 156123 (ABAP Reference Type System)
+**Note 검색**: SAP for Me에서 런타임 오류 이름과 프로그램명으로 검색 (컴포넌트 BC-ABA-LA)
 
 ---
 
@@ -408,15 +408,15 @@ ST22 Dump
 **진단**:
 1. **SM59**: RFC Destination 정의
    - Destination name 정확성
-   - Connection Type: 3 (SAP system) / C (RFC) / H (HTTP)
+   - Connection Type: 3 (ABAP system) / T (TCP/IP) / G, H (HTTP)
    - Target System: Host/Port/System ID 확인
    - Test Connection button: 연결 테스트
 
 2. **Transaction SE37**: Function Module Interface
    - RFC 함수의 IMPORTING/EXPORTING 재확인
 
-3. **Transaction PRCT (Trace)**: 실시간 모니터링
-   - RFC call trace 활성화 → 문제 추적
+3. **Transaction ST05 (RFC Trace)**: RFC 호출 추적
+   - 재현 중에만 RFC trace 활성화 → 문제 추적
 
 **흔은 원인**:
 - [40%] Network: 방화벽 또는 라우팅 오류
@@ -459,7 +459,7 @@ ST22 Dump
 - Connection pooling: RFC connection reuse (성능 최적화)
 - Monitoring: SMGW (Gateway) 모니터링
 
-**관련 Note**: 178734 (RFC Configuration)
+**Note 검색**: SAP for Me에서 `RFC_ERROR_COMMUNICATION`, `RFC_ERROR_SYSTEM_FAILURE`로 검색 (컴포넌트 BC-MID-RFC)
 
 ---
 

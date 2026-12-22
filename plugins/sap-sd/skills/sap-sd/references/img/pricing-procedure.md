@@ -129,11 +129,11 @@ Access Sequence 001 실행:
 
 ### 3단계: 조건테이블 정의 (V/03, V/04, V/05)
 
-T-code: **V/03~V/05** (Maintain Condition Tables)
+T-code: **V/03** (생성), **V/04** (변경), **V/05** (조회)
 
-조건테이블은 **실제 가격데이터**를 저장하는 DB 테이블:
+조건테이블은 가격 레코드의 **키 조합**을 정의합니다. 가격 자체는 VK11에서 입력합니다. 아래 테이블 번호는 예시이며, 직접 만드는 테이블은 501~999 번호를 사용합니다. 유효기간은 키 필드가 아니라 레코드마다 따로 저장됩니다.
 
-#### V/03: 간단한 구조 테이블 (Key 1~2개)
+#### 예시 1: Customer + Material
 
 ```
 테이블: 001 (Customer + Material)
@@ -153,16 +153,16 @@ T-code: **V/03~V/05** (Maintain Condition Tables)
 └─────────────┴──────────┴────────┘
 ```
 
-#### V/04: 중간 구조 테이블 (Key 3~4개)
+#### 예시 2: Customer + Material + Plant
 
 ```
-테이블: 002 (Customer + Material + Plant + Validity Date)
+테이블: 002 (Customer + Material + Plant)
 
 구조:
 ├─ Key 1: Customer
 ├─ Key 2: Material
 ├─ Key 3: Plant
-├─ Key 4: Valid From
+├─ 유효기간: Valid From / Valid To
 └─ Data: Price
 
 예시:
@@ -174,18 +174,15 @@ T-code: **V/03~V/05** (Maintain Condition Tables)
 └────────┴────────┴────────┴──────────┴────────┘
 ```
 
-#### V/05: 복잡한 구조 테이블 (사용자정의, 최대 8개 Key)
+#### 예시 3: Customer + Material Group (사용자정의)
 
 ```
 테이블: 999 (사용자정의 예시)
-├─ Customer
-├─ Material Class
-├─ Qty From
-├─ Qty To
-├─ Currency
-└─ Price
+├─ Key 1: Customer
+├─ Key 2: Material Group
+└─ Data: Price, Currency
 
-용도: 수량 구간별 가격책정
+수량 구간별 가격은 키가 아니라 VK11 레코드의 Scales에 입력
 ```
 
 ### 4단계: Pricing Procedure 정의 (V/08)
@@ -443,11 +440,11 @@ T-code: VA01 (Create Sales Order)
 **해결**: V/07 → 구체적 조건(Customer + Material) → 일반 조건(Material) 순서 유지
 
 ### 3. 조건테이블 데이터 누락 → 가격 미조회
-**문제**: V/03에서 Customer + Material 조합이 미입력
+**문제**: Customer + Material 조합의 조건 레코드가 없음
 ```
 결과: VA01에서 고객별 가격 미조회 → 기본가격만 사용
 ```
-**해결**: 데이터 마스터(Condition Records) VK11로 가격 입력
+**해결**: 조건 레코드를 VK11로 입력, 기존 값은 VK13으로 조회
 
 ### 4. OVKK 할당 미설정 → 절차 미결정
 **문제**: OVKK에서 Sales Org 1000은 정의했으나 DC별 할당 없음
@@ -470,4 +467,4 @@ T-code: VA01 (Create Sales Order)
 
 - **SAP 공식**: IMG → SD → Pricing → Pricing Control
 - **T-codes**: V/06(유형), V/07(Seq), V/08(절차), OVKK(할당)
-- **심화**: VK11(가격조회), NWDI(절차 시뮬레이션)
+- **심화**: VK13(가격조회), VA01 가격 분석(절차 결과 확인)

@@ -33,11 +33,12 @@
 - **Budget Period**: 회계연도 + 분기
 
 ### 3.2 핵심 T-code
-- **FMBB**: Budget Entry
+- **FMBB**: Budgeting Workbench (예산 입력)
 - **FMEDD**: Budget Document Display
-- **FMRP_F4**: Funds Center 마스터
-- **F8B4**: Earmarked Funds (예산 약정)
-- **FMAVCC**: Active Availability Control
+- **FMSB / FMSC**: Funds Center 마스터 (변경/표시)
+- **FMX1 / FMZ1**: Earmarked Funds (예약/약정)
+- **FMAVCCUSTDEF**: Availability Control 설정 점검
+- **FMAVCREINIT**: Availability Control 원장 재초기화
 
 ### 3.3 흐름
 ```
@@ -96,10 +97,10 @@
 
 지방세·재산세·과태료 등 정부 수입 관리.
 
-- **FPL9**: Account Display
-- **FPVA**: Receivables Posting
-- **FPVD**: Document Posting
-- **FPE1**: Reconciliation Keys
+- **FPL9**: Account Balance Display
+- **FPVA**: Dunning Proposal
+- **FPE1**: Document Posting
+- **FPF1**: Reconciliation Key 생성
 
 ## 7. 한국 공공 환경
 
@@ -123,7 +124,7 @@
 
 ### 예산 초과 지출 차단
 - 원인: AVC (Availability Control) 활성화 안 됨
-- 해결: FMAVCC → AVC 활성 + 임계 설정
+- 해결: SPRO에서 AVC 활성 + 임계 설정 → FMAVCCUSTDEF로 점검
 
 ### KONEPS 연동 fail
 - 원인: 정부 시스템 점검·인증서 만료·포맷 변경
@@ -131,7 +132,7 @@
 
 ### 예산 이월 불일치
 - 원인: Year-End cutoff 잘못
-- 해결: FMJ2 (Year-End Closing) + 결산 절차 재실행
+- 해결: FMJ2 (약정 이월) + 결산 절차 재실행
 
 ### 감사 대비 trail 누락
 - 원인: CDPOS 보존 정책 미흡
@@ -139,9 +140,7 @@
 
 ## 9. 관련 SAP Note
 
-- 2701156 — IS-PS Implementation Best Practices
-- 2401118 — Public Sector Configuration in S/4
-- 3010312 — Korean Government Integration
+- 이 저장소에 등록된 Note 없음. SAP for Me에서 컴포넌트 PSM-FM, FI-CA로 검색
 
 ## 10. 연관 sapstack 모듈
 

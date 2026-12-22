@@ -64,10 +64,10 @@
        조치: 적법한 휴가인지 확인 → 병가인 경우 진단서 요청
     ```
   
-  - 기록 위치: PT_BAL00 또는 임금대장(PT60)
+  - 기록 위치: PT_BAL00 또는 시간평가 로그(PT60)
 
 ### 급여 시뮬레이션
-- [ ] **PC00_M99_CALC 급여 시뮬레이션** — T-code: PC00_M99_CALC (SIM)
+- [ ] **PC00_M41_CALC_SIMU 급여 시뮬레이션** — T-code: PC00_M41_CALC_SIMU
   - 왜: 월 급여 전 검증, 오류 사전 방지
   - 빈도: 매달 급여 실행 전(보통 T-3일)
   - 세부:
@@ -83,7 +83,7 @@
        - 순급여: 예상치와 비교
     5. 이상 건 확인:
        - PA30로 인사변경 정정
-       - PT_BAL00로 근태 정정
+       - PA61로 근태 정정
        - 수당 및 공제 항목 수정
     ```
   
@@ -153,11 +153,11 @@
 
 | T-Code | 영문명 | 용도 | 접근권 |
 |--------|--------|------|--------|
-| PA30 | Personnel Action | 인사변경 | HR-PSA |
-| PT_BAL00 | Time Balance | 근태 이상 | HR-TIM |
-| PT60 | Payroll Journal | 급여 일지 | HR-PAY |
-| PC00_M99_CALC | Payroll Run(SIM) | 급여 시뮬레이션 | HR-PAY |
-| CATS | Time Entry | 시간 입력(초과근무) | HR-TIM |
+| PA30 | Maintain HR Master Data | 인사변경 | HR-PSA |
+| PT_BAL00 | Cumulated Time Evaluation Results | 근태 이상 | HR-TIM |
+| PT60 | Time Evaluation | 시간평가 실행 | HR-TIM |
+| PC00_M41_CALC_SIMU | Simulation Payroll Accounting (Korea) | 급여 시뮬레이션 | HR-PAY |
+| CAT2 | Time Sheet: Maintain Times | 시간 입력(초과근무) | HR-TIM |
 
 ---
 
@@ -186,7 +186,7 @@
 ## 연계 프로세스
 
 - **FI**: 급여 명세서 → FI 원가센터별 배분
-- **급여 정산**: PC00_M99_CEDT로 FI 전기
+- **급여 정산**: PC00_M99_CIPE로 FI 전기 (전기 실행 관리: PCP0)
 - **연말정산**: 12월 특별 처리 (세금 조정)
 
 ---
