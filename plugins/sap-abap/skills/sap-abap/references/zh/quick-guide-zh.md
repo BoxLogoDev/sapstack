@@ -23,7 +23,7 @@
 - `FOR ALL ENTRIES` 注意事项:
   - 使用前检查空表
   - `SORT ... DELETE ADJACENT DUPLICATES` 去重
-  - 小型查找 → 改用 **JOIN**
+  - 数据库连接通常更优 → 使用 **JOIN**; `FOR ALL ENTRIES` 还会去除重复行
 - **Push-down** — 通过 CDS View, AMDP 将逻辑下推到 HANA
 
 ### CDS Views

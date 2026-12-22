@@ -16,27 +16,27 @@
 ### Integration Suite
 | 组件 | 用途 |
 |---|---|
-| **CPI** | 云集成 (原 HCI) — iFlow 消息路由/转换 |
+| **Cloud Integration** | 云集成 (原 CPI / HCI) — iFlow 消息路由/转换 |
 | **API Mgmt** | 网关 · throttling · 安全 |
 | **Event Mesh** | pub/sub 消息 |
-| **Open Connectors** | 非 SAP 预构建连接器 |
+| **Open Connectors** | 非 SAP 预构建连接器 (不再续约提供, 请确认可用性) |
 
 ### Datasphere
 - 原 DWC (Data Warehouse Cloud)
 - Space (隔离) + Local Table + View + Federation
-- Data Provisioning Agent 连接本地
+- 本地连接: remote table 用 Data Provisioning Agent, replication/data flow 用 Cloud Connector
 
 ## 🇨🇳 中国本地化
 
 ### 常见模式
 
 #### 政府系统对接
-- **金税电子发票**: CPI iFlow + 国密证书
+- **数电发票**: 经服务商或税务平台接口, CPI iFlow + CA 证书
 - **社保 EDI**: SFTP + 政府标准
 - **税务局接口**: 专用 API + 认证
 
 #### 银行对接
-- **MT940 解析**: 清算标准 + 各银行 dialect
+- **银行对账单**: MT940 / camt.053 或各银行自有格式
 - **转账文件生成**: DMEE 格式 + 银行代码
 
 #### 内部集成
@@ -75,7 +75,7 @@
 
 ### "Cloud Connector 连不上"
 - 出站 443 端口防火墙
-- 区域 endpoint (kr/eu/us)
+- subaccount 的区域 host (例如 ap11, eu10)
 - Virtual Host 映射 (internal vs external)
 
 ## 🔧 推荐模式
@@ -84,13 +84,13 @@
 1. S/4 ABAP CDS view 暴露
 2. CPI iFlow: S/4 OData → mapping → SFSF OData
 3. SFSF write API
-4. Error → email/Slack 告警 + Reprocess
+4. Error → email/Slack 告警; 为重处理设计 JMS 队列或 data store
 
 ### MT940 银行文件解析
 1. SFTP polling (Sender adapter)
-2. MT940 → XML (Standard adapter)
-3. Mapping → S/4 FF.5 input
-4. RFC call to S/4
+2. 检查完整性和字符集, 归档原文件
+3. 将文件送到 S/4 可读取的位置
+4. 在 S/4 用 FF_5 导入 (MT940 格式)
 
 ### Datasphere → SAC
 1. Datasphere Space 设计分析模型
@@ -101,12 +101,12 @@
 
 - `references/iflow-patterns.md` — iFlow 设计模式 (TBD)
 - `references/datasphere-modeling.md` — Datasphere 建模 (TBD)
-- `../../../sap-btp/skills/sap-btp/SKILL.md` — BTP 环境
-- `../../../sap-sac/skills/sap-sac/SKILL.md` — SAC 集成
-- `../../../sap-sfsf/skills/sap-sfsf/SKILL.md` — SFSF 集成
+- `../../../../../sap-btp/skills/sap-btp/SKILL.md` — BTP 环境
+- `../../../../../sap-sac/skills/sap-sac/SKILL.md` — SAC 集成
+- `../../../../../sap-sfsf/skills/sap-sfsf/SKILL.md` — SFSF 集成
 
 ## ⚠️ 非目标
 
 - BW/4HANA 本地数据仓库 (BW)
 - 非 SAP iPaaS (Boomi, MuleSoft, Workato)
-- PO/PI (旧 SAP 集成 — 已弃用; 迁移到 CPI)
+- PO/PI (本地部署一代 — 主流维护至 2027 年底; 规划迁移到 Integration Suite)

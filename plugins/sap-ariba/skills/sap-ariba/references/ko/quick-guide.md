@@ -5,7 +5,7 @@
 ## 🔑 환경 인테이크
 
 1. **Ariba 에디션** — Sourcing / Procurement / SLP / Network?
-2. **S/4 연동** — CIG (Cloud Integration Gateway)
+2. **S/4 연동** — CIG (Cloud Integration Gateway, 현재 이름은 SAP Integration Suite, managed gateway)
 3. **공급사 ecosystem** — Ariba Network 연결 공급사 수
 4. **시나리오** — 소싱 이벤트 / 계약 / PR-to-PO / Network 통신
 
@@ -34,12 +34,12 @@ S/4 PR (ME51N) → Ariba 소싱 (전략 카테고리)
 ### 자주 보는 패턴
 - **국내 공급사**: Ariba Network 가입률 낮음 → 단계적 onboarding
 - **글로벌 그룹**: 본사 Ariba + 한국 자회사 → 공통 카탈로그·계약 활용
-- **공공 입찰**: KISTI 나라장터 우선 (Ariba는 민간)
+- **공공 입찰**: 조달청 나라장터 우선 (Ariba는 민간)
 
 ### 한국 특화 통합 이슈
-- **부가세**: 한국 V0~V9 세금코드 → Ariba mapping
+- **부가세**: 한국 매입 세금코드 → Ariba mapping
 - **사업자 등록번호**: Ariba 공급사 마스터에 사용자 정의 필드 추가
-- **은행/지급**: 한국 은행 코드 → DMEE Korea 형식
+- **은행/지급**: 한국 은행 코드 → 한국용 DMEE 지급매체 형식
 
 ## 🚨 자주 마주치는 이슈
 
@@ -65,23 +65,23 @@ S/4 PR (ME51N) → Ariba 소싱 (전략 카테고리)
 ## 🔧 통합 진단
 
 CIG (Cloud Integration Gateway) 흐름:
-1. S/4 측: ERP Integration Add-on for Ariba 활성
-2. CIG Worker (Cloud Connector) GREEN
+1. S/4 측: SAP Ariba Cloud Integration Gateway 애드온 설치·설정
+2. 연결 방식 확인 (Cloud Connector 사용 시 연결 상태)
 3. Ariba Realm 설정
 4. 메시지 mapping (Material, Vendor, PR, PO)
 
 장애 시 진단:
 - CIG monitor → Messages → Status별 분류
-- S/4 SLG1 → Application Log → CIG namespace
-- Ariba Network → Buyer login → System Updates
+- S/4 SRT_MONI(웹서비스 메시지) / SLG1(애플리케이션 로그)
+- Ariba Network → Buyer login → 문서 상태
 
 ## 📚 참조
 
 - `references/sourcing-event-types.md` — RFx 유형 (TBD)
 - `references/network-onboarding.md` — 공급사 onboarding (TBD)
-- `../../../sap-mm/skills/sap-mm/SKILL.md` — MM 연동
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — 부가세·지급
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
+- `../../../../../sap-mm/skills/sap-mm/SKILL.md` — MM 연동
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — 부가세·지급
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
 
 ## ⚠️ 비목표
 

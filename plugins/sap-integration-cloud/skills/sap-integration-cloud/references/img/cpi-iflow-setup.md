@@ -6,7 +6,7 @@ CPI 측은 클라우드 SaaS — SPRO 미해당. 구성 위치:
 
 ```
 Integration Suite → Design → Integration Packages → iFlow
-Integration Suite → Monitor → Manage Security Material / Keystore
+Integration Suite → Monitor → Integrations → Manage Security (Security Material, Keystore)
 소스 S/4: SPRO/SOAMANAGER (SOAP) · WE20/WE21 (IDoc) · SM59 (RFC dest)
 ```
 
@@ -45,7 +45,7 @@ Integration Suite → Monitor → Manage Security Material / Keystore
 - [ ] Test 메시지 end-to-end 성공 (Monitor: Completed)
 - [ ] Exception subprocess가 에러 메시지 적절히 처리
 - [ ] Security Material 만료일 모니터링 설정
-- [ ] 소스 S/4 측 로그(SXMB_MONI/SRT_MONI) 일치
+- [ ] 소스 S/4 측 로그(IDoc은 WE02, SOAP은 SRT_MONI) 일치
 
 ## 한국 현장 체크
 
@@ -58,4 +58,4 @@ Integration Suite → Monitor → Manage Security Material / Keystore
 | 증상 | 1차 확인 |
 |---|---|
 | 메시지 실패 반복 | 매핑 오류 / credential 만료 / schema 검증 |
-| IDoc 적체 | WE20 partner profile / IDX1·IDX2 / qRFC 큐 |
+| IDoc 적체 | WE20 partner profile / SM58 tRFC / SM59 destination |

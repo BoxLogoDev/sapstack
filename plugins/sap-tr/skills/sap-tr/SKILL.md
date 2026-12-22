@@ -4,7 +4,7 @@ description: >
   This skill handles SAP Treasury and Cash Management including liquidity
   forecasting, cash position reporting, bank statement processing, payment runs,
   house bank configuration, and treasury instruments. Use when user mentions
-  TR, treasury, FF7A, FF7B, liquidity, cash position, FLQDB, FLQITEM, bank statement,
+  TR, treasury, FF7A, FF7B, liquidity, cash position, FDSB, FDSR, FLQITEM, bank statement,
   MT940, FEBP, F110, house bank, FI12, payment method, DME, FLQC10, BCM,
   bank account management, One Exposure, cash forecast, planning level,
   check management, FCHI, bank communication.
@@ -16,8 +16,9 @@ allowed-tools: Read, Grep
 Ask before answering:
 
 ```
-□ Classic Cash Management (ECC / S/4HANA pre-1909) or
-  S/4HANA Advanced Cash Management (One Exposure hub)?
+□ Classic Cash Management (ECC) or
+  S/4HANA Cash Management (One Exposure from Operations)?
+□ In S/4HANA: Basic Cash Management or the full (separately licensed) scope?
 □ Bank Communication Management (BCM) active?
 □ Transaction Manager (TRM) activated? (money market / FX / derivatives)
 □ Which SAP release? (impacts available tools significantly)
@@ -31,24 +32,26 @@ Ask before answering:
 ### FF7A / FF7B Missing Items
 
 **Step 1 — Check planning level assignment**
-- FLQDB table → planning level per business transaction / G/L account / company code
-- Each transaction type (vendor payment, customer receipt, bank transfer) must have a planning level
+- Planning levels are defined in table T036
+- Bank and bank clearing G/L accounts: planning level in the account master (SKB1-FDLEV, FS00) → cash position (FF7A)
+- Customers / vendors: planning group in the master record (KNB1-FDGRV / LFB1-FDGRV, table T035) → liquidity forecast (FF7B)
 
-**Step 2 — Check FLQITEM line items**
-- SE16N → FLQITEM → filter by company code + planning date range
-- Identify if items exist but are not showing in FF7A/FF7B (display filter issue)
-- Or if items are genuinely missing (source not generating entries)
+**Step 2 — Check the data behind the report**
+- Document line: BSEG-FDLEV (level), BSEG-FDGRP (group), BSEG-FDTAG (planning date) must be filled
+- Totals: SE16N → FDSB (G/L accounts) / FDSR (planning groups); memo records: FDES
+- If totals exist but are not shown → grouping / display filter issue. If they are missing → master data was maintained after posting, or cash management is not active for the company code
 
-**Step 3 — Recalculate (FLQC10)**
-- Full recalculation: FLQC10 → company code → all planning levels → delete + rebuild
-- Delta upload: FLQC10 → specific date range → faster, use for daily correction
-- Use full recalculation after master data or config change
+**Step 3 — Rebuild the data**
+- FDFD (Cash Management Implementation Tool) → rebuild the cash management data after a planning level or planning group change
+- Test in a non-production system first and avoid running it while postings are in progress
+
+**Do not mix up with Liquidity Planner**: FLQITEM, FLQC1 (liquidity items) and FLQC10 (regenerate flow data) belong to Liquidity Planner (actual cash flow by liquidity item). They do not feed FF7A / FF7B.
 
 ### Planning Level Strategy
 
 | Level Type | Description | Source |
 |-----------|-------------|--------|
-| Actual | Bank-confirmed transactions | Bank statement (FEBP) |
+| Bank accounts | Balances and bank clearing postings | FI postings, bank statement |
 | Memo records | Manually entered forecast | FF63 (memo records) |
 | Forecast | Open items / expected payments | AP/AR open items |
 | Plan | Long-range planning | Manual or interface |
@@ -60,11 +63,12 @@ Ask before answering:
 ### MT940 Import Flow
 
 ```
-Bank file received → FF.5 (import) / FEBP (post) → Parsing → Account assignment → FI posting
+Bank file received → FF.5 (import) → Parsing → Interpretation algorithm → Posting rule → FI posting → FEBAN (rest)
 ```
 
-**FF.5**: Electronic bank statement import (creates internal format)
-**FEBP**: Post bank statement → creates FI clearing documents
+**FF.5** (or **FF_5**): Import electronic bank statement, optionally posting immediately
+**FEBP**: Post an already imported statement → creates FI documents
+**FEBAN**: Post-process items that were not posted automatically
 
 ### Common Bank Statement Errors
 
@@ -142,12 +146,12 @@ FI12:
 
 | T-code | Purpose |
 |--------|---------|
-| FCHI | Define check lots (number ranges) |
-| FCHV | Define void reason codes |
+| FCHI | Check lots (number ranges) |
+| FCHV | Maintain void reason codes |
 | FCH3 | Void unused checks |
 | FCH9 | Void issued check |
 | FCH5 | Create check information (manual assignment) |
-| FCH6 | Change check information / cash check |
+| FCH6 | Change additional check information / encashment date |
 | FCH7 | Reprint check |
 | FCHN | Check register report |
 | FCH1 | Check information display |
@@ -178,20 +182,20 @@ FI12:
 
 | Feature | ECC / Classic | S/4HANA Advanced |
 |---------|--------------|-----------------|
-| Liquidity tables | FLQDB / FLQITEM | One Exposure hub |
-| Bank account mgmt | FI12 (T-code) | BAM Fiori apps |
-| Bank statement | FEBP / FF.5 | Same + CAMT.053 support |
+| Cash data tables | FDSB / FDSR (+ FDES memo records) | One Exposure from Operations |
+| Bank account mgmt | FI12 (T-code) | BAM Fiori apps for bank account master data; house bank and house bank account also in FI12 |
+| Bank statement | FF.5 / FEBP / FEBAN | Same T-codes + Fiori apps |
 | Cash position report | FF7A | Fiori: Cash Position app |
-| Liquidity forecast | FF7B | Fiori: Liquidity Forecast app |
+| Liquidity forecast | FF7B | Fiori: liquidity forecast / cash flow analysis apps |
 | Bank communication | EDI/file | SAP Multi-Bank Connectivity (MBC) |
 | Check management | FCHI/FCH5 | Same T-codes (limited change) |
 
-**One Exposure Hub**: unified data layer for all cash-relevant transactions
+**One Exposure from Operations**: unified data layer for all cash-relevant transactions
 - Feeds from: FI open items, payment runs, bank statements, TRM deals, MM orders
-- FLQDB/FLQITEM still exist but as feed into One Exposure framework
+- The classic totals tables FDSB / FDSR are not the source of the S/4HANA cash apps
 
 ---
 
 ## 8. References
 
-- `references/liquidity-guide.md` — planning level setup guide, FLQC10 recalculation steps
+- `references/liquidity-guide.md` — planning level setup guide, FF7A / FF7B troubleshooting

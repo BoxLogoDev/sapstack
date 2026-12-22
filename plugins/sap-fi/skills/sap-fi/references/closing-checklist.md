@@ -6,8 +6,8 @@
 |------|----------|--------|-------------|-----|---------|
 | 1 | Close MM posting period | MMPV | MM Team | ✓ | ✓ |
 | 2 | Allow previous period posting (emergency) | MMRV | MM Team | ✓ | ✓ |
-| 3 | Review AP aging report | S_ALR_87012085 | AP Team | ✓ | ✓ |
-| 4 | Review AR aging report | S_ALR_87012078 | AR Team | ✓ | ✓ |
+| 3 | Review AP aging report | S_ALR_87012078 | AP Team | ✓ | ✓ |
+| 4 | Review AR aging report | S_ALR_87012168 | AR Team | ✓ | ✓ |
 | 5 | Check parked documents (AP) | FBV3 / MIR6 | AP Team | ✓ | ✓ |
 | 6 | Check parked documents (AR) | FBV3 | AR Team | ✓ | ✓ |
 
@@ -15,12 +15,12 @@
 
 | Step | Activity | T-code | Responsible | ECC | S/4HANA |
 |------|----------|--------|-------------|-----|---------|
-| 7 | GR/IR analysis | MB5S | MM/FI Team | MB5S | GRIR Fiori |
+| 7 | GR/IR analysis | MB5S | MM/FI Team | ✓ | ✓ (+ Fiori F3302) |
 | 8 | GR/IR clearing — simulate | MR11 (test) | MM/FI Team | ✓ | ✓ |
 | 9 | GR/IR clearing — actual | MR11 | MM/FI Team | ✓ | ✓ |
 | 10 | Open item clearing — simulate | F.13 (test) | GL Team | ✓ | ✓ |
 | 11 | Open item clearing — actual | F.13 | GL Team | ✓ | ✓ |
-| 12 | Manual bank statement reconciliation | FF67 / FEBP | Treasury | ✓ | ✓ |
+| 12 | Bank statement entry and reconciliation | FF67 / FEBAN | Treasury | ✓ | ✓ |
 
 ## Day 5–7: Valuation and Adjustment
 
@@ -57,15 +57,15 @@
 
 | Step | Activity | T-code | Responsible | ECC | S/4HANA |
 |------|----------|--------|-------------|-----|---------|
-| YE-1 | Asset fiscal year close | AJAB | AA Team | ✓ | ✓ |
-| YE-2 | Open new asset fiscal year | AJRW | AA Team | ✓ | ✓ |
+| YE-1 | Open new asset fiscal year | AJRW | AA Team | ✓ | Not needed (done by FAGLGVTR) |
+| YE-2 | Asset fiscal year close (previous year) | AJAB / FAA_CMP | AA Team | AJAB | FAA_CMP (1909+) |
 | YE-3 | Balance carryforward (GL) | F.16 / FAGLGVTR | GL Team | F.16 | FAGLGVTR |
-| YE-4 | Balance carryforward (AA) | Automatic after AJRW | AA Team | ✓ | ✓ |
+| YE-4 | Balance carryforward (AA) | With AJRW (ECC) / FAGLGVTR (S/4HANA) | AA Team | ✓ | ✓ |
 | YE-5 | Open new fiscal year periods | OB52 | FI Admin | ✓ | ✓ |
 
 ## Notes
 
 - **ALWAYS simulate** before actual run for: MR11, F.13, FAGL_FC_VAL, AFAB, KSU5, KSV5
-- MM period (MMPV) **must close before** FI period (OB52)
+- Close the MM period (MMPV) **before** the FI period (OB52): goods movements also post to FI
 - Asset depreciation (AFAB) **must run before** CO allocations
-- Balance carryforward (YE-3) runs **after** all year-end FI postings are final
+- Balance carryforward (YE-3) can run at the start of the new year and be repeated; check the balances again **after** all year-end FI postings are final

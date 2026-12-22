@@ -2,7 +2,7 @@
 
 ## Overview
 
-**SOC 2** (Service Organization Control 2) is a US framework for assessing the security, availability, processing integrity, confidentiality, and privacy controls of a service provider.
+**SOC 2** (System and Organization Controls 2) is a US framework for assessing the security, availability, processing integrity, confidentiality, and privacy controls of a service provider.
 
 **sapstack scope**: sapstack contributes to **Processing Integrity** and **Confidentiality** controls that SaaS providers and integrators using sapstack must implement.
 
@@ -24,31 +24,31 @@
 
 | Criterion | sapstack Implementation | Auditor Evidence |
 |-----------|------------------------|-------------------|
-| **CC1.1** Governance — The entity obtains or generates information to identify risks | Session metadata captures diagnostic intent (why was this Evidence Bundle created?) | `state.yaml` → "why" field documents business rationale |
-| **CC1.2** Governance — The entity implements policies & procedures to achieve objectives | Config.yaml documents classification policy; PII scrubbing enabled by default | `config.yaml` governance section |
-| **CC6.1** System Monitoring — Monitoring detects exceptions | Evidence Loop hypothesis validation detects GL discrepancies | Session evidence_bundle finding field |
-| **CC6.2** Monitoring Tools — Continuous monitoring tools deploy | Audit trail captures all actions; anomaly detection roadmap v2.0 | `.sapstack/audit-trail.jsonl` |
-| **CC7.2** Logging — System generates, records & preserves audit trails | JSONL append-only audit trail with tamper detection | `audit-trail.jsonl` (immutable) |
+| **CC3.2** Risk Assessment — The entity identifies and analyzes risks to its objectives | Session metadata captures diagnostic intent (why was this Evidence Bundle created?) | `state.yaml` → "why" field documents business rationale |
+| **CC5.3** Control Activities — The entity deploys controls through policies & procedures | Config.yaml documents classification policy; PII scrubbing enabled by default | `config.yaml` governance section |
+| **CC4.1** Monitoring Activities — The entity evaluates whether controls work | Evidence Loop hypothesis validation detects GL discrepancies | Session evidence_bundle finding field |
+| **CC7.2** System Monitoring — System components are monitored for anomalies | Audit trail captures all actions; anomaly detection roadmap v2.0 | `.sapstack/audit-trail.jsonl` |
+| **CC7.3** Security Event Evaluation — Events are recorded and evaluated | JSONL append-only audit trail with tamper detection | `audit-trail.jsonl` (immutable) |
 
 ### PI — Processing Integrity (Data accuracy, completeness, timeliness)
 
 | Criterion | sapstack Implementation | Auditor Evidence |
 |-----------|------------------------|-------------------|
-| **PI1.1** Data Validation — Unauthorized, incomplete or inaccurate data is prevented | Evidence Bundle schema validation (JSON Schema) | `schemas/evidence-bundle.json` |
-| **PI1.2** Data Processing — Errors detected & corrected | Finding detection (GL variance, missing reconciliation) | `evidence_bundle.findings[]` array |
-| **PI1.3** Stored Data — Stored data accuracy & completeness assured | GL balance query includes source (which table, which filter) | `evidence_bundle.tables_queried[]` |
-| **PI2.1** Data Availability — Required data available & accessible | Evidence Bundles indexed by session_id for fast retrieval | `.sapstack/sessions/` directory structure |
-| **PI2.2** Processing Timeliness — Data processed & delivered per contract | Month-end close Evidence Loop completed before reporting deadline | Session timestamps |
-| **PI2.3** Data Retention — Data retained per legal/contractual requirement | Retention policy: 5 years (K-SOX) or organization-configurable | `config.yaml` retention_policy |
+| **PI1.2** System Inputs — Inputs are complete and accurate | Evidence Bundle schema validation (JSON Schema) | `schemas/evidence-bundle.json` |
+| **PI1.3** System Processing — Errors detected & corrected | Finding detection (GL variance, missing reconciliation) | `evidence_bundle.findings[]` array |
+| **PI1.1** Processing Information — Data definitions and sources are documented | GL balance query includes source (which table, which filter) | `evidence_bundle.tables_queried[]` |
+| **PI1.5** Stored Data — Inputs, processing items and outputs are stored completely and accurately | Evidence Bundles indexed by session_id for fast retrieval | `.sapstack/sessions/` directory structure |
+| **PI1.4** System Outputs — Outputs delivered completely, accurately and on time | Month-end close Evidence Loop completed before reporting deadline | Session timestamps |
+| **PI1.5** Data Retention — Stored data retained per system specifications | Retention policy: organization-configurable | `config.yaml` retention_policy |
 
 ### C — Confidentiality (Information protected from unauthorized disclosure)
 
 | Criterion | sapstack Implementation | Auditor Evidence |
 |-----------|------------------------|-------------------|
-| **C1.1** Confidentiality Policies — Policies prevent unauthorized disclosure | PII scrubbing policy defined in SECURITY.md | `SECURITY.md` → PII Scrubbing section |
-| **C1.2** Classification & Handling — Information classified & handling specified | Evidence Bundle classification: PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED | `evidence_bundle.classification[]` |
-| **C2.1** Logical/Physical Segregation — Confidential data segregated | Session access control: operator sees masked, auditor sees unmasked | `config.yaml` access_control section |
-| **C2.2** Access Control — Only authorized users access confidential data | Evidence Bundles read-only after certification; signed audit trail | Role-based access via session_role |
+| **C1.1** Confidential Information — Identified and protected | PII scrubbing policy defined in SECURITY.md | `SECURITY.md` → PII Scrubbing section |
+| **C1.1** Classification & Handling — Information classified & handling specified | Evidence Bundle classification: PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED | `evidence_bundle.classification[]` |
+| **CC6.1** Logical Access Security — Confidential data segregated | Session access control: operator sees masked, auditor sees unmasked | `config.yaml` access_control section |
+| **CC6.3** Access Authorization — Role-based access, least privilege, segregation of duties | Evidence Bundles read-only after certification; signed audit trail | Role-based access via session_role |
 
 ---
 
@@ -83,36 +83,36 @@ Out of Scope: Infrastructure, authentication, incident response
 **Checklist**:
 
 ```
-✓ Data Validation (PI1.1)
+✓ Data Validation (PI1.2)
   - Evidence Bundle schema enforced (JSON Schema validation)
   - Invalid bundles rejected with error message
   - Test: Try importing malformed JSON → rejection
 
-✓ Processing Accuracy (PI1.2)
+✓ Processing Accuracy (PI1.3)
   - GL balance variance detection
   - Missing reconciliation detection
   - Test: Create GL posting, verify it appears in Evidence Bundle within 5 minutes
 
-✓ Data Availability (PI2.1)
+✓ Stored Data (PI1.5)
   - Evidence Bundles indexed by session_id
   - Query time < 500ms for 1-year archive
   - Test: Retrieve Q1 2026 sessions; measure query time
 
-✓ PII Confidentiality (C1.1, C1.2, C2.1)
+✓ PII Confidentiality (C1.1, CC6.1)
   - PII scrubbing enabled by default
   - Evidence classification metadata
   - Role-based access (operator=masked, auditor=unmasked)
   - Test: Export Evidence Bundle with unmasked GL data; verify PII masked
 
-✓ Audit Trail (CC7.2)
+✓ Audit Trail (CC7.2, CC7.3)
   - Append-only JSONL format
   - Immutable (SHA256 chain)
   - Test: Attempt to modify audit trail; verify failure
 
-✓ Change Log (CC1.2)
+✓ Change Log (CC8.1)
   - Transport request tracking
   - Test & approval before production
-  - Test: Verify all GL master changes have corresponding TR
+  - Test: Verify all configuration changes have a corresponding TR
 ```
 
 **Deliverable**: Control Design Assessment (20-30 pages, per SOC 2 framework)
@@ -121,7 +121,7 @@ Out of Scope: Infrastructure, authentication, incident response
 
 **Question**: Did the controls actually prevent/detect errors over time?
 
-**Evidence Collection Period**: Minimum 6 months (SOC 2 standard)
+**Evidence Collection Period**: 6 months in this plan (Type II periods usually run 3-12 months)
 
 **Testing Plan**:
 
@@ -275,7 +275,7 @@ sapstack config set change_management.rollback_plan_required true
 ### Month 1: Design
 - [ ] Read this document + SECURITY.md
 - [ ] Design SOC 2 scope (what controls apply to sapstack?)
-- [ ] Draft control descriptions (CC7.2, PI1.1, C1.2, etc.)
+- [ ] Draft control descriptions (CC7.2, PI1.2, C1.1, etc.)
 - [ ] Document current state (what controls exist today?)
 
 ### Month 2: Configure
@@ -316,10 +316,10 @@ sapstack config set change_management.rollback_plan_required true
 ```
 File: SOC2-Control-Documentation.pdf
 Content:
-  - CC1.1: How governance risks are identified
+  - CC3.2: How risks are identified
   - CC7.2: How audit trails are generated/maintained
-  - PI1.1: How data validation prevents errors
-  - C1.2: How PII is classified & protected
+  - PI1.2: How data validation prevents errors
+  - C1.1: How PII is classified & protected
   - [8 more controls...]
 ```
 
@@ -348,7 +348,7 @@ Content:
 ```
 File: SOC2-Testing-Results.xlsx
 Sheets:
-  - PII Masking (12 months, 0 unmasked PII found)
+  - PII Masking (6 months, 0 unmasked PII found)
   - GL Variance Detection (100% detection rate)
   - Change Management (100% TRs properly tested)
   - Role-Based Access (operator/auditor segregation verified)
@@ -366,7 +366,7 @@ Content:
 
 ---
 
-## Success Criteria: SOC 2 Type II Certification
+## Success Criteria: SOC 2 Type II Report
 
 After 6-month audit period + external audit engagement:
 
@@ -386,7 +386,7 @@ After 6-month audit period + external audit engagement:
 A: No. sapstack contributes controls; you must implement the full governance framework.
 
 **Q: How long does SOC 2 take?**
-A: Audit + certification typically 6-12 months total.
+A: Preparation + audit report typically 6-12 months total.
 
 **Q: Can we use sapstack in production during SOC 2 audit?**
 A: Yes, but be prepared to document all usage in the audit trail.

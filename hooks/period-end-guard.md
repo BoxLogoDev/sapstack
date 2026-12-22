@@ -13,7 +13,7 @@ SAP 재무 기간마감(Period Close) 시점에 발생하는 비정상을 사전
 ```
 월말 기간마감 프로세스 타임라인:
 ┌─────────────────────────────────────┐
-│ 월말 D-1 (23일 이전)                 │
+│ 월말 약 1주 전 (23~25일)             │
 │ sapstack 자동 감시 시작               │
 └────────────┬────────────────────────┘
              │
@@ -26,7 +26,7 @@ SAP 재무 기간마감(Period Close) 시점에 발생하는 비정상을 사전
 └────────────┬────────────────────────┘
              │
 ┌────────────▼────────────────────────┐
-│ 월말 마감 실행 (28일~31일)            │
+│ 월말 마감 실행 (월말~다음 달 초)      │
 │ (수동으로 진행, sapstack 모니터링)    │
 └────────────┬────────────────────────┘
              │
@@ -43,7 +43,7 @@ SAP 재무 기간마감(Period Close) 시점에 발생하는 비정상을 사전
 
 ### 1. OB52 Status Check (ob52-check.sh)
 
-**T-code**: OB52 (Maintain Posting Period Variant)
+**T-code**: OB52 (Open and Close Posting Periods)
 
 **검증 내용**:
 ```bash
@@ -88,7 +88,7 @@ check_posting_period() {
     fi
     
     # 특수 기간 활성화 확인
-    log_report "✓ Special Periods (13-16) availability: OK"
+    log_report "✓ Special Periods (13-16, fiscal year variant에 정의된 경우) availability: OK"
 }
 
 # 모든 회사코드 순회
@@ -127,7 +127,7 @@ Checking Current Posting Periods:
 
 **원리**:
 - GR(Goods Receipt): MIGO에서 입고 처리 → EKBE 테이블에 기록
-- IR(Invoice Receipt): MIRO에서 송장 인수 → EKBE에 INV 기록
+- IR(Invoice Receipt): MIRO에서 송장 인수 → EKBE에 송장 이력(BEWTP=Q) 기록
 - 불일치: GR 수량 ≠ IR 수량 → "GR/IR Clearing Difference" 발생
 
 **구현**:
@@ -179,8 +179,8 @@ check_gr_ir_clearing 30 100000
 
 log_report ""
 log_report "Action Items:"
-log_report "  1. MIR6: Check open invoices without matching GR"
-log_report "  2. MB5S: Check open GR without matching invoices"
+log_report "  1. MIR6: Check parked/blocked invoices"
+log_report "  2. MB5S: Check GR without invoice and invoice without GR"
 log_report "  3. 3-way matching: PO → GR → Invoice 검증"
 log_report ""
 
@@ -201,7 +201,7 @@ exit 0
 **IDoc Status**:
 - `30`: Outbound IDoc ready for dispatch
 - `02`: Error passing data to port (outbound)
-- `64`: IDoc ready to be passed to application (inbound)
+- `64`: IDoc ready to be transferred to application (inbound)
 - `51`: Error: application document not posted (inbound)
 - `56`: IDoc with errors added (inbound)
 - 참고: `53`은 Application document posted(정상 완료)
@@ -247,7 +247,7 @@ check_idoc_errors() {
 log_report "Current IDoc Status Summary:"
 check_idoc_errors "30" "Ready for dispatch (outbound)" 0
 check_idoc_errors "02" "Error passing data to port (outbound)" 2
-check_idoc_errors "64" "Ready to be passed to application (inbound)" 5
+check_idoc_errors "64" "Ready to be transferred to application (inbound)" 5
 check_idoc_errors "51" "Application document not posted (inbound)" 1
 check_idoc_errors "56" "IDoc with errors added (inbound)" 0
 log_report ""
@@ -287,12 +287,12 @@ Generated: $(date)
 ========================================
 
 [ ] 1. CASH FLOW & RECEIVABLES
-   [ ] AR Aging Report (FBL5N) - Review open items > 90 days
+   [ ] AR Open Items (FBL5N) - Review open items > 90 days
    [ ] Credit Memos (FBL5N) - Open credit memos cleared
    [ ] Payment Terms (OBB8) - Confirm due dates
 
 [ ] 2. PAYABLES & ACCRUALS
-   [ ] AP Aging Report (FBL1N) - Review aged items
+   [ ] AP Open Items (FBL1N) - Review aged items
    [ ] GR/IR Clearing (MB5S, MR11) - Clear old items
    [ ] Accruals (Posting) - Month-end accruals entered
 
@@ -302,14 +302,14 @@ Generated: $(date)
    [ ] Physical Inventory (MI24) - Cycle count completed
 
 [ ] 4. FIXED ASSETS
-   [ ] Asset Register (AW01N) - New additions recorded
+   [ ] Asset Explorer (AW01N) - New additions recorded
    [ ] Depreciation Run (AFAB) - Depreciation posted
    [ ] Retirements (ABAVN) - Retirement processing completed
 
 [ ] 5. GENERAL LEDGER
    [ ] Trial Balance (S_ALR_87012277) - P&L and Balance Sheet
    [ ] Reconciliation (F.03) - Ledger vs Sub-ledger
-   [ ] Exchange Rate Differences (F.05) - Revaluation completed
+   [ ] Foreign Currency Valuation (F.05, S/4HANA: FAGL_FC_VAL / FAGL_FCV) - Posted
 
 [ ] 6. COMPLIANCE
    [ ] Posting Periods (OB52) - Month closed

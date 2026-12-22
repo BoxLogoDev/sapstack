@@ -4,7 +4,7 @@
 
 ## 🔑 환경 인테이크 (한국 현장 우선)
 1. 배포 형태: On-Prem / RISE / 망분리(폐쇄망)
-2. 한국 Localization: CVI KR / 전자세금계산서 / e-Document
+2. 한국 Localization: 한국 Country Version / 전자세금계산서 / e-Document
 3. DB: HANA (한국 로케일 설정 확인) / Oracle (NLS_LANG)
 4. SAPGUI 언어: KO / EN / 혼용
 
@@ -13,16 +13,16 @@
 ### 1. 한글 덤프 (CONVT_CODEPAGE)
 - 증상: `CONVT_CODEPAGE` ABAP dump
 - 원인: Unicode 변환 실패 (레거시 non-Unicode 시스템)
-- 해결: SAP Note 1929350 확인, `NLS_LANG=KOREAN_KOREA.AL32UTF8`
+- 해결: SAP Note 1929350 확인, 파일·RFC의 코드페이지 일치. Oracle `NLS_LANG`은 설치가 정한 값 유지
 
-### 2. STMS Import 에러 8 (한글 Short Text)
-- 원인: 한글 오브젝트 이름이 tp 파서 오작동
-- 로그: `/usr/sap/trans/log/ULOG`, `ALOG`
-- 해결: tp 버전 업그레이드, Unicode tp 변환
+### 2. STMS Import 에러 8
+- 원인: 선행 TR 누락, Dictionary 활성화 오류, 구문 오류
+- 로그: `/usr/sap/trans/log/`의 단계별 로그, `ALOG`
+- 해결: 원인 오브젝트 수정 후 재import. 한글 텍스트만 안 보이면 KO 언어 설치(SMLT) 확인
 
 ### 3. 전자세금계산서 연동 (STRUST)
-- **한국 공인인증서** 저장소 등록
-- 루트 CA: 한국정보인증 / 코스콤 / NICE평가정보
+- 연동 상대 서버의 **CA 체인** 등록
+- 전자서명용 공동인증서(구 공인인증서) 발급기관: 한국정보인증 / 코스콤 / 한국전자인증 등
 - **TLS 1.2+ 필수** (KISA 가이드)
 - Web Dispatcher `ssl/ciphersuites` 강화
 
@@ -34,29 +34,29 @@
 5. 내부망 `/usr/sap/<SID>/SYS/exe/` 교체
 
 ### 5. SAPGUI 한글 깨짐
-- SAPGUI 770+ 패치
+- 지원 중인 SAP GUI (8.x)
 - Windows "Language for non-Unicode programs" = Korean
-- `NLSPATH` 확인
+- SAP GUI 폰트가 한글을 지원하는지 확인
 
 ### 6. K-SOX 권한 재인증
-- 분기별 PFCG 롤 리뷰 감사 제출
+- 정기(예: 분기) PFCG 롤 리뷰와 증빙 보관
 - SUIM / S_BCE_68001398 활용
 - SoD 매트릭스 관리 (FI/MM)
 
 ### 7. 한국 SAPNet OSS
-- **SAP OSS Korea** 접수 (한국어 가능)
+- SAP for Me에서 케이스 접수 (재현 절차는 영어로도 준비)
 - 한국 로컬라이제이션 이슈는 한국 지원팀 경유 권장
-- Priority Very High (운영 중단)는 24/7 Korea 지원
+- Priority Very High (운영 중단)는 24/7 처리 대상
 
 ### 8. HANA 한국 로케일
-- `COLLATION KOREAN_CI_AS` 사용
-- CDS `@Semantics.text.languageCode: ko`
+- 정렬은 ABAP `SORT ... AS TEXT` 사용
+- CDS 텍스트 뷰는 `@Semantics.language`, `@Semantics.text` 지정
 - SAPGUI vs Fiori 한글 표기 차이 주의
 
 ### 9. ChaRM 한국어 Workflow
-- Urgent Change → Normal Change 전환 시 내부통제 문서 필요
-- 승인 경로 한국 조직도 매핑 (팀장→파트장→본부장)
-- 주말/공휴일 자동 승인 우회 정책
+- Urgent Change는 사유와 사후 승인 증빙 필요
+- 승인 경로 한국 조직도 매핑 (파트장→팀장→본부장)
+- 주말/공휴일 긴급 변경의 승인 대행자 지정
 
 ### 10. 한국 SaaS 연동
 - 이카운트/비즈플레이/더존 — 레거시 커넥터 다수
@@ -79,8 +79,8 @@
 
 ## ⚠️ 금지 사항
 - ❌ 운영 환경 SE16N 직접 편집 (K-SOX 위반)
-- ❌ STMS 강제 import (tp -i ignore)
-- ❌ 공인인증서를 OS 파일로 저장 (STRUST 사용)
+- ❌ STMS 강제 import (tp unconditional mode 남용)
+- ❌ 인증서 개인키를 보호 없이 OS 파일로 저장
 - ❌ Kernel 업그레이드 without 백업 + 재시작 테스트
 
 ## 📖 관련

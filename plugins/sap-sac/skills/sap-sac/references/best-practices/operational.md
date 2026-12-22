@@ -16,7 +16,7 @@
   - 왜: 데이터 미갱신 → 잘못된 의사결정
   - 빈도: 일간 (오전, 야간 import 직후)
   - 담당: SAC 관리자
-  - 확인항목: 모든 scheduled import 성공, 행 수 정상, DPA agent UP
+  - 확인항목: 모든 scheduled import 성공, 행 수 정상, SAC Agent·Cloud Connector 정상 (온프레미스 소스)
 
 #### Live Connection 헬스
 - [ ] **대표 Story 로드 테스트** (Live 모델)

@@ -28,16 +28,16 @@ allowed-tools: Read, Grep, Glob
 ### 2.1 Integration Suite Components
 | Component | Purpose |
 |---|---|
-| **CPI (Cloud Platform Integration)** | iFlow-based message routing/transformation |
+| **Cloud Integration (formerly CPI)** | iFlow-based message routing/transformation |
 | **API Management** | API design, gateway, throttling, security |
 | **Event Mesh** | Event-driven messaging (pub/sub) |
-| **Open Connectors** | Pre-built non-SAP connectors |
-| **Integration Advisor** | Schema design assistance |
+| **Open Connectors** | Pre-built non-SAP connectors (not offered in contract renewals; check availability) |
+| **Integration Advisor** | Proposals for B2B message guidelines and mappings |
 
 ### 2.2 Datasphere
 - Successor to SAP DWC (Data Warehouse Cloud)
 - Spaces (data isolation) + Local Tables + Views + Federation
-- Connect S/4HANA Cloud / on-prem / BW / non-SAP via Data Provisioning Agent
+- On-prem sources: Data Provisioning Agent for remote tables, Cloud Connector for replication and data flows
 
 ## 3. CPI / iFlow Patterns
 
@@ -45,14 +45,14 @@ allowed-tools: Read, Grep, Glob
 - **Request-Reply** — sync API call
 - **Splitter** — message → multiple
 - **Aggregator** — multiple messages → 1
-- **Content Filter** — header/payload filtering
+- **Filter** — keeps only selected payload nodes (XPath)
 - **Mapping** — Message Mapping (graphical) or Script (Groovy)
 
 ### 3.2 Typical Flows
 - **S/4 to SuccessFactors** — employee replication
 - **SuccessFactors to S/4 HCM** — org data sync
 - **S/4 to Ariba** — material/vendor master via CIG
-- **Bank file (MT940)** — FTP → CPI → S/4 FF.5
+- **Bank file (MT940)** — bank SFTP → Cloud Integration → S/4 file system → import with FF_5
 
 ## 4. Datasphere Patterns
 
@@ -64,8 +64,8 @@ allowed-tools: Read, Grep, Glob
 - **Analytic Model** — for SAC consumption
 
 ### 4.2 Data Provisioning
-- **DP Agent** — on-prem to cloud bridge
-- **Replication Flow** — real-time data sync
+- **DP Agent** — connection for remote tables on on-prem sources
+- **Replication Flow** — initial load, optionally with delta
 - **Data Flow** — ETL-like batch
 
 ## 5. Critical Issues
@@ -74,13 +74,13 @@ allowed-tools: Read, Grep, Glob
 - **iFlow not triggering** — sender adapter config, polling schedule, certificate expired
 - **Mapping error** — schema mismatch, missing required fields, type conversion
 - **Memory exceeded** — large payload, split before processing
-- **Certificate expired** — STRUST equivalent in BTP Keystore, alert before expiry
-- **Reprocessing failed message** — Monitor → Messages → Retry
+- **Certificate expired** — tenant keystore (Monitor → Manage Keystore), alert before expiry
+- **Reprocessing failed message** — messages in status Retry can be retried in the monitor; Failed messages must be resent by the sender unless the iFlow stores them (JMS queue, data store)
 
 ### Datasphere
 - **Federation slow** — push-down vs materialize trade-off
 - **Replication lag** — Replication Flow monitoring
-- **Space sharing fail** — Privilege Sharing config
+- **Space sharing fail** — object not shared with the target space, or not deployed
 
 ### Cloud Connector
 - **Tunnel not connecting** — outbound 443 firewall, regional endpoint
@@ -91,7 +91,7 @@ allowed-tools: Read, Grep, Glob
 ### 한국 시나리오
 - **국세청 e-Tax invoice 연동**: CPI iFlow + 한국 인증서
 - **사회보험 EDI**: SFTP + 한국 정부 형식
-- **국내 은행 file 파싱**: KFTC 표준 MT940 한국 dialect
+- **국내 은행 file 처리**: 펌뱅킹 고정길이 전문 등 은행별 형식, 외국계 은행은 MT940 / camt.053
 - **망분리 환경**: Cloud Connector + DMZ + 보안 게이트웨이
 
 ### Datasphere 활용
@@ -109,12 +109,11 @@ allowed-tools: Read, Grep, Glob
 ## 8. SAP Notes & References
 
 - SAP Notes: search SAP for Me for "Cloud Integration sizing" or "SAP Datasphere"
-- Integration Suite Discovery Center: https://api.sap.com
+- SAP Business Accelerator Hub: https://api.sap.com
 - Datasphere Help: https://help.sap.com/docs/SAP_DATASPHERE
 
 ## 9. Out of Scope
 
 - BW/4HANA on-prem data warehouse (use BW skill)
 - Non-SAP iPaaS (Boomi, MuleSoft, Workato)
-- PO/PI (older SAP integration platform — deprecated; migrate to CPI)
-- HCI (older name for CPI)
+- PO/PI (on-premise predecessor; mainstream maintenance ends 2027 — plan migration to Integration Suite)

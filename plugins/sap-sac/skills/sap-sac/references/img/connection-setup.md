@@ -7,29 +7,29 @@ SAC 측은 클라우드 SaaS — SPRO 미해당. 구성 위치:
 ```
 SAC → ⚙ System → Administration → Data Source Configuration
 SAC → Connections → Add Connection
-소스 S/4: SPRO → SAP Gateway → OData Channel (서비스 활성)  /  SICF
+소스 S/4: SICF (InA 서비스 `/sap/bw/ina` 활성), CORS allowlist
 ```
 
 ## 필수 선행 구성
 
 - [ ] 소스 시스템 결정 (S/4HANA Live / BW Import / 비-SAP)
-- [ ] Live: S/4 InA(`/sap/bw/ina`) 또는 OData 서비스 SICF 활성
-- [ ] Import: Data Provisioning Agent(DPA) 설치 + SAC 등록
+- [ ] Live: S/4 InA(`/sap/bw/ina`) 서비스 SICF 활성
+- [ ] Import (온프레미스 소스): Cloud Connector + SAP Analytics Cloud Agent 설치 (agent가 필요 없는 소스도 있음)
 - [ ] SAML2 IdP trust (SSO)
 
 ## 구성 단계 (Configuration Steps)
 
 ### 1. Live Connection (S/4HANA)
-1. SAC → Connections → New → SAP S/4HANA (Live)
-2. 인증: SAML SSO / OAuth2 SAML Bearer
+1. SAC → Connections → New → SAP S/4HANA (Live) → 연결 방식 선택: Direct(브라우저가 직접 접속, CORS) 또는 Tunnel(Cloud Connector)
+2. 인증: SAML SSO (Direct·Tunnel별 지원 방식 확인)
 3. 소스 S/4: SICF에서 `/sap/bw/ina/*` 노드 활성
-4. CORS: S/4 측 화이트리스트에 SAC 테넌트 URL 등록 (`/sap/bc/ina` ICF, HTTP allowlist)
+4. Direct 방식: S/4 측 CORS allowlist에 SAC 테넌트 URL 등록 (서비스 경로 `/sap/bw/ina`)
 5. Test Connection
 
 ### 2. Import Connection (BW / 비-SAP)
-1. DPA 설치 (소스 네트워크 내) → SAC에 agent 등록
+1. 온프레미스 소스: Cloud Connector와 SAP Analytics Cloud Agent를 소스 네트워크에 설치 → SAC Data Source Configuration에 등록
 2. SAC → Connections → New → Import (BW / SQL / file)
-3. 자격증명 + agent 선택
+3. 자격증명 + Cloud Connector 위치 선택
 4. 스케줄 정의 (refresh window)
 
 ### 3. SAML2 SSO
@@ -48,12 +48,12 @@ SAC → Connections → Add Connection
 ## 한국 현장 체크
 
 - 한국 리전 SAC 테넌트 ↔ 글로벌 S/4 데이터센터 latency 영향
-- 망분리 환경: DPA가 DMZ/내부망 경유 가능한지
-- 카카오/네이버 커스텀 IdP를 SAML2 trust에 포함
+- 망분리 환경: Cloud Connector와 SAC Agent가 DMZ/내부망 경유 가능한지
+- 사내 IdP(SAML2)와 trust 구성, 사용자 속성 매핑 확인
 
 ## 자주 마주치는 이슈
 
 | 증상 | 1차 확인 |
 |---|---|
 | Live 새로고침 실패 | SICF InA 노드 / CORS / SAML 인증서 만료 |
-| Import 스케줄 실패 | DPA 다운 / 소스 query 변경 / 볼륨 한도 |
+| Import 스케줄 실패 | SAC Agent·Cloud Connector 다운 / 소스 query 변경 / 볼륨 한도 |

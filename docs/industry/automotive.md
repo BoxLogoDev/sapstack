@@ -30,14 +30,14 @@
 - **Configurable Material**: 옵션을 갖는 모재 (예: "차량 A")
 - **Characteristic**: 옵션 종류 (색상, 변속기, 트림)
 - **Class**: Characteristic 그룹
-- **Dependency**: 옵션 간 제약 (e.g., "4WD가 있으면 가솔린 엔진 안 됨")
+- **Dependency**: 옵션 간 제약 (e.g., "4WD는 특정 엔진에서만 선택 가능")
 - **Configuration Profile**: Material에 VC 연결
 
 ### 3.2 핵심 T-code
 - **CT04**: Characteristic 마스터
 - **CL01**: Class 마스터
 - **CU01**: Dependency
-- **PMEVC**: VC Modeling Environment (S/4)
+- **PMEVC**: VC Modeling Environment
 - **VA01**: Sales Order with VC
 
 ### 3.3 흔한 이슈

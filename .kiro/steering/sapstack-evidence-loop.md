@@ -82,10 +82,10 @@ falsification_evidence:
 - `resolve_symptom` — 현재 세션의 initial_symptom을 매칭
 - `list_sessions` — 관련 세션 탐색 (같은 증상·같은 운영자)
 - `check_tcode` — Follow-up Request의 T-code 검증
-- `resolve_sap_note` — SAP Note 인용 검증 (추정 금지 Universal Rule #7 준수)
+- `resolve_sap_note` — SAP Note 인용 검증 (data/sap-notes.yaml에 없는 번호 추정 금지)
 
-쓰기 툴 (`start_session`, `add_evidence`, `next_turn`)은 v1.6.0 예정. v1.5.0
-에서는 Claude Code CLI의 `/sap-session-*` 커맨드와 병행 사용.
+쓰기 툴은 `start_session`, `add_evidence`, `next_turn`입니다. Claude Code CLI의
+`/sap-session-*` 커맨드와 함께 쓸 수 있습니다.
 
 ## 관련 파일
 

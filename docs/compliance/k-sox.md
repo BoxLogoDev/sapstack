@@ -1,12 +1,12 @@
-# K-SOX (한국 기업 회계관리법) Compliance Mapping
+# K-SOX (내부회계관리제도) Compliance Mapping
 
 ## Overview
 
-**K-SOX** (한국 기업 회계관리제도) is the Korean Sarbanes-Oxley equivalent. It requires:
-- Public companies to maintain effective Internal Control over Financial Reporting (ICFR)
-- Quarterly/annual CEO + CFO certification
-- Disclosure of material weaknesses and changes in control
-- External auditor assessment of ICFR design and operating effectiveness
+**K-SOX** (내부회계관리제도) is the common name for the Korean ICFR system. Its basis is 외부감사법 (주식회사 등의 외부감사에 관한 법률) Article 8. It requires:
+- Companies in scope to operate Internal Control over Financial Reporting (ICFR). Listed companies and larger unlisted companies are in scope
+- Annual report on ICFR operation by the representative director to the shareholders, board, and auditor
+- Annual evaluation by the internal auditor or audit committee
+- External auditor opinion on ICFR (audit for listed companies in scope, review for others)
 
 **sapstack role**: Provide audit evidence for **ITGC (IT General Controls)**, specifically:
 - Access control & segregation of duties (SAP authorization)
@@ -18,7 +18,7 @@
 
 ## Control Framework: ITGC (IT General Controls)
 
-K-SOX requires organizations to evaluate IT controls in five domains:
+ITGC is usually evaluated in these domains:
 
 | Domain | K-SOX Requirement | sapstack Contribution |
 |--------|-------------------|------------------------|
@@ -54,7 +54,7 @@ Issue: Finance Analyst JohnDoe can:
   "created_at": "2026-04-13T09:00:00Z",
   "hypothesis": "GL posting authorization segregated by role?",
   "evidence_bundle": {
-    "tables_queried": ["AGR_USERS", "USR04", "PFCG_AUTH"],
+    "tables_queried": ["AGR_USERS", "AGR_1251", "AGR_TCODES"],
     "findings": [
       {
         "user": "JOHNDOE",
@@ -73,7 +73,7 @@ Issue: Finance Analyst JohnDoe can:
   "remediation_plan": {
     "action": "Remove FIN_ANALYST role from JOHNDOE (approval authority retained)",
     "responsible": "SAP Basis team",
-    "transport_request": "TR-2026-04-0456",
+    "transport_request": "DEVK900456",
     "test_plan": "Verify JOHNDOE cannot post GL; verify JOHNDOE can still approve",
     "test_result": "PASS",
     "approved_by": "FINANCE_DIRECTOR",
@@ -103,7 +103,7 @@ Q1 2026 GL Posting Segregation Audit
 ====================================
 Finding:   User JOHNDOE had 4 roles enabling GL cycle completion
 Control:   FAIL (Design deficiency)
-Remediation: Transport TR-2026-04-0456 removed FIN_ANALYST role
+Remediation: Transport DEVK900456 removed FIN_ANALYST role
 Test:      Verified post-remediation; user can no longer post
 Approval:  Finance Director, 2026-04-13
 Evidence:  .sapstack/sessions/sess_segregation_audit_001/
@@ -122,7 +122,7 @@ Evidence:  .sapstack/sessions/sess_segregation_audit_001/
 ```yaml
 # .sapstack/audit-trail.jsonl (append-only, tamper-evident)
 {"timestamp": "2026-04-13T08:00:00Z", "who": "FIN_OPERATOR", "transaction": "FBL3N", "description": "G/L line item display", "why": "Month-end reconciliation account review", "data_accessed": "GL account 1101000 balance", "session_id": "sess_feb_close_001"}
-{"timestamp": "2026-04-13T08:15:00Z", "who": "FIN_OPERATOR", "transaction": "FB75", "description": "Credit memo posting", "why": "Customer refund processing", "data_accessed": "GL account 1101000 modified", "session_id": "sess_feb_close_001"}
+{"timestamp": "2026-04-13T08:15:00Z", "who": "FIN_OPERATOR", "transaction": "FB75", "description": "Customer credit memo posting", "why": "Customer refund processing", "data_accessed": "GL account 1101000 modified", "session_id": "sess_feb_close_001"}
 {"timestamp": "2026-04-13T14:30:00Z", "who": "FIN_MANAGER", "transaction": "FAGLB03", "description": "Balance reconciliation", "why": "Monthly GL variance investigation", "data_accessed": "GL account 1101000 = 5,234,567 KRW", "session_id": "sess_feb_close_001"}
 ```
 
@@ -130,7 +130,7 @@ Evidence:  .sapstack/sessions/sess_segregation_audit_001/
 ```
 Operator (FIN_OPERATOR):
   Can read: FBL3N, FBL5N (G/L and customer line items)
-  Cannot read: FAGLB03 (balance confirmation — manager only)
+  Cannot read: FAGLB03 (balance display, manager only in this example)
   
 Manager (FIN_MANAGER):
   Can read: FAGLB03, FS10N (GL reconciliation)
@@ -159,16 +159,16 @@ Manager (FIN_MANAGER):
 **sapstack Evidence Workflow**:
 
 ```bash
-# Step 1: Identify SAP change (e.g., GL account master data update)
+# Step 1: Identify SAP change (e.g., GL account needed for a reorganization)
 sapstack evidence-loop --mode "change-control" \
   --description "Add new GL account 8401 for Q2 2026 cost center reorg" \
-  --transport-request "TR-2026-04-0789" \
+  --transport-request "DEVK900789" \
   --approver "finance-director@company.local"
 
-# Output: .sapstack/sessions/sess_tr_2026_04_0789/state.yaml
-session_id: sess_tr_2026_04_0789
+# Output: .sapstack/sessions/sess_tr_devk900789/state.yaml
+session_id: sess_tr_devk900789
 environment: ECC 6.0 SAP001 (Production)
-transport_request: TR-2026-04-0789
+transport_request: DEVK900789
 status: OPEN
 change_details:
   what: "Add GL account master 8401 (Temp Expense Q2 2026)"
@@ -177,23 +177,24 @@ change_details:
   when_approved: 2026-04-05
   approver: FINANCE_DIRECTOR
   business_rationale: "Cost center reorganization per Q2 2026 plan"
-  test_plan: "Post 1000 KRW dummy entry to 8401; verify GL reconciliation"
+  note: "G/L accounts are master data (FS00). The transport request carries only the related customizing, such as OBYC/FSV assignment"
+  test_plan: "Post 1000 KRW dummy entry to 8401 in QAS; verify GL reconciliation"
   test_result: PASS (test GL environment)
-  rollback_plan: "Reverse TR-2026-04-0789; GL account 8401 will be deleted"
+  rollback_plan: "Import a correcting transport for the customizing; block GL account 8401 for posting (FS00)"
 
 # Step 2: Execute change
-# (SAP Basis team posts transport in production)
+# (SAP Basis team imports the transport into production)
 
 # Step 3: Verify change success
 sapstack evidence-loop --mode "post-implementation-review" \
-  --transport-request "TR-2026-04-0789"
+  --transport-request "DEVK900789"
 
 # Output: Verification evidence
 evidence_bundle:
   tables_checked:
     - SKA1 (GL master): GL account 8401 exists ✓
-    - BSEG (GL items): 1000 KRW test entry found ✓
-    - COEP (CO posting): Assigned to cost center Z001 ✓
+    - OBYC / financial statement version: 8401 assigned ✓
+    - QAS test posting: 1000 KRW entry found and reversed ✓
   test_result: PASS
   verified_by: FIN_CONTROLLER
   verified_date: 2026-04-06
@@ -201,9 +202,9 @@ evidence_bundle:
 
 **Evidence for External Auditor**:
 ```
-Transport Request TR-2026-04-0789: GL Account 8401 Addition
+Transport Request DEVK900789: GL Account 8401 Addition
 ===========================================================
-Change Type:       GL Master Data
+Change Type:       GL Account + Related Customizing
 Requested By:      FIN_BASIS_TEAM
 Requested Date:    2026-04-01
 Approved By:       FINANCE_DIRECTOR
@@ -211,7 +212,7 @@ Approved Date:     2026-04-05
 Testing Completed: YES (2026-04-06)
 Production Date:   2026-04-06
 Post-Impl Review:  PASS (verified GL balance reconciliation)
-Evidence Location: .sapstack/sessions/sess_tr_2026_04_0789/
+Evidence Location: .sapstack/sessions/sess_tr_devk900789/
 
 Auditor Verification:
 ✓ Change was approved before execution
@@ -241,13 +242,13 @@ sapstack evidence-loop --mode "period-close-validation" \
 # Session captures:
 evidence_bundle:
   gl_balance_query:
-    query: "SELECT SUM(dmbtr) FROM bseg WHERE bukrs=1000 AND gjahr=2026 AND monat=03"
+    source: "FAGLB03 (company code 1000, fiscal year 2026, period 03)"
     result: "GL Ending Balance: 123,456,789 KRW"
     timestamp: "2026-04-03T15:00:00Z"
   
   subsidiary_ledgers:
     ar_balance:
-      query: "SELECT SUM(dmbtr) FROM bsid WHERE bukrs=1000 AND gjahr=2026 AND monat=03"
+      source: "FBL5N open items at key date 2026-03-31, compared with the reconciliation account balance"
       result: "AR Ending Balance: 45,678,901 KRW"
       variance_to_gl: "0 KRW"
       status: "RECONCILED"
@@ -266,7 +267,7 @@ evidence_bundle:
   error_analysis:
     - error_id: "ERROR-2026-03-001"
       timestamp: "2026-03-15T10:30:00Z"
-      description: "GL posting 1223 (AR invoice) not matched in BSID"
+      description: "GL posting 1223 (AR invoice) not found in the customer line items (FBL5N)"
       root_cause: "Invoice number typo (INV-000123 vs INV-123)"
       remediation: "Reverse posting; repost with correct invoice number"
       remediation_date: "2026-03-16"
@@ -352,7 +353,7 @@ sapstack export-audit --framework k-sox --period "2026-01-01:2026-12-31"
 audit-package-2026/
 ├── executive-summary.md
 │   └── "GL segregation control: Design PASS, Operating PASS"
-│       "1 finding: User JOHNDOE had 4 GL roles — remediated TR-2026-04-0456"
+│       "1 finding: User JOHNDOE had 4 GL roles — remediated DEVK900456"
 ├── control-evidence/
 │   ├── segregation-of-duties-matrix.xlsx
 │   │   └── Matrix: 1000 users × 50 key GL transactions
@@ -363,7 +364,7 @@ audit-package-2026/
 │       └── All transport requests (test + approval evidence)
 ├── findings-and-remediation/
 │   ├── 2026-Q1-finding-johndoe-segregation.md
-│   │   └── Issue, root cause, fix (TR-2026-04-0456), verification
+│   │   └── Issue, root cause, fix (DEVK900456), verification
 │   ├── 2026-Q2-findings.md
 │   │   └── (none)
 │   ├── 2026-Q3-findings.md
@@ -440,8 +441,8 @@ Month 12: Annual control certification by CFO
 ```yaml
 compliance:
   framework: "k-sox"
-  fiscal_year: "calendar"  # Korean companies use calendar year
-  retention_policy: "7-year"  # 상법 Article 45 requires 5 years; 7-year policy for buffer
+  fiscal_year: "calendar"  # Most Korean companies close in December. Check yours
+  retention_policy: "7-year"  # Example. 상법 제33조: 10 years for books and key business documents, 5 years for vouchers
   pii_scrub: true
   audit_trail_immutable: true
   
@@ -490,13 +491,13 @@ severity: "HIGH"
 control_affected: "Segregation of Duties (GL Posting)"
 root_cause: "Legacy role inheritance; no periodic access review"
 remediation_action: "Remove FIN_ANALYST role from JOHNDOE"
-transport_request: "TR-2026-04-0456"
+transport_request: "DEVK900456"
 target_completion: "2026-04-06"
 actual_completion: "2026-04-06"
 test_result: "PASS — JOHNDOE can no longer post GL"
 approved_by: "FINANCE_DIRECTOR"
 approval_date: "2026-04-05"
-evidence_location: ".sapstack/sessions/sess_tr_2026_04_0456/"
+evidence_location: ".sapstack/sessions/sess_tr_devk900456/"
 preventive_action: "Quarterly user access review (every 90 days)"
 status: "CLOSED"
 ```
@@ -505,9 +506,9 @@ status: "CLOSED"
 
 ## References
 
-- [한국상법 제45조](https://www.law.go.kr/) — Record retention requirement (5 years)
-- [자본시장법 시행령 제7장](https://www.law.go.kr/) — ICFR disclosure requirements
-- 내부회계관리기준 — Official K-SOX framework
+- [상법 제33조](https://www.law.go.kr/) — Record retention (10 years for books and key documents, 5 years for vouchers)
+- [외부감사법 제8조](https://www.law.go.kr/) — ICFR operation and reporting requirements
+- 내부회계관리제도 설계 및 운영 개념체계 — ICFR framework
 - [SAP Authorization Best Practices](https://support.sap.com/notes) — Segregation of duties
 - [SAP Transport Management Guide](https://support.sap.com/crmchangelog) — Change control
 

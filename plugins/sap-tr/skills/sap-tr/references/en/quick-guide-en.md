@@ -3,7 +3,7 @@
 # sap-tr Quick Guide (English)
 
 ## 🔑 Environment Intake
-1. SAP release + TRM (Treasury Risk Management) active?
+1. SAP release + TRM (Treasury and Risk Management) active?
 2. Transaction currencies (local/USD/JPY ...)
 3. Bank interface method (MT940 / H2H / SaaS)
 
@@ -12,8 +12,8 @@
 ### Cash Management
 - **FF7A** (ECC): Cash position
 - **FF7B** (ECC; S/4HANA uses Fiori apps): Liquidity forecast
-- **FLQDB / FLQITEM**: Liquidity Item master
-- Bank statement upload: **FF_5**, **FEBAN**
+- **FDSB / FDSR**: totals tables behind FF7A / FF7B (ECC) — planning level SKB1-FDLEV, planning group LFB1/KNB1-FDGRV
+- Bank statement: import **FF_5**, post-processing **FEBAN**
 
 ### Payment
 - **F110**: Payment run (shared with FI)
@@ -22,7 +22,7 @@
 
 ### Bank Integration
 - Major banks often have **proprietary firm-banking formats**
-- Non-MT940 **XML/EDI** common in many cases
+- **ISO 20022 XML (camt / pain)** is common besides MT940
 - Local clearing-house e-banking standards apply
 - Auto-debit, virtual accounts often need custom development
 

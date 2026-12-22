@@ -3,7 +3,7 @@
 # sap-sd Hướng dẫn nhanh (Tiếng Việt)
 
 ## 🔑 Thu thập thông tin môi trường
-1. Tổ chức bán hàng / kênh phân phối / bộ phận (user cung cấp)
+1. Tổ chức bán hàng / kênh phân phối / ngành hàng (division) (user cung cấp)
 2. Phương thức quản lý tín dụng (ECC FD32 / S/4 FSCM UKM)
 3. Phương pháp ghi nhận doanh thu (Revenue Recognition)
 
@@ -23,8 +23,8 @@
 
 ### Credit Management
 - **ECC**: FD32 (hạn mức tín dụng) + VKM1 (chứng từ bị chặn) + VKM5 (chứng từ giao hàng)
-- **S/4 FSCM**: UKM_BP (credit segment) + kiểm tra rule-based
-- **FD33**: Xem hạn mức
+- **S/4 FSCM**: UKM_BP (credit segment) + kiểm tra rule-based, UKM_MY_DCDS (chứng từ bị chặn)
+- **FD33**: Xem hạn mức (ECC)
 
 ### Billing
 - **VF03**: Xem chứng từ billing

@@ -12,7 +12,7 @@
 
 ### Purchase Requisition
 - **ME51N/ME52N/ME53N**: PR 생성/변경/조회
-- **ME58**: PR 일괄 발주
+- **ME59N**: PR 자동 발주 / **ME58**: 공급원이 지정된 PR 목록에서 발주
 - **CL02 + CT04**: Release Strategy (승인 전략)
 - 한국 대기업: 본부장·부서장 단계별 승인 표준
 
@@ -23,7 +23,7 @@
   - K = 원가센터
   - F = 주문
   - A = 자산
-  - Q = 프로젝트
+  - P = 프로젝트 (WBS)
   - 공란 = Stock PO
 
 ### Info Record
@@ -56,7 +56,7 @@
 - **MB52**: Warehouse Stock
 - **MB5B**: Stock on Posting Date (전기간)
 - **MB51**: Material Document List
-- **MB5S**: GR/IR Balance (ECC) / S/4는 GRIR Fiori
+- **MB5S**: GR/IR Balance
 
 ### 재고 실사 (Physical Inventory)
 1. **MI01**: Document 생성
@@ -102,7 +102,7 @@
 | **GBB** | Offsetting Entry | 비용/원가 |
 | **PRD** | Price Difference | 손익 |
 | **KBS** | Account Assignment | 비용/원가 |
-| **FR1~FR4** | Delivery Cost | 비용 |
+| **FR1~FR4** | Delivery Cost (운임·통관비 정산 및 충당) | 정산/충당 |
 | **VST** | Input Tax | 세금 |
 
 ### Valuation Class (MBEW.BKLAS)
@@ -127,7 +127,7 @@
 ### 전자세금계산서 매입
 - **MIRO** 입력 시 승인번호 연계 (eDocument 또는 연동 솔루션의 추가 필드, 구성에 따라 다름)
 - 승인번호 불일치 → 포스팅 차단 가능
-- **CVI KR** 설정
+- 한국 현지화 설정 확인
 
 ### 부가세 자동 분리
 - Tax Code (MWSKZ) 설정
@@ -135,7 +135,7 @@
 - 한국 부가세 별도 신고 준비
 
 ### 월마감
-- **OMSY**: MM 기간 관리 (현+전 2개월만 허용)
+- **OMSY**: MM 기간 관리 (현 기간과 직전 기간만 전기 가능)
 - **MMPV**: 기간 닫기
 - FI 기간(OB52)과 **동기화 필수**
 

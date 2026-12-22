@@ -2,7 +2,7 @@
 
 # sap-mm クイックガイド (日本語)
 
-> SAP MM (購買管理) — 購買・在庫・請求書照合・GR/IR.
+> SAP MM (在庫/購買管理) — 購買・在庫・請求書照合・GR/IR.
 
 ## 🔑 環境インテーク
 
@@ -21,18 +21,18 @@
 
 ### 購買オーダー
 - **ME21N / ME22N / ME23N** — 作成 / 変更 / 表示 PO
-- PO 種別: NB (標準)、FO (枠契約)、UB (在庫転送)、RA (返品)
+- PO 種別: NB (標準)、FO (枠発注)、UB (在庫転送)。返品は PO 明細の返品フラグを使用
 - 出力 (印刷/メール): ME9F → 手動出力, NACE (設定)
 
 ### 入庫
 - **MIGO** — 移動タイプ 101 (入庫)、102 (反対仕訳)、161 (返品)
-- 入庫通知 (EWM 連携): VL31N → VL32N → MIGO
+- 入荷伝票: VL31N → VL32N または MIGO で入庫転記。EWM 管理の保管場所では EWM 側で入庫転記
 - 在庫種別: 自由 (Unrestricted)、品質 (Q)、ブロック (S)
 
 ### 請求書照合
 - **MIRO** — 請求書受領 (3 way マッチ: PO/GR/Invoice)
 - 許容差: OMR6 (会社コード単位)
-- ブロック: 明細の支払ブロック → 解除 MRBR
+- ブロック: ヘッダの支払ブロック → 解除 MRBR
 
 ### マスターデータ
 - **MM01/MM02/MM03** — 品目マスター
@@ -44,7 +44,7 @@
 
 ### "MIGO 入庫失敗 — M7 エラー"
 - 期間クローズ済 (MMRV / MMPV)
-- 品目仕訳ブロック (MM02 → プラントデータ)
+- プラント別品目ステータスによる転記ブロック (MM02 → MRP 1 / 購買ビュー)
 - 勘定設定不足 (OBYC)
 - 特別在庫 (E/Q/K) 要件
 
@@ -71,12 +71,12 @@
 | マスター | MM01/02/03, XK01/02/03 (ECC), BP (S/4) |
 | 情報レコード | ME11/12/13 |
 | 供給元リスト | ME01 |
-| アウトライン契約 | ME31K (契約), ME31L (スケジューリング) |
+| アウトライン契約 | ME31K (契約), ME31L (分納契約) |
 
 ## ECC vs S/4HANA
 
 - **仕入先**: XK → BP (Business Partner 統合)
-- **品目**: MM01-03 同じ。MARA 構造簡素化
+- **品目**: MM01-03 同じ。品目コードは最大 40 桁、入出庫伝票は MATDOC に保存
 - **EWM 連携**: S/4 で embedded EWM 強化
 - **集中購買 (Centralized Sourcing)**: S/4 独自
 
@@ -98,5 +98,5 @@
 ## 📚 参照
 
 - `references/img/account-determination.md` — OBYC 設定
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — 請求書仕訳連携
-- `../../../sap-ariba/skills/sap-ariba/SKILL.md` — 戦略調達
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — 請求書仕訳連携
+- `../../../../../sap-ariba/skills/sap-ariba/SKILL.md` — 戦略調達

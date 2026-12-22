@@ -73,13 +73,13 @@
 - Penalty·인센티브 조항
 
 ### 6.2 SAP
-- Maintenance Planner 인증
+- Maintenance Planner 결과(stack XML) 확보
 - SAP MaxAttention (해당 시)
 - Go-Live Support 계약
 
 ## 7. 거버넌스 지표
 
-| 지표 | 임계 |
+| 지표 | 임계 (예시) |
 |---|---|
 | 일정 준수율 | > 95% |
 | 예산 차이 | < 10% |

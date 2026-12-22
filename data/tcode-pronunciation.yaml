@@ -79,7 +79,7 @@ pronunciations:
   - tcode: F.13
     module: FI
     ko: ["에프점일삼"]
-    meaning: "GR/IR 자동 클리어링"
+    meaning: "미결항목 자동 반제 (GR/IR 포함)"
 
   - tcode: OB52
     module: FI
@@ -161,7 +161,7 @@ pronunciations:
   - tcode: MR11
     module: MM
     ko: ["엠알십일", "엠알일일"]
-    meaning: "GR/IR 수동 클리어링"
+    meaning: "GR/IR 계정 유지보수 (수량 차이 정리)"
 
   # ═══════════════════════════════════════════════
   # SD
@@ -296,7 +296,7 @@ pronunciations:
     meaning: "인증서 관리 (Certificate management)"
 
 meta:
-  total: 41
+  total: 49
   languages: [ko]
   planned:
     ja: "v1.7 — 日本語発音追加 (エフヒャクジュウ style)"

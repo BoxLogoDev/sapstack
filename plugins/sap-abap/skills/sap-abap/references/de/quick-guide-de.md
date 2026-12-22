@@ -23,7 +23,7 @@
 - `FOR ALL ENTRIES` Hinweise:
   - Leere Tabelle vor Nutzung prüfen
   - `SORT ... DELETE ADJACENT DUPLICATES` für Deduplizierung
-  - Kleine Lookups → **JOIN** bevorzugen
+  - Datenbank-Joins sind meist besser → **JOIN** verwenden; `FOR ALL ENTRIES` entfernt zudem doppelte Zeilen
 - **Push-down** — Logik via CDS-View, AMDP an HANA delegieren
 
 ### CDS Views
@@ -44,7 +44,7 @@
 
 ## 🇩🇪 Deutsche Lokalisierung
 
-- **GoBD-Konformität** — unveränderbare Belege, 10 Jahre Aufbewahrung
+- **GoBD-Konformität** — unveränderbare Belege, Aufbewahrung 10 Jahre (Bücher, Abschlüsse) bzw. 8 Jahre (Buchungsbelege, seit 2025)
 - **DATEV-Schnittstelle** — Buchungsstapel-Export
 - **DSGVO** — Personenbezogene Daten nicht in ST22-Dumps oder SLG1-Logs
 - **MESSAGE_TYPE_X** — das Programm hat bewusst abgebrochen; Nachrichtenklasse und Nummer im Dump lesen
@@ -53,7 +53,7 @@
 
 - ❌ Modifikation von Standard-SAP-Objekten (Clean-Core-Verletzung)
 - ❌ SE38-Direktstart im Produktivsystem (außer Whitelisted-Reports)
-- ❌ Fehlende `AUTHORITY-CHECK` (SOX/IDW-PS-330-Befund)
+- ❌ Fehlende `AUTHORITY-CHECK` (SOX/ISA-[DE]-315-Befund)
 - ❌ Benutzereingaben in Dynamic SQL konkatenieren (SQL-Injection)
 
 ## 🤖 Code-Review-Delegation

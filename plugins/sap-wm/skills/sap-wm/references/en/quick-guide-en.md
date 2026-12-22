@@ -7,8 +7,8 @@
 Before SAP WM (Warehouse Management) work, confirm:
 
 ### 1. SAP release & support
-- **ECC 6.0**: WM fully supported
-- **S/4HANA**: WM is **deprecated** — forced transition to EWM
+- **ECC 6.0**: WM supported (EhP 6-8: mainstream maintenance until end of 2027, optional extended until end of 2030)
+- **S/4HANA**: WM (LE-WM) is not the target architecture and came only under the compatibility scope. Usage rights: on-premise until end of May 2026, cloud subscription contracts (e.g. RISE) until end of 2030. Alternatives: EWM or Stock Room Management
 
 ### 2. WM configuration mode
 - **Standard WM**: stock managed per storage bin (quants), putaway/picking strategies
@@ -60,9 +60,9 @@ Flow: delivery → LT03 picking TO (print with LT31) → pick + confirm TO (LT12
 - Morning GR (MIGO) + picking prep (LT03) → afternoon picking + GI (VL02N) → evening carrier pickup + close
 
 ### Barcode/RF operations
-- Barcode label auto-print at GR → attach to bin
+- Barcode label print at GR (output must be configured) → attach to the goods; bin labels are printed separately
 - RF terminal: warehouse team real-time pick/GI scan
-- Network reliability: weak-WiFi zones may need offline mode
+- Network reliability: standard RF transactions work online only, so cover weak-WiFi zones
 
 ### Returns handling
 - Process: customer return → GR → quality inspection → re-issue or scrap
@@ -73,13 +73,13 @@ Flow: delivery → LT03 picking TO (print with LT31) → pick + confirm TO (LT12
 
 | Item | WM (ECC) | EWM (S/4HANA) |
 |------|---------|--------------|
-| Support | ✓ (ECC end-of-life ~2027) | ✓ (recommended) |
-| Scalability | medium | high (multi-warehouse) |
-| Barcode/RF | basic | advanced (DAS, mobile) |
-| Mobile app | limited | full |
-| Integration | MM/SD | MM/SD/TM full |
+| Support | with ECC 6.0 (EhP 6-8: end of 2027, extended end of 2030) | ✓ (recommended) |
+| Scalability | medium | high (high-volume, automated) |
+| Barcode/RF | basic | configurable RF framework |
+| Fiori apps | none | available |
+| Integration | MM/SD/PP | delivery-based (MM/SD/PP/QM, TM) |
 
-Transition: ECC+WM → S/4HANA+EWM recommended (6-12 month project, team retraining).
+Transition: ECC+WM → S/4HANA+EWM recommended (process redesign, team retraining).
 
 ## Common Issues
 
@@ -90,7 +90,7 @@ Transition: ECC+WM → S/4HANA+EWM recommended (6-12 month project, team retrain
 | Barcode error | RF battery/network | terminal log | check WiFi, charge |
 | Stock mismatch | unconfirmed TOs | LX23 (IM vs WM), LX02 vs physical | confirm TOs, cycle count (LX26) |
 
-## 📊 KPI
+## 📊 KPI (targets are examples)
 
 - GR throughput (MIGO daily count)
 - GI accuracy (VL02N error rate, target < 1%)
@@ -124,11 +124,11 @@ Evening: carrier pickup + close
 S/4HANA transition:
 ```
 Now: ECC 6.0 + WM
-Option 1: keep ECC (until ~2027 EOL) — risk: no new tech
-Option 2: S/4HANA + EWM (recommended) — 6-12 month project
+Option 1: keep ECC (EhP 6-8: mainstream until end of 2027, extended until end of 2030)
+Option 2: S/4HANA + EWM (recommended) — duration depends on the warehouse
 ```
 
 ## Related
 - `../../SKILL.md` — full WM guide
-- `docs/enterprise/wm-ewm-migration.md` — S/4HANA transition
-- `references/img/wm-configuration.md` — IMG setup
+- `../../SKILL.md` section 10 — S/4HANA transition
+- `../img/overview.md` — IMG setup

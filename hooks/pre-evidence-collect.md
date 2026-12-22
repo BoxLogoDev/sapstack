@@ -34,12 +34,12 @@ Evidence 수집 (안전화된 상태)
 
 **스캔 대상** (한국 기준):
 ```
-- 주민번호: 123-45-678901 → ***-**-****
-- 사원번호: EMP20001 → EMP****
-- 이메일: john.doe@company.com → j***@company.com
-- 전화번호: 010-1234-5678 → 010-****-5678
-- 계좌번호: 123-456-789012 → ***-***-789012
-- 신용카드: 1234-5678-9012-3456 → 1234-****-****-3456
+- 주민등록번호 (6자리-7자리): 000000-0000000 → ******-*******
+- 사원번호: EMP20001 → [EMPLOYEE_ID]
+- 이메일: user@example.com → [EMAIL_MASKED]
+- 신용카드: 0000-0000-0000-0000 → ****-****-****-****
+- 전화번호: 010-0000-0000 → ***-****-****
+- 계좌번호: 000-000-000000 → ***-***-[ACCOUNT] (은행마다 자릿수가 달라 패턴 추가 필요)
 ```
 
 **구현**:
@@ -64,18 +64,20 @@ mask_pii() {
     
     if grep -Eq "$pattern" "$file"; then
         log "PII pattern matched: $pattern"
-        sed -i "s/$pattern/$replacement/g" "$file"
+        sed -E -i "s/$pattern/$replacement/g" "$file"
         # 마스킹 기록 (감사용)
         echo "[$(date)] Masked pattern: $pattern in $file" >> "$PII_MASK_LOG"
-        return 0
     fi
-    return 1
+    return 0
 }
 
 log "Starting PII scan on $EVIDENCE_FILE"
 
-# 한국 주민번호
-mask_pii "$EVIDENCE_FILE" '[0-9]{3}-[0-9]{2}-[0-9]{6}|[0-9]{6}-[0-9]{7}' '***-**-****'
+# 한국 주민등록번호 (6자리-7자리)
+mask_pii "$EVIDENCE_FILE" '[0-9]{6}-[0-9]{7}' '******-*******'
+
+# 신용카드 (전화번호 패턴보다 먼저)
+mask_pii "$EVIDENCE_FILE" '[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4}' '****-****-****-****'
 
 # 사원번호 (EMP + 숫자)
 mask_pii "$EVIDENCE_FILE" 'EMP[0-9]{4,6}|사원번호[: ]*[0-9]{4,6}' '[EMPLOYEE_ID]'
@@ -225,7 +227,7 @@ exit 0
 **검증 항목**:
 - 해당 회사코드(BUKRS) 접근 권한
 - 특정 T-code 실행 권한 (예: FB01, MIGO)
-- 민감한 T-code 접근 (예: SE38, SE37, SM59) → 감시 대상
+- 민감한 T-code 접근 (예: SE38, SE37, SM59, SU01) → 감시 대상
 
 **구현**:
 ```bash
@@ -308,7 +310,7 @@ assess_sensitivity() {
     local score=0
     
     # Confidential keywords
-    if grep -Ei '급여|salary|salary|비용|cost|손실|loss|password|암호|개인|personal|기밀' "$file" > /dev/null 2>&1; then
+    if grep -Ei '급여|salary|비용|cost|손실|loss|password|암호|개인|personal|기밀' "$file" > /dev/null 2>&1; then
         score=$((score + 30))
     fi
     

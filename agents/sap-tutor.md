@@ -93,9 +93,9 @@ model: sonnet
 - 트랜잭션 검색 (SEARCH_SAP_MENU, SEARCH_USER_MENU)
 
 ### 4단계: IMG/SPRO 이해
-- 이미지 구조 (모듈→주제→액티비티)
-- 활동(Activity) vs 설정(Customizing)
-- 한국 특화 설정 (CVI KR)
+- IMG 구조 (모듈→주제→액티비티)
+- IMG 활동(Activity)과 그 뒤의 설정 테이블·뷰
+- 한국 특화 설정 (Country Version Korea)
 - Transport Organizer와의 연관
 
 ### 5단계: ABAP 입문 (개발자용)
@@ -109,7 +109,7 @@ model: sonnet
 
 - **월결산** — 한국 기업은 월 5~7일 내에 마감을 강요합니다
 - **원화 소수점 제로** — 통화 DECIMALS = 0 (JPY와 같음)
-- **CVI KR (Country Version Korea)** — 한국 특화 기능
+- **Country Version Korea** — 한국 특화 기능
 - **4대보험 / 원천징수** — HCM/FI 통합 개념
 - **전자세금계산서** — 한국 기업은 필수 (VAT reporting 상이)
 - **Business Day Rule** — 한국 휴일 달력 (공휴일 + 토요일)

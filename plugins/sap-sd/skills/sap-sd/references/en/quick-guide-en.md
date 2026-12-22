@@ -23,8 +23,8 @@
 
 ### Credit Management
 - **ECC**: FD32 (credit limit) + VKM1 (blocked documents) + VKM5 (deliveries)
-- **S/4 FSCM**: UKM_BP (credit segment) + rule-based check
-- **FD33**: Display limit
+- **S/4 FSCM**: UKM_BP (credit segment) + rule-based check, UKM_MY_DCDS (blocked documents)
+- **FD33**: Display limit (ECC)
 
 ### Billing
 - **VF03**: Display billing doc
@@ -37,5 +37,5 @@
 - **Reverse invoicing** (buyer-issued) process — custom if required
 
 ## ⚠️ Cautions
-- VF01 cancel (VF11) has **strict conditions** — beware conflict with reverse invoicing
+- VF01 cancel (VF11) has **strict conditions** — an issued tax invoice needs a corrective invoice
 - Credit often involves **HQ guarantee** for large enterprises → complex credit segments

@@ -37,7 +37,7 @@ Inquiry (VA11) → Quotation (VA21) → Sales Order (VA01)
 **Credit check**
 - ECC: FD32 → credit limit per credit control area → exposure = open orders + deliveries + billing + FI
 - S/4HANA FSCM: UKM_BP → credit segment → scoring + limit → automatic rule-based check
-- Release blocked: VKM1 (blocked SD documents) / VKM3 (sales documents by number) / VKM5 (deliveries) / VKM4 (all SD documents)
+- Release blocked (ECC): VKM1 (blocked SD documents) / VKM3 (sales documents by number) / VKM5 (deliveries) / VKM4 (all SD documents); S/4HANA uses Documented Credit Decisions (UKM_MY_DCDS)
 
 **Output (forms / messages)**
 - NACE → output type → condition records → access sequence
@@ -124,7 +124,7 @@ Pricing Procedure
 - VBO2: change rebate agreement (manual accruals, release for settlement)
 - VB(7: rebate settlement (partial / final)
 - S/4HANA: SD rebate agreements are replaced by Condition Contract Management (settlement management)
-- Rebate must be activated in customer master (billing tab) and sales org config
+- Rebate must be activated in customer master (billing tab), billing type and sales org config
 
 ---
 
@@ -139,11 +139,12 @@ Pricing Procedure
 - UKM_BP: credit master per customer → credit segment → scoring rules
 - UKM_MALUS_DSP: list of credit limit utilization
 - Rule-based: automatic scoring → automatic limit assignment
-- Event-driven: real-time exposure calculation from Universal Journal
+- Event-driven: SD documents and FI open items update the exposure in SAP Credit Management
 
 **Release workflow**
-- VKM1: list of blocked SD documents → select → release
-- VKM3 / VKM5: release by sales document number / for deliveries
+- ECC — VKM1: list of blocked SD documents → select → release
+- ECC — VKM3 / VKM5: release by sales document number / for deliveries
+- S/4HANA — UKM_MY_DCDS: Documented Credit Decisions (VKM1–VKM5 are not available)
 - Automatic re-check: after release, re-check at next critical step
 
 ---
@@ -157,8 +158,8 @@ FI document created at billing uses account keys from pricing procedure:
 | ERL | Revenue account (main sales revenue) |
 | ERS | Sales deduction / discount |
 | ERF | Freight revenue |
-| VSE | Sales tax |
-| EVV | Cash discount provision |
+| MWS | Output tax (G/L account from tax account settings OB40, not VKOA) |
+| EVV | Cash settlement |
 
 VKOA: assign G/L accounts per combination of:
 Application + Condition type + Account key + Chart of accounts + Sales org + Account assignment group (customer/material)
@@ -169,9 +170,9 @@ Application + Condition type + Account key + Chart of accounts + Sales org + Acc
 
 | Topic | ECC | S/4HANA |
 |-------|-----|---------|
-| Revenue recognition | VBREVN / VF44 | IFRS 15 POB approach |
+| Revenue recognition | SD revenue recognition: VBREVK / VBREVE, VF44 | SAP Revenue Accounting and Reporting (IFRS 15) |
 | Credit management | FD32 | FSCM / UKM_BP |
-| Availability check | CO09 | Same (enhanced with MRP Live) |
+| Availability check | CO09 | CO09; advanced ATP (aATP) available |
 | Pricing | Same condition technique | Same + enhanced Fiori apps |
 | Billing output | NACE | Output Management (BRF+) |
 | SD→FI posting | Same | Direct to ACDOCA |

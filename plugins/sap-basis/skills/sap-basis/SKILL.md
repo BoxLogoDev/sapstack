@@ -41,15 +41,16 @@ SE09 / SE10 (create / display request in DEV)
 |------------|---------|-----|
 | RC=0 | Success | — |
 | RC=4 | Warnings | Review log — usually OK |
-| RC=8 | Errors | Check transport log → fix object issue |
-| RC=12 | Syntax error | SE38 in target system → check syntax |
-| RC=16 | Fatal error | Check STMS log → object conflicts |
+| RC=8 | Errors: at least one object not imported, activated or generated (e.g. syntax error) | Check transport log → fix object issue |
+| RC=12 | Import cancelled (severe error) | Check SLOG and the step log, then the system log |
+| RC=16 or higher | Internal error in tp / R3trans | Check tp system log, disk space, DB connection |
 
 **Object locked by another request**
 → SE03 (Search for Objects in Requests/Tasks) or SE01 → identify locking request → coordinate with owner
 
 **Import conflict** (object already modified differently in target)
-→ SPDD (dictionary objects) / SPAU (other objects) → manual adjustment required
+→ Compare versions (SE80 / SE11 version management) before import; an import overwrites the target version
+→ SPDD / SPAU apply to modified SAP standard objects after a support package, upgrade or note, not to transport conflicts
 
 ---
 
@@ -127,9 +128,9 @@ SE09 / SE10 (create / display request in DEV)
 
 ### SM21 — System Log
 
-Filter options: message type (E=error / W=warning / A=abort / I=info), time range, user
+Filter options: time range, user, transaction code, process, problem class
 Key patterns to watch:
-- Database errors: ORA- / HDB- prefixed messages → escalate to DB team
+- Database errors (e.g. ORA- codes, HANA SQL error codes) → escalate to DB team
 - Update errors: Work process type = Update → check SM13
 - Memory warnings: insufficient paging space → check server memory
 
@@ -137,7 +138,7 @@ Key patterns to watch:
 
 Standard monitoring trees:
 - SAP CCMS Monitor Templates → SAP Systems → [SID]
-- Configure thresholds: AL11 disk space / SM50 work processes / response times
+- Configure thresholds: file system space / work processes / response times
 
 ### SM13 — Update Records
 
@@ -153,7 +154,7 @@ Failed updates = data integrity risk
 □ SM37: no cancelled background jobs (especially period-end jobs)
 □ ST22: no new short dumps (or investigate any new ones)
 □ SM13: no failed update records
-□ AL11: disk space on transport directory / log directory
+□ ST06: disk space on transport directory / log directory
 □ RZ20: no unacknowledged alerts
 ```
 
@@ -167,13 +168,14 @@ Failed updates = data integrity risk
 |---------|--------|--------|
 | Client role | Production / Test / Customizing / Training | Affects what changes are allowed |
 | Change option | No changes allowed / Modifiable | Prevents accidental production changes |
-| System modifiability | No modifications / Modifiable (SCC4 + SE06) | Controls ABAP object editing |
+| Cross-client object changes | Repository and cross-client Customizing allowed or not | Controls ABAP object editing together with the system change option (SE06) |
 | CATT / eCATT | Allowed / Not allowed | Testing tool usage |
 
 **Production client protection** prevents:
-- SE16N data edits in production tables
+- Direct Customizing changes in production
 - SE80 direct ABAP development in production
-- Table maintenance without transport
+
+It does not replace authorization control: direct table edits (SE16N, debugging) must be blocked through roles (S_TABU_DIS, S_TABU_NAM, S_DEVELOP).
 
 ### Client Copy T-codes
 
@@ -181,7 +183,7 @@ Failed updates = data integrity risk
 |--------|---------|
 | SCCL | Local client copy (within same system) |
 | SCC8 | Client export (to transport file) |
-| SCC7 | Client import (from transport file) |
+| SCC7 | Post-processing after a client import (the import itself runs in STMS) |
 | SCC1 | Transport of client-specific objects (single request) |
 | SCC3 | Client copy log |
 
@@ -212,13 +214,14 @@ Filter options: job name (wildcard *), user, status, date range
 | Finished | Success | Review log if unexpected results |
 | Cancelled | Error | SM37 → Job log → identify error |
 | Active | Running | Monitor duration vs expected |
-| Scheduled | Waiting for trigger | Check start condition |
-| Released | Ready to start | Waiting for free work process |
+| Scheduled | Defined, but not released | Release the job / set a start condition |
+| Released | Waiting for its start condition (time, event) | Check start condition |
+| Ready | Start condition met | Waiting for free background work process |
 
 **Common issues**:
 - Job cancelled: SM37 → Job log → ABAP dump or authorization error → fix and reschedule
 - Job not starting: check server group assignment / no free background work processes (SM50)
-- Overlapping jobs: long-running job blocks next scheduled run → increase frequency or optimize
+- Overlapping jobs: long-running job collides with the next scheduled run → reduce frequency, chain jobs, or optimize
 
 ---
 
@@ -227,15 +230,15 @@ Filter options: job name (wildcard *), user, status, date range
 | Topic | ECC / Classic | S/4HANA |
 |-------|--------------|---------|
 | DB monitoring | DB02 / BR*Tools | SAP HANA Cockpit |
-| HANA backup | Not applicable | HANA Cockpit → Backup & Recovery |
-| HANA alerts | Not applicable | HANA Cockpit → Monitoring → Alerts |
-| ALM / monitoring | Solution Manager | Cloud ALM (for RISE) |
+| HANA backup | Only if ECC runs on HANA | HANA Cockpit → backup functions |
+| HANA alerts | Only if ECC runs on HANA | HANA Cockpit → alerts |
+| ALM / monitoring | Solution Manager | Solution Manager or Cloud ALM |
 | Transport | STMS (same) | STMS same + CTS+ for BTP |
-| Upgrade tool | SPAU/SPDD | SUM (Software Update Manager) |
-| System copy / refresh | R3trans / SAP tools | HANA backup restore |
+| Upgrade tool | SUM (SPDD/SPAU for modification adjustment) | Same |
+| System copy / refresh | SWPM (export/import or DB backup restore) | SWPM (usually HANA backup restore) |
 | Kernel update | Kernel exchange at OS level (SAPCAR) or SUM | Same |
 
 **For RISE (Private Cloud)**:
 - Basis access is restricted — SAP manages OS / DB / kernel
 - Transport management: still STMS, but system refresh requires SAP ticket
-- Cloud ALM replaces Solution Manager for project management + monitoring
+- Cloud ALM is SAP's standard offering for project management + monitoring

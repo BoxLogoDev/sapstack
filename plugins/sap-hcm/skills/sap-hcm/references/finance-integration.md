@@ -18,20 +18,20 @@
 ### 1.2 표준 흐름
 
 1. 페이롤 실행 (`PC00_M10_CALC` 또는 국가별 변형) → **클러스터 RT/CRT 생성**
-2. Posting Run 생성 (`PC00_M99_CIPE`) — 결과는 **클러스터 PC** (Posting Cluster)
+2. Posting Run 생성 (`PC00_M99_CIPE`) — 결과는 **Posting Run과 HR 전기 문서** (PCP0에서 조회)
 3. PCP0에서 검토 → "릴리스" → FI/CO 문서 생성
 4. **상태 전이**: Created → Released → Posted
 
 ### 1.3 계정 결정 (Symbolic Account → GL Account)
 
-페이롤 결과는 우선 **Symbolic Account** (HRPAYUS_S, HRPAYDE_S 등 국가별)로 분류된 후, IMG에서 GL Account로 매핑됨.
+페이롤 결과는 우선 **Symbolic Account** (임금유형별 배정은 V_T52EL)로 분류된 후, IMG에서 GL Account로 매핑됨.
 
-**SPRO 경로**: `Personnel Management → Payroll → Reporting for Posting Payroll Results to Accounting → Activities in the AC System → Account Assignment`
+**SPRO 경로**: `Personnel Management → Payroll → Reporting for Posting Payroll Results to Accounting → Activities in the AC System`
 
 핵심 IMG 노드:
 - `Define Symbolic Accounts` (V_T52EK) — Symbolic Account 정의
-- `Position Status of Posting Items` — Debit/Credit
-- `Account Determination` — Symbolic Account → GL Account
+- `Assign expense accounts` (OBYE) — 비용 Symbolic Account → GL Account (employee grouping별)
+- `Assign Balance Sheet Accounts` (OBYG) — 재무상태표 Symbolic Account → GL Account
 
 ### 1.4 한국 특화
 
@@ -83,17 +83,16 @@
 
 | 영역 | ECC | S/4HANA |
 |---|---|---|
-| Posting Document Type | 표준 SA, ZP | Universal Journal (ACDOCA) 직접 전기 |
-| Real-time CO Integration | 배치 (cycles) | 실시간 (PCA Substream) |
-| HR Mini Master | HCM 모듈 필수 | H4S4 또는 SuccessFactors로 대체 |
-| Posting 단위 | 회사코드/페이롤 영역 | 동일 + Profit Center 연동 강화 |
+| 전기 결과 저장 | FI 문서(BSEG)와 CO 문서(COEP) | Universal Journal (ACDOCA)에 FI·CO 통합 저장 |
+| 전기 절차 | CIPE → PCP0 | 동일 (CIPE → PCP0) |
+| HR 마스터 원천 | ECC HCM | H4S4 또는 SuccessFactors Employee Central |
 
 ## 5. 트러블슈팅 빈출 시나리오
 
 ### "포스팅 안 됨" / "Symbolic Account 미할당"
 
-- IMG: Account Determination 누락 확인
-- 클러스터 PC 비어있으면 → PC00_M99_CIPE 재실행
+- IMG: 임금유형 → Symbolic Account (V_T52EL), Symbolic Account → GL (OBYE/OBYG) 누락 확인
+- Posting Run에 문서가 없으면 → CIPE 선택 조건과 로그 확인 후 재실행
 - PCP0에서 "에러" 상태 → 로그 클릭 → 원인 분석
 
 ### "Cost Center 비활성" 에러
@@ -106,7 +105,7 @@
 
 - 회사코드 통화 ≠ Payroll 통화 시 발생
 - FI 환율 (OB08) 마스터 확인
-- 페이롤 환산 규칙: Constants `WAERS`, `KURSF`
+- 임금유형 통화와 환율 유형·기준일이 급여 정산과 전기에서 일치하는지 확인
 
 ## 6. 연관 문서
 

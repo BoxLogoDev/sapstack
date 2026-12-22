@@ -23,8 +23,8 @@
 
 ### Credit Management
 - **ECC**: FD32 (Kreditlimit) + VKM1 (gesperrte Belege) + VKM5 (Lieferungen)
-- **S/4 FSCM**: UKM_BP (Kreditsegment) + regelbasierte Prüfung
-- **FD33**: Limit anzeigen
+- **S/4 FSCM**: UKM_BP (Kreditsegment) + regelbasierte Prüfung, UKM_MY_DCDS (gesperrte Belege)
+- **FD33**: Limit anzeigen (ECC)
 
 ### Billing
 - **VF03**: Fakturbeleg anzeigen
@@ -37,5 +37,5 @@
 - **Gutschriftverfahren** (käuferseitige Abrechnung) — kundenspezifisch bei Bedarf
 
 ## ⚠️ Hinweise
-- VF01-Storno (VF11) hat **strenge Bedingungen** — Konflikt mit Gutschriftverfahren beachten
+- VF01-Storno (VF11) hat **strenge Bedingungen** — bereits versendete Rechnungen per Stornorechnung/Rechnungskorrektur berichtigen
 - Kredit oft mit **Konzern-/HQ-Bürgschaft** (Großunternehmen) → komplexe Kreditsegmente

@@ -67,4 +67,4 @@ financial_services:
     PM: { importance: low, note: "ATM/단말기 관리" }
     WM: { importance: none }
     EWM: { importance: none }
-    GTS: { importance: low, note: "해외 송금 규제" }
+    GTS: { importance: low, note: "제재 대상자 심사(SPL) 정도" }

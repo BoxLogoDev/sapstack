@@ -199,7 +199,7 @@
 
 **테마**: superclaude-for-sap 패턴 차용 + 커버리지 확장
 
-- [x] 신규 디렉토리 4종 — `exceptions/`(CX_* 예외 카탈로그), `hooks/`(자동화 훅), `country/`(7개국 로컬라이제이션), `bridge/`(RFC/OData/REST/IDoc/CPI 연동 패턴)
+- [x] 신규 디렉토리 4종 — `exceptions/`(오류 메시지와 예외 카탈로그), `hooks/`(자동화 훅), `country/`(7개국 로컬라이제이션), `bridge/`(RFC/OData/REST/IDoc/CPI 연동 패턴)
 - [x] MCP 도구 9 → 20개 (read 8 + write 3 + utility 1 신규)
 - [x] MCP Prompts 5개 구현 (NotImplementedError 해소)
 - [x] symptom-index 다국어 번역 30+/62 (zh/ja/de/vi)

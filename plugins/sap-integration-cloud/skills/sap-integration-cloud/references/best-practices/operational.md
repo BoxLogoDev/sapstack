@@ -32,7 +32,7 @@
   - 담당: BTP 관리자
 
 #### IDoc 어댑터
-- [ ] **WE20/IDX2 + CPI IDoc 채널 상태**
+- [ ] **WE20/SM58 + CPI IDoc 채널 상태**
   - 확인: tRFC/qRFC 큐 락 없음, partner profile 정상
 
 ### 📅 주간 (Weekly) 운영

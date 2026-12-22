@@ -17,11 +17,11 @@ allowed-tools: Read, Grep
 Before answering PM questions, collect:
 - **SAP Release**: ECC 6.0 (which EhP?) or S/4HANA (which release year?)
 - **Deployment model**: On-premise / RISE / Cloud Public Edition
-- **PM Organization**: Planning Plant, Maintenance Plant, Maintenance Coordination Plant
+- **PM Organization**: Maintenance Plant, Maintenance Planning Plant (one planning plant can serve several maintenance plants)
 - **Industry sector**: Manufacturing (automotive, chemicals, electronics), energy, pharma, food & beverage
 - **Equipment strategy**: Single-level (equipment only) vs. two-level (equipment + functional locations)
 - **Maintenance type focus**: Breakdown, preventive, predictive, contract, or combination?
-- **Integration requirements**: MES, predictive maintenance (PAI), mobile (SAP Asset Manager), analytics
+- **Integration requirements**: MES, condition-based/predictive maintenance, mobile (SAP Service and Asset Manager), analytics
 
 ---
 
@@ -35,41 +35,45 @@ Before answering PM questions, collect:
 - IE03: Display Equipment
 - IE10: Multiple Equipment Entry (several pieces of equipment with identical configuration)
 
-### Critical Fields (EQUI Table)
+### Critical Fields (EQUI and linked tables)
 
-| Field | Meaning | Mandatory | Notes |
-|-------|---------|-----------|-------|
-| EQUNR | Equipment number | Y | Unique 18-char ID; can be internal/external assigned |
-| EQKTX | Equipment description | Y | 40 chars; recommend English + Korean |
-| EQART | Equipment category | Y | PUMPE (pump), MOTOR (motor), KOMPR (compressor) etc. |
-| MATNR | Material master | N | Links to inventory; if serial-tracked material, serializes equipment |
-| SERGE | Serial number | N | Hardware serial from nameplate; used in warranty tracking |
-| HEQUI | Higher-level equipment | N | Parent equipment (e.g. pump is part of production line) |
-| ILOAN | Functional location | Y | Must exist in IFLO before assignment |
-| MANDT | Company code | Y | Set at creation; cannot change |
-| WERKS | Plant | Y | Maintenance-executing plant |
-| KMFID | Manufacturer | N | Free-text; recommend SAP vendor master LIFNR |
-| GEWICHT | Weight | N | For spare parts estimation |
-| INBDT | Startup date | N | Important for MTBF calculation period |
+| Field | Table | Meaning | Notes |
+|-------|-------|---------|-------|
+| EQUNR | EQUI | Equipment number | 18 chars; internal or external number assignment |
+| EQTYP | EQUI | Equipment category | 1 char (e.g. M = machines); defined in OIET, controls number range and views |
+| EQART | EQUI | Object type (type of technical object) | Customer-defined grouping, e.g. pump, motor |
+| EQKTX | EQKT | Equipment description | 40 chars, language-dependent |
+| MATNR / SERNR | EQUI | Material and serial number | Filled when the equipment is serialized (IM-relevant) |
+| SERGE | EQUI | Manufacturer serial number | From the nameplate |
+| HERST / TYPBZ | EQUI | Manufacturer / model number | Free text |
+| BRGEW / GEWEI | EQUI | Weight / weight unit | |
+| INBDT | EQUI | Start-up date | Useful as the start of the evaluation period |
+| HEQUI | EQUZ | Superior equipment | Time-dependent |
+| IWERK / INGRP / GEWRK | EQUZ | Planning plant / planner group / main work center | Time-dependent |
+| ILOAN | EQUZ | Link to location and account assignment (ILOA) | |
+| TPLNR | ILOA | Functional location of installation | Optional; must exist first |
+| SWERK / BUKRS / KOSTL / ANLNR | ILOA | Maintenance plant / company code / cost center / asset | Company code comes from the maintenance plant |
+
+Which fields are mandatory is decided by field selection in Customizing, not by the table.
 
 ### Equipment Classification
 
-Table KLAH (classification header) + KLASP (assignment):
-- Class type: EQUIPMENT, ZEQUIP (custom)
-- Characteristics: Model, Manufacturer, Voltage, Capacity, Brand
-- Used for: spare parts list filtering, maintenance strategy assignment, reporting
+Tables KLAH (class header), KSSK (assignment of object to class), AUSP (characteristic values):
+- Standard class types: 002 (equipment), 003 (functional location)
+- Characteristics: Model, Voltage, Capacity, etc.
+- Used for: searching and reporting by technical characteristics
 
 ### Serial Number Management
 
-- Equipment must link to material master (EQUI.MATNR)
-- Material → Accounting 1 view → Valuation Class + Serial Number Profile (MMSL)
-- Serial Number Profile (MMSL): defines when system forces serial entry during GR, GI, MIGO
-- Equipment History (EQUZ): automatic log of changes (creation, equipment change, tag changes)
+- Serialized equipment links to a material and serial number (EQUI-MATNR / EQUI-SERNR)
+- Serial number profile is a plant-level field of the material master (MARC-SERNP, e.g. in the plant data/storage and sales plant data views)
+- Serial number profiles are defined in OIS2 (table T377P): they decide in which business operations (GR, GI, delivery, ...) serial numbers are entered and whether entry is mandatory
+- EQUZ holds the equipment **time segments** (installation location, superior equipment, organization over time). Individual field changes are in the change documents (IE03 → Extras)
 
 ### Equipment Deletion
 
-- Equipment cannot be deleted if it has maintenance history (QMEL, AUFK exist)
-- Workaround: Flag EQUI-LOEKZ (deletion flag) = X → equipment hidden in selection, kept for history
+- Equipment is not deleted directly: set the deletion flag in IE02 (field EQUI-LVORM), then archive
+- To take it out of use while keeping the history, use the "inactive" function (system status INAC)
 
 ---
 
@@ -94,24 +98,24 @@ Production Line A (ZFUNCLOC-PRODLINE-A)
    ├─ Equipment: Conveyor, Sensor
 ```
 
-### Critical Fields (IFLO + IFLOT Tables)
+### Critical Fields (IFLOT and linked tables)
+
+IFLO is a view that joins IFLOT with its text and location data.
 
 | Field | Table | Meaning | Notes |
 |-------|-------|---------|-------|
-| TPLNR | IFLO | Functional location ID | 40-char hierarchical, e.g., PROD-001-002 |
-| TXTMI | IFLOT | Description (multilingual) | Store in DE, EN, KO |
-| FLTYP | IFLO | Functional location type | e.g., PUMPING_STATION, MOTOR_ROOM |
-| GEWRK | IFLO | Responsible work center (PM team) | Links to CR01 work center |
-| HFLOC | IFLO | Higher-level functional location | Parent node |
-| STRNO | IFLO | Building/hall number | Organizational reference |
-| MANDT | IFLO | Company code | Assigned at creation |
+| TPLNR | IFLOT | Functional location | Up to 40 chars in the label; structure set by the structure indicator (OIPK) |
+| PLTXT | IFLOTX | Description | Language-dependent |
+| FLTYP | IFLOT | Functional location category | Defined in Customizing (OIPT activity "Define Category of Functional Location") |
+| TPLMA | IFLOT | Superior functional location | Derived from the number structure or entered |
+| IWERK / INGRP / LGWID | IFLOT | Planning plant / planner group / main work center | |
+| ILOAN | IFLOT | Link to ILOA | SWERK, STORT (location), BUKRS, KOSTL are stored in ILOA |
 
 ### Account Assignment
 
-- Cost center (KOSTL): for cost tracking of maintenance labor + materials
-- Internal order (AUFNR): for project-based maintenance (e.g., annual overhaul)
-- Profit center: for P&L attribution
-- WBS element: for capital project maintenance
+- Cost center (ILOA-KOSTL): default for the order's settlement rule
+- Settlement order, standing order, WBS element (ILOA): alternatives for cost collection
+- The order itself is the cost collector; the settlement rule decides the final receiver
 
 ---
 
@@ -119,56 +123,63 @@ Production Line A (ZFUNCLOC-PRODLINE-A)
 
 **Entry point for all maintenance requests** — whether breakdown or planned
 
-### Notification Types (QMNUM Table)
+### Notification Types (TQ80 Table)
 
 | Notification Type | ID | Trigger | Example Use Case |
 |-------------------|----|---------|----|
-| Malfunction (고장) | M1 | Breakdown reported by operator | "Motor stopped working" |
-| Maintenance request | M2 | Preventive or user-initiated task | "Annual pump inspection needed" |
-| Activity report (업무보고) | M3 | Post-maintenance completion record | "Replaced bearings on motor" |
-| Calibration notification | M4 | Instrument calibration schedule | "Pressure gauge needs recalibration" |
+| Maintenance request | M1 | Someone requests a piece of work | "Please adjust the guard on line 2" |
+| Malfunction report (고장) | M2 | Malfunction or breakdown | "Motor stopped working" |
+| Activity report (업무보고) | M3 | Work already carried out, documented afterwards | "Replaced bearings on motor" |
+
+Other types (for example a separate one for calibration) are customer-defined; copy a standard type in OQN0 and check your system's list.
 
 ### Key T-codes
 
 | T-code | Description |
 |--------|-------------|
-| IW21 | Create notification |
+| IW21 | Create notification (general; choose the type) |
 | IW22 | Change notification |
 | IW23 | Display notification |
 | IW24 | Create malfunction report |
+| IW25 | Create activity report |
+| IW26 | Create maintenance request |
 | IW28 | Change notifications (list editing) |
 | IW29 | Display notifications (list) |
 
 ### Critical Fields (QMEL + QMIH Tables)
 
-| Field | Table | Meaning | Max Length |
+| Field | Table | Meaning | Notes |
 |-------|-------|---------|-----------|
-| QMNUM | QMEL | Notification number | 12 digits (internal/external assigned) |
-| QMTXT | QMEL | Short description | 40 chars |
-| LTXT | QMEL | Long text | 2500 chars (ALV memo) |
-| EQUNR | QMEL | Equipment or... | 18 chars |
-| TPLNR | QMEL | Functional location | 40 chars (either EQUNR or TPLNR required) |
-| SCHAD | QMEL | Damage/fault code | 4 chars; must exist in custom table (e.g., ZMAINTCODES) |
-| URSACHE | QMIH | Root cause code | 4 chars; ABAP table maintained via SPRO |
-| AKTIVITAET | QMIH | Activity code (work type) | 4 chars; e.g., REPAIR, INSPECT, REPLACE |
-| ANLDAT | QMEL | Notification creation date | Auto-filled |
-| MERDAT | QMEL | Reported date/time | User-entered (when problem was discovered) |
-| PRIO | QMEL | Priority (1=urgent, 4=low) | Links to SLA |
-| ARBPL | QMEL | Assigned work center | CR01 resource pool |
-| AUART | QMIH | Associated order type | e.g., PM01, PM02 (links to maintenance order) |
+| QMNUM | QMEL | Notification number | 12 chars |
+| QMART | QMEL | Notification type | M1, M2, M3 or customer-defined |
+| QMTXT | QMEL | Short text | 40 chars; long text is stored as SAPscript text, not in a table field |
+| QMDAT | QMEL | Notification date | |
+| STRMN / LTRMN | QMEL | Required start / required end | Can be proposed from the priority |
+| PRIOK | QMEL | Priority | Depends on the priority type of the notification type |
+| AUFNR | QMEL | Assigned order | Filled when an order is created or assigned |
+| EQUNR | QMIH | Equipment | |
+| ILOAN | QMIH | Location data (ILOA-TPLNR = functional location) | |
+| MSAUS | QMIH | Breakdown indicator | Needed for breakdown statistics |
+| AUSVN / AUZTV | QMIH | Malfunction start date / time | |
+| AUSBS / AUZTB | QMIH | Malfunction end date / time | |
+| AUSZT | QMIH | Breakdown duration | |
+
+For ad-hoc reads, the view VIQMEL combines QMEL, QMIH and ILOA.
 
 ### Damage Code & Root Cause Workflow
 
-**Damage codes (Schädigungen)** → categorize **what broke**
-- Table maintained in: SPRO → Plant Maintenance → Notification → Configure Notification Type → Damage Codes
-- Example: BEARING (Lagerschaden), SEAL (Dichtungsschaden), MOTOR_COIL (Motorwicklung)
+Codes come from **catalogs** (QS41: catalog type → code group, max. 8 chars → code, max. 4 chars). The catalog profile decides which code groups are offered.
 
-**Root cause codes** → categorize **why it broke**
-- Maintained in: SPRO → Plant Maintenance → Notification → Configure Notification Type → Cause Codes
-- Example: OVERLOAD (Überbelastung), POOR_MAINTENANCE (Schlechte Instandhaltung), DESIGN_DEFECT
+| Level | Table | Code group / code | Question answered |
+|-------|-------|-------------------|-------------------|
+| Item: object part | QMFE | OTGRP / OTEIL | Which part? |
+| Item: damage | QMFE | FEGRP / FECOD | What broke? |
+| Cause | QMUR | URGRP / URCOD | Why did it break? |
+| Task | QMSM | MNGRP / MNCOD | What is planned? |
+| Activity | QMMA | MNGRP / MNCOD | What was done? |
 
-**Activity codes** → actions taken
-- INSPECTION, REPAIR, REPLACEMENT, ADJUSTMENT, CALIBRATION
+- IMG activities: 'Maintain Catalogs', 'Define Catalog Profile', 'Change Catalogs and Catalog Profile for Notification Type' (search these titles in SPRO)
+- Evaluation: MCI5 (damage analysis), IW69 (notification items)
 
 ### Notification Workflow
 
@@ -187,25 +198,28 @@ IW21 (Create) → IW22 (Edit, assign to equipment/FL)
 
 ### Order Types & Lifecycle
 
-| Order Type | Purpose | Settlement | Workflow |
+Order types are Customizing (OIOA) and differ by system. A common example set:
+
+| Order Type (example) | Purpose | Settlement | Workflow |
 |-----------|---------|-----------|----------|
-| PM01 | Preventive maintenance | Cost center or internal order | Recurring |
-| PM02 | Breakdown maintenance | Cost center or internal order | Ad-hoc |
-| PM03 | Corrective action / temporary fix | Internal order | One-time |
-| PM10 | Maintenance by vendor/contract | Purchase order line | Outsourced |
-| ER01 | Emergency order (fast-track) | Cost center | Expedited release |
+| PM01 | Planned / general maintenance | By settlement rule, usually cost center | Recurring or planned |
+| PM02 | Breakdown maintenance | By settlement rule, usually cost center | Ad-hoc |
+| PM03 | Corrective or special maintenance | Cost center, internal order or WBS | One-time |
+| Refurbishment order type | Refurbishment of repairable spares (IW81) | Material | Workshop |
+
+External work is normally an external operation (control key) inside any of these types; it does not need its own order type.
 
 ### Lifecycle (Status Flow)
 
 ```
-CRTD (Created) → PLAN (Planning) → RELD (Released) 
-→ TECO (Technically Complete) → CLSD (Closed)
+CRTD (Created) → REL (Released) → PCNF / CNF (Partially / Finally confirmed)
+→ TECO (Technically completed) → CLSD (Closed)
 ```
 
 **Key transitions:**
-- CRTD → RELD: IW32 (Change) → Release button (Authorization: PM.ORD.R)
-- RELD → TECO: IW32 → Complete (technically), after confirmations are entered in IW41
-- TECO → CLSD: Settlement (KO88) → automatic CLSD after successful posting
+- CRTD → REL: IW32 → Release (authorizations are checked per order type and business operation)
+- REL → TECO: IW32 → Complete (technically), after confirmations are entered in IW41
+- TECO → CLSD: settle the order (KO88 / KO8G) so the balance is zero, then complete it for business in IW32/IW38. Settlement alone does not set CLSD
 
 ### Key T-codes
 
@@ -222,59 +236,58 @@ CRTD (Created) → PLAN (Planning) → RELD (Released)
 
 | Field | Table | Meaning | Key Link |
 |-------|-------|---------|----------|
-| AUFNR | AUFK | Maintenance order number | 12 digits |
-| AUART | AUFK | Order type (PM01, PM02...) | Defines cost collection rules |
-| EQUNR | AUFK | Equipment | Equipment master (EQUI) |
-| TPLNR | AUFK | Functional location | FL master (IFLO) |
-| QMNUM | AUFK | Notification reference | Notification (QMEL) |
-| KOSTL | AUFK | Cost center (account assignment) | GL posting account |
-| INAUFNR | AUFK | Internal order (account assignment) | Alternative to cost center |
-| ERDAT | AUFK | Creation date | Audit trail |
-| GSTDT | AUFK | Scheduled start date | Capacity planning |
-| GETDT | AUFK | Scheduled end date | Capacity planning |
-| FZDAT | AUFK | Actual start date | Filled by TECO or confirm |
-| FZEND | AUFK | Actual end date | Filled by TECO or confirm |
-| GGRTXT | AUFK | Order description | 40 chars |
-| MGVST | AUFK | Total planned labor hours | Sum of operations (AFIH.LAH) |
-| STATUS | JEST | Order status (via object key AUFK + status cat P) | Links to JEST table (status management) |
+| AUFNR | AUFK | Order number | 12 chars; key to AFKO and AFIH |
+| AUART | AUFK | Order type | Customizing of the order type |
+| KTEXT | AUFK | Description | 40 chars |
+| KOSTV | AUFK | Responsible cost center | The receivers are in the settlement rule (COBRB) |
+| OBJNR | AUFK | Object number | Status in JEST, costs in CO |
+| ERDAT / IDAT2 | AUFK | Creation date / technical completion date | |
+| GSTRP / GLTRP | AFKO | Basic start / finish date | |
+| GSTRI / GETRI | AFKO | Actual start / confirmed finish date | Filled from confirmations |
+| EQUNR / ILOAN | AFIH | Equipment / location data | TPLNR through ILOA |
+| QMNUM | AFIH | Notification | QMEL |
+| ILART | AFIH | Maintenance activity type | |
+| WARPL / ABNUM | AFIH | Maintenance plan / call number | MPLA, MHIS |
+| STAT | JEST | System/user status | JEST-OBJNR = AUFK-OBJNR, JEST-INACT = blank |
 
 ### Operations & Component Planning
 
-**Operations (AFIH table)** — individual tasks within maintenance order
+**Operations (AFVC + AFVV tables)** — individual tasks within the order (linked by AFKO-AUFPL)
 
-| Field | Meaning | Type |
-|-------|---------|------|
-| LTEXT | Operation description | Text, e.g., "Replace pump seal" |
-| LAH | Standard labor hours | Decimal, e.g., 4.5 |
-| MGH | Standard machine hours | Used for resource capacity planning |
-| ARBPL | Work center | CR01 resource (e.g., MAINT_TEAM_A) |
-| LTXA | Operation long text | Detail work instructions |
+| Field | Table | Meaning |
+|-------|-------|---------|
+| VORNR | AFVC | Operation number |
+| LTXA1 | AFVC | Operation short text |
+| STEUS | AFVC | Control key (internal / external processing) |
+| ARBID | AFVC | Work center (internal ID; CRHD-OBJID → ARBPL) |
+| ARBEI / ISMNW | AFVV | Planned work / actual work |
+| DAUNO | AFVV | Normal duration |
 
-**Components (BOM link)** — spare parts required
+**Components (RESB table)** — spare parts required
 
-- AFIH → STPO (BOM item) → material + quantity
-- Component status: Available / Withdrawn / On PO / Missing (CO24)
-- Backflush: if enabled, components auto-issue at confirmation (MIGO 261 automatic)
+- Stock components create a reservation (RESB: MATNR, BDMNG required, ENMNG withdrawn); non-stock components create a purchase requisition
+- Missing parts: availability check in the order, CO24
+- Backflush: components flagged for backflushing are issued (movement type 261) at confirmation
 
 ### Maintenance Labor & Costs
 
 **Labor hours collection (IW41 confirmation)**
 - Actual labor time entered at operation level
-- Overtime multipliers applied (customizable per order type)
+- Valued with the activity price of the work center's cost center and activity type (KP26)
 
 **Spare parts cost (MIGO)**
 - GI from warehouse → MIGO 261 → charged to maintenance order
-- Vendor-supplied parts → PO line → GR → invoice → cost posting
+- Non-stock parts → PO assigned to the order → GR → invoice → cost posting
 
-**Overhead allocation (KO88)**
-- Settlement rule: Actual cost + overhead (%) → Cost center or internal order
-- Example: Order cost = 5,000 EUR → + 20% overhead = 6,000 EUR → posted to cost center
+**Overhead allocation (KGI2)**
+- The order's costing sheet calculates overhead; it is posted to the order with KGI2 (individual) at period end, **before** settlement
+- KO88 only moves the collected costs to the receivers
+- Example: order cost 5,000 EUR + 20% overhead = 6,000 EUR on the order → settled to the cost center
 
 ### External Services (Subcontracting)
 
-- Maintenance order header → Services tab → Create purchase requisition (BANF)
-- Service material type: automatically creates PR → RFQ → PO → GR → IV (MIRO)
-- Typical service materials: OUTSOURCE_REPAIR, INSPECTION_LABOR
+- Operation with an external control key → the order creates a purchase requisition (the order type setting decides: from release, immediately, or never)
+- Then PO → GR or service entry (ML81N) → invoice (MIRO); the costs are posted to the order
 
 ---
 
@@ -294,33 +307,36 @@ CRTD (Created) → PLAN (Planning) → RELD (Released)
 
 ### Plan Types
 
-| Plan Type | Trigger Condition | Interval |
-|-----------|-------------------|----------|
-| Time-based (Z1) | Calendar days | e.g., every 30 days, every 1 January |
-| Counter-based (Z2) | Equipment counter (QMSREC) | e.g., every 10,000 operating hours |
-| Multiple-counter (Z3) | Multiple counters (e.g., hours + days) | Whichever comes first |
-| Performance-based (Z4) | Equipment performance KPI | e.g., when efficiency drops below 95% |
+| Plan Type | Create | Trigger Condition | Example |
+|-----------|--------|-------------------|----------|
+| Single cycle plan | IP41 | One time or counter cycle | Every 30 days, or every 1,000 hours |
+| Strategy plan | IP42 | Maintenance strategy with several packages | 1M / 3M / 12M |
+| Multiple counter plan | IP43 | Several cycles (time and counters) linked by OR or AND | 500 hours or 6 months |
+
+Condition-based work (for example a limit value exceeded) starts from a measurement document (IK11), not from a plan type of its own.
 
 ### Maintenance Strategy (IP11)
 
-**Strategy = grouping of maintenance tasks** → optimize scheduling
+**Strategy = the time or performance cycles (packages)** used by strategy plans. It contains no work steps, materials or costs; those are in the task list, whose operations are assigned to the packages.
 
-Example: **Monthly production line maintenance (STRAT_PRODLINE_M)**
-- Task 1: Bearing lubrication (5 hours, cost center MAINT_OIL)
-- Task 2: Filter replacement (3 hours, material M-FILTER-001, cost center MAINT_PARTS)
-- Task 3: Inspection (4 hours, cost center MAINT_LABOR)
-- Total plan: 12 labor hours, materials + labor cost per execution
+Example: strategy with packages
+- 1M: every 1 month
+- 3M: every 3 months
+- 12M: every 12 months
 
-### Scheduling Strategy (IP11 → PLTYP / IPRFL Table)
+### Scheduling Data (MPLA / MPOS / MHIS)
 
-| Field | Meaning | Example |
-|-------|---------|---------|
-| BESCHREIBUNG | Strategy name | "MOTOR_BEARING_MAINTENANCE" |
-| MPLNR | Maintenance plan number | "MPLAN-MOTOR-001" |
-| IPRFL | Task list (group of tasks) | "TASKLIST-BEARING-005" |
-| ISCHA | Scheduling parameter | e.g., "EVERY_30_DAYS" |
-| LETWZ | Calendar rule | "MON" (Monday), "D" (daily) |
-| MAINT_TYPE | Maintenance type | "PREVENTIVE", "PREDICTIVE" |
+| Field | Table | Meaning |
+|-------|-------|---------|
+| WARPL | MPLA | Maintenance plan number |
+| STRAT | MPLA | Maintenance strategy (T351, packages T351P) |
+| WAPOS | MPOS | Maintenance item |
+| EQUNR | MPOS | Reference object of the item |
+| AUART / QMART | MPOS | Order type or notification type of the call object |
+| PLNTY / PLNNR / PLNAL | MPOS | Assigned task list |
+| ABNUM | MHIS | Call number (scheduling history) |
+
+Scheduling parameters (call horizon, shift factors, tolerances, scheduling period) are kept in the plan. For strategy plans they are proposed from the strategy.
 
 ### Task Lists for Maintenance (IA01/IA05)
 
@@ -333,7 +349,7 @@ Example: **Monthly production line maintenance (STRAT_PRODLINE_M)**
 | IA06 | Change general task list |
 
 **Task list structure (PLKO + PLPO)**
-- Header: task list ID, description, equipment/FL applicable
+- Header: group and counter, description; equipment and functional location task lists belong to their object, a general task list to none
 - Operations: step 10, 20, 30... each with work center + time + materials
 
 **Example: Pump Inspection Task List (TASKLIST-PUMP-INSPECT)**
@@ -364,19 +380,15 @@ Total: 2.75 hours
 
 To see which calls are due or overdue, use the scheduling overview (IP24 list / IP19 graphical):
 
-| Status | Meaning |
-|--------|---------|
-| Green | On schedule |
-| Yellow | Within lead time (e.g., due within 5 days) |
-| Red | Overdue |
+The IP19 graph and the IP24 list show planned, called, skipped and completed calls. Compare the planned date with today to find overdue calls.
 
 **Usage (IP24):**
 - Filter by: planning plant, work center, priority
-- Action: create maintenance orders (IW31) for overdue items
+- Action: schedule the overdue plans (IP10 / IP30) so that the call objects are created
 
-### Counter Readings (QMSREC Table)
+### Counter Readings (IMPTT / IMRG Tables)
 
-**Equipment counters** — track usage-based maintenance triggers
+**Measuring points and counters** (IMPTT, created in IK01) and their measurement documents (IMRG) — track usage-based maintenance triggers
 
 | Counter Type | Example | Unit |
 |--------------|---------|------|
@@ -388,7 +400,7 @@ To see which calls are due or overdue, use the scheduling overview (IP24 list / 
 **Recording counter reads:**
 - IK11: Create a single measurement document
 - IK34: Collective entry of measurement documents
-- Readings feed into plan scheduling (IP10/IP30) → if counter >= threshold, create notification
+- Readings feed into plan scheduling (IP10/IP30): the system projects the planned date from the readings and the estimated annual performance
 
 ---
 
@@ -398,59 +410,54 @@ To see which calls are due or overdue, use the scheduling overview (IP24 list / 
 
 **Operator or manager reports failure:**
 
-1. IW21 → Equipment/FL + Damage code + Priority
-2. System creates notification (e.g., NOTIF-2024-001234)
-3. Assign to maintenance team (ARBPL — work center)
-4. Create order (IW31 with order type PM02)
-5. Release order (RELD status) → work begins
-6. Confirm work (IW41) → complete technically (IW32, TECO)
-7. Settle order (KO88) → cost posted
+1. IW24 (or IW21 with type M2) → Equipment/FL + breakdown indicator + malfunction start + damage code + priority
+2. System assigns the notification number
+3. Assign to maintenance team (main work center)
+4. Create order (IW34 from the notification, breakdown order type, e.g. PM02)
+5. Release order (REL status) → work begins
+6. Confirm work (IW41), enter the malfunction end in the notification → complete technically (IW32, TECO)
+7. Settle order (KO88) → cost posted to the receiver
 
-### Malfunction Start/End Time (QMEL / QMIH)
+### Malfunction Start/End Time (QMIH)
 
 | Field | Table | Meaning | Impact on KPI |
 |-------|-------|---------|---|
-| MERDAT | QMEL | Time failure reported | Start of downtime clock |
-| BEGDA | QMIH | Planned start of repair | Used in SLA tracking |
-| FZDAT | AUFK | Actual repair start | Marks crew dispatch time |
-| FZEND | AUFK | Actual repair end | End of downtime |
+| AUSVN / AUZTV | QMIH | Malfunction start date / time | Start of downtime clock |
+| AUSBS / AUZTB | QMIH | Malfunction end date / time | End of downtime |
+| AUSZT | QMIH | Breakdown duration | Calculated from start and end |
+| MSAUS | QMIH | Breakdown indicator | Without it the notification does not count as a breakdown |
+| GSTRI / GETRI | AFKO | Actual start / confirmed finish of the order | Repair time in dates only |
 
 **Downtime calculation:**
-- Total Downtime = FZEND - MERDAT
-- Repair Time (MTTR) = FZEND - FZDAT
-- Waiting Time = FZDAT - MERDAT (can indicate logistics delay)
+- Total Downtime = malfunction end − malfunction start
+- Repair time inside it needs the confirmation times (IW41); waiting time = downtime − repair time
 
 ### MTBF (Mean Time Between Failures) Calculation
 
 **Formula:** Total Equipment Uptime / Number of Failures
 
-**Uptime period:** INBDT (startup date) to current date or end date
+**Uptime period:** evaluation period minus downtime (for the whole life, start from INBDT)
 
-**Failure count:** Sum of notifications with SCHAD = malfunction codes
+**Failure count:** notifications with the breakdown indicator (QMIH-MSAUS)
 
 **SAP tracking:**
-- EQUI-INBDT: equipment startup date
-- QMEL count by equipment (table function: SELECT COUNT(*) FROM QMEL WHERE EQUNR = 'PUMP-001')
-- MTBF = (days_operating) / (failure_count)
+- EQUI-INBDT: equipment start-up date
+- Notifications by equipment: IW29, or VIQMEL with EQUNR and MSAUS
+- MCJB for the standard evaluation (it reports MTTR and MTBR, time between repairs)
 
 Example:
-- Equipment MOTOR-001 startup: 2022-01-01
-- As of 2024-04-12: 861 days operating
-- Malfunction notifications: 12 failures
-- MTBF = 861 days / 12 = 71.75 days average between failures
+- Equipment start-up: 2022-01-01
+- As of 2024-05-11: 861 days
+- Breakdown notifications: 12
+- MTBF ≈ 861 days / 12 = 71.75 days (downtime ignored)
 
 ### MTTR (Mean Time To Repair) Calculation
 
 **Formula:** Total Repair Time / Number of Repairs
 
 **Repair time sourced:**
-- AUFK.FZEND - AUFK.FZDAT (actual hours spent on repair)
-- Includes: labor hours (IW41) + external service time (if PO-based)
-
-**SAP tracking:**
-- Table AUFK: all PM02 (breakdown) orders
-- Filter: EQUNR = equipment + ORDER_TYPE = PM02
-- Calculate: SUM(FZEND - FZDAT) / COUNT(*) = MTTR
+- Downtime per breakdown notification (QMIH-AUSZT), or the actual work and times of the confirmations (IW47)
+- Decide once whether MTTR includes waiting time, and use the same definition everywhere
 
 Example:
 - Motor MOTOR-001: 8 breakdowns over 12 months
@@ -464,7 +471,7 @@ Example:
 - Output: Excel-friendly listing with damage code, priority, creation date, completion date
 
 **MCI5 / MCI7 / MCJB — PMIS Analyses**
-- MCI5 damage analysis, MCI7 breakdown analysis, MCJB MTTR/MTBR for equipment
+- MCI5 damage analysis, MCI7 breakdown analysis, MCJB MTTR/MTBR for equipment (S/4HANA: LIS-based, still available but not the target architecture)
 - Drilldown: which equipment/codes are failure-prone
 - Used to drive preventive maintenance plan decisions
 
@@ -472,51 +479,41 @@ Example:
 
 ## 9. Refurbishment & Serial Number Management
 
-### Equipment Refurbishment (Instandsetzung)
+### Refurbishment of Repairable Spares (Instandsetzung)
 
-**Complete overhaul of equipment** — treated as major maintenance project
+**Repairable material that goes from "defective" to "refurbished" stock** — separate from the overhaul of an installed machine, which is a normal maintenance order
 
-**Order type:** PM03 or special project order
+**Order type:** one flagged in Customizing with 'Indicate Order Types for Refurbishment Processing'
 
 **Process:**
-1. Create maintenance order (IW31, order type PM03)
-2. Assign refurbishment checklist (task list IA05)
-3. GI all old/faulty parts (MIGO 261)
-4. GR refurbished components (MIGO 101)
-5. Update equipment master with new serial numbers if components replaced (IE02)
-6. Confirmation (IW41) → record actual hours + components replaced
-7. Settlement (KO88) → post refurb cost to internal order or asset
+1. Keep the material with split valuation, e.g. one valuation type each for new, refurbished and defective
+2. Create refurbishment order (IW81): material, quantity, valuation type from / to
+3. GI the defective part and spare parts to the order (261)
+4. Do the work, confirm (IW41)
+5. GR the refurbished part to stock from the order (IW8W)
+6. Settlement (KO88) → the difference goes to the material (depends on price control)
 
-### Serial Number Management (SERGE / EQUI-SERGE)
+### Serial Number Management
 
-**Link between equipment and material master (MATNR)**
+**Link between equipment and material master (MATNR + SERNR)**
 
 #### Setup in Material Master (MM01)
 
 - Org level: Plant
-- Accounting view: Valuation class + Serial Number Profile (MMSL field)
-- Serial Number Profile (MMSL):
-  - Determines if serial numbers are **required** (batch posting) or **optional** (normal)
-  - e.g., MMSL = "001" → Serial number required for all GR/GI of this material
+- Field: serial number profile (MARC-SERNP)
+- The profile (OIS2) lists the business operations and, for each one, whether serial numbers are not used, optional, mandatory or automatic
 
 #### Recording Serial Number in Equipment (IE01/IE02)
 
-**Field:** EQUI-SERGE (equipment serial number)
-- Max 30 chars
-- Validated against material's serial number profile
-- Used in: warranty tracking, spare parts traceability, recall management
+- EQUI-SERNR: SAP serial number (18 chars), unique together with the material
+- EQUI-SERGE: manufacturer serial number (30 chars), free entry from the nameplate; not checked against the serial number profile
 
-#### Serial Number Change History (EQUZ)
+#### Serial Number and Installation History
 
-**Automatic log in EQUZ table**
-- Timestamp, user ID, old serial → new serial
-- Useful for: component replacement audits, warranty period recalculation
-
-Example: **Motor Refurbishment Event**
-- Equipment MOTOR-001, Original Serial: "MOT-12345-ABC"
-- Refurb replaces motor, New Serial: "MOT-67890-XYZ"
-- EQUZ records: Date, User, Field=SERGE, Old=MOT-12345-ABC, New=MOT-67890-XYZ
-- Warranty restart: if refurb qualifies, set INBDT to refurb completion date
+- Installation, dismantling and change of superior equipment: time segments in EQUZ (IE03 → usage list)
+- Goods movements of a serial number: serial number history (IQ03)
+- Field changes such as SERGE: change documents of the equipment
+- Track an exchanged motor as its own piece of equipment (dismantle the old one, install the new one with IE4N) instead of overwriting the serial number
 
 ---
 
@@ -524,46 +521,42 @@ Example: **Motor Refurbishment Event**
 
 ### Settlement (KO88)
 
-**Posts maintenance costs from AUFK to receiver** (cost center or internal order)
+**Posts the costs collected on the order to the receiver** (cost center, internal order, WBS element, asset, material)
 
 **Key T-codes:**
 - KO88: Settle individual order
 - KO8G: Settle multiple orders (batch)
 - IW32 → Settlement Rule: maintain the settlement rule in the order (allowed receivers come from the settlement profile, OKO7)
 
-### Settlement Rule Setup (SPRO → Controlling → Orders → Settled Costs)
+### Settlement Rule Setup
 
-| Rule ID | From (Order Type) | To (Receiver) | Cost Element |
-|---------|---|---|---|
-| RULE-PM01 | PM01 (preventive) | Cost center + 400100 (PM labor) | 400100 |
-| RULE-PM02 | PM02 (breakdown) | Cost center + 400200 (Repair) | 400200 |
-| RULE-PM03 | PM03 (refurb) | Internal order + project code | 400300 |
+- The settlement profile (OKO7) of the order type defines the allowed receivers and the default
+- The allocation structure defines which cost elements are used for the settlement (same cost element, or a settlement cost element)
+- The distribution rule in the order: receiver + percentage or equivalence number + settlement type (PER / FUL)
+- The default receiver usually comes from the reference object: the cost center of the equipment or functional location
+- IMG: 'Maintain Settlement Profiles', 'Settlement Rule: Define Time and Creation of Distribution Rule'
 
-### Variance Calculation (KO88 — Simulate before Actual)
+### Plan / Actual Comparison
 
-**Variance categories:**
-1. **Input price variance** (ABV): Material cost differences (actual price ≠ standard price)
-2. **Input quantity variance** (AMV): More/fewer materials used
-3. **Overhead variance** (SCRAP): Overhead surcharge % deviation
-4. **Remaining input** (RESTINPUT): Unconfirmed costs still open
+PM orders are settled at actual cost. Production-type variance categories (KKS1 / KKS2) are not used for them; compare estimated, planned and actual costs in the order (IW33 → Costs) or in lists (IW39).
 
 **Best practice:**
-- Always run KO88 with "Simulate" first (F8 or simulation button)
-- Review variance report → approve variances if acceptable
-- Run actual settlement separately → creates FI documents (Controlling: 1200 Maintenance Costs)
+- Run KO88 / KO8G as a test run first
+- Check orders without a settlement rule or with a locked receiver
+- Then run the actual settlement
 
-### Cost Planning (KALKULATIONSSCHEMA)
+### Cost Planning
 
 **Annual maintenance budget planning** — by equipment category, order type, cost center
 
 Example budget structure:
-- Category: Motors → Preventive (PM01) budget = 50,000 EUR
-- Category: Motors → Breakdown (PM02) budget = 30,000 EUR (contingency)
+- Motors → Preventive budget = 50,000 EUR
+- Motors → Breakdown budget = 30,000 EUR (contingency)
 - Total annual motor maintenance budget = 80,000 EUR
 
 **Tracking:**
-- AUFK-KOSTL → cost center commitment
-- Monthly report (S_ALR_87013611 — Cost Centers: Actual/Plan/Variance) → compares maintenance spend vs. plan
+- Open POs and requisitions show as commitments on the order (KOB2)
+- After settlement: S_ALR_87013611 (Cost Centers: Actual/Plan/Variance) compares maintenance spend vs. plan
 
 ---
 
@@ -571,19 +564,15 @@ Example budget structure:
 
 | Feature | ECC 6.0 | S/4HANA |
 |---------|---------|---------|
-| **Notification tables** | QMEL, QMIH, QMSM (separate) | Simplified data model; same QMEL but CDS views (I_MaintenanceNotification) |
-| **Equipment table** | EQUI, EQUZ, EQAO (sparse) | EQUI same, but ZN prefix views for S/4 (C_EquipmentActive) |
-| **Maintenance order status** | JEST (complex, multi-object) | JEST same but MBC (Maintenance Business Config) replaces IMG |
-| **Fiori apps** | Limited (IW21, IW31 desktop) | **My Maintenance Notifications** (fiori), **My Work Orders** (fiori), **Equipment Health Dashboard** (Analytics) |
-| **Mobile maintenance** | Mobile client (add-on) | **SAP Asset Manager** (native iOS/Android) — real-time counter reads, photo capture |
-| **Preventive maintenance** | IP10 (single plan) / IP30 (mass run) | IP10/IP30 same + **Predictive Maintenance (SAP Data Intelligence, PAI)** integration |
-| **Reporting** | IW28, IW29 (ALV) | IW28/IW29 same, BUT **Analytics Cloud (SAC)** dashboards + Predictive MTBF modeling |
-| **GR/IR for spare parts** | Standard MIGO 101/261 | Same, but embedded eWM (optional storage location barcode scanning) |
-| **External services** | PO-based services in order | Same, but integrated procurement (SAP Fieldglass if on Cloud) |
-| **Serial number** | Manual IE02 or GR barcode scan | Automatic scanner integration (IoT) in Asset Manager |
-| **Integration to PM** | MES external interface (IDOC, RFC) | Native REST API for counter pushes from MES / Predictive Maintenance Engine |
-| **User authorization** | PFCG (single-user role) | SAP_BR_PLANT_MAINTENANCE role (Fiori-based) — simplified role model |
-| **Equipment history** | EQUZ log only | Equipment history + **Process intelligence** (audit trail of all changes) |
+| **Core tables** | QMEL, QMIH, EQUI, EQUZ, IFLOT, AUFK, AFIH | Same tables; CDS views are added on top |
+| **Order status** | JEST | JEST; newer releases add phases and subphases for order types that use phase-based maintenance |
+| **Fiori apps** | Limited | e.g. **Manage Maintenance Notifications and Orders**, **Find Maintenance Order**; the classic T-codes stay available on-premise |
+| **Mobile maintenance** | Add-on products | **SAP Service and Asset Manager** (separate license) |
+| **Preventive maintenance** | IP10 (single plan) / IP30 (mass run) | Same |
+| **Predictive maintenance** | Separate product | Separate product (SAP Asset Performance Management) |
+| **Reporting** | IW28/IW29 lists, PMIS (LIS) | Lists stay; PMIS (LIS) still usable but SAP plans the future analytics on CDS views |
+| **Mass data load** | Batch input possible | Batch input not recommended; use the APIs/BAPIs |
+| **Authorization** | PFCG roles | PFCG roles, plus Fiori catalogs in business roles |
 
 ---
 
@@ -593,36 +582,35 @@ Example budget structure:
 
 **3교대 근무 환경에서의 설비 관리**
 - Maintenance team: 24시간 교대근무 (Day / Evening / Night shifts)
-- Notification 입력: 실시간 (각 라인의 작업자 → QMS 담당자 → PM팀에 자동 통보)
-- 야간 고장 처리: 긴급 외주(Emergency Vendor) 연동 (AUFK.AUART = ER01)
-- 근무 시간 외 작업: IW41 확인 시 "야간작업" 활동코드로 구분
+- Notification 입력: 실시간 (각 라인의 작업자 → PM팀). 자동 통보는 워크플로 설정이 있어야 동작
+- 야간 고장 처리: 긴급 외주 연동 (별도 오더 유형을 쓰려면 OIOA에서 고객 정의)
+- 근무 시간 외 작업: 야간용 활동 유형(activity type)이나 임금 유형으로 구분해 확인(IW41) 입력
 
-**안전관리와 PM 법적 연계 (산업안전보건법 제23조)**
-- 설비점검 이력: **무조건 5년 보관** (SAP Archive에 IW28 스냅샷)
-- 부정기 점검 기록: QMEL-AUFK 링크 완전성 검증 필수 (감시원 감사 대비)
-- 위험설비 (크레인, 보일러, 압력용기): 고용노동부 특별감시 → PM과 QM 완전 통합
-  - 고장코드 SCHAD = "PRESSURE_RELIEF_FAIL" 발생 시 QM 검사 로트(QA01) 생성 (자동화하려면 별도 개발 필요)
-  - AUFK → QAIN (inspection) → 외부검사기관 위탁 처리
+**안전관리와 PM 법적 연계 (산업안전보건법)**
+- 안전검사 대상 기계(크레인, 리프트, 압력용기 등, 제93조)는 검사 주기를 보전계획(IP41)으로 관리하고 결과를 오더나 통보에 첨부
+- 서류 보존(제164조): 서류 종류에 따라 3년 또는 2년. 대상 서류와 기간은 law.go.kr의 현행 조문으로 확인하고, 사내 규정이 더 길면 그 기간을 적용
+- 점검 기록: QMEL-AFIH 링크(통보 ↔ 오더)가 끊긴 건이 없는지 정기 점검
+- 외부 검사기관 위탁: 외부 작업(외부 처리 관리 키)과 PO로 처리
 
-**MES ↔ SAP PM 실시간 연동**
-- MES → 설비 상태 센서 데이터 → SAP Equipment counter 갱신
-- Trigger: Counter >= Preventive Maintenance Threshold → IP30 실행 시 호출 대상으로 스케줄링
-- Example: Motor operating hours 10,000 threshold → MES 전송 → SAP 자동 "점검 예정" notification
+**MES ↔ SAP PM 연동**
+- MES → 운전시간·사이클 → 측정문서(IK11, 대량은 BAPI/인터페이스)로 카운터 갱신
+- 카운터 기반 보전계획은 IP30 실행 시 측정값으로 계획일을 다시 계산해 호출
+- Example: 10,000시간 주기 → 누적값 전송 → IP30 → 통보 또는 오더 생성
 
 **외주 보전 관리 (Contract Maintenance with Vendors)**
-- 전문 정비업체 위탁: AUFK.AUART = PM10 + Purchase Order (ME21N) 연동
-- 위탁사 작업 추적: Vendor EQUI-MFBF (equipment responsibility matrix) → 정기 외주사별 KPI 평가
-- 비용: PO line → GR (MIGO 101 services) → IV (MIRO) → Cost analysis (KO88 settle to cost center)
+- 전문 정비업체 위탁: 오더의 외부 작업 → 구매요청 → PO (ME21N)
+- 위탁사 작업 추적: PO 공급업체 기준으로 업체별 KPI 평가
+- 비용: PO → GR 또는 서비스 입력(ML81N) → IV (MIRO) → 오더 → KO88로 정산
 
-**설비별 소비자부품 (Consumable Parts) 자동 발주**
+**설비별 소비자부품 (Consumable Parts) 발주**
 - 고빈도 부품: 오일, 필터, 그리스, 밀폐제 등
-- PM 예방점검 task list → 필요 부품 자동 생성 (AUFK → PR → PO auto-release)
-- Example: IP01 "Monthly bearing maintenance" → Task List에 "10kg Lubricant XYZ" 지정
-- → IP30 실행으로 오더가 생성되면 자동으로 PR 생성 → 구매 부서 자동 승인 (workflow) → PO release
+- 재고 부품: 오더 구성부품 → 예약 → MRP가 보충
+- 비재고 부품: 오더 구성부품 → 구매요청 자동 생성 (생성 시점은 오더 유형 설정)
+- PO 전환과 승인은 구매의 릴리스 전략을 따름
 
 **설비 감가상각과의 연계 (Asset Management Integration)**
-- Equipment EQUI-MATNR → Asset Master (AA) 자동 링크 (S/4: AA → FIAA table)
-- Maintenance cost tracking: AUFK 누적비용과 Asset net book value 비교 → 신규 구입 검토
+- 설비 마스터의 조직 데이터에 고정자산을 연결 (ILOA-ANLNR). 자산 생성 시 설비 자동 생성·동기화는 FI-AA 설정이 있을 때만 동작
+- 설비별 누적 보전비와 자산 순장부가액을 비교해 교체 검토
 
 ---
 
@@ -634,47 +622,45 @@ Follow sapstack Universal Rules:
 
 ### Example: "Equipment shows MTBF 15 days — why so low?"
 
-**Issue:** Motor MOTOR-001 has 8 failures in 4 months (MTBF = 15 days)
+**Issue:** Motor MOTOR-001 has 8 breakdowns in 4 months (120 days / 8 = MTBF 15 days)
 
 **Root Cause Hypotheses:**
-1. Wrong damage/cause codes → notifications clustered by operator error
-2. Operator misuse (overloading) → URSACHE = USER_ERROR
-3. Design defect or component batch issue → QMSM-SERGE links to defective serial lot
+1. Notifications wrongly flagged as breakdown, or wrong codes
+2. Operator misuse (overloading) → visible in the cause codes (QMUR-URCOD)
+3. Design defect or bad component batch → same damage code on sister equipment
 4. Preventive maintenance never executed → check scheduling overview (IP24)
 
 **Check:**
 ```
-IE03 → MOTOR-001 → Equipment History tab (EQUZ)
-IW29 → Filter EQUNR=MOTOR-001, date range 4 months
-  → Count notifications (QMNUM)
-  → Examine QMIH-URSACHE field (root cause codes)
+IW29 → Equipment = MOTOR-001, date range 4 months
+  → Count notifications with the breakdown indicator (QMIH-MSAUS)
+IW69 → Items with damage and cause codes (QMFE-FECOD, QMUR-URCOD)
 MCI5 → Damage analysis by equipment
-  → Identify if URSACHE concentrated (indicates pattern)
-IP24 → Search MOTOR-001
+  → Identify if one cause is concentrated (indicates pattern)
+IP24 → MOTOR-001
   → Check if any preventive calls are overdue
 ```
 
 **Fix (if preventive maintenance overdue):**
-1. IP16 → Find assigned maintenance plan for MOTOR-001 (list display)
-2. IP30 → Run deadline monitoring for the plans of plant ZPLANT (single plan: IP10)
-3. Create overdue notifications for missed deadlines
-4. Assign maintenance orders (IW31) + release (RELD)
-5. Schedule work teams
+1. IP16 → Find the maintenance plan for MOTOR-001
+2. IP30 → Run deadline monitoring for these plans (single plan: IP10)
+3. Release the created orders (IW38) → status REL
+4. Schedule work teams
 
 **Fix (if root cause = design defect):**
-1. Create RFC ticket with equipment vendor
-2. Escalate to engineering (via AUFK internal order for redesign project)
-3. Flag equipment in IE02 with equipment status "Restricted" (IFLOTA flag)
+1. Raise it with the equipment vendor
+2. Escalate to engineering (order or project for the redesign)
+3. Set a user status on the equipment (IE02) to show the restriction
 4. Increase safety stock of spare parts (MM02) until replacement arrives
 
 **Prevention:**
-- Establish PM02 order type cost tracking → identify underbudgeted equipment
+- Track breakdown order cost by equipment → identify underbudgeted equipment
 - Monthly review: MCJB MTTR/MTBR by equipment → correlate with age/design
-- Upgrade task lists (IA05) → add inspection interval reduction for high-MTBF items
-- Training: operator notification accuracy (damage codes) via HR learning module
+- Update task lists and plans → shorter inspection interval for low-MTBF items
+- Training: accurate breakdown indicator, times and damage codes in notifications
 
 **SAP Notes (if applicable):**
-- Check SAP Support Portal (OSS) for "equipment MTBF analysis" + equipment model
+- Search the SAP Support Portal with the exact symptom; do not quote a note number you have not checked
 
 ---
 
@@ -682,6 +668,6 @@ IP24 → Search MOTOR-001
 
 - `references/ko/quick-guide.md` — Maintenance order creation workflow (fast path)
 - `references/ko/SKILL-ko.md` — Korean field language guide for PM terms
-- SAP Help: SAP PM module documentation (https://help.sap.com/docs/SAP_S4HANA_CLOUD/plant_maintenance)
-- Configuration: SPRO → Plant Maintenance (all customization)
-- Table documentation: EQUI, IFLO, QMEL, AUFK, MPLA/MPOS (F1 in SAP GUI)
+- SAP Help: SAP S/4HANA documentation, Asset Management (https://help.sap.com)
+- Configuration: SPRO → Plant Maintenance and Customer Service
+- Table documentation: EQUI, IFLOT, QMEL, AUFK, MPLA/MPOS (SE11)

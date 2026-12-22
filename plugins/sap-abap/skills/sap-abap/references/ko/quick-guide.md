@@ -18,7 +18,7 @@
 - `FOR ALL ENTRIES` 주의:
   - 빈 테이블 체크
   - 중복 제거 (`SORT ... BY ... DELETE ADJACENT DUPLICATES`)
-  - 작은 lookup은 **JOIN**이 낫다
+  - DB 조인이 대체로 낫다 → **JOIN** 사용. `FOR ALL ENTRIES`는 중복 행도 제거한다
 - **Push-down** — CDS View, AMDP로 HANA에 로직 위임
 
 ### CDS Views

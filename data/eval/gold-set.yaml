@@ -21,7 +21,7 @@
 #   - check_coverage: must_checks 중 답변이 다룬 비율
 #   - ethos_violations: ethos_flags 위반 감지 (하드코딩/ECC·S4 혼동 등)
 #
-# 스키마: schemas/eval-gold-set.schema.json
+# 스키마: schemas/eval-gold-set.schema.yaml
 #
 # 확장:
 #   현재 21건(대표 모듈 커버). 목표 30~50건. symptom-index 90건에서
@@ -191,7 +191,7 @@ cases:
     env: { release: both, deployment: any, country: any }
     prompt: "MD04 보면 MRP 가 자동 계획을 안 만들어요."
     expected:
-      primary_root_cause: "자재마스터 MRP 타입이 자동계획 불가 유형(예: Forecast)로 설정됨"
+      primary_root_cause: "자재마스터 MRP 타입이 ND(계획 제외)로 설정됨"
       must_tcodes: [MD04]
       must_checks:
         - "자재마스터 MRP1 뷰의 MRP Type 확인"
@@ -326,10 +326,10 @@ cases:
     module: HCM
     difficulty: hard
     env: { release: both, deployment: on-prem, country: KR }
-    prompt: "급여계산(PC00_M99) 돌리는데 특정 인원에서 에러나요."
+    prompt: "급여계산(PC00_M41_CALC) 돌리는데 특정 인원에서 에러나요."
     expected:
       primary_root_cause: "임금유형(Wage Type) 기본데이터(급여구성·공제·세금) 누락"
-      must_tcodes: [PC00_M99]
+      must_tcodes: [PC00_M41_CALC]
       must_checks:
         - "해당 인원의 wage type 설정/인포타입 확인"
         - "MOLGA 국가그룹별 처리 차이 확인"

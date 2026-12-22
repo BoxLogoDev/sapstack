@@ -9,386 +9,124 @@ SPRO → SCM Extended Warehouse Management → Extended Warehouse Management
 
 ## 필수 선행 구성
 
+- [ ] 창고번호 정의·할당 — SPRO
 - [ ] Storage Type (저장타입) 정의 — SPRO → Master Data → Define Storage Type
-- [ ] Storage Section (저장섹션) 정의 — SPRO → Master Data → Define Storage Section
-- [ ] Warehouse Organization (창고 기본정보) — SPRO에서 창고번호 정의·할당
+- [ ] Storage Section (저장섹션) 정의 — SPRO → Master Data
 
 ## 구성 단계
 
-아래 Process Code(GRPO, GRPI, GIPO, GIPI, RPLN, REAR, PCHG)와 설정 항목은 업무 설계용 예시 이름입니다. SAP 표준은 숫자 코드(예: 1010 적치, 2010 출고)를 제공하며, 이를 복사해 자체 유형을 만듭니다.
+창고 프로세스 유형(WPT)은 창고작업(Warehouse Task) 하나의 이동 방식을 제어합니다. 입고부터 출하까지의 흐름 전체를 정의하는 객체가 아닙니다. 여러 단계의 이동은 저장 제어(Storage Control)로 구성합니다. 아래 유형 코드는 예시이며, 시스템에 있는 표준 유형을 복사해 자체 유형을 만듭니다.
 
 ### 1단계: 입하 프로세스 유형 (Inbound Process Types)
 
-```
-SPRO → Define Warehouse Process Type → Activity: 입하(Putaway)
-```
-
-#### GRPO (Goods Receipt + Putaway Only)
-
-```
-프로세스 정의:
-- Process Code: GRPO
-- Process Name: Goods Receipt + Putaway Operations
-- Flow:
-  1. Purchase Order (MM) → Goods Receipt
-  2. Quality Inspection (Optional)
-  3. Putaway to Storage (자동 또는 수동)
-  4. Stock Update
-
-적용 시나리오:
-- 신뢰할 수 있는 공급업체 (Trusted Vendor)
-- 검사 불필요 (Vendor-managed QC)
-- 표준 부품 (Raw Materials)
-
-설정:
-- Inbound Profile: GRPO
-- Putaway Mandatory: Y (즉시 적치)
-- Quality Inspection: N (스킵)
-- Stock Type: Unrestricted Stock (자유 재고)
-
-SPRO → Determine Warehouse Process Type
-  └─ 문서 유형·품목 유형별로 입하에 GRPO가 결정되도록 지정
-```
-
-#### GRPI (Goods Receipt + Putaway + Inventory)
-
-```
-프로세스 정의:
-- Process Code: GRPI
-- Process Name: Goods Receipt + Putaway + Inventory Check
-- Flow:
-  1. Goods Receipt (MM)
-  2. Goods Inspection (수량/품질 검증)
-  3. Putaway
-  4. Inventory Check (재고실사)
-  5. Stock Update (또는 Correction)
-
-적용 시나리오:
-- 신규 공급업체 (New Vendors)
-- 품질 검사 필수 (Certification Required)
-- 특수 부품/의약품 (Controlled Items)
-- 수입품 (Import Goods)
-
-설정:
-- Inbound Profile: GRPI
-- Putaway Mandatory: Y
-- Quality Inspection: Y (IM Inspection Lot)
-- Stock Type: Restricted Stock (검사 재고)
-- Inventory Check: Y (실사 결과 반영)
-
-한국 특화:
-- 통관 서류 첨부 (Import Document)
-- HS Code 확인 (HS-Code Validation)
-- 과세/비과세 구분
-```
-
-#### GRPO vs GRPI 선택 기준
-
-| 항목 | GRPO | GRPI |
-|------|------|------|
-| **검사 시간** | 없음 | 24~72시간 |
-| **부품 사용 시간** | 즉시 | 검사 완료 후 |
-| **재고 비용** | 낮음 | 높음 (검사 중) |
-| **불량품 관리** | 공급업체 반품 | 사내 격리 |
-| **공급업체** | 신뢰도 높음 | 신뢰도 낮음/신규 |
+- 범주(category): 적치(Putaway)
+- 예시 구분: 일반 적치, 반품 적치, 특수 보관 적치
+- 품질검사는 WPT가 아니라 검사 규칙과 검사 문서(/SCWM/QIDPR, /SCWM/QINSP)로 제어하고, 검사 중 재고는 재고 유형(stock type)으로 구분
+- 입고 납품의 적치 작업 생성: /SCWM/TODLV_I 또는 자동 생성 설정
 
 ### 2단계: 출고 프로세스 유형 (Outbound Process Types)
 
-```
-SPRO → Define Warehouse Process Type → Activity: 출고(Stock Removal)
-```
-
-#### GIPO (Goods Issue + Picking Operations)
-
-```
-프로세스 정의:
-- Process Code: GIPO
-- Process Name: Goods Issue + Picking
-- Flow:
-  1. Sales Order (SD) → Warehouse Task (자동)
-  2. Picking (피킹)
-  3. Goods Issue (출고 포스팅)
-  4. Ship (배송)
-
-적용 시나리오:
-- 표준 주문-대금제 거래
-- 납기일이 넉넉한 경우 (3~5일)
-- B2B 대량 거래
-- 도매/유통업체
-
-설정:
-- Outbound Profile: GIPO
-- Warehouse Task Creation: Automatic (자동)
-- Picking Strategy: FIFO (First In First Out)
-- Packing Required: N (Bulk Shipment)
-- Wave Release: Manual (수동)
-
-SPRO → Determine Warehouse Process Type
-  └─ 문서 유형·품목 유형별로 출고에 GIPO가 결정되도록 지정
-  └─ Wave 생성·릴리스: T-code /SCWM/WAVE
-```
-
-#### GIPI (Goods Issue + Picking + Inventory)
-
-```
-프로세스 정의:
-- Process Code: GIPI
-- Process Name: Goods Issue + Picking + Inventory (with Inspection)
-- Flow:
-  1. Sales Order (SD)
-  2. Inventory Check (정확한 재고 확인)
-  3. Picking (품질 검증 포함)
-  4. Goods Issue
-  5. Packing (검사 후)
-  6. Ship
-
-적용 시나리오:
-- 반품/교환 상품 (재확인 필요)
-- 의약품/식품 (유통기한 확인)
-- 고가 제품 (검증 필수)
-- 고객 클레임 많음 (품질 중심)
-
-설정:
-- Outbound Profile: GIPI
-- Inventory Check: Y
-- Picking Validation: Strict
-- Packing Verification: Full
-- Quality Check Point: Pre-Ship
-```
-
-#### GIPO vs GIPI 선택 기준
-
-| 항목 | GIPO | GIPI |
-|------|------|------|
-| **처리 시간** | 빠름 (1~2일) | 느림 (3~5일) |
-| **검증 수준** | 최소 | 전체 |
-| **오류율** | 1~2% | 0.1% |
-| **비용** | 낮음 | 높음 (인력) |
-| **고객 만족** | 중간 | 높음 (신뢰도) |
+- 범주: 불출(Stock Removal)
+- 예시 구분: 일반 피킹, 긴급 피킹, 대량 피킹
+- 피킹 재고 선택: 저장타입 탐색 순서와 Stock Removal Rule (Goods Issue Process → Strategies)
+- Wave 자동 생성 여부는 WPT의 지시자로 정하고, 조건에 맞는 Wave Template이 있어야 동작
+- 포장과 스테이징을 거치는 다단계 출고는 프로세스 지향 저장 제어로 구성
 
 ### 3단계: 내부 이동 프로세스 유형 (Internal Movement Types)
 
-```
-SPRO → Define Warehouse Process Type → Activity: 내부 이동(Internal Warehouse Movement)
-```
+- 범주: 내부 창고 이동(Internal Warehouse Movement)
 
-#### RPLN (Replenishment)
+#### 보충 (Replenishment) — T-code: /SCWM/REPL
 
-```
-프로세스 정의:
-- Process Code: RPLN
-- Process Name: Replenishment (보충)
-- Flow:
-  1. Monitor Storage Location Capacity
-  2. Generate Replenishment Task (자동 또는 수동)
-  3. Pick from Reserve (Bulk Area)
-  4. Place in Pick Area (활발한 영역)
+| 방식 | 시작 조건 |
+|------|----------|
+| Planned | 재고가 최소 수량 아래로 내려가면 최대 수량까지 보충 |
+| Order-related | 미결 출고 요청 수량 기준 |
+| Automatic | 창고작업 확인 시 시스템이 백그라운드에서 점검 |
+| Direct | 피킹 중 빈이 비었을 때 (고정 빈에서만) |
 
-목적:
-- Pick Location 상시 재고 유지
-- Picking Efficiency 향상
-- 창고 인건비 최적화
-
-설정:
-- Replenishment Type: Automatic (자동)
-- Trigger Level: Min/Max (최소/최대)
-- Source: Reserve Area (H저장소 → B저장소)
-- Frequency: Daily (일일, 자정 실행)
-
-예시:
-┌─────────────────────────────────┐
-│ Reserve Area (H-Shelf Storage)  │
-│ Product A: 1,000 units          │
-│ Min Level: 500, Max Level: 1000 │
-└──────────────┬──────────────────┘
-               │ Replenishment Task
-               ▼
-┌─────────────────────────────────┐
-│ Pick Area (B-Bin Storage)       │
-│ Product A: 100 units (Low!)     │
-│ Min Level: 200, Max Level: 500  │
-│ Target: Refill to 500           │
-└─────────────────────────────────┘
-
-Replenishment Qty = 500 - 100 = 400 units
-Task: Pick 400 from H → Place in B
-```
-
-#### REAR (Rearrangement)
+최소·최대 수량은 창고 제품 마스터의 저장타입 데이터 또는 빈 단위로 지정합니다.
 
 ```
-프로세스 정의:
-- Process Code: REAR
-- Process Name: Rearrangement (정렬/최적화)
-- Flow:
-  1. Analyze Warehouse Layout (AI/ML 기반)
-  2. Identify Slow Movers (회전율 낮은 상품)
-  3. Relocate to Far Bins (먼 위치로)
-  4. Relocate Fast Movers to Near Bins (가까운 위치로)
-
-목적:
-- 피킹 거리 최소화 (Picking Distance Reduction)
-- 작업 시간 단축
-- 인건비 절감
-
-설정:
-- Rearrangement Type: Automated (자동화된 분석)
-- Sort Criteria: ABC Analysis (회전율 기반)
-- Frequency: Weekly (주간, 토요일 실행)
-- Exclude Items: Heavy items, Hazmat (제외 항목)
-
-ABC 분석 예:
-- A Items (빠른 회전): 가장 가까운 위치 (1~2미터)
-  예: 인기 전자제품
-- B Items (중간 회전): 중간 위치 (3~5미터)
-  예: 계절 상품
-- C Items (느린 회전): 먼 위치 (6+미터)
-  예: 특수 부품
+예시 (planned): 피킹 빈 재고 100, 최소 200, 최대 500
+보충 수량 = 500 - 100 = 400
 ```
 
-#### PCHG (Posting Change)
+#### 재배치 (Rearrangement) — T-code: /SCWM/REAR
+
+- 현재 보관 위치와 슬로팅(/SCWM/SLOT) 결과의 최적 저장타입·섹션·빈 타입을 비교해 이동 작업 생성
+
+#### 재고 전기 변경 (Posting Change) — T-code: /SCWM/POST
+
+- 범주: Posting Change
+- 재고 유형, 배치, 소유자 등 재고 속성을 바꿀 때 사용 (예: 차단 → 가용)
+- 실사 차이 조정은 별도 처리: 실사 문서 전기(/SCWM/PI_PROCESS) 후 /SCWM/DIFF_ANALYZER로 ERP에 전기
+
+### 표준 범주 정리
+
+| 범주 | 비고 |
+|------|------|
+| Putaway / Stock Removal / Internal Warehouse Movement | 적치 / 불출 / 내부 이동 |
+| Goods Receipt Posting / Goods Issue Posting | 빈 이동 없이 입고·출고 전기 |
+| Posting Change | 재고 속성 변경 |
+| Physical Inventory / Cross-Line Putaway | 시스템이 제어 |
+
+### 4단계: 프로세스 유형 결정 (Determination)
+
+납품 품목마다 아래 값의 조합으로 WPT가 결정되고, 더 구체적인 조합부터 순서대로 찾습니다.
+
+- 문서 유형, 품목 유형
+- 납품 우선순위
+- 제품 마스터의 프로세스 유형 결정 지시자
+
+### 5단계: Activity Area와 Queue
 
 ```
-프로세스 정의:
-- Process Code: PCHG
-- Process Name: Posting Change (재고 수정)
-- Flow:
-  1. System Inventory ≠ Physical Count
-  2. Adjustment Task (차이 기록)
-  3. Stock Correction (글 수정)
-  4. Report (차이 분석)
-
-적용 시나리오:
-- 월간/분기별 재고실사 후 차이
-- 손상/분실품 발견
-- 시스템 오류 (예: 중복 입력)
-
-설정:
-- Tolerance Level: ±2% (허용 범위)
-- Variance Report: Weekly
-- Approval: Required (결재)
-- GL Impact: Cost Center별 영향 분석
+Activity Area = 같은 활동(적치, 피킹 등)을 하는 빈의 묶음
+→ 빈 정렬(Bin Sorting)로 작업 순서를 정함
+Queue = 창고오더를 리소스에 나누는 대기열
+→ Resource Group에 Queue 순서를 할당, 리소스는 /SCWM/RSRC
 ```
 
-### 4단계: Activity Area 할당 (Activity Area Assignment)
+작업자 수나 팀 편성은 Activity Area가 아니라 리소스와 리소스 그룹으로 관리합니다.
 
-```
-SPRO → Master Data → Activity Areas → Define Activity Area
-빈 정렬(Bin Sorting) 후 작업 순서에 사용
-```
-
-#### Activity Area 정의
-
-```
-Activity Area = 작업 그룹 (작업자/팀 할당)
-
-예시 (한국 제조사):
-1. Inbound Team (입하)
-   ├─ GR Validation: 2명
-   ├─ Quality Check: 1명
-   └─ Putaway: 3명 (총 6명)
-
-2. Picking Team (피킹)
-   ├─ Picking (Low): 2명
-   ├─ Picking (High): 1명
-   ├─ Verification: 1명
-   └─ Packing: 2명 (총 6명)
-
-3. Replenishment Team (보충)
-   ├─ Monitoring: 1명
-   └─ Execution: 2명 (총 3명)
-
-4. Rearrangement Team (정렬)
-   └─ Execution: 2명 (주말 근무) (총 2명)
-
-총 인원: 17명
-
-작업 배분 설계 예 (Activity Area + Process Type → Queue):
-- GRPO → Queue: INBOUND
-- GIPO → Queue: PICKING
-- RPLN → Queue: REPLENISH
-리소스와 Queue 연결은 SPRO(Resource Group/Queue)와 T-code /SCWM/RSRC
-```
-
-### 5단계: Warehouse Order 생성 규칙 (Warehouse Task Creation)
+### 6단계: Warehouse Order 생성 규칙 (Warehouse Order Creation Rule)
 
 ```
 SPRO → Cross-Process Settings → Warehouse Order → Define Creation Rule for Warehouse Orders
 ```
 
-#### 자동 vs 수동 생성
+이 규칙은 만들어진 창고작업을 창고오더로 묶는 기준(품목 수, 중량, 용적, 정렬)입니다. 창고작업을 언제 만들지는 아래에서 정합니다.
 
-```
-자동 생성 (Automatic)
-- 조건: Sales Order Released
-- Trigger: Immediately (즉시)
-- 예: GIPO 프로세스 → 자동 Wave 생성
-- 장점: 빠른 처리
-- 단점: 일괄 처리 어려움
-
-수동 생성 (Manual)
-- 조건: 관리자 명령
-- Trigger: On Demand (수요 기반)
-- 예: GIPO 프로세스 → Wave Release 수동 승인
-- 장점: 일괄 처리, 최적화 가능
-- 단점: 처리 지연
-
-업무 설계 예:
-- GRPO: Automatic (입하는 빨라야 함)
-- GIPO: Manual (일괄 파도 처리)
-- RPLN: Automatic (백그라운드 작업)
-- REAR: Manual (시간이 오래 걸림)
-```
+| 생성 시점 | 방법 |
+|----------|------|
+| 자동 | Wave 자동 릴리스, 입고 전기 후 자동 생성 설정(PPF) |
+| 수동 | /SCWM/TODLV_I, /SCWM/TODLV_O, /SCWM/WAVE에서 릴리스, /SCWM/MON |
 
 ## 구성 검증
 
 ```
-SPRO → Define Warehouse Process Type
-- 모든 프로세스 타입 확인
-- Inbound (GRPO, GRPI) 설정 검증
-- Outbound (GIPO, GIPI) 설정 검증
-- Internal (RPLN, REAR) 설정 검증
-
-T-code: /SCWM/MON (Warehouse Management Monitor)
-- 현재 진행 중인 Task 확인
-- Process 통계 (평균 처리 시간)
-- Exception (예외 사항) 확인
-
-테스트:
-1. 입하 테스트
-   - PO 생성 → GR Posting → 자동 Task 생성 확인
-
-2. 출고 테스트
-   - SO 생성 → Wave Release → Picking Task 확인
-
-3. 보충 테스트
-   - Replenishment Task 자동 생성 확인
+1. 입하: PO → 입고 납품 → 입고 전기 → 적치 작업의 WPT와 목적지 빈 확인
+2. 출고: SO → 출고 납품 → Wave 릴리스 → 피킹 작업의 WPT와 원천 빈 확인
+3. 보충: /SCWM/REPL 실행 → 제안 수량 확인
+4. /SCWM/MON: 미확인 작업과 예외 확인
 ```
 
 ## 주의사항
 
-### 공통 실수
+1. **WPT가 결정되지 않음**
+   - 결과: 창고작업 생성 불가
+   - 해결: 결정 테이블의 문서 유형·품목 유형 조합과 제품 마스터 지시자 확인
 
-1. **Process Type과 Activity Area 불일치**
-   - 예: GRPO는 정의했으나 Activity Area 할당 안 함
-   - 결과: 작업자에게 Task 할당 못함
-   - 해결: SPRO에서 Activity Area와 Queue 결정 설정 확인
+2. **피킹 작업 미생성**
+   - 원인: Wave 미릴리스, 재고 부족, 저장타입 탐색 순서 누락
+   - 해결: /SCWM/WAVE 릴리스 또는 /SCWM/TODLV_O 실행 후 로그 확인
 
-2. **Warehouse Task 자동 생성 미설정**
-   - 예: GIPO 프로세스 설정 후 Task 생성 규칙 누락
-   - 결과: SO 생성 후 피킹 작업 미생성
-   - 해결: Wave 릴리스(/SCWM/WAVE) 또는 /SCWM/TODLV_O로 생성, 자동 생성 설정 확인
+3. **자동 Wave 릴리스 실패**
+   - 확인: Wave Template의 Release Method(Automatic / Immediate / Manual)와 릴리스 시각
 
-3. **Trigger 조건 오류**
-   - 예: Wave 생성을 "Manual Only"로 설정
-   - 결과: 자정 자동 Wave 릴리즈 실패
-   - 확인: Wave Template의 Release Method 검증
-
-### EWM 특정 주의사항 (S/4HANA)
-
-- Real-time Integration: Process Type 변경 시 즉시 영향 (백그라운드 처리 불가)
-- Process 중단 중 변경 금지 (진행 중 Task 혼동)
-- Wave 대량 처리 시 성능 테스트 필수
+4. **운영 중 설정 변경**
+   - 이미 만들어진 작업에는 소급되지 않으므로 미결 작업을 정리한 뒤 변경
 
 ---
 

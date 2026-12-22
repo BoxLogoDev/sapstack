@@ -83,7 +83,7 @@ terms:
     de: { primary: "Buchungskreis" }
     ja: { primary: "会社コード", variants: ["カンパニーコード"] }
     zh: { primary: "公司代码", variants: ["公司编码", "BUKRS"] }
-    vi: { primary: "Mã công ty", variants: ["Mã công ty", "BUKRS"] }
+    vi: { primary: "Mã công ty", variants: ["BUKRS"] }
     related_tcodes: [OBY6, OX02]
 
   - canonical: document
@@ -165,7 +165,7 @@ terms:
     ko:
       primary: "페이먼트 메소드"
       variants: ["지급방법", "지급 방법", "페이먼트메소드", "지급수단", "ZWELS", "즈웰스"]
-    de: { primary: "Zahlungsmethode", variants: ["Zahlweg"] }
+    de: { primary: "Zahlweg", variants: ["Zahlungsmethode"] }
     ja: { primary: "支払方法", variants: ["ペイメントメソッド"] }
     related_tcodes: [FBZP, XK02, F110]
     zh: { primary: "支付方式", variants: ['付款方式', '支付方法', 'ZWELS'] }
@@ -226,13 +226,13 @@ terms:
       primary: "스페셜 지엘"
       variants: ["특수원장", "Special GL", "SGL", "스페셜 GL", "UMSKZ", "에스지엘"]
     de: { primary: "Sonderhauptbuch" }
-    ja: { primary: "特別仕訳帳", variants: ["特殊G/L"] }
+    ja: { primary: "特殊仕訳", variants: ["特殊G/L"] }
     related_tcodes: [OBXR, OBXT, FBL1N]
     vi: { primary: "Sổ cái đặc biệt", variants: ['GL đặc biệt', 'UMSKZ'] }
 
   - canonical: withholding_tax
     module: FI
-    field_forms: [WITHT, WT_QSCOD, WITH_ITEM, LFBW]
+    field_forms: [WITHT, WT_WITHCD, WITH_ITEM, LFBW]
     en: Withholding Tax
     ko:
       primary: "원천세"
@@ -309,7 +309,7 @@ terms:
     ja: { primary: "原価要素", variants: ["コスト要素"] }
     related_tcodes: [KA01, KA02, KA03, KAH1]
     notes: |
-      S/4HANA에서는 GL 계정과 통합(Unified Ledger). 현장은 여전히 "코스트 엘리먼트" 사용.
+      S/4HANA에서는 GL 계정과 통합(Universal Journal, ACDOCA). 현장은 여전히 "코스트 엘리먼트" 사용.
     vi: { primary: "Yếu tố chi phí", variants: ['Loại chi phí', 'KSTAR'] }
 
   - canonical: internal_order
@@ -357,7 +357,7 @@ terms:
     de: { primary: "Umlage" }
     ja: { primary: "配賦", variants: ["アセスメント"] }
     related_tcodes: [KSU1, KSU5, KSUB]
-    zh: { primary: "分摊", variants: ['评估', '费用分摊', 'RKEB'] }
+    zh: { primary: "分摊", variants: ['费用分摊'] }
 
   - canonical: distribution
     module: CO
@@ -367,12 +367,12 @@ terms:
       primary: "디스트리뷰션"
       variants: ["분배", "distribution", "원가분배"]
     de: { primary: "Verteilung" }
-    ja: { primary: "配分", variants: ["ディストリビューション"] }
+    ja: { primary: "付替", variants: ["ディストリビューション", "配分"] }
     related_tcodes: [KSV1, KSV5]
 
   - canonical: settlement
     module: CO
-    field_forms: [COBL, AUFK, T838A]
+    field_forms: [COBRB, AUFK]
     en: Settlement
     ko:
       primary: "세틀먼트"
@@ -380,7 +380,7 @@ terms:
     de: { primary: "Abrechnung" }
     ja: { primary: "決済", variants: ["セトルメント"] }
     related_tcodes: [KO88, KO8G, CJ88]
-    vi: { primary: "Quyết toán", variants: ['Thanh toán', 'COBL'] }
+    vi: { primary: "Quyết toán", variants: ['Thanh toán'] }
 
   - canonical: co_pa
     module: CO
@@ -488,7 +488,7 @@ terms:
     ko:
       primary: "피알"
       variants: ["PR", "구매요청", "구매의뢰", "purchase requisition", "피-알", "의뢰"]
-    de: { primary: "Banfanforderung", variants: ["Bestellanforderung"] }
+    de: { primary: "Bestellanforderung", variants: ["Banf"] }
     ja: { primary: "購買依頼", variants: ["PR"] }
     related_tcodes: [ME51N, ME52N, ME53N]
     zh: { primary: "采购申请", variants: ['采购需求', '采购请求', 'EBAN'] }
@@ -496,7 +496,7 @@ terms:
 
   - canonical: gr_ir
     module: MM
-    field_forms: [WRX, MSEG-WRX, EKBE]
+    field_forms: [WRX, EKBE]
     en: GR/IR Clearing
     ko:
       primary: "지알 아이알"
@@ -627,7 +627,7 @@ terms:
 
   - canonical: material_determination
     module: SD
-    field_forms: [KONH, T683S]
+    field_forms: [KONDD, KOTD001]
     en: Material Determination
     ko:
       primary: "머티리얼 디터미네이션"
@@ -700,7 +700,7 @@ terms:
 
   - canonical: runtime_dump
     module: BASIS
-    field_forms: [SNAP_ID, ST22]
+    field_forms: [SNAP, ST22]
     en: ABAP Runtime Dump
     ko:
       primary: "덤프"
@@ -711,7 +711,7 @@ terms:
 
   - canonical: work_process
     module: BASIS
-    field_forms: [SM50, WP_STATUS]
+    field_forms: [SM50]
     en: Work Process
     ko:
       primary: "워크 프로세스"
@@ -722,7 +722,7 @@ terms:
 
   - canonical: system_log
     module: BASIS
-    field_forms: [SLOG, SM21]
+    field_forms: [SM21]
     en: System Log
     ko:
       primary: "시스템 로그"
@@ -766,7 +766,7 @@ terms:
       variants: ["보전 오더", "작업지시서", "보전작업", "maintenance order", "MO", "정기점검"]
     related_tcodes: [IW31, IW32, IW33, IW38]
     notes: |
-      PM 오더는 CO의 Internal Order(AUFNR)를 상속. IW31(새 생성) vs KO01(비용 오더).
+      PM 오더와 CO 내부오더는 같은 오더 테이블(AUFK)을 쓰지만 오더 범주가 다름. IW31(새 생성) vs KO01(비용 오더).
     zh: { primary: "维护订单", variants: ['维保单', '保养单', 'AUFNR'] }
     vi: { primary: "Lệnh bảo trì", variants: ['Đơn bảo dưỡng', 'AUFNR'] }
 
@@ -788,7 +788,7 @@ terms:
       variants: ["사용 결정", "UD", "유유디", "usage decision", "판별", "검사 판정"]
     related_tcodes: [QA11, QA13, QA32]
     notes: |
-      QM의 최종 결과. Accept(A), Reject(R), Conditional(C), Scrap(S) 등.
+      QM의 최종 결과. 평가는 A(수락)/R(거부), 세부 코드는 회사가 카탈로그(유형 3)에서 정의.
 
   - canonical: picking
     module: WM/EWM
@@ -847,7 +847,7 @@ terms:
     notes: |
       PM 자산 마스터. 기능위치(FuncLoc)와 구분.
     ja: { primary: "設備", variants: ['機器'] }
-    de: { primary: "Ausrüstung" }
+    de: { primary: "Equipment" }
 
   - canonical: func_loc
     module: PM
@@ -855,10 +855,10 @@ terms:
     en: Functional Location
     ko:
       primary: "기능위치"
-      variants: ["기능 위치", "FuncLoc", "FL", "펑셔널 로케이션", "작업장"]
+      variants: ["기능 위치", "FuncLoc", "FL", "펑셔널 로케이션"]
     related_tcodes: [IL01, IL02, IL03]
     notes: |
-      PM의 조직 계층. 공장 → 부서 → 작업장 구조.
+      설비가 설치되는 위치·시스템의 계층 구조.
 
 # ═══════════════════════════════════════════════════════════════
 # Quality & Metrics (5)
@@ -947,7 +947,7 @@ terms:
       창고 내 위치 간 물품 이동 지시.
 
   - canonical: transfer_requirement
-    module: MM
+    module: WM
     field_forms: [LTBK, LTBP]
     en: Transfer Requirement
     ko:
@@ -955,9 +955,9 @@ terms:
       variants: ["TR", "티알", "transfer requirement", "이동요청"]
     related_tcodes: [LB01, LB02, LB03]
     notes: |
-      공장 간/스토락 간 재고 이동 요청.
+      WM 창고의 입고·출고 이동을 요청하는 문서. 이를 근거로 Transfer Order 생성.
     ja: { primary: "移動要求", variants: ['転送要求'] }
-    de: { primary: "Umlagerungsanforderung" }
+    de: { primary: "Transportbedarf" }
 
   - canonical: warehouse_order
     module: EWM
@@ -977,7 +977,7 @@ terms:
       variants: ["HU", "에이치유", "handling unit", "단위물건"]
     related_tcodes: ["/SCWM/PACK", "/SCWM/MON"]
     notes: |
-      EWM에서 물품 추적의 최소 단위. 팰릿·박스 등.
+      포장재와 내용물을 함께 관리하는 물리적 단위. 팰릿·박스 등.
 
 # ═══════════════════════════════════════════════════════════════
 # Quality & Certification (3)
@@ -1158,20 +1158,24 @@ meta:
     abbreviations: 10
     business_time: 15
   coverage:
-    FI: 20
-    CO: 8
-    MM: 13
-    SD: 10
-    BASIS: 9
-    PM: 10
-    QM: 6
+    FI: 17
+    CO: 10
+    SD: 11
+    MM: 12
+    BASIS: 8
+    PM: 7
+    QM: 5
+    PM/QM: 1
     WM: 2
-    EWM: 2
+    EWM: 4
+    WM/EWM: 3
   language_coverage:
-    ko: { primary: 58, variants_per_term_avg: 5 }
-    en: 58
-    de: 58
-    ja: 58
+    ko: 80
+    en: 80
+    de: 63
+    ja: 63
+    zh: 27
+    vi: 27
   notes: |
     v1.5.0 시드. 한국 SAP 현장에서 실제로 쓰이는 외래어/음차/번역체를 통합 수용.
     이 파일의 목적은 "매칭 재현율 향상"이지 "번역 표준화"가 아닙니다.

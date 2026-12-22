@@ -14,7 +14,7 @@ SPRO → Controlling → Cost Center Accounting
 
 ## 원가센터 정의 (T-code: KS01)
 
-**SPRO 경로**: `SPRO → Controlling → Cost Center Accounting → Master Data → Cost Centers → Create`
+**SPRO 활동**: `Create Cost Centers` (Cost Center Accounting → Master Data). 일상 업무에서는 KS01을 바로 실행한다
 
 ### 구성 단계 1: 기본 정보 입력
 
@@ -25,48 +25,49 @@ SPRO → Controlling → Cost Center Accounting
   원가센터 (Cost Center): 1001
   이름 (Name): 생산부 (제1공장)
   설명 (Description): Production Department - Plant 1
-  관리회계영역: KOR
+  관리회계영역: KOR0
   회사코드: 1100
-  유형 (Type): S (Standard)
+  원가센터 범주 (Category): 생산
+  계층 영역 (Hierarchy Area): 표준 계층 노드
 ```
 
 **필드 설명**:
 
 | 필드 | 설명 | 값 | 비고 |
 |------|------|-----|------|
-| Cost Center | 원가센터 코드 | 1001 | 4자리, 고유 |
+| Cost Center | 원가센터 코드 | 1001 | 최대 10자리, 고유 |
 | Name | 센터명 | 생산부 | 간단명확 |
-| Cost Center Type | 유형 | S (Standard) | H(계층구조) 옵션 |
-| Controlling Area | 관리회계영역 | KOR | 필수 |
+| Hierarchy Area | 표준 계층 노드 | PROD | 필수 (OKEON) |
+| Controlling Area | 관리회계영역 | KOR0 | 필수 |
 | Company Code | 회사코드 | 1100 | OX19에서 할당된 것 |
-| Responsible Person | 담당자 | 부장 김과장 | HR 링크 (선택) |
-| Plant | 공장 | 1001 | MM 연계 (선택) |
-| Cost Center Category | 분류 | 1 (생산) | 보고용 |
+| Person Responsible | 담당자 | 생산부장 | 필수 |
+| Profit Center | 이익센터 | PC1000 | S/4HANA에서 특히 중요 |
+| Cost Center Category | 범주 | 생산 | 허용 활동유형, 잠금 지표 기본값 결정 |
 
 ### 구성 단계 2: 계층 정보
 
-**계층 설정** (Type = H인 경우):
+**표준 계층** (T-code: OKEON):
 
 ```
-상위 센터 (Parent):
+상위 노드 (원가센터 그룹):
   - PROD (생산)
     
-하위 센터 (Children):
+하위 원가센터:
   - 1001 (1차 공정)
   - 1002 (2차 공정)
   - 1003 (3차 공정)
 ```
 
-**설정**:
+**대체 그룹** (보고·배부용):
 ```
-T-code: KS01
-원가센터: 1001
-Type: H (Hierarchy)
-Children tab:
+T-code: KSH1
+원가센터 그룹: PROD_LINE
   - 1010 (A라인)
   - 1011 (B라인)
   - 1012 (C라인)
 ```
+
+원가센터 자체는 상위·하위 관계를 갖지 않는다. 계층은 그룹(노드)으로만 만든다.
 
 ---
 
@@ -74,7 +75,7 @@ Children tab:
 
 ### ECC: KA01 (1차) / KA06 (2차) 원가요소 마스터
 
-**SPRO 경로**: `SPRO → Controlling → Cost Planning → Cost Elements → Create Cost Elements`
+**SPRO 활동**: `Create Cost Elements` (Cost Element Accounting → Master Data)
 
 ```
 T-code: KA01 실행
@@ -108,67 +109,67 @@ Cost Element Category: 1 (Controlling Area 데이터)
 
 ---
 
-## 원가센터 × 원가요소 배정
+## 원가센터 간 배부
 
 ### Assessment 주기 (T-code: KSU1)
 
-**SPRO 경로**: `SPRO → Controlling → Cost Center Accounting → Allocations → Periodic Repostings → Define Assessment Cycles`
+**SPRO 활동**: `Maintain Assessment` (Cost Center Accounting → Actual Postings → Period-End Closing)
 
-**목적**: 1차 원가 → 원가센터 배분
+**목적**: 송신 원가센터의 1차·2차 원가를 배부 원가요소(범주 42) 하나로 묶어 수신자에게 배부 (원래 원가요소는 수신자에 남지 않음)
 
 **구성 단계**:
 
 ```
 Assessment 주기 정의:
-  주기명 (Cycle Name): ASSESS-001
+  주기명 (Cycle Name): ASMT01 (6자리 이내)
   설명: 간접비 배분
 ```
 
 **배분 규칙**:
 
 ```
-From Cost Element: 502000 (구매 간접비)
-To Cost Center:
-  - 1001 (생산부): 50%
-  - 2001 (관리부): 30%
-  - 3001 (판매부): 20%
+Sender Cost Center: 2001 (관리부)
+Assessment Cost Element: 621000 (범주 42)
+Receiver Cost Center:
+  - 1001 (생산부): 70%
+  - 3001 (판매부): 30%
 
-배분 기준:
-  - 기준 1차 원가요소: 501000 (직재료비)
-  - 상대 계산: 502000 / 501000 = 배분율
+배분 기준 (둘 중 하나):
+  - 고정 비율 (Fixed percentages)
+  - 변동 비율 (Variable portions): 통계 지표, 실적 원가 등
 ```
 
 **구성 필드**:
 
 | 필드 | 설명 | 값 |
 |------|------|-----|
-| Cycle Name | 주기명 | ASSESS-001 |
-| Controlling Area | 관리회계영역 | KOR |
-| From | 출발 원가요소 | 502000 |
-| To | 도착 원가센터 | 1001, 2001 등 |
-| Allocation Base | 배분 기준 | 501000 |
-| Percentage | 배분 비율 | 50%, 30% 등 |
+| Cycle | 주기명 | ASMT01 |
+| Segment | 세그먼트 | 송신자·수신자 조합별 |
+| Assessment CElem | 배부 원가요소 | 621000 |
+| Sender | 송신 원가센터 (원가요소 범위 지정 가능) | 2001 |
+| Receiver | 수신 원가센터 | 1001, 3001 등 |
+| Receiver Rule | 배분 규칙 | 고정 비율, 변동 비율 등 |
 
 **실행** (월말):
 
 ```
 T-code: KSU5 또는 배치 실행
 Period: 202401 (2024년 1월)
-Controlling Area: KOR
+Controlling Area: KOR0
 ```
 
 ### Distribution 주기 (T-code: KSV1)
 
-**SPRO 경로**: `SPRO → Controlling → Cost Center Accounting → Allocations → Periodic Repostings → Define Distribution Cycles`
+**SPRO 활동**: `Define Distribution` (Cost Center Accounting → Actual Postings → Period-End Closing)
 
-**목적**: 원가센터 → 원가센터 또는 제품 배분
+**목적**: 송신 원가센터의 1차 원가만 원래 원가요소를 유지한 채 수신자에게 배부
 
 **구성 단계**:
 
 ```
 Distribution 주기 정의:
-  주기명 (Cycle Name): DIST-001
-  설명: 간접비 할당
+  주기명 (Cycle Name): DIST01 (6자리 이내)
+  설명: 임차료·공공요금 배부
 ```
 
 **배분 규칙** (원가센터 간):
@@ -180,15 +181,14 @@ To Cost Center:
   - 1002 (물류부): 40%
 
 배분 기준:
-  - Allocation Base: HEADCOUNT (인원수)
-  또는 통계 지표 (Statistical Key Figure)
+  - 고정 비율, 또는 통계 지표(예: HEADCOUNT 인원수)에 따른 변동 비율
 ```
 
 **구성 필드**:
 
 | 필드 | 설명 | 값 |
 |------|------|-----|
-| Cycle Name | 주기명 | DIST-001 |
+| Cycle Name | 주기명 | DIST01 |
 | From Cost Center | 출발 센터 | 2001 (관리부) |
 | To Cost Center | 도착 센터 | 1001, 1002 |
 | Allocation Base | 배분 기준 | HEADCOUNT, AREA 등 |
@@ -198,11 +198,11 @@ To Cost Center:
 
 ## 통계 지표 (Statistical Key Figures, T-code: KK01)
 
-**SPRO 경로**: `SPRO → Controlling → Cost Center Accounting → Master Data → Define Statistical Key Figures`
+**메뉴**: KK01을 바로 실행한다 (애플리케이션 트랜잭션)
 
 **목적**: 배분 기준으로 사용할 수량/면적 등 정의
 
-**자주 사용되는 지표**:
+**자주 사용되는 지표** (코드는 예시):
 
 | 지표명 | 코드 | 단위 | 용도 |
 |--------|------|------|------|
@@ -218,7 +218,7 @@ To Cost Center:
 지표 코드: 100
 설명: 인원수 (HEADCOUNT)
 단위: 명
-유형: 정량적
+범주: 1 고정값 (Fixed values, 다음 기간으로 이월) / 2 합계값 (Totals values, 입력 기간만)
 
 등록:
   2024년 1월:
@@ -241,20 +241,20 @@ Value: 50
 
 ## 원가센터 보고 (T-code: S_ALR_87013611)
 
-**SPRO 경로**: `SPRO → Controlling → Cost Center Accounting → Information System → Reports`
+**메뉴**: 보고서 T-code를 바로 실행한다
 
 ### 월별 보고 항목
 
-**1. 실제 vs 예산 (Variance Analysis)**
+**1. 실제 vs 계획 (Variance Analysis)**
 
 ```
 T-code: S_ALR_87013611
 Cost Center: 1001 (생산부)
 Period: 202401
-View: Actual vs Budget
+보고서: Actual/Plan/Variance
 
-결과:
-  예산: 100,000,000 원
+결과 (예시):
+  계획: 100,000,000 원
   실제: 105,000,000 원
   차이: 5,000,000 원 (5% 초과)
   
@@ -265,11 +265,11 @@ View: Actual vs Budget
   └─ 기타비용: +500,000 (예측 불가)
 ```
 
-**2. 실제 vs 예정 (Actual vs Standard)**
+**2. 실제 vs 목표 (Actual vs Target)**
 
 ```
-T-code: S_ALR_87013611
-View: Actual vs Standard Cost
+T-code: S_ALR_87013625 (Actual/Target/Variance)
+전제: 활동유형 계획과 실적 활동 수량
 
 목적:
   - 원가 효율성 측정
@@ -319,8 +319,9 @@ View: Actual vs Standard Cost
 ### 월말 (4주)
 ```
 1. 배분 실행
-   - T-code: KSU5 (Assessment 배치 실행)
-   - T-code: KSV5 (Distribution 배치 실행)
+   - T-code: KSV5 (Distribution 실행)
+   - T-code: KSU5 (Assessment 실행)
+   - 순서는 사이클 설계에 따라 결정 (주의사항 1 참조)
    
 2. 원가 집계
    - 모든 센터 원가 최종 확정
@@ -345,28 +346,29 @@ View: Actual vs Standard Cost
 | **원가요소** | KA01/KA06 (별도) | FS00 (GL 통합) |
 | **Assessment** | KSU1/KSU5 | KSU1/KSU5 (동일) |
 | **Distribution** | KSV1/KSV5 | KSV1/KSV5 (동일) |
-| **실시간 보고** | 배치 후 조회 | ACDOCA 실시간 |
+| **실적 저장** | COEP/COSP/COSS | ACDOCA |
 | **통계 지표** | KK01/KB31N | KK01/KB31N (동일) |
 
 ---
 
 ## 주의사항
 
-1. **Assessment 전 Distribution 실행 금지**
-   - 순서: Assessment → Distribution (반드시 이 순서)
-   - 역순 실행 시 이중 계산 위험
+1. **Assessment와 Distribution의 실행 순서**
+   - SAP가 정한 고정 순서는 없음. 사이클 설계에 따라 회사가 정하고 매월 같은 순서로 실행
+   - Distribution은 1차 원가만 옮기므로, Assessment로 들어온 2차 원가는 다시 Distribution할 수 없음
+   - 1차 원가를 먼저 나눈 뒤 남은 비용을 Assessment하는 설계라면 KSV5 → KSU5
 
 2. **배분 기준 일관성**
-   - KSU1의 배분 기준 = 실제 GL 거래 일치 필수
-   - 불일치 시 원가 누락 또는 과다 계산
+   - 송신자·수신자와 기준 지표가 현재 조직과 맞는지 확인
+   - 기준 지표가 비어 있으면 변동 비율 배부가 실패함
 
 3. **통계 지표 업데이트**
    - 월별 KB31N으로 최신 지표 입력
-   - 연초 입력 후 실패 사례 다수 (월별 변동 반영 필수)
+   - 고정값 지표도 변동이 생기면 해당 월에 새 값 입력
 
 4. **원가센터 코드 관리**
-   - 자릿수 통일: 4자리 표준 (0001~9999)
-   - 의미 있는 범위 할당:
+   - 최대 10자리. 회사 안에서 자릿수 통일
+   - 의미 있는 범위 할당 (4자리 예시):
      - 1000~1999: 생산 (1100~1199: 1차공정, 1200~1299: 2차공정)
      - 2000~2999: 관리
      - 3000~3999: 판매
@@ -374,8 +376,8 @@ View: Actual vs Standard Cost
 5. **월말 마감 순서**
    ```
    1. 모든 거래 FI 전기 완료
-   2. KSU5 (Assessment) 실행
-   3. KSV5 (Distribution) 실행
+   2. KB31N (통계 지표) 입력
+   3. KSV5 / KSU5 실행 (회사가 정한 순서)
    4. S_ALR_87013611 리포트 생성
    5. 차이 분석 및 조사
    6. 부서장 승인
@@ -391,7 +393,8 @@ View: Actual vs Standard Cost
 | **KS01** | 원가센터 생성 | 초기 설정, 조직개편 시 |
 | **KS02** | 원가센터 변경 | 필요시 |
 | **KS03** | 원가센터 마스터 조회 | 필요시 |
-| **S_ALR_87013611** | 원가센터 보고 | 월말 분석 |
+| **S_ALR_87013611** | 원가센터 실제/계획/차이 | 월말 분석 |
+| **S_ALR_87013625** | 원가센터 실제/목표/차이 | 월말 분석 |
 | **KA01 / KA06** | 1차 / 2차 원가요소 생성 (ECC) | 초기 설정 |
 | **FS00** | GL 계정 (S/4) | 초기 설정 |
 | **KK01** | 통계 지표 정의 | 초기 설정 |

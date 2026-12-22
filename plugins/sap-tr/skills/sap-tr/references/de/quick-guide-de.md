@@ -3,7 +3,7 @@
 # sap-tr Schnellanleitung (Deutsch)
 
 ## 🔑 Umgebungsabfrage
-1. SAP-Release + TRM (Treasury Risk Management) aktiv?
+1. SAP-Release + TRM (Treasury and Risk Management) aktiv?
 2. Transaktionswährungen (EUR/USD/JPY ...)
 3. Bank-Interface-Methode (MT940 / H2H / SaaS)
 
@@ -12,8 +12,8 @@
 ### Cash Management
 - **FF7A** (ECC): Finanzstatus / Liquiditätsposition
 - **FF7B** (ECC; S/4HANA nutzt Fiori-Apps): Liquiditätsvorschau
-- **FLQDB / FLQITEM**: Liquidity-Item-Stammdaten
-- Kontoauszug-Upload: **FF_5**, **FEBAN**
+- **FDSB / FDSR**: Summentabellen hinter FF7A / FF7B (ECC) — Dispositionsebene SKB1-FDLEV, Dispositionsgruppe LFB1/KNB1-FDGRV
+- Kontoauszug: Einlesen **FF_5**, Nachbearbeitung **FEBAN**
 
 ### Payment
 - **F110**: Zahllauf (gemeinsam mit FI)

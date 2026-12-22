@@ -3,14 +3,12 @@
 ## SPRO 경로
 ```
 SPRO → Logistics Execution → Warehouse Management
-├── Warehouse Organization
+├── 마스터 데이터 영역
 │   ├── Warehouse Number (Enterprise Structure → Definition)
 │   ├── OMM7 — Define Storage Type
-│   ├── Define Storage Section
+│   ├── Define Storage Sections
 │   └── LS01N / LS10 — Create / Generate Storage Bins
-└── Integration with MM
-    ├── Plant → Warehouse Assignment
-    └── Material-Warehouse Parameter
+└── 플랜트·저장위치 → 창고번호 할당 (Enterprise Structure → Assignment)
 ```
 
 ## 구성 단계
@@ -22,12 +20,11 @@ SPRO → Logistics Execution → Warehouse Management
 ```
 Warehouse: 100
 ├── Description: Main Warehouse (메인 창고)
-├── Plant: 1000
 ├── Storage Type 001: Fixed Bin Shelf (고정 빈 선반)
 ├── Storage Type 002: Open Area (개방 영역)
-├── Storage Type 010: Inbound (입고 존)
-├── Storage Type 020: Outbound (출고 존)
-└── Storage Type 999: Staging Area (중간 영역)
+├── Storage Type 902: GR Area (입고 임시 영역)
+├── Storage Type 916: Shipping Area Deliveries (출하 임시 영역)
+└── Storage Type 999: Differences (차이 임시 영역)
 ```
 
 **필드**:
@@ -43,23 +40,23 @@ Warehouse: 100
 |-------------|------|------|
 | 001 | Fixed Bin Shelf | 자동/반자동 창고 (좌표계 관리) |
 | 002 | Open Bulk Storage | 대형 자재 적재 (좌표 자유) |
-| 010 | Inbound Staging | GR 후 임시 보관 |
-| 020 | Outbound Staging | 출고 대기 |
-| 999 | Staging/Intermediate | 분류/조정 영역 |
+| 902 | GR area (interim) | GR 후 임시 보관 |
+| 916 | Shipping area deliveries (interim) | 납품 출고 대기 |
+| 999 | Differences (interim) | TO 확인·실사 차이 |
 
-**설정** (각 ST별):
+저장유형 번호는 예시이며, 9로 시작하는 유형이 임시(interim) 영역입니다.
+
+**설정** (각 ST별 예시):
 ```
 Storage Type 001:
 ├── Name: Shelving System
-├── Strategy: Fixed Bin (선반 위치 고정)
-├── Bin Level Management: ✅
-└── Coordinates: Row, Rack, Shelf, Bin
+├── 적치 전략: F (Fixed Bin)
+└── 불출 전략: P (Fixed Bin)
 
 Storage Type 002:
 ├── Name: Bulk Storage
-├── Strategy: Open (위치 자유)
-├── Batch Management: ✅ (식품 추적용)
-└── No Coordinates: (자유 배치)
+├── 적치 전략: C (Open Storage)
+└── 혼합 보관: 허용 여부 지정
 ```
 
 ### 3단계: 보관 섹션 (SPRO)
@@ -102,9 +99,9 @@ Bin 예시:
 Bin 속성:
 ├── Storage Type: 001
 ├── Storage Section: A
-├── Usage Indicator: ✅ Available (사용 가능)
-├── Block Indicator: ❌ (정상)
-└── Capacity (Optional): Max Weight 500kg, Volume 2m³
+├── Storage Bin Type: 빈 크기 유형 (선택)
+├── 차단: 적치 차단 / 불출 차단 (LAGP-SKZUE / SKZUA)
+└── Capacity (선택): 최대 중량 500 kg, 용량 단위
 ```
 
 **자동 생성 (권장)**: T-code **LS10** (Generate Storage Bins)
@@ -131,7 +128,7 @@ Storage Section: A
 
 ### 1. Bin 용량 미설정
 ❌ **하지 말 것**: Bin Capacity 미정의
-✅ **권장**: 무게, 부피 제한 설정 → Putaway 전략의 기초
+✅ **권장**: 용량 점검을 쓰는 저장유형은 최대 중량이나 용량을 지정
 
 ### 2. Plant-Warehouse 미할당
 ❌ **하지 말 것**: Warehouse 생성만 하고 Plant와 미연계
@@ -143,15 +140,15 @@ Plant 1000 + Storage Location 0001 → Warehouse 100 지정 (T320)
 ```
 
 ### 3. 저장 구조 혼란
-❌ **하지 말 것**: 모든 ST에 동일 bin naming 사용
-✅ **권장**: ST별 구간 분리 (001: 01~99, 002: 100~199)
+빈 번호는 저장유형 안에서만 고유하면 됩니다. 현장 라벨만 보고도 구분되도록
+✅ **권장**: ST별 번호 구간 분리 (001: 01~99, 002: 100~199)
 
 ## S/4 EWM 전환 가이드
 
 WM → EWM 마이그레이션 시:
-1. Warehouse → Warehouse Complex (개념 확대)
-2. Storage Type → Storage Unit (더 복잡)
-3. Bin → Bin + Batch 통합 (추적 강화)
-4. Manual Task → Warehouse Task (자동화)
+1. Warehouse Number → EWM Warehouse Number (EWM 쪽에서 별도 정의 후 ERP 창고번호와 연결)
+2. Storage Type / Section / Bin → 같은 개념, EWM Customizing과 빈 마스터로 다시 생성
+3. 적치·피킹 순서를 위한 Activity Area와 빈 정렬(bin sorting) 추가 설계
+4. Transfer Order → Warehouse Task + Warehouse Order
 
 **권장**: ECC WM 사용 중이면 조속히 EWM으로 전환 계획

@@ -5,7 +5,7 @@
 ## Thu thập thông tin môi trường
 1. Phiên bản SAP (ECC EhP / S/4HANA năm)
 2. Mô hình triển khai (On-Premise / RISE / Cloud PE)
-3. Trạng thái kích hoạt QM (thiết lập kiểm tra theo material type)
+3. Trạng thái kích hoạt QM (inspection type được kích hoạt trong QM view của material master)
 4. Ngành (sản xuất, dược, thực phẩm, linh kiện ô tô)
 
 ## T-code chính
@@ -30,7 +30,7 @@
 | T-code | Công dụng |
 |--------|------|
 | QA11 | Usage decision |
-| QA32 | Usage decision (hàng loạt) |
+| QA32 | Danh sách inspection lot (xử lý kết quả/UD từ danh sách) |
 
 ### Quality Notification
 | T-code | Công dụng |
@@ -63,7 +63,7 @@
 
 ### Quản lý chất lượng nhà cung cấp
 - Tăng cường kiểm tra đầu vào (Inspection Type 01)
-- Đánh giá NCC (ME61): tự phản ánh điểm chất lượng
+- Đánh giá NCC (ME61): điểm chất lượng được cập nhật khi chạy ME63
 - Không đạt → quality notification (Q2) → yêu cầu hành động khắc phục
 
 ## Liên quan

@@ -10,7 +10,7 @@ This file provides project-wide instructions to GitHub Copilot Chat and Copilot 
 
 ## Project Purpose
 
-**sapstack** is a SAP operations advisory plugin collection for AI coding assistants, covering 13 SAP modules (FI, CO, TR, MM, SD, PP, HCM, SFSF, ABAP, S4-Migration, BTP, BASIS, BC). Every answer must follow universal SAP advisory rules regardless of which AI assistant loads it.
+**sapstack** is a SAP operations advisory plugin collection for AI coding assistants, covering 23 SAP modules (including FI, CO, TR, MM, SD, PP, HCM, SFSF, ABAP, S4-Migration, BTP, BASIS, BC). Every answer must follow universal SAP advisory rules regardless of which AI assistant loads it.
 
 Repository: https://github.com/BoxLogoDev/sapstack
 

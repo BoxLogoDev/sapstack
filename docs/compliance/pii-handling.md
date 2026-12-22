@@ -40,7 +40,7 @@
 계좌번호 (Bank Account)
   Format: XXX-XX-XXXXXX 또는 자유형식
   Risk: 높음 (부정 송금)
-  Scrub: ****-**-****** (마지막 2-3자리만 표시)
+  Scrub: ***-***-*** (완전 마스킹)
 ```
 
 ### Tier 2: 연락처 (CONFIDENTIAL)
@@ -83,7 +83,7 @@
 성명 (Name)
   Format: 자유형식
   Risk: 중간 (성명 + 부서 = 신원 파악)
-  Scrub: [First char]****(J****) (성만 표시)
+  Scrub: 첫 글자만 표시 (예: 김**)
 ```
 
 ---
@@ -119,10 +119,10 @@ export const KOREAN_PII_PATTERNS = [
   },
   {
     name: "계좌번호",
-    pattern: /(\d{3})-(\d{2})-(\d{6})/g,
+    pattern: /(\d{3})-(\d{2,3})-(\d{6,7})/g,
     classification: "RESTRICTED",
-    mask: (match) => "***-**-****",
-    example: "123-45-678901 → ***-**-****"
+    mask: (match) => "***-***-***",
+    example: "123-45-678901 → ***-***-***"
   },
   {
     name: "휴대전화",
@@ -162,14 +162,14 @@ export const KOREAN_PII_PATTERNS = [
       const first = match[0];
       return first + "*".repeat(match.length - 1);
     },
-    example: "김철수 → 김***"
+    example: "김철수 → 김**"
   },
   {
     name: "입사번호",
     pattern: /E\d{5,8}/g,
     classification: "INTERNAL",
     mask: (match) => match[0] + "*".repeat(match.length - 1),
-    example: "E123456 → E****"
+    example: "E123456 → E******"
   }
 ];
 ```
@@ -417,20 +417,18 @@ Output:
 ### 보관 정책 (Retention Policy)
 
 ```yaml
-# 한국 법령 기준
+# 예시 값. 기간은 회사 규정과 법무 검토로 확정
 
 retention:
-  # K-SOX (기업 회계)
-  financial_data: 5-years
-  
-  # 상법 (Commercial Code)
-  business_records: 5-years
+  # 상법 제33조: 장부·영업 중요서류 10년, 전표 등 5년
+  financial_data: 10-years
+  vouchers: 5-years
   
   # 개인정보보호법 (PIPA)
   pii: 7-days (unless longer needed)
   
-  # 정보통신망법 (IMNSA)
-  logs: 3-years
+  # 개인정보의 안전성 확보조치 기준: 접속기록 1년 이상 (고유식별정보·민감정보 처리 시스템 등은 2년 이상)
+  logs: 2-years
   
   # sapstack 정책 (보수적)
   audit_trail: 7-years
@@ -555,12 +553,12 @@ sapstack request-processing-restriction \
 
 | 법령 | 조항 | 요구사항 |
 |------|------|---------|
-| **개인정보보호법** | 제15조 | 안전한 보관 (암호화, 접근제어) |
-| | 제18조 | 정보주체의 권리 (접근, 정정, 삭제) |
-| | 제21조 | 기술적 조치 (보안) |
-| **정보통신망법** | 제29조 | 사용자 정보 보호 |
-| **상법** | 제45조 | 거래기록 보존 (5년) |
-| **기업회계기준법** | 제10조 | ICFR 유지 (감사추적) |
+| **개인정보보호법** | 제29조 | 안전조치의무 (암호화, 접근제어, 접속기록 보관) |
+| | 제35조~제37조 | 정보주체의 권리 (열람, 정정·삭제, 처리정지) |
+| | 제21조 | 보유기간이 지난 개인정보의 파기 |
+| | 제34조 | 유출 통지·신고 |
+| **상법** | 제33조 | 상업장부·영업 중요서류 10년, 전표 등 5년 보존 |
+| **외부감사법** | 제8조 | 내부회계관리제도 운영 |
 
 ### GDPR
 

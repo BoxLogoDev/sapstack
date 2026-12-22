@@ -3,7 +3,7 @@
 # sap-tr Hướng dẫn nhanh (Tiếng Việt)
 
 ## 🔑 Thu thập thông tin môi trường
-1. Phiên bản SAP + TRM (Treasury Risk Management) có kích hoạt?
+1. Phiên bản SAP + TRM (Treasury and Risk Management) có kích hoạt?
 2. Tiền tệ giao dịch (VND/USD/JPY ...)
 3. Phương thức kết nối ngân hàng (MT940 / H2H / SaaS)
 
@@ -12,8 +12,8 @@
 ### Cash Management
 - **FF7A** (ECC): Vị thế tiền mặt
 - **FF7B** (ECC; S/4HANA dùng ứng dụng Fiori): Dự báo thanh khoản
-- **FLQDB / FLQITEM**: Master Liquidity Item
-- Upload sao kê ngân hàng: **FF_5**, **FEBAN**
+- **FDSB / FDSR**: bảng tổng của FF7A / FF7B (ECC) — planning level SKB1-FDLEV, planning group LFB1/KNB1-FDGRV
+- Sao kê ngân hàng: nhập **FF_5**, xử lý sau **FEBAN**
 
 ### Payment
 - **F110**: Chạy thanh toán (dùng chung với FI)

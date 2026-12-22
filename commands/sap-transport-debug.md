@@ -1,5 +1,5 @@
 ---
-description: STMS Transport 실패 체계적 진단. tp 로그 분석, Return Code 해석, 한국 현장 한글 Short Text 이슈, Cross-client 의존성 추적.
+description: STMS Transport 실패 체계적 진단. tp 로그 분석, Return Code 해석, 한글 텍스트 이슈, Cross-client 의존성 추적.
 argument-hint: [Transport Request ID (예 DEVK900123)]
 ---
 
@@ -10,7 +10,7 @@ argument-hint: [Transport Request ID (예 DEVK900123)]
 입력: `$ARGUMENTS`
 
 ## 🎯 목표
-Transport Request(TR) import 실패 시 체계적으로 원인을 추적하고 수정합니다. 한국 현장에서 흔한 한글 Short Text 이슈부터 cross-client 의존성까지 커버합니다.
+Transport Request(TR) import 실패 시 체계적으로 원인을 추적하고 수정합니다. 한글 텍스트 이슈부터 cross-client 의존성까지 커버합니다.
 
 ## 🔒 안전 규칙
 - 운영 환경(PRD)으로 강제 push 금지
@@ -28,11 +28,11 @@ Transport Request(TR) import 실패 시 체계적으로 원인을 추적하고 �
    - 실패 (error)
 3. **SE09/SE10**: Transport Organizer에서 TR 상세
 4. Return Code (RC):
-   - 0~4: OK/Warning (무시 가능)
-   - 6: Warning (검토 권장)
-   - 8: Error (원인 분석 필수)
-   - 12: Critical (시스템 점검)
-   - 16+: Severe (수동 개입)
+   - 0: 성공
+   - 4: Warning (로그 검토)
+   - 8: Error (일부 오브젝트 실패, 원인 분석 필수)
+   - 12: import 중단 (시스템 점검)
+   - 16 이상: tp/R3trans 내부 오류 (수동 개입)
 
 ---
 
@@ -42,16 +42,19 @@ Transport Request(TR) import 실패 시 체계적으로 원인을 추적하고 �
 
 | 파일 | 내용 |
 |------|------|
-| `ALOG<YY>.<SID>` | 전체 액션 로그 |
-| `ULOG<YY>.<SID>` | 사용자 작업 |
-| `SLOG<YY>.<SID>` | Short log (헤더) |
-| `<STEP>_<TR>.log` | Step별 상세 |
+| `ALOG…` | 전송 단계별 Return Code |
+| `ULOG…` | 실행된 tp 명령 |
+| `SLOG…` | 해당 시스템의 import 진행 개요 |
+| `<원본SID><단계문자>9<번호>.<대상SID>` | Step별 상세 (예: `DEVA900123.QAS`) |
 
 ### 주요 Step 로그
-- `DICT_<TR>.log`: DDIC Dictionary 활성화
-- `DIEX_<TR>.log`: Data Dictionary Export
-- `GEN_<TR>.log`: 프로그램 생성
-- `DARG_<TR>.log`: Distribute ABAP Runtime Globals
+- `H`: Dictionary import
+- `A`: Dictionary 활성화
+- `I`: 메인 import
+- `V`: 버전 관리
+- `D`: 응용별 오브젝트 import
+- `G`: 프로그램·스크린 생성
+- `R`: XPRA / after-import 메서드
 
 ### 명령어 (OS 레벨, BC 권한 필요)
 ```bash
@@ -74,26 +77,27 @@ grep -i error <logfile>
 - **SE80**: 객체 열어서 구문 확인
 - **SLIN**: Extended program check
 
-### Error Type C: 한글 Short Text 변환 실패 (**한국 현장 빈번**)
-- **증상**: `CONVERSION_ERROR` 또는 `CODEPAGE_CONVERT`
+### Error Type C: 한글 텍스트 누락·깨짐
+- **증상**: import는 끝났는데 한글 텍스트가 없거나 깨짐, 또는 이후 `CONVT_CODEPAGE` 덤프
 - 원인:
-  - Non-Unicode → Unicode 전환 미완료
-  - tp 버전 mismatch
-  - `NLS_LANG` 미설정 (Oracle)
+  - 대상 시스템에 한국어(KO) 언어 미설치
+  - Non-Unicode 시스템과 Unicode 시스템 간 이관
+  - tp/R3trans 버전이 오래됨
 - **해결**:
+  - **SMLT**: 언어 설치 상태 확인
+  - **SE63 / SE80**: 원본 언어와 번역 텍스트 확인
   - SAP Note **1929350** 확인 (CONVT_CODEPAGE dump after Unicode conversion)
-  - tp kernel upgrade
-  - `NLS_LANG=KOREAN_KOREA.AL32UTF8` 설정
+  - tp/R3trans를 포함한 커널 패치 레벨 확인 (Oracle의 `NLS_LANG`은 설치가 정한 값 유지)
 
 ### Error Type D: Cross-client 의존성
-- 100번 client에서 개발 → 200번 client에 import 시 실패
-- Customizing TR이 Workbench TR과 분리
-- **SCC1**: Client-specific copy
+- 같은 시스템의 다른 client(예: 100 → 200)에 설정이 보이지 않음
+- Customizing TR이 Workbench TR과 분리되어 한쪽만 import됨
+- **SCC1**: 같은 시스템 안에서 TR 단위로 client 복사
 
 ### Error Type E: Object Lock (다른 TR 소유)
 - 같은 객체가 다른 TR에 잠김
-- **SE03** → Object Directory Entry
-- Owner TR release 후 재import
+- **SE03** → 요청/태스크에서 오브젝트 검색으로 소유 TR 확인
+- 수정(repair) 중인 오브젝트면 소유자와 조율해 릴리즈한 뒤 재import
 
 ---
 
@@ -109,25 +113,27 @@ grep -i error <logfile>
 
 ### 4-3. Import with Unconditional Modes
 - **경고**: 프로덕션 권장하지 않음
-- **U1**: Skip version check
-- **U2**: Skip object check  
-- **U6**: Skip preceding import
-- 일반 import로 해결이 안 될 때 **BC 본부장 승인 후**
+- **U0**: import 후에도 버퍼에 남겨 다음에 다시 import
+- **U1**: 이미 import된 요청임을 무시하고 다시 import
+- **U2**: 원본(original) 오브젝트 덮어쓰기
+- **U6**: 확정되지 않은 repair의 오브젝트 덮어쓰기
+- **U8**: 테이블 분류에 따른 제한 무시
+- 일반 import로 해결이 안 될 때 **책임자 승인 후**
 
 ### 4-4. Rollback
-- 일부만 import 된 상태 → 이전 TR 재import로 overwrite
-- 또는 수동 개별 객체 재생성
+- 전송에는 자동 rollback이 없음
+- 개발 시스템에서 이전 버전으로 되돌린 새 TR을 만들어 import
 
 ---
 
 ## Step 5. 한국 현장 체크리스트
 
 - [ ] Unicode 변환 완료됐나? (ECC → S/4 마이그레이션 중이면 특히)
-- [ ] NLS_LANG 설정? (Oracle 기반)
+- [ ] 대상 시스템에 KO 언어 설치? (SMLT)
 - [ ] Transport sequence 지켜졌나? (Dev → QAS → PRD)
 - [ ] ChaRM (Solman) 프로세스 우회 금지 (대기업 표준)
 - [ ] K-SOX: 운영 transport 승인 문서화
-- [ ] 한글 Short Text tp version ≥ 적정 patch level
+- [ ] tp/R3trans 패치 레벨 확인
 
 ---
 
@@ -137,7 +143,7 @@ grep -i error <logfile>
 2. Pre-transport lint: SLIN, ATC
 3. DEV → QAS test 환경 강제
 4. **SAP Solution Manager ChaRM** 워크플로 활용
-5. Weekly tp version audit
+5. 커널 업데이트 때 tp/R3trans 버전 함께 관리
 
 ---
 

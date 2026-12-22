@@ -65,6 +65,9 @@ jobs:
       - name: Check SAP Note registry (strict)
         run: ./scripts/check-notes.sh --strict
 
+      - name: Check invalid SAP object names (strict)
+        run: ./scripts/check-sap-names.sh --strict
+
       - name: Check Korean references (strict)
         run: ./scripts/check-ko-references.sh --strict
 
@@ -117,5 +120,6 @@ jobs:
           /bin/bash scripts/check-marketplace.sh
           /bin/bash scripts/check-tcodes.sh --strict
           /bin/bash scripts/check-notes.sh --strict
+          /bin/bash scripts/check-sap-names.sh --strict
           /bin/bash scripts/bump-version.sh --check
           /bin/bash scripts/build-multi-ai.sh --check

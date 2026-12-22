@@ -3,10 +3,12 @@
 ## 적용 범위
 - **ECC**: ✓
 - **S/4 HANA**: ✓
-- **RISE / Cloud PE**: △ (Cloud PE는 일부 Tier 1 적용 안 됨)
+- **RISE / Cloud PE**: △ (RISE는 OS·DB·커널을, Cloud PE는 Basis 운영 전체를 SAP가 수행)
 - **한국 특화**: ✓ (망분리·STMS 라우팅·언어팩)
 
 ---
+
+아래 주기와 기준값은 예시입니다. 시스템 규모에 맞게 정하세요.
 
 ## 일간 (Daily) 운영
 
@@ -27,7 +29,7 @@
     - 신규 덤프 모두 분류 (인프라/응용/사용자/외부)
     - 동일 덤프 3회 이상 반복 → 즉시 조사
     - TSV_TNEW_PAGE_ALLOC_FAILED → 메모리 파라미터 검토
-    - DBIF_RSQL_INVALID_CURSOR → DB 락 또는 timeout
+    - DBIF_RSQL_INVALID_CURSOR → SELECT 루프 안의 COMMIT 등으로 커서가 닫힘, 프로그램 수정
 
 - [ ] **SM21 — 시스템 로그**
   - 왜: 인스턴스 레벨 이벤트·dump 누락분 보완
@@ -76,7 +78,7 @@
   - 90일 미접속 사용자 잠금
   - 퇴사자 즉시 deactivate
 - [ ] **SUIM — 권한 위반 보고서**
-  - 위험 권한 조합(SAP_ALL/J 등) 보유자 점검
+  - 위험 권한 조합(SAP_ALL 등) 보유자 점검
 - [ ] **STRUST — SSL 인증서 만료 임박**
   - 30일 이내 만료 인증서 식별 → 갱신 절차 시작
 
@@ -109,9 +111,9 @@
 | 영역 | ECC | S/4HANA |
 |---|---|---|
 | DB 모니터링 | DB02 (Oracle/MSSQL/DB2) | HANA Studio / HANA Cockpit |
-| 메모리 | ST02 buffer | HANA in-memory + Workload Class |
+| 메모리 | ST02 buffer | ST02 buffer + HANA 메모리(Workload Class) |
 | 백업 | BR*Tools / Native | HANA backup (file/Backint) |
-| 사용자 | SU01 only | SU01 + Identity Authentication Service (Cloud) |
+| 사용자 | SU01 | SU01 / BP (Cloud 연동 시 Identity Authentication) |
 
 ---
 

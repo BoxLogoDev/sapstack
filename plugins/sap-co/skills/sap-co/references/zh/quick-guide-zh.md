@@ -30,7 +30,7 @@
 - **CK11N**: 创建成本估算
 - **CK24**: 价格更新 (应用标准成本)
 - **KKS1/KKS2**: 差异分析
-- **CKMLCP** (S/4): 实际成本核算运行
+- **CKMLCP**: 实际成本核算运行 (基于 Material Ledger，S/4 中也是可选)
 
 ### CO-PA (Profitability Analysis)
 - **KE30**: 运行报表

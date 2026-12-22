@@ -31,19 +31,28 @@ curl -X POST "${SLACK_WEBHOOK_URL}" \
 ### 사례 2: Craft Daily Note 기록
 ```javascript
 // .sapstack/hooks/scripts/craft-record.js
+const fs = require('fs');
+const yaml = require('js-yaml');
 const sessionId = process.argv[2];
-const verdict = require(`./sessions/${sessionId}/verdict.yaml`);
+const verdict = yaml.load(
+  fs.readFileSync(`.sapstack/sessions/${sessionId}/verdict.yaml`, 'utf8')
+);
+// mcp: 연결된 Craft MCP 클라이언트 (예시)
 await mcp.markdownAdd({
   daily_note: 'today',
   content: `### sapstack 세션 ${sessionId}\n- ${verdict.resolutions[0].confirmed_root_cause}`
 });
 ```
 
-### 사례 3: Jira Ticket 자동 종결
+### 사례 3: Jira Ticket에 진단 완료 댓글
 ```bash
 # 세션 시작 시 Jira ticket ID를 state.yaml에 저장한 경우
 TICKET_ID=$(yq '.metadata.jira_ticket' state.yaml)
-gh api POST /jira/$TICKET_ID/comments -f body="sapstack 진단 완료"
+# Jira Cloud REST API v2: 이슈에 댓글 추가
+curl -X POST "${JIRA_BASE_URL}/rest/api/2/issue/${TICKET_ID}/comment" \
+  -u "${JIRA_EMAIL}:${JIRA_API_TOKEN}" \
+  -H 'Content-Type: application/json' \
+  -d '{"body": "sapstack 진단 완료"}'
 ```
 
 ## 등록 예시 (.sapstack/hooks.json)
@@ -70,5 +79,5 @@ gh api POST /jira/$TICKET_ID/comments -f body="sapstack 진단 완료"
 - 인증 정보는 환경 변수 또는 OS keychain (절대 hooks.json에 평문 금지)
 
 ## 한국 환경
-- 망분리 시: Slack/Teams 외부 호출 불가 → 사내 메신저(NAVER WORKS) 또는 그룹웨어 연동
-- K-SOX: audit log 외부 SIEM 동기화 필수
+- 망분리 시: Slack/Teams 외부 호출 불가 → 내부망에 설치된 메신저 또는 그룹웨어 연동 (NAVER WORKS 같은 클라우드 메신저도 외부 호출이라 불가)
+- K-SOX: audit log의 보관·접근 통제는 회사의 내부회계관리제도 통제 기준에 맞춤 (특정 도구나 SIEM 연동을 법이 정하지는 않음)

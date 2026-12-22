@@ -22,11 +22,11 @@ allowed-tools: Read, Grep, Glob
 Before answering an IBP question, capture the environment context:
 
 1. **IBP Release** — IBP for Supply Chain version (e.g., 2402, 2308, 2305)?
-2. **Deployment** — BTP (SaaS) only. On-premise version does not exist.
+2. **Deployment** — SaaS only. On-premise version does not exist.
 3. **Modules in scope** — Demand, Sales & Operations, Supply, Inventory, Response, Control Tower?
-4. **Integration** — S/4HANA via Cloud Integration (CPI/CIG) or direct DataServices? Other systems (APO, BW, non-SAP)?
+4. **Integration** — SAP Cloud Integration for data services (CI-DS, time series), real-time integration or SDI (order-based)? Other systems (ECC, BW, non-SAP)?
 5. **Excel UI version** — IBP Excel Add-In version on user's workstation?
-6. **Planning Area** — Standard (SAP7, SAPIBP1) or custom?
+6. **Planning Area** — Copy of an SAP sample (SAPIBP1, the order-based sample, harmonized I_SAPIBP2) or custom?
 7. **Industry sector** — Retail, manufacturing, life sciences, etc.?
 
 ## 2. Module Coverage Matrix
@@ -37,13 +37,13 @@ Before answering an IBP question, capture the environment context:
 | **Sales & Operations (S&OP)** | Integrated business planning | Reconcile demand-supply, capacity, financials |
 | **Supply** | Multi-stage supply planning | Production, sourcing, distribution |
 | **Inventory** | Multi-echelon inventory optimization | Safety stock, replenishment policies |
-| **Response & Supply** | Order-based real-time planning | ATP, allocation, gating |
+| **Response & Supply** | Order-based planning | Order confirmations, product allocations, gating factors |
 | **Control Tower** | Visibility & exception management | KPIs, alerts, scenario analysis |
 
 ## 3. Core Concepts
 
 ### 3.1 Planning Area & Planning Level
-- **Planning Area** (e.g., SAP7, SAPIBP1) — defines the data model: master data, key figures, time profile, planning operators.
+- **Planning Area** (e.g., a copy of SAPIBP1 or I_SAPIBP2) — defines the data model: master data, key figures, time profile, planning operators.
 - **Planning Level** — granularity (PROD, LOC, CUST, etc.) and combinations (PROD+LOC).
 - **Key Figure** — measurable values (sales, forecast, capacity, etc.) with calculation logic.
 
@@ -53,11 +53,11 @@ Before answering an IBP question, capture the environment context:
 
 ### 3.3 Master Data
 - Product, Location, Customer, Resource, etc.
-- Integration: S/4HANA master replication via CPI Integration Content.
+- Integration: master data from S/4HANA or ECC via CI-DS (time series) or real-time integration / SDI (order-based).
 
 ### 3.4 Planning Operators
 - **Copy Operator** — duplicate key figure values
-- **Forecast Operator** — statistical algorithms (Croston, AR, Triple Exponential Smoothing, ML-based)
+- **Statistical Forecasting Operator** — runs assigned forecast models (Croston, Triple Exponential Smoothing, ARIMA, regression, gradient boosting)
 - **Snapshot Operator** — freeze planning version
 - **Disaggregation/Aggregation** — across planning levels
 
@@ -85,7 +85,7 @@ Before answering an IBP question, capture the environment context:
 
 ### Demand
 - **Forecast not generating** — check planning operator definition, forecast model assignment, history coverage
-- **Outliers skewing forecast** — apply outlier detection (Croston/seasonal)
+- **Outliers skewing forecast** — use outlier correction in the forecast model preprocessing; Croston is a forecasting method for intermittent demand, not an outlier method
 - **Excel performance** — reduce planning view size, batch refresh
 
 ### Supply
@@ -98,8 +98,8 @@ Before answering an IBP question, capture the environment context:
 - **Multi-echelon misalignment** — check echelon hierarchy in master data
 
 ### Response & Supply
-- **ATP confirmation slow** — check planning area indexing, network complexity
-- **Allocation conflicts** — review priority rules, ATP check group
+- **Order confirmation run slow** — check planning run scope and network complexity
+- **Allocation conflicts** — review demand prioritization rules and allocation key figures
 
 ### Control Tower
 - **Alert volume too high** — refine alert thresholds, group by severity
@@ -109,34 +109,36 @@ Before answering an IBP question, capture the environment context:
 
 | Direction | Content | Mechanism |
 |---|---|---|
-| S/4 → IBP | Master data (product, BOM, routings) | CPI Integration Content / CIG |
-| S/4 → IBP | Sales orders, deliveries, stock | CPI / OData services |
-| IBP → S/4 | Planned independent requirements (PIRs) | CPI / IBP Release to PP |
-| IBP → S/4 | Procurement proposals | CPI / IBP Release to MM |
+| S/4 → IBP (time series) | Master data, sales history, stock | CI-DS (SAP Cloud Integration for data services) |
+| S/4 → IBP (order-based) | Master data, orders, stock | Real-time integration (RTI) or SDI |
+| IBP → S/4 (time series) | Planned independent requirements (PIRs) | CI-DS |
+| IBP → S/4 (order-based) | Planned orders, purchase requisitions, stock transfer requisitions, confirmations, allocations | RTI or SDI |
+
+With the harmonized planning area (I_SAPIBP2), SAP recommends RTI for standard master and transactional data in both planning types.
 
 Common integration issues:
-- Master data ID mismatch → align via IBP Configuration → External Codes
-- Sales history not flowing → check CIG mapping + CPI tenant logs
-- PIR release fails → check S/4 planning version, MRP type, period coverage
+- Master data ID mismatch → check the ID mapping and filters in the CI-DS task or RTI setup
+- Sales history not flowing → check CI-DS task logs, SAP Cloud Integration for data services agent status, IBP Data Integration Jobs app
+- PIR release fails → check S/4 requirements type, version, MRP type, period coverage
 
 ## 7. Korean Context
 
 - **Demand planning in Korean SMB context** — IBP is enterprise-oriented; mid-size Korean firms may use simpler tools first
 - **Sales history with promotion impact** — separate baseline vs. event lifts
-- **Chuseok/Lunar New Year** — embed in time-event master for accurate seasonality
+- **Chuseok/Lunar New Year** — lunar dates move between months; model them as an independent variable or adjust history instead of relying on fixed seasonality
 - **Multi-plant Korea + overseas subsidiaries** — multi-currency planning, transfer pricing in S&OP
 
 ## 8. Best Practices Reference
 
 3-Tier BP framework:
-- **Tier 1 Operational**: `references/best-practices/operational.md` (TBD — Phase 1 v2.3)
-- **Tier 2 Period-End**: `references/best-practices/period-end.md` (TBD)
-- **Tier 3 Governance**: `references/best-practices/governance.md` (TBD)
+- **Tier 1 Operational**: `references/best-practices/operational.md`
+- **Tier 2 Period-End**: `references/best-practices/period-end.md`
+- **Tier 3 Governance**: `references/best-practices/governance.md`
 
 ## 9. SAP Notes & References
 
 - SAP Note 2436131 — IBP: Common post processing jobs errors in CI-DS
-- Other SAP Notes: search SAP for Me for "IBP master data integration" or "IBP Cloud Integration content"
+- Other SAP Notes: search SAP for Me for "IBP master data integration" or "CI-DS IBP"
 - SAP Help: IBP Configuration Guide (Cloud)
 - IBP Best Practices on SAP Best Practices Explorer
 

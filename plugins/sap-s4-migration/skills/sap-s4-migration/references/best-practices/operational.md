@@ -42,7 +42,7 @@
 | Custom Code Migration App | Prepare |
 | Simplification Catalog | Prepare-Realize |
 | DMO/SUM | Realize-Deploy |
-| Solman Focused Run | Deploy-Run |
+| SAP Focused Run 또는 Cloud ALM | Deploy-Run |
 
 ## 한국 특화
 

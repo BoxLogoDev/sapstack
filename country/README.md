@@ -17,23 +17,23 @@ SAP는 각 국가의 회계법, 세무법, 노동법, 데이터 보호 규정을
 ## SAP CVI (Country Version) 개념
 
 ### 정의
-SAP는 **100+ 국가** 의 법제를 반영한 "국가 버전"을 제공합니다. 각 CVI는:
+SAP는 여러 국가의 법제를 반영한 "국가 버전"을 제공합니다. 각 CVI는:
 
 | 요소 | 설명 |
 |------|------|
 | **회계 기준** | 회계연도, 회기 폐쇄일정, 보고 통화 |
 | **세무 규정** | VAT/GST 세율, 세금계산서 서식, 신고 기한, 원천세 |
 | **노동법** | 4대보험, 휴가제도, 급여 규칙, 퇴직금 |
-| **규제 기준** | 감사 추적, 자료 보관, 전자 서명, 망분리 |
+| **규제 기준** | 자료 보관, 전자 신고·전자 인보이스 형식 (망분리 같은 인프라 규제는 별도 설계) |
 | **통화/환율** | 기본 통화, 환율 소수점, 금액 반올림 규칙 |
 | **보고 양식** | 재무제표, 세무신고, 사회보험신고 |
 
 ### 활성화 방법
 ```
-SAP 메뉴 → 시스템 설정 → 일반 설정 → 국가 설정
-또는
-T코드: SFW5 (Switch Framework 활성화)
-T코드: SPRO → IMG → Localization → [Country Code]
+국가 버전은 켜고 끄는 스위치 하나가 아니다.
+1. SPRO에서 'Localize Sample Organizational Units' 활동 검색 (국가 템플릿 설치, 새 시스템·새 클라이언트에서만)
+2. 회사코드의 국가(OX02), 세금 절차(OBBG), 계정과목표, 지급방법(FBZP) 설정
+3. 일부 국가 기능은 Business Function이나 Add-on이 필요 — 이 경우에만 SFW5
 ```
 
 SAP Note: 국가마다 다르다. SAP for Me에서 컴포넌트 XX-CSC-<국가코드>(예: XX-CSC-KR)로 검색
@@ -47,7 +47,7 @@ SAP Note: 국가마다 다르다. SAP for Me에서 컴포넌트 XX-CSC-<국가�
 |------|-----|---------|-------|
 | **🇰🇷 한국** | KR | 부가세·원천세·4대보험·K-SOX·망분리 | ⭐⭐⭐⭐⭐ |
 | **🇩🇪 독일** | DE | GoBD·DATEV·SEPA·DSGVO | ⭐⭐⭐⭐⭐ |
-| **🇯🇵 일본** | JP | 소비세·i-Bocho·인지세·회계연도 | ⭐⭐⭐⭐ |
+| **🇯🇵 일본** | JP | 소비세·전자장부보존법·인지세·회계연도 | ⭐⭐⭐⭐ |
 
 ### Tier 2: 부분 지원 (핵심만)
 | 국가 | CVI | 주요 특징 | 지원도 |
@@ -71,13 +71,12 @@ country/
 ├── README.md                 ← 이 파일
 ├── korea.md                  ← CVI KR (한국 회계·세무·노동)
 ├── germany.md                ← CVI DE (독일 GoBD·SEPA)
-├── japan.md                  ← CVI JP (일본 소비세·i-Bocho)
+├── japan.md                  ← CVI JP (일본 소비세·전자장부보존법)
 ├── china.md                  ← CVI CN (중국 증치세·Golden Tax)
 ├── vietnam.md                ← CVI VN (베트남 VAT·GDT)
 ├── usa.md                    ← CVI US (미국 Sales Tax·1099)
 └── templates/
-    ├── cvi-template.md       ← 신규 국가 추가 템플릿
-    └── compliance-checklist.md ← 월/분기/연간 감사 체크리스트
+    └── cvi-template.md       ← 신규 국가 추가 템플릿
 ```
 
 ---
@@ -105,7 +104,7 @@ cp country/templates/cvi-template.md country/newcountry.md
 
 ### Step 4: README에 추가
 ```markdown
-| 🇳🇰 New Country | NK | 주요 특징 | ⭐⭐⭐ |
+| (국기) New Country | XX | 주요 특징 | ⭐⭐⭐ |
 ```
 
 ---
@@ -113,13 +112,13 @@ cp country/templates/cvi-template.md country/newcountry.md
 ## 자주 묻는 질문 (FAQ)
 
 ### Q1. CVI 활성화 후 변경 불가능한가?
-**A**: 아니오. 하지만 회계연도 변경 시 새로운 회기 시작 시점에만 변경 권장 (연중 변경 시 감사 복잡성 증대).
+**A**: 개별 설정은 바꿀 수 있다. 다만 전기가 시작된 회사코드의 국가, 통화, 회계연도 변형은 바꾸기 어렵고 별도 전환 프로젝트가 필요하다.
 
 ### Q2. 다국적 기업(Multi-country)은 어떻게?
-**A**: SAP는 각 법인별로 **별도 Company Code 할당** 후 각각 다른 CVI 적용. 통합 보고는 **BPC (Business Planning & Consolidation)** 또는 **S/4 Consolidation Module** 사용.
+**A**: SAP는 각 법인별로 **별도 Company Code 할당** 후 각각 다른 CVI 적용. 통합 보고는 **S/4HANA Group Reporting**, **BPC** 또는 ECC의 **EC-CS** 사용.
 
 ### Q3. 클라우드 버전(S/4HANA Cloud PE)도 CVI 적용?
-**A**: 네, S/4HANA Cloud PE도 CVI를 지원하며 SaaS 특성상 **자동 업데이트**로 법제 변경 신속 반영.
+**A**: 네. Private Edition은 온프레미스와 같은 국가 버전을 쓰며 법제 변경은 지원 패키지·Note로 직접 반영한다. 자동 업데이트는 Public Edition의 방식이다.
 
 ### Q4. SAP Note는 어디서 찾나?
 **A**: [SAP Support Portal](https://support.sap.com) → Notes → 국가 코드(KR, DE, JP 등) + 키워드(예: "VAT", "소비세")
@@ -129,7 +128,7 @@ cp country/templates/cvi-template.md country/newcountry.md
 ## 참고 자료
 
 - SAP for Me → Notes 검색: 컴포넌트 `XX-CSC-<국가코드>` (로컬라이제이션)
-- [SAP FI Localization Guide](https://help.sap.com/docs/SAP_S4HANA_OP/25c4a0e5f8a24e5db90fffee9f2e7f09/440cf3c0f9db4f52a3a60b8db2f4f7a4.html)
+- [SAP Help Portal](https://help.sap.com) → SAP S/4HANA → "Country/Region-Specific Functions" 검색
 - [SAP HCM Payroll Localization](https://help.sap.com/docs/SAP_HCM)
 - 정부 공식 사이트 (각 country/*.md에서 참조)
 

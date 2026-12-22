@@ -7,7 +7,8 @@ SAC 클라우드 SaaS — SPRO 미해당. 구성 위치:
 ```
 SAC → Modeler (Data Model)
 SAC → Files → Story
-SAC → ⚙ System → Administration → Users & Roles (Analytic Privilege)
+SAC → ⚙ System → Administration → (테넌트 설정)
+SAC → Security → Users / Roles / Teams
 ```
 
 ## 필수 선행 구성
@@ -19,7 +20,7 @@ SAC → ⚙ System → Administration → Users & Roles (Analytic Privilege)
 ## 구성 단계 (Configuration Steps)
 
 ### 1. Data Model
-1. SAC → Modeler → New Model (Live: query 직접 / Import: dataset)
+1. SAC → Modeler → New Model (Live: 소스 query 연결 / Import: 데이터 적재)
 2. Dimension / Measure 정의, hierarchy 설정
 3. Currency / Unit conversion (필요 시)
 4. Model preferences (data access, default)
@@ -30,8 +31,8 @@ SAC → ⚙ System → Administration → Users & Roles (Analytic Privilege)
 3. Filter / Linked Analysis / Input Control
 4. Calculation (calculated measure, restricted)
 
-### 3. Analytic Privilege & Role
-1. System → Roles → Standard role 복제 후 커스터마이즈
+### 3. Role & Data Access Control
+1. Security → Roles → Standard role 복제 후 커스터마이즈
 2. Data Access Control(행 수준): 모델에 DAC 차원 지정
 3. Role에 모델·스토리 권한 + DAC 매핑
 4. 사용자에게 role 할당 (또는 IdP 그룹 매핑)

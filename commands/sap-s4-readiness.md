@@ -19,7 +19,7 @@ argument-hint: [--brownfield|--greenfield|--selective|--auto]
    - DB (HANA / Oracle / DB2 / MSSQL)
    - Kernel 레벨
    - Unicode 여부
-2. **목표 S/4HANA 릴리스** (2022 / 2023 / 2024)
+2. **목표 S/4HANA 릴리스** (2022 / 2023 / 2025)
 3. **배포 모델**
    - On-Premise
    - RISE with SAP (Private Cloud)
@@ -30,7 +30,7 @@ argument-hint: [--brownfield|--greenfield|--selective|--auto]
    - 주요 확장 영역 (FI/CO/SD/MM/...)
 5. **Add-on 및 Industry Solution**
 6. **한국 Localization 의존도**
-   - CVI KR 사용?
+   - 한국 국가 버전(Country Version Korea) 사용?
    - 전자세금계산서 연동?
    - 원천세 / K-IFRS 커스텀?
 7. **프로젝트 제약**
@@ -51,7 +51,7 @@ argument-hint: [--brownfield|--greenfield|--selective|--auto]
 ### 4. 후속 권장
 - SAP Readiness Check 실행 (Note 2913617)
 - Simplification Item Check 실행 (SA38 → 리포트 `/SDF/RC_START_CHECK`, Note 2399707)
-- Custom Code ATC 실행 (`/n ATC` with S4HANA_READINESS variant)
+- Custom Code ATC 실행 (트랜잭션 `ATC` 또는 ADT, variant `S4HANA_READINESS_<릴리스>`)
 - Simplification Item Catalog 다운로드
 
 ## 옵션 모드

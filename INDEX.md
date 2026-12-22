@@ -3,18 +3,18 @@
 ## New Top-Level Directories (2026-04-15)
 
 ### 1. **country/** — SAP 국가별 로컬라이제이션
-**목적**: 각 국가의 SAP CVI (Country Version) 요구사항 한 곳에 정리
+**목적**: 각 국가의 SAP 국가 버전(Country Version) 요구사항 한 곳에 정리
 
 **현황**:
-- `country/README.md` — CVI 개념, sapstack 지원 국가, 신규 추가 가이드
-- `country/korea.md` — CVI KR (한국) — K-SOX, 부가세, 원천세, 4대보험, 망분리, 전자세금계산서
-- `country/germany.md` — CVI DE (독일) — GoBD, SEPA, DATEV, DSGVO, VAT
+- `country/README.md` — 국가 버전 개념, sapstack 지원 국가, 신규 추가 가이드
+- `country/korea.md` — 국가 버전 KR (한국) — K-SOX, 부가세, 원천세, 4대보험, 망분리, 전자세금계산서
+- `country/germany.md` — 국가 버전 DE (독일) — GoBD, SEPA, DATEV, DSGVO, VAT
 
 **다음 추가 예정**:
-- `country/japan.md` — CVI JP (일본)
-- `country/china.md` — CVI CN (중국)
-- `country/vietnam.md` — CVI VN (베트남)
-- `country/usa.md` — CVI US (미국)
+- `country/japan.md` — 국가 버전 JP (일본)
+- `country/china.md` — 국가 버전 CN (중국)
+- `country/vietnam.md` — 국가 버전 VN (베트남)
+- `country/usa.md` — 국가 버전 US (미국)
 
 **용도**:
 - 운영자: "우리 나라의 세무 규정은?" → country/korea.md 참조
@@ -82,7 +82,7 @@ sapstack/
 
 ### 시나리오 1: "부가세 신고를 어떻게 하나요?"
 
-1. `country/README.md` 읽기 (CVI 개념)
+1. `country/README.md` 읽기 (국가 버전 개념)
 2. `country/korea.md` 섹션 2 읽기 (부가세 규정)
 3. SAP 구성: T코드 FTXP(세금코드), OBQ1(세금 조건 유형) 참조
 
@@ -103,7 +103,7 @@ sapstack/
 ## 버전 히스토리
 
 ### v2.1.0 (2026-04-15) — 현재
-- **NEW**: country/ 디렉토리 (Korea, Germany CVI 포함)
+- **NEW**: country/ 디렉토리 (Korea, Germany 국가 버전 포함)
 - **NEW**: bridge/ 디렉토리 (RFC, OData 패턴 포함)
 - 총 2,602 라인 SAP 전문 기술 문서
 

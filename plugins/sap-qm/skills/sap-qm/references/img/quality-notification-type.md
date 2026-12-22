@@ -2,27 +2,20 @@
 
 ## SPRO 경로
 ```
-SPRO → Quality Management → Quality Notification
-├── Define Notification Type (통보유형)
-│   ├── Q1 — Customer Complaint (고객클레임)
-│   ├── Q2 — Supplier Issue (공급업체불량)
-│   └── Q3 — Internal Defect (내부불량)
-├── Catalog Definition (카탈로그)
-│   ├── Defect Code (결함코드)
-│   ├── Cause Code (원인코드)
-│   └── Activity Code (활동코드)
-├── Partner Determination (파트너결정)
-└── Follow-up Actions (후속조치)
-    ├── RCA (Root Cause Analysis)
-    ├── 8D Report
-    └── SCAR (Supplier Corrective Action Request)
+SPRO → Quality Management → Quality Notifications (활동 제목으로 검색)
+├── Define Notification Types (통보유형)
+├── Catalogs and Catalog Profiles for Notification Type (카탈로그)
+├── Define Partner Determination Procedures (파트너결정)
+└── Define Shop Papers, Forms, Print Programs (출력물)
+
+코드 마스터: QS41 (Code Groups and Codes)
 ```
 
 ## 필수 선행 구성
-- [ ] Inspection Types 정의 완료 (01, 03, 04)
-- [ ] Usage Decision Rules 설정 (ACCEPTED, REJECTED, CONDITIONAL)
-- [ ] Work Centers 정의 (QA 팀)
-- [ ] Workflow 설정 (승인 프로세스)
+- [ ] Inspection Types 정의 완료
+- [ ] 결함·원인·조치 코드 체계 합의
+- [ ] 담당 부서와 파트너 역할 정의
+- [ ] 필요한 경우 workflow와 user status 설계
 
 ## 구성 단계
 
@@ -30,300 +23,153 @@ SPRO → Quality Management → Quality Notification
 
 **T-code: OQN0** (Maintain Notification Types) — 통보 생성은 QM01
 
+통보번호는 번호범위에서 숫자로 채번됩니다. 유형 코드가 번호 앞에 붙지 않습니다.
+
 #### Q1 — 고객클레임 (Customer Complaint)
 
-| 필드 | 입력 값 | 설명 |
-|------|--------|------|
-| Notification Type | `Q1` | 고객 클레임 |
-| Description | `고객 클레임` | 한국어 가능 |
-| Notification Category | Quality | QM 분류 |
-| Is a Complaint | ✅ (체크) | 외부 클레임 |
-| Partner Determination | ✅ | Sales/Customer Service 자동 배정 |
-| Catalog Profile | Q1-DEFECT | 결함 카탈로그 |
+| 항목 | 내용 |
+|------|------|
+| Notification Type | `Q1` |
+| 참조 | Customer, sales order, delivery, material, batch |
+| 주요 파트너 | Sold-to party, 담당자 |
 
 **Q1 프로세스**:
 ```
 Customer Complaint (고객 불만)
-└─→ T-code: QM01 (Create Notification Q1)
-    ├── Customer: ABC Co. (고객사)
-    ├── Product: BEARING-25 (제품)
+└─→ QM01 (Q1)
+    ├── Customer, Material, Delivery/Batch
     ├── Issue: "베어링에서 소음 발생"
-    ├── Defect Code: NOISE_ABNORMAL (소음)
-    ├── Required End Date: 7일 (긴급)
-    └─→ Save
-└─→ Q1-000001 자동 생성
-└─→ Partner Determination: Sales Manager + Product Engineer 배정
-└─→ Follow-up: RCA 진행
-    ├── Root Cause: Bearing lubrication failure
-    ├── Corrective Action: Engineering review + Design change
-    └─→ 전체 배치 Recall 가능성 평가
+    ├── Item: defect code
+    └── Required end date
+└─→ 원인 분석 (cause), 즉시 조치와 시정 조치 (task)
+└─→ 동일 batch 영향 범위 확인
 ```
-
-**특징**:
-- 외부 고객과 커뮤니케이션 필수
-- 반응 시간 (Response Time) SLA: 24시간
-- Recall 가능성 평가 필요
-
-#### Q3 — 내부불량 (Internal Defect)
-
-| 필드 | 입력 값 | 설명 |
-|------|--------|------|
-| Notification Type | `Q3` | 내부 불량 |
-| Description | `내부 불량` | 생산/검사 발견 불량 |
-| Notification Category | Quality | QM |
-| Is a Complaint | ❌ (미체크) | 내부 이슈 |
-| Partner Determination | ❌ | 수동 배정 (생산팀, 품질팀) |
-| Catalog Profile | Q3-DEFECT | 결함 카탈로그 |
-
-**Q3 프로세스**:
-```
-QA 검사 중 불합격 발견 (Usage Decision = REJECTED)
-└─→ 자동 Q3 Notification 생성 (또는 수동)
-    ├── Batch: 202401-BBB (생산 배치)
-    ├── Defect: Dimension out of tolerance
-    ├── Cause: Machine calibration drift
-    └─→ Q3-000001 자동 생성
-└─→ Partner Determination: Production Manager + Quality Engineer
-└─→ RCA 진행:
-    ├── 원인: Machine tool accuracy (-0.2mm)
-    ├── Corrective Action: Re-calibration + Re-check
-    ├── Timeline: 즉시 (같은 날)
-    └─→ Impact: 이전 배치 (202401-AAA)도 재검사 필요?
-└─→ Document: Internal Audit Report
-```
-
-**특징**:
-- 내부 팀 협력 (생산, 품질, 엔지니어링)
-- Root Cause 파악 (공정 안정성 개선)
-- 정량적 분석 필요 (불량률, 원가 손실)
 
 #### Q2 — 공급업체불량 (Supplier Issue)
 
-| 필드 | 입력 값 | 설명 |
-|------|--------|------|
-| Notification Type | `Q2` | 공급업체 불량 |
-| Description | `공급업체 불량 신고` | 입고 불량 |
-| Notification Category | Quality | QM |
-| Is a Complaint | ❌ | 공급 체인 이슈 |
-| Partner Determination | ✅ | 공급업체 자동 배정 |
-| Catalog Profile | Q2-DEFECT | 공급업체 결함 카탈로그 |
-| Approval Required | ✅ | 구매담당자 승인 후 발송 |
+| 항목 | 내용 |
+|------|------|
+| Notification Type | `Q2` (Complaint against vendor) |
+| 참조 | Vendor, purchase order, material document, inspection lot |
+| 주요 파트너 | Vendor, 구매 담당자 |
 
 **Q2 프로세스**:
 ```
-입고 검사 불합격 (Usage Decision = REJECTED)
-└─→ Q2 Notification 자동 생성 (QA11 UD 결정 후)
-    ├── Supplier: 공급사 A (공급업체)
-    ├── Lot: LOT-20240101-500 (입고 로트)
-    ├── Qty: 500 pcs
-    ├── Defect: Bearing outer diameter OD = 24.88mm (Spec: 25.00±0.05)
-    ├── Qty Defective: 50 pcs (10%)
-    └─→ Q2-000001 자동 생성
-└─→ Approval: Purchasing Manager 검토 + 승인
-└─→ Partner Determination: Supplier Quality Manager에게 이메일
-    ├── Subject: "Quality Issue — Lot LOT-20240101-500"
-    ├── Attachment: Inspection Report + Measurement Data
-    └─→ Request SCAR (Supplier Corrective Action Request) — 5일 내 제출
-└─→ Follow-up Actions:
-    ├── Stock: 500 pcs Blocked (Return to Vendor)
-    ├── Finance: Create Credit Memo (환수 요청)
-    ├── Supplier Rating: -3 points
-    └─→ If 3 consecutive rejections → Block from purchasing
+수입검사(type 01) 불합격
+└─→ defect 기록에서 생성하거나 QM01 (Q2)
+    ├── Vendor, PO, 불량 수량
+    └── Defect code
+└─→ 공급업체에 시정조치 요구 (task + 출력물)
+└─→ 반품(122) 또는 credit memo와 연계
 ```
 
-**특징**:
-- 공급업체와의 공식 커뮤니케이션
-- SCAR (Corrective Action Request) 요구
-- 재계약/감시 대상자 평가
+#### Q3 — 내부불량 (Internal Defect)
+
+| 항목 | 내용 |
+|------|------|
+| Notification Type | `Q3` (Internal problem report) |
+| 참조 | Material, production order, work center, inspection lot |
+| 주요 파트너 | 책임 부서, 담당자 |
+
+**Q3 프로세스**:
+```
+공정검사(type 03) 또는 생산 입고 검사(type 04)에서 결함 발견
+└─→ defect 기록에서 생성하거나 QM01 (Q3)
+└─→ 원인 분석 → 시정 조치 task → 효과 확인
+└─→ 재작업·폐기는 PP/MM에서 처리
+```
 
 ### 2단계: 결함 카탈로그 (Defect Code)
 
-**T-code: SPRO > QM → Catalog Definition**
+**T-code: QS41** — catalog type `9` (Defects). Code group은 최대 8자, code는 최대 4자입니다.
+
+아래는 회사 정의 예시입니다.
 
 #### Q1 고객클레임용 결함코드
 
-| 코드 | 결함명 | 설명 | 심각도 |
-|------|--------|------|--------|
-| DIM-OUT | 규격초과 | 크기/무게 부족 | 높음 |
-| NOISE-ABNORMAL | 비정상 소음 | 운영 중 소음 발생 | 높음 |
-| NO-FUNCTION | 기능불가 | 전혀 작동하지 않음 | 최고 |
-| SURFACE-DEFECT | 표면결함 | 스크래치, 녹슴 | 중간 |
-| ASSEMBLY-ISSUE | 조립오류 | 부품 누락, 잘못된 조립 | 높음 |
-| DURABILITY-SHORT | 수명 단축 | 보증 기간 내 고장 | 높음 |
-| INTERMITTENT | 간헐적 불량 | 가끔 작동 안 함 | 높음 |
-
-#### Q3 내부불량용 결함코드
-
-| 코드 | 결함명 | 설명 | 발생처 |
-|------|--------|------|--------|
-| DIM-ERROR | 치수 오류 | 측정치 규격 초과 | 생산 공정 |
-| ASSEMBLY-ERROR | 조립 오류 | 부품 누락, 잘못된 순서 | 조립 라인 |
-| CONTAMINATION | 오염 | 먼지, 칩 포함 | 공정 환경 |
-| MATERIAL-DEFECT | 재료 결함 | 내부 기공, 균열 | 입고 재료 |
-| OPERATION-SKILL | 작업 오류 | 작업자 실수 | 인적 오류 |
-| EQUIPMENT-ISSUE | 설비 오류 | 기계 정확도 부족 | 설비 미정비 |
+| Code Group | Code | 설명 |
+|------|------|------|
+| CUST | 0010 | 소음·진동 |
+| CUST | 0020 | 외관 손상 |
+| CUST | 0030 | 기능 불량 |
 
 #### Q2 공급업체불량용 결함코드
 
-| 코드 | 결함명 | 설명 | 처리 방법 |
-|------|--------|------|---------|
-| INCOMING-DIM | 입고 규격 초과 | Supplier SPC 부족 | 환수 + SCAR |
-| MATERIAL-QUALITY | 재료품질 부족 | Raw material issue | 공급업체 변경 |
-| DELIVERY-DAMAGE | 배송 손상 | 운송 중 손상 | 배송사 클레임 |
-| BATCH-MIX | 로트 혼합 | 잘못된 배치 출하 | 추적 시스템 강화 |
-| PACKAGING | 포장 불량 | 포장 손상, 약함 | 포장 규격 개선 |
-| LATE-DELIVERY | 납기 지연 | 계약 납기 미준수 | Lead time 재검토 |
+| Code Group | Code | 설명 |
+|------|------|------|
+| VEND | 0010 | 치수 불량 |
+| VEND | 0020 | 재질 불일치 |
+| VEND | 0030 | 포장·라벨 오류 |
+
+#### Q3 내부불량용 결함코드
+
+| Code Group | Code | 설명 |
+|------|------|------|
+| INT | 0010 | 가공 치수 불량 |
+| INT | 0020 | 조립 오류 |
+| INT | 0030 | 표면 결함 |
 
 ### 3단계: 원인 및 활동 코드
 
-**원인코드 (Cause Code)**:
-- Q1: SUPPLIER-QUALITY, DESIGN-FLAW, OPERATOR-ERROR, STORAGE-DAMAGE
-- Q2: SPC-POOR, RAW-MATERIAL, TRANSPORTATION, SUPPLIER-PROCESS
-- Q3: MACHINE-DRIFT, MATERIAL-BATCH, PROCEDURE-MISS, SKILL-GAP
+| Catalog type | 용도 | 저장 테이블 |
+|------|------|------|
+| `9` | Defects (결함) | QMFE |
+| `5` | Causes (원인) | QMUR |
+| `2` | Tasks (해야 할 조치) | QMSM |
+| `8` | Activities (수행한 활동) | QMMA |
 
-**활동코드 (Activity Code)**:
-- INVESTIGATION (조사)
-- ENGINEER-REVIEW (엔지니어 검토)
-- SUPPLIER-MEETING (공급업체 회의)
-- PROCESS-ADJUSTMENT (공정 조정)
-- DESIGN-CHANGE (설계 변경)
-- REWORK (재작업)
-- SCRAP (폐기)
-- RETURN-TO-SUPPLIER (반품)
-- CUSTOMER-REPLACEMENT (고객 교체)
-- RECALL (리콜)
+코드 그룹을 만든 뒤 catalog profile로 묶어 통보유형에 배정합니다.
 
 ### 4단계: 파트너결정 (Partner Determination)
 
-**T-code: SPRO > QM → Partner Determination**
+**SPRO 활동**: Define Partner Determination Procedures
 
 ```
-Rule 1: Q1 (고객클레임) 파트너 배정
-
-Condition: Notification Type = Q1
-├── Primary: Sales Manager (영업담당)
-│   └─→ Customer communication, compensation negotiation
-├── Secondary: Quality Engineer
-│   └─→ RCA, technical analysis
-└─→ Auto-email to both + Escalate to VP if Priority=1 (Critical)
-
-Rule 2: Q3 (내부불량) 파트너 배정
-
-Condition: Defect Code = DIM-ERROR or EQUIPMENT-ISSUE
-├── Partner: Production Manager
-├── Carbon Copy: Quality Manager, Maintenance
-└─→ Email: "Immediate Production Stop & Machine Recalibration Required"
-
-Rule 3: Q2 (공급업체불량) 파트너 배정
-
-Condition: Notification Type = Q2 + Supplier = 공급사 A
-├── Primary: Supplier Contact Person (Database에서 자동 조회)
-│   └─→ From: Purchasing Manager
-│   └─→ Subject: "Quality Issue Notification — Corrective Action Required"
-├── Require Approval: ✅ Purchasing Manager signing
-└─→ Attach: Inspection Report + Measurement Data
-
-Example Flow:
-Q2-000001 Created (Supplier 공급사 A, Batch 500 pcs)
-└─→ Status = NEW
-└─→ Purchasing Manager 검토 & 승인
-└─→ Status = APPROVED
-└─→ System 자동 발송:
-    ├── Email To: 공급사 A Quality Manager
-    ├── CC: Our Purchasing Manager, Quality Manager
-    ├── Subject: "공급사 A Notification Q2-000001: Quality Issue on Lot 500pcs"
-    └─→ Request: "Please provide SCAR within 5 business days"
+Partner determination procedure
+├── 허용할 partner function (vendor, customer, 담당 부서, 담당자 등)
+└── 통보유형에 procedure 배정
 ```
+결함 심각도에 따라 담당자를 바꾸거나 메일을 보내는 기능은 workflow, response profile, 추가 개발로 구현합니다.
 
 ## 구성 검증
 
-**T-code: QM01** (Create Notification — Quality)
+**T-code: QM01** 생성 → **QM02** 변경 → **QM11** 목록 조회
 
 ```
-테스트 1: Q1 고객클레임 생성
-├── Create Notification
-├── Type: Q1 (Customer Complaint)
-├── Customer: ABC Co.
-├── Defect: NOISE-ABNORMAL
-├── Auto-partners: Sales Manager, Quality Engineer 배정됨 ✅
-├── Email Notification: 두 담당자에게 발송 ✅
-└─→ Follow-up: RCA Task 자동 생성 ✅
-
-테스트 2: Q2 공급업체불량 + 자동 SCAR 요청
-├── Create Notification Q2
-├── Supplier: 공급사 A
-├── Purchasing Manager 승인 필수 ✅
-├── 승인 후 Email 자동 발송 ✅
-├── Q2 Notification과 자동 Credit Memo 연결 ✅
-└─→ Supplier Response 추적 (Follow-up)
-
-테스트 3: 후속조치 자동화
-├── Q3 Internal Defect 생성
-├── RCA (Root Cause Analysis) Task 자동 생성 ✅
-├── Corrective Action 입력 필드 제공 ✅
-├── Follow-up Notification (재발 방지 여부) 일정 설정 ✅
-└─→ KPI 자동 계산 (문제 해결 시간)
+1. Q1/Q2/Q3 각각 생성 → 유형별 화면과 필수 필드 확인
+2. 카탈로그 profile에 맞는 코드만 나오는지 확인
+3. Task 생성 → release → complete
+4. 통보 종료 → system status NOCO 확인
+5. 수입검사 defect 기록 → 지정한 통보유형으로 생성되는지 확인
 ```
 
 ## 주의사항
 
 ### 1. 통보유형 활동코드 미정의
-❌ **하지 말 것**: Activity Code 없이 자유 텍스트만 입력
-✅ **권장**: 표준 Activity Code 사용 → 데이터 분석 가능
+❌ **하지 말 것**: 결함 코드만 정의하고 원인·조치 코드는 자유 텍스트로 처리
+✅ **권장**: 원인(5), task(2), activity(8) 코드까지 정의 → 집계 가능
 
 ### 2. SCAR 추적 부재 (Q2)
-❌ **하지 말 것**: 공급업체에 Q2 발송 후 응답 추적 안 함
-✅ **권장**: 자동 Follow-up Reminder (3일, 7일)
-
-**설정**:
-```
-Q2 Notification
-└─→ Follow-up Task: "Supplier SCAR Response Due"
-    ├── Due Date: +5 business days
-    ├── Auto-reminder: +3 days (아직 미응답 시)
-    └─→ Escalation: +7 days (미응답 시 Purchasing VP 통보)
-```
+❌ **하지 말 것**: 공급업체 시정조치 요구를 메일로만 관리
+✅ **권장**: Q2 통보의 task로 등록하고 planned finish로 회신 기한 관리
 
 ### 3. 고객 정보 노출
-❌ **하지 말 것**: 내부 Q2/Q3 Notification에서 고객정보 노출
-✅ **권장**: Q1 (고객클레임)만 고객 정보 포함
+❌ **하지 말 것**: 통보 텍스트에 불필요한 개인정보 기재
+✅ **권장**: 고객번호·전표 참조로 대체하고 조회 권한 제한
 
 ### 4. 한국 현장: 소송 위험 관리
-❌ **하지 말 것**: Q1 클레임 발생 후 법무팀 미통보
-✅ **권장**: 클레임 심각도에 따라 법무 자동 CC
-
-**설정**:
-```
-Q1 Notification
-├── Priority = 1 (Critical, 고객 부상/재산 손실 가능)
-└─→ Auto-email to Legal Department + Insurance
-```
+❌ **하지 말 것**: 원인 확정 전에 책임을 단정하는 표현 기록
+✅ **권장**: 확인된 사실과 추정을 구분해서 기록하고, 안전 관련 건은 법무·품질 책임자와 협의
 
 ### 5. 통보 해결 기한 미설정
-❌ **하지 말 것**: "빨리 처리" (모호한 기한)
-✅ **권장**: SLA (Service Level Agreement) 정의
-
-```
-Q1 (고객클레임): 7일 내 1차 응답
-Q2 (공급업체): 5일 내 SCAR 제출
-Q3 (내부불량): 3일 내 RCA 완료
-```
+❌ **하지 말 것**: Required end date 없이 생성
+✅ **권장**: 우선순위별 기한을 회사 기준으로 정하고 QM11로 지연 건 점검
 
 ## S/4 HANA 신기능
 
-### 1. AI 기반 자동 분류
-- NLP: 고객 불만 텍스트 → 자동 Defect Code 분류
-- 예: "베어링에서 이상한 소음이 나요" → NOISE-ABNORMAL 자동 인식
-
-### 2. Recall 관리 자동화
-- Material Batch 추적 + Customer Delivery 연결
-- Recall 필요 시 영향받은 고객 자동 추출 (Blockchain 기반)
-
-### 3. 품질 대시보드
-- Fiori App: "Quality Notifications Dashboard"
-- Real-time KPI: Defect rate, SCAR Response time, RCA Effectiveness
+- 통보유형, 카탈로그, 파트너결정 구조는 ECC와 같음
+- 부적합 분석은 QM Analytics Fiori 앱(Nonconformance Analytics)에서 조회 가능
 
 ## 다음 단계
-- RCA (Root Cause Analysis) 및 8D Report — Advanced
-- Supplier Quality Management & Scorecarding — SQMR
-- Warranty/Recall Management — S/4 신기능
+- 8D Report 작성 가이드 — Advanced
+- 공급업체 평가 연계 — `usage-decision.md` 참조

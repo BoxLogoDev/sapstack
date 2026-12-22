@@ -26,23 +26,23 @@ F110에서 Proposal은 됐는데 Payment 단계에서 DME가 안 나와요.
 F110 Payment 단계에서 DME 파일 미생성 — 은행 전용 포맷
 
 ## 🧠 Root Cause (확률 순)
-1. **DMEE Tree 설정 누락** — Payment Method에 포맷 미할당
+1. **DMEE Tree 설정 누락** — 국가별 지급방법에 포맷 미할당 (Payment Medium Workbench)
 2. **하우스뱅크 Account ID 변경** — 기존 할당 끊김
-3. **SM59 외부 출력 경로 권한** — OS 레벨 write 실패
+3. **파일 출력 경로 권한** — 파일 시스템으로 내보낼 때 OS 레벨 write 실패
 4. **은행 포맷 버전 변경** — 은행에서 스펙 업데이트
 
 ## ✅ Check
-1. **FBZP** → Payment Method → DMEE Format Tree
+1. **FBZP** → Payment Methods in Country → Payment Medium Workbench 포맷
 2. **DMEE** → 은행 포맷 트리 활성화 상태
 3. **SM37** → Payment Run 관련 Job 로그
-4. **SMICM** → 은행 연동 HTTP 서비스 (전송 경우)
-5. 파일 경로: /usr/sap/<SID>/DATA/<은행>_<runid>.txt
+4. **OBPM4** → 포맷별 선택 변형(Variant)과 출력 설정
+5. **FDTA** → 지급매체 파일 생성 여부 (파일 시스템 출력이면 AL11로 경로 확인)
 
 ## 🛠 Fix
 ### Case A: Format Tree 재할당
-1. FBZP → Bank Determination → 한국 은행 그룹
-2. Payment Method → Format Tree 필드 확인
-3. DMEE 트리명 입력 → Save → Transport
+1. FBZP → Payment Methods in Country → 해당 지급방법
+2. Payment Medium Workbench 포맷 확인 (포맷과 DMEE 트리 연결은 OBPM1)
+3. 포맷 지정 → Save → Transport
 
 ### Case B: 은행 포맷 업데이트
 1. SAP OSS / 거래 은행 IT에서 최신 DMEE tree 구조 확인
@@ -60,7 +60,7 @@ F110 Payment 단계에서 DME 파일 미생성 — 은행 전용 포맷
 
 ## 📚 배운 것
 - **슬래시 커맨드 위임**이 복잡 시나리오에 적합
-- **한국 은행별 포맷**은 standard MT940이 아닌 **커스텀**이 많음 — 표준 답변 주의
+- **한국 은행별 포맷**은 표준 포맷(예: ISO 20022 pain.001)이 아닌 **커스텀**이 많음 — 표준 답변 주의
 - **전자세금계산서와 별개** — 지급은 은행 송금, 세금계산서는 국세청 연동
 
 ## 🔗 관련

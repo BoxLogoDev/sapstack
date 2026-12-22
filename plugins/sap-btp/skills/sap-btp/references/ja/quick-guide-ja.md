@@ -2,7 +2,7 @@
 
 # sap-btp クイックガイド (日本語)
 
-> SAP Business Technology Platform クイックリファレンス. 詳細は `SKILL.md` と `references/cap-patterns.md` を参照.
+> SAP Business Technology Platform クイックリファレンス. 詳細は `SKILL.md` と `references/ko/SKILL-ko.md` を参照.
 
 ## 🔑 環境ヒアリング
 
@@ -25,7 +25,7 @@
 - i18n リソースバンドル対応
 
 ### Integration Suite
-- **iFlow 設計** — Open Connectors, Cloud Integration
+- **iFlow 設計** — Cloud Integration (Open Connectors は契約更新の対象外, 提供可否を確認)
 - 主要 Adapter: HTTP/REST, SFTP, SOAP, OData, IDoc
 - **API Management** — Rate limiting, ポリシー適用
 
@@ -36,9 +36,9 @@
 
 ## 🇯🇵 日本ローカル
 
-- **Tokyo リージョン** 可用性 — 国内利用者向けレイテンシ最適化
+- **Tokyo (jp10/jp20/jp31) / Osaka (jp30) リージョン** — 国内利用者向けレイテンシ最適化
 - **個人情報保護法** 改正対応 — 越境移転制限
-- **LINE/Yahoo! ID 連携** — XSUAA カスタム IdP
+- **LINE/Yahoo! ID 連携** — Identity Authentication (IAS) 経由
 - **国内決済 (NP 後払い / PayPay)** — Integration Suite iFlow カスタム
 
 ## 🤖 開発ワークフロー
@@ -49,9 +49,9 @@
 
 ## ⚠️ 注意事項
 - **Cloud Foundry Space** 分離 — Dev/Test/Prod
-- **Destination** 認証情報は暗号化を有効化
+- **Destination** の認証情報をソースコードに書かない。証明書または OAuth を優先
 - **XSUAA xs-security.json** 変更は再デプロイ必須
 
 ## 📖 参照
-- `../cap-patterns.md`
-- `../btp-security.md`
+- `../../SKILL.md`
+- `../ko/SKILL-ko.md`

@@ -8,7 +8,7 @@
 
 1. **租户区域** — kr/eu/us/ap?
 2. **版本** — BI / Planning / Smart Predict?
-3. **连接方式** — Live (HANA · S4 CDS) vs Import (Datasphere · 文件)
+3. **连接方式** — Live (HANA · BW · S/4 · Datasphere) vs Import (文件 · 非 SAP DB)
 4. **数据源** — S/4HANA / BW / Datasphere / 外部 DB
 5. **用例** — Story / Analytic App / Planning / Predict
 
@@ -19,7 +19,7 @@
 | Live Connection | 实时查询 (无数据副本) |
 | Import Connection | 周期加载 (保留副本) |
 | Story | 仪表板 (拖放) |
-| Analytic Application | 可脚本应用 (JS) |
+| Analytic Application | 可脚本应用 (JS); 属经典功能, 新建请用 Optimized Story |
 | Planning Model | 可输入 · 版本 · 分摊 |
 | Predictive Model | 回归 · 分类 · 时间序列 |
 
@@ -47,12 +47,12 @@
 ### "与 S/4 数字不一致"
 - Live vs Import 差异 (cache 时点)
 - 币种/单位换算
-- 会计年度变式 (K4 vs K1)
+- 会计年度变式 (例: K4 日历年 vs V3 4月至次年3月)
 
 ### "Live 连接失败"
-- Cloud Connector GREEN
-- TLS 证书 (STRUST) 是否过期
-- BTP destination 配置
+- Direct 方式: CORS allowlist, 浏览器能否访问 S/4
+- Tunnel 方式: Cloud Connector 状态与开放的资源
+- SICF `/sap/bw/ina` 是否激活, TLS 证书 (STRUST) 是否过期
 
 ### "Planning 保存不了"
 - 版本状态 (Public Locked?)
@@ -62,10 +62,10 @@
 ## 🔧 推荐模式
 
 ### S/4 → SAC 集成
-1. S/4: 暴露 Released CDS View (`I_*`)
-2. BTP Cloud Connector 配置
-3. SAC: Live Connection → Cloud Connector
-4. Story 中由 CDS View 创建 Model
+1. S/4: 准备分析查询 CDS View (analytic query, 而非 `I_*` 接口视图)
+2. 配置 Direct (CORS) 或 Tunnel (Cloud Connector)
+3. SAC: 创建 Live Connection (所选方式)
+4. 基于分析查询创建 Live Model → 在 Story 中使用
 
 ### 数据建模
 - Time Dimension: 季/月/周/日 hierarchy
@@ -76,8 +76,8 @@
 
 - `references/connectivity-guide.md` — 连接模式 (TBD)
 - `references/planning-best-practices.md` — Planning 最佳实践 (TBD)
-- `../../../sap-btp/skills/sap-btp/SKILL.md` — BTP 环境
-- `../../../sap-cloud/skills/sap-cloud/SKILL.md` — Cloud PE 集成
+- `../../../../../sap-btp/skills/sap-btp/SKILL.md` — BTP 环境
+- `../../../../../sap-cloud/skills/sap-cloud/SKILL.md` — Cloud PE 集成
 
 ## ⚠️ 非目标
 

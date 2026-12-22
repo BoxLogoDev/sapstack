@@ -68,6 +68,10 @@ FALSE_POSITIVES=$(sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' <<'EOF'
   MT940
   SAPUI5
   SHA256
+  F3302
+  F3303
+  IDAT2
+  LTXA1
   PT_BPC10
   RHINTE00
   RPTIME00

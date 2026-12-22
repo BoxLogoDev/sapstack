@@ -3,7 +3,7 @@
 # sap-sd 快速指南 (简体中文)
 
 ## 🔑 环境信息收集
-1. 销售组织 / 分销渠道 / 部门 (用户提供)
+1. 销售组织 / 分销渠道 / 产品组 (用户提供)
 2. 信用管理方式 (ECC FD32 / S/4 FSCM UKM)
 3. 收入确认 (Revenue Recognition) 方式
 
@@ -23,8 +23,8 @@
 
 ### Credit Management
 - **ECC**: FD32 (信用额度) + VKM1 (冻结凭证) + VKM5 (交货单)
-- **S/4 FSCM**: UKM_BP (信用段) + rule-based check
-- **FD33**: 查询额度
+- **S/4 FSCM**: UKM_BP (信用段) + rule-based check, UKM_MY_DCDS (冻结凭证)
+- **FD33**: 查询额度 (ECC)
 
 ### Billing
 - **VF03**: 查询开票凭证

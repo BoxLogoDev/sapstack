@@ -22,7 +22,7 @@ T-code: PPOME 또는 SPRO → Organizational Management → Organization and Sta
 
 #### Object Types 정의
 
-OM은 4가지 객체 유형으로 구성됩니다:
+OM의 핵심 객체 유형은 아래와 같습니다 (P는 PA에서 연결되는 외부 객체). 이 문서의 `O_0001`, `S_1001` 같은 이름은 설명용이며, 실제 객체 ID는 숫자 8자리입니다. 금액과 인원도 예시입니다.
 
 ```
 O (Organization Unit) — 조직 단위
@@ -38,10 +38,11 @@ S (Position) — 직위
 └─ S_1004 (Finance Manager)
 
 C (Job) — 직무
-├─ C_1001 (Manager)
-├─ C_1002 (Senior Specialist)
-├─ C_1003 (Specialist)
-└─ C_1004 (Junior)
+├─ C_1001 (Executive)
+├─ C_1002 (Manager)
+├─ C_1003 (Senior Specialist)
+├─ C_1004 (Specialist)
+└─ C_1005 (Junior)
 
 P (Person) — 인원
 ├─ P_00010001 (Kim, John)
@@ -115,7 +116,7 @@ Attributes:
 - Employment Status: Active
 - Job Title: Sales Director
 - Cost Center: 2100 (Sales CC)
-- Supervisor: S_00211A (상급자, 보고 라인)
+- Supervisor: S_1001 (상급 직위, 관계 A/B 002)
 ```
 
 #### 여러 직위 동시 관리 (Secondary Position)
@@ -123,7 +124,7 @@ Attributes:
 ```
 예: HR Manager가 Corporate Council 위원 겸임
 
-Person: P_00010003 (Lee, Mary)
+Person: P_00010002 (Lee, Mary)
 
 Primary Position:
   ├─ Position: S_00311 (HR Manager)
@@ -134,7 +135,7 @@ Secondary Position:
   ├─ Position: S_COUNCIL_001 (Council Member)
   ├─ Organization: O_0001 (Company Level)
   ├─ Start Date: 2024-06-01
-  ├─ Percentage: 5% (주요 업무와 분리)
+  ├─ Percentage: 5% (관계의 가중 백분율, 예시)
 ```
 
 ### 3단계: 직급 및 직무 정의 (Job/Grade Hierarchy)
@@ -148,7 +149,7 @@ T-code: PPOME → Job (C 객체) → Maintain
 ```
 C_1001: Executive
   ├─ Compensation: Grade L5 (8,000,000 KRW+)
-  ├─ Supervisor: C/O
+  ├─ Supervisor: CEO
   └─ Span of Control: 5+ people
 
 C_1002: Manager
@@ -185,7 +186,7 @@ T-code: PPOME → Job Attributes
 
 보상 연동:
   Job C_1003 → Salary Grade L3 (4,500,000)
-  → Infotype 0008 (Basic Pay) 자동 연결
+  → Planned Compensation (IT1005)에 저장, Infotype 0008 입력 시 기본값 제안으로 활용 가능 (자동 급여 변경 아님)
 ```
 
 ### 4단계: 보고 라인 (Reporting Structure)
@@ -210,26 +211,24 @@ CEO (S_1001)
 │  └─ Export Manager (S_00221)
 │     └─ Export Representative (S_00222)
 │
-├─ Operations Director (S_00111)
-│  ├─ Production Manager (S_00112)
-│  ├─ Logistics Manager (S_00121)
-│  └─ Maintenance Manager (S_00131)
+├─ Warehouse Manager (S_00121)
+│  ├─ Foreman (S_00122)
+│  └─ Loader (S_00123)
 │
-└─ HR & Finance Director (S_00311)
-   ├─ HR Manager (S_00312)
-   │  ├─ Recruiter (S_00313)
-   │  └─ Payroll Officer (S_00314)
-   │
-   └─ CFO (S_00321)
-      ├─ Accountant (S_00322)
-      └─ Controller (S_00323)
+├─ HR Manager (S_00311)
+│  ├─ Recruiter (S_00312)
+│  └─ Payroll Officer (S_00313)
+│
+└─ CFO (S_00321)
+   ├─ Accountant (S_00322)
+   └─ Controller (S_00323)
 
 T-code: PPOSE → CEO (S_1001) 선택
-→ Full Organization Chart 표시 (마우스 드래그 조작)
+→ 하위 조직과 직위 표시 (조회 전용, 변경은 PPOME)
 
 설정 확인:
-  - Span of Control: CEO → 3명 직속 (Sales, Ops, HR&Finance)
-  - Reporting Distance: Sales Rep → CEO (2 levels)
+  - Span of Control: CEO → 4명 직속 (Sales, Warehouse, HR, CFO)
+  - Reporting Distance: Sales Rep → CEO (3 단계)
   - Chain of Command: Sales Rep → Sales Manager → Sales Director → CEO (4 명)
 ```
 
@@ -257,20 +256,20 @@ PA 정보 (직원 기본 정보):
 ┌──────────────────────┐
 │ OM Relationships     │
 │ Position S_00211     │
-│ reports to S_00111   │
+│ reports to S_1001    │
 │ within O_0021        │
 │ held by P_00010001   │
 └──────────────────────┘
 
 동기화 방향:
-- Forward (OM → PA): OM에서 조직 변경 → PA 자동 업데이트
-- Backward (PA → OM): PA Infotype 0001 변경 → OM 업데이트 (선택적)
+- Forward (OM → PA): 통합(PLOGI ORGA)이 켜져 있으면 OM 변경이 IT0001에 반영, 배치 입력 방식이나 누락분은 RHINTE30으로 전송
+- Backward (PA → OM): PA에서 직위 배정을 바꾸면 OM의 점유 관계 갱신, 초기 구축은 S_PH0_48000125
 
 실행:
 SA38 → 리포트 RHINTE30
 - 방향: OM → PA (권장)
-- Validity Period: 2024-01-01 ~ 2025-12-31
-- Include Planned Positions: Yes (미배정 직위도 포함)
+- 기간: 전송할 유효기간 지정
+- 먼저 테스트 모드로 실행
 - Execute → 처리 로그 검토
 ```
 
@@ -334,7 +333,6 @@ T-code: OOPP (Consistency Check for Integration)
 T-code: S_AHR_61016509 (Vacant/Obsolete Positions)
 - 공석·폐지 직위 목록 확인
 - PPOSE와 함께 특정 직위 과부하 여부 검토
-- 보고 단계(Reporting Distance) 분석
 ```
 
 ## 주의사항
@@ -349,7 +347,7 @@ T-code: S_AHR_61016509 (Vacant/Obsolete Positions)
 2. **순환 보고 관계 (Circular Reporting)**
    - 예: A → B → C → A (순환)
    - 결과: 보고 라인 분석 오류, 승인 워크플로우 중단
-   - 확인: PPOSE에서 순환 구조 검사 (SAP 자동 경고)
+   - 확인: PPOSE에서 보고 라인을 직접 확인
 
 3. **Position과 Person 할당 기간 불일치**
    - 예: Position S_00211 유효: 2024-01-01 ~ 12-31
@@ -364,15 +362,12 @@ T-code: S_AHR_61016509 (Vacant/Obsolete Positions)
 
 ### ECC 특정 주의사항
 
-- OM은 독립적 (PA와 완전 분리 가능)
-- 통합 스위치(OOPS) 활성화 또는 RHINTE30 리포트로 동기화 (단방향 권장)
-- Infotype 0001 직접 수정 시 OM 반영 안 됨 (역동기 필요)
+- OM은 PA 없이도 운영 가능 (통합 스위치 OOPS의 PLOGI ORGA로 결정)
+- 통합이 꺼진 상태에서 Infotype 0001을 직접 수정하면 OM에 반영되지 않음
 
 ### S/4HANA 특정 주의사항
 
-- Enterprise Structure: 더 강화된 계층 (Company → BU → Plant → Cost Center)
-- OM 통합: PA와 더 긴밀한 연동
-- Fiori (Organizational Plan): 웹 기반 드래그-드롭 조직도 편집
+- OM 데이터 모델과 PPOME·PP01·RHINTE30은 H4S4에서도 유지
 - SFSF 경로: OM 마이그레이션 검토 (SuccessFactors)
 
 ---

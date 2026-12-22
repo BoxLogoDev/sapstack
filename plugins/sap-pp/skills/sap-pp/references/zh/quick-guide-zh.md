@@ -16,17 +16,17 @@
 - **MD04**: Stock/Requirements 列表
 
 ### MRP
-- **MD01**: MRP Run (全厂 — 一般不推荐)
+- **MD01**: MRP Run (全厂 — 运营时间内不推荐)
 - **MD02**: MRP Run (单物料多层)
 - **MD03**: MRP Run (单物料单层)
-- **MD41/MD43**: MPS Run (单项目多层 / 交互式)
+- **MD41/MD43**: MPS Run (单物料多层 / 交互式)
 - S/4HANA: **MRP Live** (CDS + HANA push-down)
 
 ### Production Orders
 - **CO01/CO02**: 创建/修改生产订单
 - **CO11N**: 确认 (Confirmation)
 - **CO13**: 取消确认
-- **COGI**: 处理自动 GR 失败列表
+- **COGI**: 重新处理自动货物移动 (发料/收货) 错误
 
 ### Repetitive Manufacturing
 - **MFBF**: Backflush

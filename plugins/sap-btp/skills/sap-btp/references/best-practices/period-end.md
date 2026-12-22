@@ -9,7 +9,7 @@
 
 ### 라이선스 관리
 - [ ] **Entitlement Usage** — quota 대비 사용
-- [ ] **CPEA 잔액** — Cloud Platform Enterprise Agreement
+- [ ] **크레딧 잔액** — CPEA / BTPEA 등 소비형 계약
 - [ ] **Service expiration** — 만료 임박 서비스 갱신
 
 ## 분기
@@ -27,7 +27,7 @@
 
 ### 연간 계약 갱신
 - BTP Enterprise 계약 갱신 협상 (영업과 협업)
-- CPEA Renewal 또는 신규 계약 전환
+- 소비형 계약(CPEA / BTPEA) 갱신 조건 확인
 - 전사 라이선스 통합 (계열사 협의)
 
 ### Year-End 보고
@@ -38,7 +38,7 @@
 ## 한국 특화
 
 - 연결산 시 BTP 비용 → FI 분개 정확성 검증
-- 부가세 처리 (해외 서비스 → 부가세 별도)
+- 부가세 처리 (공급자가 국내 법인인지 해외 법인인지에 따라 세금계산서·대리납부 확인)
 - 외환 환산 (USD/EUR 비용 → KRW)
 
 ## 연관 문서

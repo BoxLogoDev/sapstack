@@ -5,6 +5,8 @@
 
 ## SD IMG 트리 구조
 
+아래는 작업 영역별로 묶은 분류이며, 노드 이름은 실제 IMG 메뉴 이름과 다를 수 있습니다.
+
 ### 1단계: 기본 설정 (Foundational Setup)
 ```
 Sales and Distribution
@@ -17,15 +19,16 @@ Sales and Distribution
 │   └── Plant Assignment to Sales Org (OVX6)
 ├── Basic Functions
 │   ├── Document Types (VOV8)
-│   │   ├── Quotation (AG)
-│   │   ├── Sales Order (TA)
-│   │   └── Contract (MV)
+│   │   ├── Quotation (QT, 독일어 AG)
+│   │   ├── Sales Order (OR, 독일어 TA)
+│   │   └── Quantity Contract (CQ, 독일어 KM)
 │   ├── Number Range (VN01)
 │   └── Item Categories (VOV7, VOV4)
 └── Partner Functions (VOPA)
-    ├── Sold-to Party (BP)
+    ├── Sold-to Party (SP)
     ├── Ship-to Party (SH)
-    └── Bill-to Party (BL)
+    ├── Bill-to Party (BP)
+    └── Payer (PY)
 ```
 
 ### 2단계: 가격결정 & 조건 (Pricing & Conditions)
@@ -39,27 +42,24 @@ Pricing and Conditions
 │   ├── Standard Pricing Table
 │   ├── Customer-specific Table
 │   └── Material-specific Table
-├── Pricing Procedure Assignment (OVKK)
-│   ├── Sales Org + Dist Channel + Division
-│   └─ Pricing Procedure Selection
-└── Price Control Methods
-    ├── V Method (Variable)
-    └── S Method (Standard)
+└── Pricing Procedure Assignment (OVKK)
+    ├── Sales Org + Dist Channel + Division
+    ├── Document Pricing Procedure + Customer Pricing Procedure
+    └─ Pricing Procedure Selection
 ```
 
 ### 3단계: 계정결정 (Account Determination)
 ```
 Account Determination & GL Integration
 ├── Account Determination (VKOA)
-│   ├── Account Key (ERL, ERS, FRL, MWS)
+│   ├── Account Key (ERL, ERS, ERF)
 │   └─ GL Account Assignment
 ├── Revenue Account (ERL)
 ├── Revenue Deduction (ERS)
 │   ├── Discount
-│   ├── Rebate
-│   └── Returns
-├── Freight (FRL)
-└── Tax (MWS)
+│   └── Surcharge / Deduction
+├── Freight (ERF)
+└── Tax (MWS — VKOA가 아니라 세금코드 계정 설정 OB40)
 ```
 
 ### 4단계: 복사제어 (Copy Control)
@@ -69,9 +69,9 @@ Copy Control & Document Flow
 ├── Delivery → Billing (VTFL)
 ├── Order → Billing (VTFA)
 ├── Order → Order (VTAA)
-└── Item Category Determination (VOV4)
-    ├── Sales Org + Item Category Group
-    └─ Item Category Assignment
+├── Item Category Determination (Assign Item Categories)
+│   └─ Sales Document Type + Item Category Group + Usage + Higher-level Item
+└── Schedule Line Category Assignment (VOV4)
 ```
 
 ### 5단계: 여신관리 (Credit Management)
@@ -81,11 +81,9 @@ Credit Management & Risk
 ├── S/4: UKM_BP (SAP Credit Management)
 ├── Credit Check (OVA8)
 │   ├── Static Check
-│   └── Dynamic Check
-├── Risk Categories (OB01)
-└── Auto-Blocking Rules
-    ├── Credit Limit Exceeded
-    └── Dunning Level
+│   ├── Dynamic Check
+│   └── SAP Credit Management Check (S/4)
+└── Risk Categories (OB01, ECC) / Risk Classes (S/4)
 ```
 
 ### 6단계: 배송 & 물류 (Delivery & Logistics)
@@ -109,7 +107,7 @@ Billing
 ├── Output Control (NACE)
 │   ├── Invoice Output (RD00 Print)
 │   └─ EDI Output
-└── Dunning Process (F150)
+└── Dunning (F150) — FI 영역에서 설정
 ```
 
 ## 필수 구성 우선순위
@@ -123,21 +121,20 @@ Billing
 | 5 | 가격절차 | V/08 | 필수 | 필수 |
 | 6 | 조건유형 | V/06 | 필수 | 필수 |
 | 7 | 계정결정 | VKOA | 필수 | 필수 |
-| 8 | 복사제어 | VTLA | 필수 | 필수 |
+| 8 | 복사제어 | VTLA, VTFL, VTFA | 필수 | 필수 |
 | 9 | 여신관리 | OVA8, OB01 | 조건부 | 권장 |
 | 10 | 배송점 | OVXD, OVXC | 조건부 | 필요시 |
 
 ## ECC vs S/4HANA 주요 차이점
 
-| 영역 | ECC | S/4HANA 2020+ |
-|------|-----|-------------|
-| 가격절차 | V/08 (고정) | V/08 (동일, 확장 기능) |
-| 계정결정 | VKOA (회사코드 기반) | VKOA (회사코드 + 판매영역) |
-| 여신관리 | FD32 (독립) | UKM_BP (BP 통합) |
-| Revenue Recognition | MIRO 후 수동 | RAR(Revenue Accrual) 자동 |
-| 복사제어 | VTLA 수동 설정 | 자동 제안 기능 확장 |
-| Pricing Concurrency | 수동 | Pricing 최적화 (기계학습) |
-| 배송통합 | LE 별도 | TM(Transportation Mgmt) 통합 |
+| 영역 | ECC | S/4HANA |
+|------|-----|---------|
+| 가격절차 | V/08 | V/08 (동일), 문서 조건은 PRCD_ELEMENTS에 저장 |
+| 계정결정 | VKOA | VKOA (동일) |
+| 여신관리 | FD32 | UKM_BP (SAP Credit Management) |
+| Revenue Recognition | SD Revenue Recognition (VF44) | RAR (Revenue Accounting and Reporting) |
+| 리베이트 | VBO1 등 | Condition Contract Management |
+| 출력 | NACE | SAP S/4HANA Output Management (NACE도 사용 가능) |
 
 ## 검증 체크리스트
 
@@ -146,7 +143,7 @@ Billing
 [ ] 유통채널 정의 (OVXI)
 [ ] 제품군(Division) 정의 (OVXB)
 [ ] 판매조직 할당 (OVX3, OVXG, OVX6) ← 필수!
-[ ] 문서유형 정의 (VOV8) — TA(판매오더)
+[ ] 문서유형 정의 (VOV8) — OR(판매오더)
 [ ] 번호범위 정의 (VN01)
 [ ] 항목카테고리 정의 (VOV7)
 [ ] 가격절차 정의 (V/08)
@@ -169,14 +166,14 @@ Billing
 ### 2. 계정결정 불완전 → GL 전기 실패
 **문제**: VKOA에서 매출계정(ERL)은 설정했으나 할인계정(ERS) 미설정
 ```
-결과: 할인조건 있는 오더 → 전기 에러
+결과: 할인조건 있는 송장 → 회계 전표 미생성
 ```
-**해결**: VKOA → 모든 Account Key(ERL, ERS, FRL, MWS) 필수 입력
+**해결**: VKOA → 절차에 쓰인 모든 Account Key(ERL, ERS, ERF 등) 입력. 세금 키(MWS)는 OB40
 
-### 3. 복사제어 누락 → 오더→배송 미연동
+### 3. 복사제어 누락 → 오더→납품 미연동
 **문제**: VTLA(SO→Delivery)에서 항목복사 규칙 미설정
 ```
-결과: 판매오더 확정 → 배송오더 미자동생성 → 수동 작업 필요
+결과: VL01N 또는 VL10A에서 해당 품목의 납품을 생성할 수 없음
 ```
 **해결**: VTLA → 항목카테고리별 복사 규칙 정의
 

@@ -62,8 +62,9 @@ VA11 Inquiry → VA21 Quotation → VA01 Sales Order
 ### S/4HANA — FSCM
 - **UKM_BP**: Credit Segment per Business Partner
 - **UKM_MALUS_DSP**: 한도 사용률 목록
+- **UKM_MY_DCDS**: 차단 문서 처리 (Documented Credit Decision, VKM1~VKM5 대체)
 - Rule-based check (유연)
-- Risk category + Rating score
+- Risk class + Score
 
 ### 한국 현장
 - **대기업 본사 보증** 케이스 많아 여신 세그먼트 복잡
@@ -90,12 +91,12 @@ VA11 Inquiry → VA21 Quotation → VA01 Sales Order
 ### 플로우
 1. **VA01** with Return Order Type (RE)
 2. **VL01N** Return Delivery
-3. **MIGO 651** (Return GR)
+3. **VL02N** 반품 입고 전기 (이동유형 651)
 4. **VF01** Credit Memo
 
 ### 한국 현장
-- 전자세금계산서 역발행 (매입자 발행) 지원 필요 시 커스텀
-- 반품 승인 워크플로 ChaRM 연동
+- 반품 시 **수정세금계산서** 발행 (역발행은 매입자가 발행하는 별개 방식)
+- 반품 승인은 워크플로로 구성
 
 ## 7. 한국 특화
 
@@ -124,7 +125,7 @@ VA11 Inquiry → VA21 Quotation → VA01 Sales Order
 | 여신 관리 | FD32 (SD-CR) | UKM_BP (FSCM) |
 | 고객 마스터 | KNA1/KNVV + XD01 | **Business Partner (BP)** 필수 |
 | Output 결정 | NACE (조건 기법) | **BRF+ 기반** (권장) |
-| Billing Post to FI | 별도 단계 가능 | **자동** |
+| 수익 인식 | SD Revenue Recognition (VF44) | **RAR** (Revenue Accounting and Reporting) |
 
 ## 9. 자주 참조하는 SAP Note
 - **2265093** — S4TWL - Business Partner Approach

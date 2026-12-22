@@ -6,7 +6,7 @@
 
 ## 🔑 Environment Intake (local-context first)
 1. Deployment: On-Prem / RISE / network-segregated (closed network)
-2. Localization: country CVI / e-tax-invoice / e-Document
+2. Localization: country version / e-tax-invoice / e-Document
 3. DB: HANA (locale settings) / Oracle (NLS_LANG)
 4. SAPGUI language: local / EN / mixed
 
@@ -15,16 +15,16 @@
 ### 1. Codepage dump (CONVT_CODEPAGE)
 - Symptom: `CONVT_CODEPAGE` ABAP dump
 - Cause: Unicode conversion failure (legacy non-Unicode)
-- Fix: SAP Note 1929350, correct `NLS_LANG` (e.g. `*.AL32UTF8`)
+- Fix: SAP Note 1929350, matching code pages for files and RFC; keep the `NLS_LANG` set by the installation
 
-### 2. STMS import error 8 (multibyte short text)
-- Cause: multibyte object names break tp parser
-- Log: `/usr/sap/trans/log/ULOG`, `ALOG`
-- Fix: tp version upgrade, Unicode tp conversion
+### 2. STMS import error 8
+- Cause: missing prerequisite transport, dictionary activation error, syntax error
+- Log: step logs and `ALOG` in `/usr/sap/trans/log/`
+- Fix: correct the object and re-import; if only local-language texts are missing, check the installed languages (SMLT)
 
 ### 3. E-tax-invoice integration (STRUST)
-- Register **national CA certificates**
-- Root CA: country-specific certification authorities
+- Register the **CA chain** of the partner server
+- Digital-signature certificate: issued by the country's certification authorities
 - **TLS 1.2+ required** (local security guidance)
 - Harden Web Dispatcher `ssl/ciphersuites`
 
@@ -36,12 +36,12 @@
 5. Replace internal `/usr/sap/<SID>/SYS/exe/`
 
 ### 5. SAPGUI character corruption
-- SAPGUI 770+ patch
+- Supported SAP GUI release (8.x)
 - Windows "Language for non-Unicode programs"
-- Check `NLSPATH`
+- Check that the SAP GUI font supports the language
 
 ### 6. SOX authorization recertification
-- Quarterly PFCG role review audit
+- Regular (e.g. quarterly) PFCG role review
 - Use SUIM / S_BCE_68001398
 - SoD matrix management (FI/MM)
 
@@ -51,14 +51,14 @@
 - Priority Very High (production down) → 24/7
 
 ### 8. HANA locale
-- Use appropriate `COLLATION`
-- CDS `@Semantics.text.languageCode`
+- Sort with ABAP `SORT ... AS TEXT`
+- CDS text views: `@Semantics.language`, `@Semantics.text`
 - SAPGUI vs Fiori rendering differences
 
 ### 9. ChaRM workflow
-- Urgent → Normal change needs internal-control doc
+- Urgent changes need a reason and evidence of later approval
 - Approval path mapped to local org chart
-- Weekend/holiday auto-approve bypass policy
+- Named deputy approvers for weekends and holidays
 
 ### 10. Local SaaS integration
 - Country-specific accounting SaaS — many legacy connectors
@@ -81,8 +81,8 @@
 
 ## ⚠️ Forbidden
 - ❌ Production SE16N direct edit (SOX violation)
-- ❌ STMS forced import (tp -i ignore)
-- ❌ Storing CA cert as OS file (use STRUST)
+- ❌ STMS forced import (misuse of tp unconditional modes)
+- ❌ Storing private keys as unprotected OS files
 - ❌ Kernel upgrade without backup + restart test
 
 ## 📖 Related

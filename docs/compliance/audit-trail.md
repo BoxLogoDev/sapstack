@@ -8,7 +8,7 @@
 - 포맷: JSONL (JSON Lines — 라인당 1 JSON object)
 - 특징: Append-only (추가만 가능, 수정/삭제 불가)
 - 무결성: SHA256 해시 체인 (tamper detection)
-- 보관: 5-7년 (한국 법령, 감사 목적)
+- 보관: 회사 보존 규정에 따름 (이 문서는 7년을 예로 든다)
 
 **용도**:
 1. K-SOX 컴플라이언스 (분기별 내부통제 평가)
@@ -277,7 +277,7 @@ Audit Trail Period:
 
 Retention:
   - Auditor retention: Until audit completion (est. 2026-06-30)
-  - Company retention: 7 years (per K-SOX)
+  - Company retention: 7 years (company policy, example)
 ```
 
 ---
@@ -344,15 +344,15 @@ sapstack search-audit-trail \
 ### Retention Schedule
 
 ```yaml
-# K-SOX 기준 (한국)
+# 예시 값. 상법 제33조(장부 10년, 전표 5년)와 회사 규정에 맞춰 정한다
 
 retention:
   audit_trail:
-    period: "7-years"  # 상법 + 감시 요구사항
+    period: "7-years"  # 회사 정책
     storage: "immutable (WORM or encrypted archive)"
     
   evidence_bundles:
-    period: "5-years"  # 기업 회계 기준
+    period: "5-years"  # 회사 정책
     
   session_metadata:
     period: "7-years"
@@ -423,7 +423,7 @@ sapstack Audit Trail 기여:
   ✓ User activities: "who" + "action" + "timestamp"
   ✓ Exceptions: "result": "denied" 또는 "error" entries
   ✓ Security-relevant: "view_unmasked_bundle", "request_unmasked_access", etc.
-  ✓ Retention: 7년 (요구사항: min 1년)
+  ✓ Retention: 7년 (ISO 27001은 기간을 정하지 않는다)
   ✓ Protection: JSONL append-only + hash chain + immutable storage
 
 Auditor verification:

@@ -1,25 +1,22 @@
 # WM 이동유형 & 입출고 전략 구성 가이드
 
 ## SPRO 경로
-```
-SPRO → Logistics Execution → Warehouse Management
-├── Movement Type (이동유형)
-│   ├── Define Movement Type (OMLJ)
-│   └── 2-Step Movement: GR → Storage
-├── Putaway Strategy (적치 전략)
-│   ├── Fixed Bin
-│   ├── Open Storage
-│   └── Based on Material Class
-└── Picking Strategy (피킹 전략)
-    ├── FIFO / LIFO
-    ├── By Quantity (Large/Small)
-    └── By Zone (Aisle-based)
-```
+
+SPRO의 `Logistics Execution → Warehouse Management` 영역에서 아래 활동 제목을 검색합니다.
+
+| 활동 제목 | T-code |
+|----------|--------|
+| Define Movement Types (WM 이동유형) | OMLJ |
+| Define Movement Types (재고관리 인터페이스) | OMLR |
+| Activate Storage Type Search | OMLY |
+| Define FIFO Strategy / Define LIFO Strategy | OMLQ / OMLS |
+| Define Strategy for Large/Small Quantities | OMM9 |
+| Define Strategy for Fixed Bins / Open Storage / Empty Storage Bin / Addition to Existing Stock | |
 
 ## 필수 선행 구성
 - [ ] Warehouse, Storage Type, Bin 정의 완료
-- [ ] Material Master (Movement Type Indicator)
-- [ ] Plant-Warehouse Assignment
+- [ ] Material Master WM 뷰 (저장유형 지시자, 고정 빈)
+- [ ] Plant/Storage Location → Warehouse 할당 (T320)
 
 ## 구성 단계
 
@@ -32,198 +29,114 @@ MM(자재관리) 이동유형과 WM 이동유형을 연계합니다.
 #### 예시: 입고(GR) 이동유형 매핑
 
 ```
-MM Movement Type: 101 (Goods Receipt)
-└─→ 자동으로 WM 2-Step Movement 생성:
+MM 이동유형 101 (Goods Receipt, PO 참조) → WM 이동유형 101 (예시)
 
-Step 1: GR Post → Inbound Staging (ST 010)
-├── System: MIGO 입고 처리
-├── Stock: 검사 스톡 또는 Q-Stock
-└─→ Storage Bin: 010-01-01-01 (입고 존 기본 위치)
+Step 1: MIGO 전기
+├── MM 재고 증가 (재고 유형은 PO/자재 설정에 따라 가용 또는 품질검사)
+├── 입고 임시 영역(예: ST 902)에 Quant 생성 (빈은 보통 PO 번호 등 동적 빈)
+└── Putaway TR 자동 생성 (OMLR 설정)
 
-Step 2: Putaway TR 생성 → TO로 적치
-├── System: TR은 입고 시 자동, TO는 LT04 또는 자동 TO 설정(OMKX)
-├── TO: "Move from Inbound → Storage (001)"
-├── Putaway Strategy: 자재 특성에 따라 자동 배치
-└─→ Storage Bin: 001-A-01-01-01-01 (고정 bin) 또는 002-001-005 (개방 영역)
+Step 2: TR 기준 TO로 적치
+├── TO 생성: LT04 / LB10 또는 자동 TO 설정(OMKX)
+├── 저장유형 탐색(OMLY) → 적치 전략 → 빈 제안
+└── TO 확인(LT12) 후 저장 빈에 재고 반영
 ```
 
 ### 2단계: 적치 전략 (Putaway Strategy) 정의
 
-**T-code: OMMK** (적치/불출 전략) / **OMLY** (저장유형 탐색)
+**T-code: OMMK** (적치 전략) / **OMLY** (저장유형 탐색)
 
-아래 Strategy Code와 Rules는 설계 예시 이름이며, SAP 표준 지시자는 `putaway-picking-strategy.md`를 참조합니다.
+전략은 자재가 아니라 **저장유형**에 지정합니다. 자재별 차이는 자재 마스터의 저장유형 지시자와 탐색 순서로 만듭니다. 전체 지시자는 `putaway-picking-strategy.md`를 참조합니다.
 
-#### 전략 1: 고정 빈 (Fixed Bin)
+#### 전략 1: 고정 빈 (Fixed Bin) — F
 
-```
-Strategy Code: FIXED-ONLY
+- 빈: 자재 마스터 WM 뷰의 고정 빈 (저장유형별)
+- 빈이 꽉 차면 탐색 순서의 다음 저장유형으로 넘어가도록 OMLY 구성
+- 용도: 회전이 빠른 피킹 선반
 
-Rules:
-├── Inbound Material: BEARING
-│   ├── Fixed Bin Assignment: 001-A-05-02-03-01
-│   ├── Max Qty: 500 pcs (Shelf capacity)
-│   └── Always use same bin (같은 위치만 사용)
-├── IF Fixed Bin Full → Error (다른 자재 혼합 불가)
-└── Use Case: 고가 부품, 추적 필수 자재
-```
+#### 전략 2: 개방 저장소 (Open Storage) — C
 
-#### 전략 2: 개방 저장소 (Open Storage)
+- 저장유형이나 섹션 단위로 큰 빈 하나에 여러 Quant 보관
+- 용도: 바닥 적재, 큰 자재
 
-```
-Strategy Code: OPEN-BULK
+#### 전략 3: 추가 및 새 빈 — I / L
 
-Rules:
-├── Inbound Material: PLASTIC-SHEET
-│   ├── Storage Type: 002 (Open)
-│   ├── Bin Selection: Next Empty Bin (자동)
-│   ├── Mix Allowed: ✅ (같은 자재는 혼합 가능)
-│   └── Zone-based: A Zone (원재료 영역)
-├── IF Zone Full → Overflow to B Zone
-└── Use Case: 대량 구매, 가격 민감 자재
-```
-
-#### 전략 3: 추가 및 새 빈 (Addition to Existing, Next Empty)
-
-```
-Strategy Code: SMART-PLACEMENT
-
-Rules:
-├── IF Material already in Bin X with stock < Max capacity
-│   └─→ Add to Bin X (같은 빈에 추가)
-├── ELSE IF No Bin with Material Y
-│   └─→ Allocate New Bin (새 빈 할당)
-├── Priority: Minimize bin usage (빈 개수 최소화)
-└── Use Case: 중간 가격, 회전율 높은 자재
-```
+- I (Addition to Existing Stock): 같은 자재가 있고 용량이 남은 빈에 추가, 없으면 빈 빈 탐색
+- L (Next Empty Bin): 비어 있는 다음 빈
+- 용도: 랙, 회전율이 고르지 않은 자재
 
 ### 3단계: 피킹 전략 (Picking Strategy) 정의
 
 **T-code: OMLQ** (FIFO) / **OMLS** (LIFO) / **OMM9** (Large/Small)
 
-#### 전략 1: FIFO (First In, First Out)
+#### 전략 1: FIFO (First In, First Out) — F
 
-```
-Strategy Code: FIFO-STANDARD
+- 저장유형 안에서 Quant의 입고일(GR date)이 가장 오래된 것부터 제안
+- 저장유형을 넘어 창고 전체로 적용하려면 Stringent FIFO (`***`)
+- **유통기한 기준이 아닙니다.** 유통기한 순서는 H 전략(Shelf Life Expiration)을 씁니다
 
-Rules:
-├── Material: BEARING (유통기한 있음)
-├── Picking Order: Oldest Batch First
-│   ├── Batch 2024-01: 200 pcs (1월 입고)
-│   ├── Batch 2024-02: 150 pcs (2월 입고)
-│   └─→ 1월 배치 먼저 출고
-├── Bin Selection: 자동 (FIFO 순서)
-└── Use Case: 식품, 의약품, 유통기한 관리 필수
-```
+#### 전략 2: LIFO (Last In, First Out) — L
 
-#### 전략 2: LIFO (Last In, First Out)
+- 가장 최근 입고 Quant부터 제안
+- 용도: 블록 적재처럼 나중에 쌓은 것을 먼저 꺼내야 하는 물리적 구조
+- 식품·의약품처럼 기한이 있는 품목에는 쓰지 않습니다
 
-```
-Strategy Code: LIFO-LIQUIDATION
+#### 전략 3: Large/Small 수량 분리 — M
 
-Rules:
-├── Material: SEASONAL-PRODUCT (계절 상품)
-├── Picking Order: Newest Batch First
-├── Purpose: 재고 회전율 개선
-└── Use Case: 가공식품, 온도 민감 제품
-```
+- 자재 마스터의 제어 수량과 비교해 대량은 벌크 저장유형, 소량은 피킹 저장유형에서 제안
+- 저장유형 탐색 순서에 소량용과 대량용 유형을 함께 넣어야 동작
 
-#### 전략 3: Large/Small 수량 분리
+#### 구역별 피킹
 
-```
-Strategy Code: LARGE-SMALL-SPLIT
-
-Rules:
-├── Large Qty Picking (≥ 100 pcs):
-│   ├── Bin Selection: Bulk Area (ST 002)
-│   └── Pick all from one bin (효율성)
-├── Small Qty Picking (< 100 pcs):
-│   ├── Bin Selection: Shelf Bins (ST 001)
-│   └── Multiple bins allowed (조각 사용)
-└── Use Case: 제조, 부품 조립
-```
-
-#### 전략 4: Zone-based Picking (Aisle-based)
-
-```
-Strategy Code: ZONE-BASED
-
-Rules:
-├── Zone A (Origin Materials): Picking Routes A1, A2, A3
-├── Zone B (Components): Picking Routes B1, B2
-├── Zone C (Finished Goods): Picking Route C1
-└─→ Picking Task 순서: A → B → C (최적 동선)
-
-Benefits:
-├── 작업자 이동 거리 최소화
-├── Picking time 30% 감소
-└── Error rate 감소
-```
+WM에는 구역별 피킹이라는 불출 전략이 없습니다. 피킹 영역(picking area)과 납품 그룹으로 TO를 나누어 같은 효과를 냅니다.
 
 ## 구성 검증
 
 **T-code: LB03** (Display Transfer Requirement) / **LT22** (저장유형별 TO 조회)
 
 ```
-테스트 1: GR 입고 시 2-Step Movement
-├── MIGO: 입고 처리 (MM)
-├── Auto-create: Putaway TR (WM)
-└─→ LB10 (저장유형별 TR 목록) 확인 ✅
+테스트 1: 입고
+├── MIGO 입고 처리
+└─→ LB10 (저장유형별 TR 목록)에서 Putaway TR 확인
 
-테스트 2: Putaway TO 확인
-├── T-code: LX02 (Stock List)
-├── Inbound Bin (010): GR 수량 확인
-├── Fixed Bin (001): 아직 0 (putaway 미완료)
-└─→ LT04로 TO 생성, LT12로 확인 후 재조회
+테스트 2: 적치
+├── LX02 (Stock List): 입고 임시 영역(예: 902)에 GR 수량 확인
+├── LT04로 TO 생성 → 제안된 저장유형과 빈 확인
+└─→ LT12로 확인 후 LX02 재조회
 
-테스트 3: Picking 자동화
-├── SO (판매오더) 생성
+테스트 3: 피킹
 ├── Delivery 생성 (VL01N)
-└─→ Picking TO 생성 (LT03)
-    ├── 출고 빈: 불출 전략에 따라 제안
-    └─→ TO 확인(LT12) 후 Goods Issue (VL02N)
+├── LT03로 피킹 TO 생성 → 불출 전략에 따른 출고 빈 확인
+└─→ TO 확인(LT12) 후 Goods Issue (VL02N)
 ```
 
 ## 주의사항
 
 ### 1. 고정 빈 과포화
-❌ **하지 말 것**: Fixed Bin 용량 미체크
-✅ **권장**: Bin 용량 설정 필수 (무게, 부피)
+✅ **권장**: 용량 점검과 보충(replenishment) 기준 수량을 함께 설정
 
 ### 2. Putaway 전략 충돌
-❌ **하지 말 것**: Material마다 다른 strategy (혼란 야기)
-✅ **권장**: Material Group별 통일된 전략
+✅ **권장**: 저장유형 지시자를 자재 특성별로 몇 개만 두고 탐색 순서를 단순하게 유지
 
-**설정**:
+예시:
 ```
-Material Group A (고가 부품) → FIXED-ONLY
-Material Group B (대량 자재) → OPEN-BULK
-Material Group C (일반 부품) → SMART-PLACEMENT
+저장유형 지시자 FIX (피킹 선반 자재) → 001
+저장유형 지시자 BLK (대량 자재)     → 002
 ```
 
 ### 3. FIFO vs LIFO 오류
 ❌ **하지 말 것**: 식품에 LIFO 적용
-✅ **권장**: 유통기한 품목 → FIFO 필수
+✅ **권장**: 유통기한 품목 → H (SLED), 그 외 선입선출 품목 → F 또는 `***`
 
-### 4. 한국 현장: 다중 언어 label
-❌ **하지 말 것**: Bin number (001-A-01-01) 만 사용
-✅ **권장**: Bin label에 한국어 설명 추가 (QR code)
-
-```
-Label Format:
-┌─────────────────┐
-│ 001-A-01-01-01  │
-│  원재료 영역 A   │
-│  BEARING         │
-│  Qty: 500pcs    │
-└─────────────────┘
-```
+### 4. 한국 현장: 빈 라벨
+✅ **권장**: 저장유형, 빈 번호(최대 10자), 한국어 구역명, 검증용 바코드를 함께 표시. 자재와 수량은 바뀌므로 빈 라벨에 넣지 않기
 
 ## S/4 EWM 전환 시 고려사항
 
 WM → EWM:
-1. 2-Step Movement → Warehouse Task (더 자동화)
-2. Manual Putaway → Wave/Task기반 (효율성)
-3. RF Device → Mobile (모바일 앱)
+1. TR/TO → Warehouse Request, Warehouse Task, Warehouse Order
+2. 적치 전략 → Putaway Rule, 불출 전략 → Stock Removal Rule (다시 설계)
+3. LM00 RF → /SCWM/RFUI
 
 ## 다음 단계
 - 고급: RF Framework, Wave Management — EWM으로 전환 권장

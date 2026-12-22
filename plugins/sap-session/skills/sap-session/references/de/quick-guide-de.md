@@ -99,4 +99,4 @@ Regel: 2+ Turns erwartet ODER 2+ Hypothesenkandidaten → sap-session.
 ## 📚 Weiterführend
 - `references/turn-formats.md`, `references/evidence-bundle-guide.md`
 - `references/session-state-lifecycle.md`, `references/korean-field-language.md`
-- `../../../schemas/` — 5 JSON-Schemas; `../../../CLAUDE.md` — Universal Rules
+- `../../../../../../schemas/` — 7 JSON-Schemas; `../../../../../../CLAUDE.md` — Universal Rules

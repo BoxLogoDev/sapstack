@@ -2,7 +2,7 @@
 
 ## 🔑 환경 인테이크
 1. BTP 환경 (Cloud Foundry / Kyma / ABAP Environment)
-2. Region (한국은 주로 Singapore APJ)
+2. Region (한국은 Seoul `ap12`, 필요한 서비스 제공 여부 확인)
 3. Subscription 종류 (Free/Trial/Standard/Enterprise)
 
 ## 📚 핵심
@@ -20,7 +20,7 @@
 - i18n 지원 (한국어 리소스 번들)
 
 ### Integration Suite
-- **iFlow 설계** — Open Connectors, Cloud Integration
+- **iFlow 설계** — Cloud Integration (Open Connectors는 갱신 계약에서 제외, 제공 여부 확인)
 - 주요 Adapter: HTTP/REST, SFTP, SOAP, OData, IDoc
 - **API Management** — Rate limiting, Policy 적용
 
@@ -30,9 +30,9 @@
 - **Cloud Connector** — 온프레미스 연결
 
 ## 🇰🇷 특화
-- **SG(Singapore) 리전** 지연 시간 — 한국 사용자 기준 30~60ms
-- **한국 데이터 레지던시** 요구 시 Private Cloud 검토 필요
-- **한국 카카오톡/네이버 로그인** 통합 — XSUAA 커스텀 IdP
+- **서울 리전(ap12, AWS)** 사용 가능 — 싱가포르·도쿄 리전과 지연 시간·서비스 제공 범위 비교
+- **한국 데이터 레지던시** 요구 시 서비스별 데이터 저장 위치 확인
+- **카카오/네이버 로그인** 통합 — Identity Authentication(IAS)을 거쳐 연동
 - **한국 PG사 연동** (토스페이, KG이니시스) — Integration Suite iFlow 커스텀
 
 ## 🤖 개발 워크플로
@@ -43,5 +43,5 @@
 
 ## ⚠️ 주의
 - **Cloud Foundry Space 권한** 분리 — Dev/Test/Prod
-- **Destination**에 크리덴셜 저장 시 암호화 활성화
+- **Destination** 크리덴셜은 서비스가 저장. 소스·Git에 적지 말고 가능하면 인증서·OAuth 사용
 - **XSUAA xs-security.json** 변경은 재배포 필수

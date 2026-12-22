@@ -19,29 +19,29 @@ SAP User Authentication Methods:
 
 1. Basic Authentication (User + Password)
    ├─ RFC Function Call: RFC protocol (SAP 고유)
-   ├─ REST API: User + Password (deprecated 2020)
-   ├─ Risk: Plain text 전송 (암호화 필수)
+   ├─ REST/OData API: User + Password (HTTPS 필수)
+   ├─ Risk: 암호 노출 (전송 구간은 SNC/TLS로 보호)
    └─ Limitation: MFA 미지원 (legacy)
 
 2. Certificate-based Authentication
    ├─ X.509 Client Certificate
-   ├─ Setup: Digital Certificate (CMS 발급)
+   ├─ Setup: Digital Certificate (사내 또는 공인 CA 발급)
    ├─ Complexity: Certificate Renewal (연 1회)
-   └─ SAP Portal: Certificate Management (T-code STRUST)
+   └─ Trust Manager: 서버 인증서 관리 (T-code STRUST), 사용자 매핑은 별도
 
-3. OAuth 2.0 (SAP Cloud Platform)
-   ├─ Cloud 전용 (On-Premise 미지원)
-   ├─ Token-based (JWT)
-   └─ Scope: Fiori Apps only (Backend RFC 미지원)
+3. OAuth 2.0
+   ├─ Cloud(BTP)와 On-Premise(AS ABAP, T-code SOAUTH2) 모두 지원
+   ├─ Token-based
+   └─ Scope: HTTP/OData 서비스 (RFC 프로토콜에는 직접 쓰지 않음)
 
 4. SAML 2.0 (Enterprise SSO)
    ├─ Identity Provider (AD, Okta, Azure)
    ├─ Setup: Metadata Exchange
-   └─ Use Case: Portal Logon only (API 미지원)
+   └─ Use Case: 브라우저 SSO (Fiori, Web GUI). API는 OAuth의 SAML Bearer 흐름으로 연계
 
-한국 대기업 현실:
-  ├─ 대부분: Basic Auth + Service User (비추천)
-  ├─ 상급사: Certificate + Firewall IP Whitelist
+자주 보는 구성:
+  ├─ Basic Auth + Service User (보안상 비추천)
+  ├─ Certificate/SNC + Firewall IP Whitelist
   ├─ 클라우드: OAuth (SAP Cloud)
   └─ 문제: Service User 암호 주기적 변경 → 자동화 어려움
 ```
@@ -64,20 +64,19 @@ Destination: SAP_EXTERNAL_SYSTEM
 │   └─ Timeout: 30 seconds
 │
 ├─ Security:
-│   ├─ Logon Type: Cert. & Logon (Double Auth)
-│   ├─ SSL/TLS: TLS 1.3
-│   ├─ IP Restriction: YES
-│   │   └─ Whitelist: 10.20.30.40, 10.20.30.50
+│   ├─ SNC: Active (RFC 암호화. TLS는 HTTP Destination에서 사용)
+│   │   └─ SNC Name: p:CN=SAP, O=Company, C=KR
 │   │
 │   └─ Gateway:
 │       ├─ Gateway Host: gwhost.company.com
-│       ├─ Gateway Service: 3300
-│       └─ SNC Name: p/cn=sap/o=company/c=kr
+│       └─ Gateway Service: sapgw00 (포트 3300)
+
+접속 IP 제한은 SM59가 아니라 방화벽, SAProuter, Gateway ACL(secinfo/reginfo)에서 건다.
 
 Problem:
-  └─ "외부 시스템이 매달 암호를 변경해야 함"
+  └─ "외부 시스템도 90일마다 암호를 변경해야 함"
      (IT Security Policy: Service Account 90일 주기 변경)
-     → 자동화 도구가 매월 깨짐
+     → 바꾸지 않으면 자동화 도구 접속이 끊김
      → 수동 개입 필수
 ```
 
@@ -146,12 +145,12 @@ T-code: SM59 (Destination 설정)
 
 허용되는 연결:
 ├─ RFC Destination (SAP → SAP): 포트 3300
-│   └─ Example: SAP PRD → SAP DEV (원격 지원용)
+│   └─ Example: SAP S/4HANA → SAP BW (33NN, NN은 인스턴스 번호)
 │
 ├─ HTTP/HTTPS (Outbound): 포트 443
 │   └─ Example: SAP → NTS (전자세금계산서), SAP → BTP
 │
-├─ Database: 포트 35013 (HANA)
+├─ Database: 포트 3NN13/3NN15 (HANA SQL, NN은 인스턴스 번호)
 │   └─ Example: SAP Application → HANA Database
 │
 └─ Printing: 포트 515 (LPD)
@@ -175,7 +174,7 @@ T-code: SM59 (Destination 설정)
 ```
 한국 기업 (코스피 상장):
   ├─ 내부회계관리제도 (K-SOX)
-  │   └─ "정보시스템 감시 강화" (2023년 강화)
+  │   └─ 정보기술 일반통제(ITGC)가 평가 범위에 포함
   │
   ├─ 감시항목:
   │   ├─ 누가 (User) 무엇을 (Transaction) 했는가 (Audit Log)
@@ -184,25 +183,25 @@ T-code: SM59 (Destination 설정)
   │   └─ 접근 권한(Authorization)이 부적절한가 (SoD)
   │
   └─ 보관 요구사항:
-      ├─ Audit Log: 최소 3년 보관
-      ├─ Change Document: 최소 5년 보관
-      └─ Transaction Approval: 영구 보관 (법정)
+      ├─ Audit Log: 회사 정책과 감사인 협의로 결정
+      ├─ 전표: 5년 (상법 제33조)
+      └─ 상업장부와 영업에 관한 중요서류: 10년 (상법 제33조)
 
 실제 감시:
   T-code: SM19 (Audit Log 설정, 조회는 SM20)
   ├─ Activated: YES
-  ├─ Filters:
-  │   ├─ FI Module (모든 거래)
-  │   ├─ Sensitive Tables (LFA1, KNA1, MARA)
-  │   └─ Authorization Changes (T-code PFCG)
+  ├─ Filters (클라이언트, 사용자, 이벤트 클래스 단위):
+  │   ├─ Logon, RFC Logon
+  │   ├─ Transaction Start, Report Start, RFC Call
+  │   └─ User Master Changes
   │
-  └─ Capture:
+  └─ 필드 변경 내역은 Change Document(CDHDR/CDPOS)에서 확인:
       ├─ User ID: ADMIN
       ├─ Action: Vendor Master Change (FK02)
-      ├─ Field Changed: GL Account
-      ├─ Old Value: 400100 → New Value: 400200
+      ├─ Field Changed: Reconciliation Account (LFB1-AKONT)
+      ├─ Old Value: 210100 → New Value: 210200
       ├─ Timestamp: 2024-04-10 14:35:21
-      └─ IP Address: 10.20.31.100
+      └─ T-code: FK02 (접속 단말은 Security Audit Log SM20에서 확인)
 
 AI가 SAP 거래를 직접 실행하면:
   ├─ Audit Log: "User: RFC_SERVICE_USER"
@@ -214,7 +213,7 @@ AI가 SAP 거래를 직접 실행하면:
   └─ 감시인의 질문:
       "이 거래는 누가 요청했고, 누가 승인했는가?"
       → AI의 답: "I analyzed the data and decided" (감사 불가능)
-      → 결론: "RFC 기반 자동화는 감사 준법 위반"
+      → 결론: "요청자와 승인자를 남기지 않는 자동화는 감사에서 지적될 수 있다"
 ```
 
 ### 1.4 변경관리 (Change Management)
@@ -222,7 +221,7 @@ AI가 SAP 거래를 직접 실행하면:
 **IT Governance**:
 
 ```
-SAP 변경의 3가지 방법:
+SAP 변경의 3가지 방법 (기간은 예시):
 
 방법 1: Function (RFC) 추가
   ├─ Developer: ABAP 코더
@@ -262,11 +261,10 @@ SAP 변경의 3가지 방법:
   ├─ User: Finance Analyst
   ├─ T-code: FB50 (Manual Posting)
   ├─ Approval: Manager (임시저장 전표를 FBV0로 전기, 또는 Workflow)
-  └─ Audit: 즉시 Audit Log 기록
+  └─ Audit: 전표 헤더(BKPF)에 입력자와 시각 기록
 
 결론:
-└─ "RFC 기반 자동화는 변경관리 오버헤드가 크므로,
-    대기업은 거의 하지 않는다"
+└─ "RFC 기반 자동화는 변경관리 오버헤드가 크다"
 ```
 
 ---
@@ -278,10 +276,10 @@ SAP 변경의 3가지 방법:
 ```
 Advantages:
 
-1. 감사(Audit) 완벽 준수
+1. 감사(Audit) 부담 감소
    ├─ No Write Operation
-   ├─ No Authorization Required (읽기만 가능)
-   └─ No Approval Workflow
+   ├─ 조회 권한만 필요 (S_TCODE, S_TABU_DIS/S_TABU_NAM 등)
+   └─ 거래 승인 Workflow 불필요
 
 2. 보안 위험 최소화
    ├─ Data Corruption 불가능
@@ -292,12 +290,11 @@ Advantages:
    ├─ No RFC Function 개발 필요
    ├─ No Testing Cycle
    ├─ No Transport Management
-   └─ 구현: 1-2주 (vs RFC: 3-4주)
+   └─ 구현 범위가 작음
 
 4. 유지보수 간편
-   ├─ SAP 버전 업그레이드 무관
-   ├─ Patch 적용 시 수정 불필요
-   └─ Cost 극소화
+   ├─ SAP에 설치한 개발물이 없음
+   └─ 업그레이드 때는 T-code·화면 변경만 확인
 ```
 
 ### 2.2 Read-Only 진단 도구
@@ -316,7 +313,7 @@ Advantages:
    │   ├─ SQL Statements Executed
    │   ├─ Database Time (ms)
    │   ├─ Fetch Counts
-   │   └─ Lock Contention
+   │   └─ Enqueue Trace (Lock 요청, 선택 시)
    │
    ├─ Export: TXT, CSV로 다운로드
    └─ 예시:
@@ -327,11 +324,11 @@ Advantages:
 2. System Log (T-code: SM21)
    ├─ 목적: System-wide Event Logging
    ├─ 정보:
-   │   ├─ User Logon/Logoff
-   │   ├─ Failed Authorization Checks
-   │   ├─ Batch Job Execution
+   │   ├─ 시스템 기동·정지
+   │   ├─ Runtime Error (상세는 ST22)
+   │   ├─ Update 중단 (상세는 SM13)
    │   ├─ Database Errors
-   │   └─ Termination Codes (ABEND)
+   │   └─ Work Process 이상 종료
    │
    ├─ Export: SM21 → Analysis Tools
    │   ├─ Log Download (일일)
@@ -339,38 +336,37 @@ Advantages:
    │   └─ Analysis
    │
    └─ 예시:
-       "User ADMIN attempted to access LFA1 (Vendor)
-        but Authorization P_PURCHASING is missing"
+       "Run-time error TIME_OUT occurred"
+       (권한 실패는 SM21이 아니라 SU53, SM20에서 확인)
 
 3. Batch Job Log (T-code: SM37)
    ├─ 목적: Background Job Status
    ├─ 정보:
    │   ├─ Job Name, Job Number
    │   ├─ Created By, Run Date/Time
-   │   ├─ Status (Scheduled, Running, Completed, Failed)
-   │   ├─ Return Code (0 = OK, >0 = Error)
-   │   └─ Spool Output (Log)
+   │   ├─ Status (Scheduled, Released, Ready, Active, Finished, Canceled)
+   │   ├─ Job Log
+   │   └─ Spool Output
    │
    ├─ Analysis:
    │   ├─ Job Duration (기대값 vs 실제)
    │   ├─ Failure Trends
-   │   └─ Resource Usage (CPU, Memory)
+   │   └─ 실행 시간이 겹치는 Job
    │
    └─ 예시:
        Job: SAPF190 (FI 대사, F.03)
        Duration: 120 minutes (정상)
-       Status: COMPLETED ✓
-       Return Code: 0
+       Status: Finished ✓
 
 4. Data Browser (T-code: SE16N)
-   ├─ 목적: Table Data Read (No Modify)
+   ├─ 목적: Table Data Read
    ├─ Scope:
    │   ├─ All Tables (LFA1, KNA1, MARA, VBAK 등)
    │   ├─ Filter & Sort
    │   └─ Export to Excel
    │
    ├─ 제약:
-   │   ├─ Read-Only (수정 불가)
+   │   ├─ 조회 권한만 부여 (변경 권한이 있으면 일부 테이블은 수정 가능)
    │   ├─ Performance: Large Tables 조회 느림
    │   └─ Sensitive Data: 정책상 접근 제한 가능
    │
@@ -415,8 +411,8 @@ Traditional Approach (근본원인 분석 실패):
 
 sapstack Evidence Loop (근본원인 파악):
 
-1단계: SM21 (System Log) 분석
-  ├─ Issue: "FI-CL Period Close 권한 오류"
+1단계: SU53 (권한 검사 실패) 확인
+  ├─ Issue: "결산 태스크 실행 권한 오류"
   ├─ User FINANCE_MANAGER:
   │   └─ "FCLOCO (Closing Cockpit) 권한 부재"
   │
@@ -430,8 +426,8 @@ sapstack Evidence Loop (근본원인 파악):
   │
   └─ Finding: CC 1100이 병목 ✓
 
-3단계: SM21 (CC 1100 관련 로그)
-  ├─ Error: "GL Account 190000 불일치"
+3단계: FBICR3 (회사간 미결 항목 대사, CC 1100)
+  ├─ 결과: "CC 1000 ↔ CC 1100 금액 불일치"
   │   └─ Due-to/Due-from 미결제
   │
   └─ Finding: IC 거래 미소거 ✓
@@ -444,11 +440,11 @@ sapstack Evidence Loop (근본원인 파악):
   │
   └─ Finding: IC 대사 미진행 ✓
 
-5단계: FS10N (GL 150000 분석)
-  ├─ GL 150000 (IC Due-to):
-  │   ├─ CC 1000: -50M
-  │   ├─ CC 1100: +45M
-  │   └─ Mismatch: -5M (차이 원인 불명)
+5단계: FS10N (IC 계정 분석)
+  ├─ IC 계정 잔액:
+  │   ├─ CC 1000 (채무): -45M
+  │   ├─ CC 1100 (채권): +50M
+  │   └─ Mismatch: 5M (차이 원인 불명)
   │
   └─ Finding: 5M 차이의 원인 조사 필요 ✓
 
@@ -459,12 +455,12 @@ sapstack Diagnosis (종합):
 Primary Issue: CC 1100의 IC 거래 미소거 (50M)
   ├─ 원인: IC 대사(FBICR3)와 반제(F.13) 미실행
   ├─ 발견 근거:
-  │   ├─ SM21: GL 불일치 오류 로그
+  │   ├─ FBICR3: 회사간 금액 불일치
   │   ├─ FBL5N: CC 1100 미수금 50M
-  │   ├─ FS10N: GL 150000 양측 불일치
+  │   ├─ FS10N: IC 계정 양측 불일치
   │   └─ FCLOCO: CC 1100 Period Close Pending
   │
-  └─ Impact: Period Close 불가 (GL Balance 깨짐)
+  └─ Impact: 회사간 대사 태스크 미완료로 결산 지연 (각 회사 장부의 차대는 맞음)
 
 Secondary Issue: 5M 차이 미설명
   ├─ 가능성:
@@ -477,7 +473,7 @@ Secondary Issue: 5M 차이 미설명
 Remediation Steps:
   Step 1: IC 대사 후 반제 (T-code: FBICR3 → F.13)
           → 정산 대상 50M 확인
-          → 결과: CC 1100 GL 150000 = 0 ✓
+          → 결과: 정산된 항목 반제 ✓
   
   Step 2: 5M 차이 분석
           → Finance Manager가 송금 기록 재검토
@@ -486,14 +482,13 @@ Remediation Steps:
   
   Step 3: GL 재검증
           → FS10N 다시 실행
-          → GL 150000: 0 ✓
+          → 양측 IC 잔액 일치 ✓
   
   Step 4: FCLOCO 상태 다시 확인
           → CC 1100 Period Close: COMPLETED ✓
 
 Expected Outcome:
-  └─ Period Close 10일 지연 → 즉시 해결
-     (IC 대사·반제 1시간 + 재검증 30분)
+  └─ 대사 태스크 완료 후 Period Close 진행
 
 This is how Read-Only diagnostics enable human-driven remediation
 WITHOUT requiring write access or RFC development."
@@ -531,13 +526,13 @@ sapstack: Evidence Loop 모델 (해결책):
   
   ┌──────────────────────────────────────┐
   │ sapstack (Claude-powered AI)        │
-  │ ├─ ST05 (SQL Trace) 분석            │
-  │ ├─ SM21 (System Log) 수집            │
-  │ ├─ FBL3N (GL Ledger) 쿼리           │
-  │ └─ FS10N (G/L 잔액) 조회         │
-  │ → 모두 READ-ONLY ✓                  │
+  │ ├─ ST05 (SQL Trace) 결과 해석       │
+  │ ├─ SM21 (System Log) 결과 해석       │
+  │ ├─ FBL3N (G/L 라인) 결과 해석       │
+  │ └─ FS10N (G/L 잔액) 결과 해석    │
+  │ → 조회는 운영자가 실행 ✓            │
   └──────────────────────────────────────┘
-           │ (정보만 수집)
+           │ (운영자가 조회 결과를 전달)
            ↓
   ┌──────────────────────────────────────┐
   │ SAP System (데이터 소스로만 사용)   │

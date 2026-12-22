@@ -18,7 +18,7 @@ These documents are **templates and reference materials** designed to:
 ### The Problem
 SAP environments frequently handle:
 - **Regulated data**: PII, financial records, audit trails
-- **Compliance obligations**: K-SOX (한국 기업 회계관리법), GDPR, SOC 2, ISO 27001
+- **Compliance obligations**: K-SOX (내부회계관리제도), GDPR, SOC 2, ISO 27001
 - **Audit requirements**: External auditors, regulatory agencies, internal controls
 
 sapstack collects diagnostic "Evidence Bundles" from SAP systems to help diagnose problems. These bundles may inadvertently include sensitive data (GL balances, cost allocations, employee identifiers).
@@ -89,7 +89,7 @@ Auditor sees:   Correlation between Evidence Bundle and TR history
 # Compliance settings
 compliance:
   framework: "k-sox"  # or "soc2", "iso27001", "gdpr"
-  retention_days: 1825  # 5 years for K-SOX (상법)
+  retention_days: 1825  # Example (5 years). Set it from 상법 제33조 and your own policy
   pii_scrub: true
   classification_required: true
   audit_trail_immutable: true
@@ -170,7 +170,7 @@ When external auditors request evidence:
 
 ### Scenario 1: Financial Institution, SAP ECC 6.0, On-Premise
 
-**Regulations**: K-SOX (기업 회계관리법) + GDPR (if EU customers)
+**Regulations**: K-SOX (내부회계관리제도, 외부감사법) + GDPR (if EU customers)
 
 **Steps**:
 1. Read `k-sox.md` → understand ITGC (IT General Controls)
@@ -200,10 +200,10 @@ When external auditors request evidence:
 
 ### Scenario 3: Government Agency, S/4HANA RISE (SAP Cloud)
 
-**Regulations**: K-SOX (if public agency accounting) + 정보보안 기준 (ISMS) + 개인정보보호법
+**Regulations**: Public-sector accounting and audit rules + 정보보안 기준 (ISMS) + 개인정보보호법
 
 **Steps**:
-1. Read `k-sox.md` → Government agencies have stricter ITGC requirements
+1. Read `k-sox.md` → Use the ITGC mapping as a reference (외부감사법 applies to companies, not agencies)
 2. Read `air-gapped-deployment.md` → Offline bundle handling for classified data
 3. Apply `pii-handling.md` with high sensitivity → Government data = restricted classification
 4. Implement `gdpr-article-32.md` measures → Encryption, access control

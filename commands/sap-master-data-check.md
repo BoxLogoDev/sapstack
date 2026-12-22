@@ -52,8 +52,8 @@ argument-hint: [vendor|customer|material|equipment|all] [회사코드]
 - 조회 T-code: MM03
 
 #### 장비 (Equipment)
-- [ ] 원가센터 (EQUI-KOSTL) 할당 여부
-- [ ] 기능위치 (EQUI-TPLNR) 할당 여부
+- [ ] 원가센터 (ILOA-KOSTL) 할당 여부
+- [ ] 기능위치 (ILOA-TPLNR) 할당 여부
 - 조회 T-code: IE03
 
 ### Step 4 — 결과 보고

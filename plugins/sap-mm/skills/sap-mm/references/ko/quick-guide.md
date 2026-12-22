@@ -3,7 +3,7 @@
 ## 🔑 환경 인테이크
 1. SAP 릴리스 (S/4는 MATDOC 신테이블)
 2. 플랜트 / 저장위치 (사용자 제공)
-3. MM 기간 (**OMSY** — 현+전 2개월만 허용)
+3. MM 기간 (**OMSY** — 현 기간과 직전 기간만 전기 가능)
 
 ## 📚 핵심
 
@@ -16,7 +16,7 @@
 ### Inventory
 - **MIGO**: GR/GI/Transfer posting
 - **MB52**: 재고 현황 (전체)
-- **MB5B**: 전기간 재고 (음수 재고 체크)
+- **MB5B**: 전기일 기준 재고
 - **MMBE**: 전체 재고 상황
 
 ### Invoice Verification

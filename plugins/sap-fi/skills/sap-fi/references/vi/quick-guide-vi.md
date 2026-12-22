@@ -32,21 +32,21 @@
 - Ứng trước: **F-37** (yêu cầu), **F-29** (hạch toán), **F-39** (xóa nợ)
 
 ### GL — Sổ cái
-- Xung đột trạng thái trường — ba nguồn: **OBC4** (nhóm trạng thái trường, gán cho tài khoản trong **FS00**) + **OB41** (mã hạch toán) + **OBD4** (nhóm tài khoản)
+- Xung đột trạng thái trường khi nhập chứng từ — hai nguồn: **OBC4** (nhóm trạng thái trường, gán cho tài khoản trong **FS00**) + **OB41** (mã hạch toán). Bắt buộc + ẩn = lỗi. **OBD4** (nhóm tài khoản) chỉ điều khiển các trường của dữ liệu gốc tài khoản
 - Đánh giá ngoại tệ — **FAGL_FC_VAL** (luôn chạy Test Run trước)
 - Đối trừ tự động — **F.13** (Test Run trước)
-- Chuyển số dư — **F.16** (ECC) / **FAGLGVTR** (New G/L)
+- Chuyển số dư — **F.16** (ECC) / **FAGLGVTR** (New G/L, S/4HANA)
 
 ### AA — Kế toán tài sản
 - Chạy khấu hao — **AFAB**
 - Chuyển tài sản — **ABUMN**
-- Đóng năm — **AJAB**
+- Đóng năm — **AJAB** (S/4HANA 1909 trở lên: **FAA_CMP**)
 
 ## 🚨 Vấn đề thường gặp
 
 ### "FB01 không thể hạch toán vào tài khoản đối chiếu nhà cung cấp"
 - Nguyên nhân: LFB1-AKONT là tài khoản đối chiếu
-- Giải pháp: Dùng **FB60** (hóa đơn nhà cung cấp) hoặc Special G/L (F-47/F-48). FB01 không thể hạch toán trực tiếp vào tài khoản đối chiếu.
+- Giải pháp: Hạch toán vào nhà cung cấp: **FB60**, hoặc FB01 với mã nhà cung cấp và mã hạch toán nhà cung cấp (ví dụ 31). Không thể nhập tài khoản đối chiếu như một dòng G/L.
 
 ### "F110 không chọn được mục nào"
 - Nhà cung cấp thiếu phương thức thanh toán (XK03 → LFB1.ZWELS trống)
@@ -79,20 +79,20 @@
 
 ## ECC vs S/4HANA điểm chính
 
-- **GL**: BSEG/BKPF → ACDOCA (Universal Journal trong S/4)
+- **GL**: ACDOCA (Universal Journal) là bảng chi tiết chính trong S/4; BKPF/BSEG vẫn được ghi
 - **AR Tín dụng**: FD32 → UKM_BP (FSCM)
 - **AA**: AA cổ điển → New Asset Accounting (bắt buộc trong S/4)
-- **Bank**: FI12 → BAM (Bank Account Management)
+- **Bank**: FI12 → FI12 cộng với BAM (Bank Account Management) cho dữ liệu gốc tài khoản ngân hàng
 
 ## 🇻🇳 Bản địa hóa Việt Nam
 
-- **VAT (Thuế GTGT)**: tỷ suất 0%, 5%, 8%, 10% — cấu hình FTXP
-- **Hóa đơn điện tử (E-Invoice)**: theo Nghị định 123/2020/NĐ-CP — bắt buộc từ 2022
+- **VAT (Thuế GTGT)**: thuế suất 0%, 5%, 10% (8% là mức giảm tạm thời đến 31/12/2026) — cấu hình FTXP
+- **Hóa đơn điện tử (E-Invoice)**: theo Nghị định 123/2020/NĐ-CP (sửa đổi bởi Nghị định 70/2025/NĐ-CP) — bắt buộc từ 7/2022
 - **PIT (Thuế TNCN)**: khấu trừ tại nguồn — cấu hình Extended Withholding Tax trong SPRO
 - **Báo cáo thuế GTGT**: hàng tháng/quý
 - **Báo cáo tài chính**: VAS (Chuẩn mực kế toán Việt Nam) song song IFRS
 - **Bảo hiểm xã hội**: SI/HI/UI — tích hợp với HCM module
-- **GDT (Tổng cục Thuế)**: kết nối hệ thống thuế điện tử
+- **Cơ quan thuế (GDT, nay là Cục Thuế)**: kết nối hệ thống thuế điện tử
 
 ## ⚠️ Ngoài phạm vi
 
@@ -105,5 +105,5 @@
 
 - `closing-checklist.md` — danh sách kiểm tra đóng sổ tháng/quý/năm
 - `tcode-reference.md` — danh sách T-code đầy đủ
-- `../../../sap-co/skills/sap-co/SKILL.md` — tích hợp kế toán chi phí
-- `../../../sap-tr/skills/sap-tr/SKILL.md` — tích hợp quản lý tiền
+- `../../../../../sap-co/skills/sap-co/SKILL.md` — tích hợp kế toán chi phí
+- `../../../../../sap-tr/skills/sap-tr/SKILL.md` — tích hợp quản lý tiền

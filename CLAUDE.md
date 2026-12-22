@@ -107,14 +107,14 @@ User guide: `docs/sap-dev.md`. Character and voice: `MASCOT.md`.
 | TR              | ✓       | ✓          | ✓    | △            |
 | MM/SD/PP        | ✓       | ✓          | ✓    | ✓            |
 | HCM on-prem     | ✓       | ✓ (H4S4)   | ✓    | ✗            |
-| SuccessFactors  | ✗       | ✓ (hybrid) | ✓    | ✓            |
+| SuccessFactors  | ✓ (hybrid) | ✓ (hybrid) | ✓    | ✓            |
 | ABAP classic    | ✓       | ✓          | ✓    | ✗ (ABAP Cloud only) |
 | BASIS           | ✓       | ✓          | △    | ✗            |
-| BTP             | ✗       | ✓          | ✓    | ✓            |
-| PM              | ✓       | ✓          | ✓    | ✗            |
+| BTP             | △ (side-by-side) | ✓          | ✓    | ✓            |
+| PM              | ✓       | ✓          | ✓    | ✓            |
 | QM              | ✓       | ✓          | ✓    | ✓            |
 | WM (legacy)     | ✓       | ✗ (depr.)  | ✗    | ✗            |
-| EWM             | ✗       | ✓          | ✓    | ✓            |
+| EWM             | △ (decentralized) | ✓          | ✓    | ✓            |
 | Cloud PE        | ✗       | ✗          | ✗    | ✓ (native)   |
 
 ## Multilingual Support (v1.7.0)

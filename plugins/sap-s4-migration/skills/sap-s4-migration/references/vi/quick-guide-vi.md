@@ -23,8 +23,8 @@
 
 ### Brownfield
 - Sửa đổi lượng lớn custom code (thích ứng ACDOCA)
-- Z-program tham chiếu BSEG trực tiếp → bắt buộc chuyển sang ACDOCA
-- Kiểm tra lại CVI đặc thù quốc gia
+- Z-program tổng hợp sổ cái từ BSEG → chuyển sang view dựa trên ACDOCA
+- Kiểm tra CVI (khách hàng/nhà cung cấp → BP) và country version
 
 ### Greenfield
 - Phạm vi và chiến lược di trú dữ liệu
@@ -49,7 +49,7 @@
 - **Mã số thuế trong CVI** — ánh xạ loại thuế theo quốc gia, mã sai sẽ chặn việc nạp
 - **Country Version Vietnam Note** — Nhiều Note đặc thù Việt Nam
 - **Công cụ của đối tác** — kiểm tra chi phí và phạm vi trước khi phụ thuộc
-- **Bảo vệ dữ liệu cá nhân (NĐ 13/2023)** — phân loại dữ liệu khi Selective Transition
+- **Bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15, hiệu lực 01/01/2026)** — phân loại dữ liệu khi Selective Transition
 
 ## ⚠️ Các bước bắt buộc
 1. Chạy **Readiness Check** (phân tích tác động AS-IS)

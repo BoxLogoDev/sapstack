@@ -16,7 +16,7 @@ MIGO 포스팅 실패 시 체계적으로 원인을 추적합니다. 한국 현�
 
 ### Step 1. 에러 메시지 파싱
 - 사용자에게 전체 에러 메시지 (클래스.번호 형태) 요청
-- 예: `M7 003` — "Document XXX cannot be posted in period YYY"
+- 예: `M7 053` — "Posting only possible in periods … in company code …"
 - 클래스별 해석 가이드:
   - **M7**: MM 포스팅 일반
   - **F5**: FI 계정 결정 / 기간
@@ -34,11 +34,11 @@ MIGO 포스팅 실패 시 체계적으로 원인을 추적합니다. 한국 현�
 
 ### Step 3. 이동 유형 설정
 - **OMJJ**: 이동 유형 설정 확인
-- **OMWB**: 계정 결정
+- **OMWB**: 계정 결정 시뮬레이션
 - 체크:
   - 이동 유형 101(GR) vs 103(GR Blocked Stock) vs 105(GR Release) 구분
   - Special Stock indicator (E, K, Q 등)
-  - Reversal (102, 122) 시 원본 문서 추적
+  - 취소(102)와 공급업체 반품(122) 구분, 원본 문서 추적
 
 ### Step 4. 계정 결정 (OBYC)
 - **OBYC**: Transaction Key 별 G/L 계정
@@ -46,7 +46,7 @@ MIGO 포스팅 실패 시 체계적으로 원인을 추적합니다. 한국 현�
   - GBB-VBR 계정 누락
   - WRX (GR/IR Clearing) 계정 누락
   - BSX (Stock) 계정 누락
-- 체크: **MM 계정 그룹이 FI 회사코드와 매핑되었는지**
+- 체크: **플랜트(평가영역)의 회사코드에 할당된 계정과목표와 평가그룹코드에 계정이 지정되었는지**
 
 ### Step 5. 기간 제어
 - **MMRV**: MM 기간 조회 (현 기간 + 직전 1개 기간만 전기 가능, 직전 기간은 허용 설정 시)
@@ -55,17 +55,15 @@ MIGO 포스팅 실패 시 체계적으로 원인을 추적합니다. 한국 현�
 
 ### Step 6. 원가 / 가격
 - **MBEW**: 자재 가격 레코드
-- **CKMLCP** (S/4HANA): Actual Costing 실행 여부
+- **CKMLCP**: Actual Costing 실행 여부 (실제원가 계산을 쓰는 플랜트)
 - 체크:
   - Moving Average Price (V) vs Standard Price (S)
-  - 가격 절대값이 0인 자재 — 포스팅 차단
+  - 가격이 0이거나 비어 있는 자재 — 재고 금액이 0으로 전기되거나 에러가 날 수 있음
   - CO-PC 활성화 시 Costing Variant
 
 ### Step 7. 한국 특화
-- **CVI KR 관련**:
-  - 부가세 자동 분리 설정 (세금코드, `FTXP`)
-  - 전자세금계산서 발행 대상 플래그
-- 부가세 코드 매핑 (MWSKZ) 유효성
+- 부가세와 전자세금계산서는 입고(MIGO)가 아니라 송장(MIRO) 단계에서 처리
+- PO 품목의 세금코드(MWSKZ)와 설정(`FTXP`)은 송장 처리 전에 확인
 
 ### Step 8. 감사 흔적
 - **MB03** (ECC) / **MIGO** Display: 자재 문서 조회

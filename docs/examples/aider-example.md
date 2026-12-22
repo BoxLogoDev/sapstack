@@ -98,7 +98,7 @@ Aider: sapstack Universal Rules 적용합니다.
 AFAB 감가상각 실행 중 덤프 발생 — 세부 Runtime Error 확인 필요
 
 ## 🧠 Root Cause (가능성 순)
-1. DBIF_RSQL_SQL_ERROR — HANA plan cache
+1. DBIF_RSQL_SQL_ERROR — DB 계층 SQL 오류 (오류 코드 확인)
 2. CONVT_CODEPAGE — 한글 Unicode 이슈
 3. 자산 마스터 데이터 불일치 — ANLA/ANLB 참조 끊김
 

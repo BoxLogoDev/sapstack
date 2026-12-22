@@ -52,7 +52,7 @@
 - ❌ 生产环境 SE16N 直接改数据
 - ❌ STMS 强制 push (tp 强制 import)
 - ❌ SAP Kernel 升级无备份
-- ❌ PRD client 405 (SCC4 保护解除)
+- ❌ 解除 PRD 客户端的 SCC4 保护
 
 ## 📖 相关插件
 - `sap-bc` — 本地 BC 顾问深化

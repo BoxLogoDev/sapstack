@@ -32,13 +32,13 @@ MIRO 포스팅 시 MWSKZ(세금코드) 필드가 자동 결정되지 않음
 ## 🧠 Root Cause
 1. PO item의 세금코드 미설정
 2. 회사코드 국가에 Tax Procedure (TAXKR) 미할당
-3. Info Record 세금 조건 누락
+3. Info Record 기본 세금코드 누락
 
 ## ✅ Check
 1. ME23N → PO 조회 → Invoice tab → MWSKZ 필드
 2. OBBG → 국가(KR) → TAXKR 할당
-3. FTXP → 세금코드 존재 + 회사코드 할당
-4. ME13 → Info Record → Conditions → Tax
+3. FTXP → 세금코드가 회사코드의 국가에 있는지
+4. ME13 → Info Record → Purchasing Org. Data 1 → Tax code
 
 ## 🛠 Fix
 1. Case A: PO 변경 (ME22N) → 세금코드 수동 입력
@@ -47,7 +47,6 @@ MIRO 포스팅 시 MWSKZ(세금코드) 필드가 자동 결정되지 않음
 
 ## 🛡 Prevention
 - Info Record (EINE.MWSKZ) 기본 세금코드
-- Info Record 생성 시 세금 조건 필수
 
 ## 📖 SAP Note
 - 등록된 Note 없음. SAP for Me에서 `MIRO tax code default` 검색 (컴포넌트 MM-IV)

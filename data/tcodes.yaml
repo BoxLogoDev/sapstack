@@ -4176,3 +4176,379 @@ MM06:
   name: "Flag Material for Deletion"
   modules: [MM]
   release: both
+F-38:
+  name: "Enter Statistical Posting"
+  modules: [FI]
+  release: both
+F.19:
+  name: "G/L: Goods/Invoice Received Clearing"
+  modules: [FI]
+  release: both
+F.80:
+  name: "Mass Reversal of Documents"
+  modules: [FI]
+  release: both
+OBXY:
+  name: "C FI Table T074"
+  modules: [FI]
+  release: both
+OBA4:
+  name: "C FI Maintain Table T043T"
+  modules: [FI]
+  release: both
+OBYR:
+  name: "C FI Table T074"
+  modules: [FI]
+  release: both
+OBXR:
+  name: "C FI Table T074"
+  modules: [FI]
+  release: both
+OBXI:
+  name: "C FI Table T030"
+  modules: [FI]
+  release: both
+OBXU:
+  name: "C FI Table T030"
+  modules: [FI]
+  release: both
+OBXL:
+  name: "C FI Table T030"
+  modules: [FI]
+  release: both
+OB40:
+  name: "C FI Maintain Table T030"
+  modules: [FI]
+  release: both
+S_ALR_87012168:
+  name: "Due Date Analysis for Open Items (customer)"
+  modules: [FI]
+  release: both
+S_ALR_87012138:
+  name: "WH Tax Certificates (South Korea)"
+  modules: [FI]
+  release: both
+FDFD:
+  name: "Cash Management Implementation Tool"
+  modules: [TR]
+  release: both
+FLQC10:
+  name: "Regenerate Flow Data"
+  modules: [TR]
+  release: both
+FCHV:
+  name: "C FI Maintain Table TVOID"
+  modules: [FI]
+  release: both
+FF.5:
+  name: "Import Electronic Bank Statement"
+  modules: [TR]
+  release: both
+OBPM1:
+  name: "Maintenance of Pymt Medium Formats"
+  modules: [FI, TR]
+  release: both
+OBPM4:
+  name: "Payment Medium Selection Variants"
+  modules: [FI, TR]
+  release: both
+DMEEX:
+  name: "Extended DMEE (payment format trees)"
+  modules: [FI, TR]
+  release: s4
+BNK_MONI:
+  name: "Batch and payment monitor"
+  modules: [TR]
+  release: both
+FI01:
+  name: "Create Bank"
+  modules: [FI, TR]
+  release: both
+FI02:
+  name: "Change Bank"
+  modules: [FI, TR]
+  release: both
+MR11SHOW:
+  name: "Account Maint.Docu.Display-Reversal"
+  modules: [MM, FI]
+  release: both
+OAAQ:
+  name: "Take back FI-AA year-end closing"
+  modules: [FI]
+  release: both
+OAYZ:
+  name: "Asset class:  Depreciation areas"
+  modules: [FI]
+  release: both
+AFAMS:
+  name: "View Maint. Multi-Level Method"
+  modules: [FI]
+  release: both
+AS04:
+  name: "Asset Changes"
+  modules: [FI]
+  release: both
+RSAU_READ_LOG:
+  name: "Read Security Audit Log"
+  modules: [BC]
+  release: both
+FBICS1:
+  name: "GL Open Items: Select Documents"
+  modules: [FI]
+  release: both
+FBICS2:
+  name: "GL Accounts: Select Documents"
+  modules: [FI]
+  release: both
+S_ALR_87013625:
+  name: "Cost Centers: Actual/Target/Variance"
+  modules: [CO]
+  release: both
+OITA:
+  name: "Investment profile"
+  modules: [CO]
+  release: both
+KSH1:
+  name: "Create Cost Center Group"
+  modules: [CO]
+  release: both
+CAT5:
+  name: "Data Transfer CATS -> PS"
+  modules: [HCM, PS]
+  release: both
+CAT6:
+  name: "Transfer External -> Time Management"
+  modules: [HCM]
+  release: both
+CAT7:
+  name: "CATS: Transfer Data to CO"
+  modules: [HCM, CO]
+  release: both
+CAT9:
+  name: "Data Transfer CATS -> PM/CS"
+  modules: [HCM, PM]
+  release: both
+CATA:
+  name: "Transfer to Target Components"
+  modules: [HCM]
+  release: both
+PM01:
+  name: "Enhance Infotypes"
+  modules: [HCM]
+  release: both
+MRRL:
+  name: "Evaluated Receipt Settlement"
+  modules: [MM]
+  release: both
+VTFF:
+  name: "Bill to bill copying control"
+  modules: [SD]
+  release: both
+UKM_MY_DCDS:
+  name: "My Documented Credit Decisions"
+  modules: [SD]
+  release: s4
+IW25:
+  name: "Create PM Activity Report"
+  modules: [PM]
+  release: both
+IW26:
+  name: "Create Maintenance Request"
+  modules: [PM]
+  release: both
+IW69:
+  name: "Display Notification Items"
+  modules: [PM]
+  release: both
+IW81:
+  name: "Create Refurbishment Order"
+  modules: [PM]
+  release: both
+IW8W:
+  name: "Goods Receipt f. Refurbishment Order"
+  modules: [PM]
+  release: both
+IQ03:
+  name: "Display Material Serial Number"
+  modules: [PM]
+  release: both
+IE4N:
+  name: "Equipment Installation and Dismant."
+  modules: [PM]
+  release: both
+IW47:
+  name: "Confirmation List"
+  modules: [PM]
+  release: both
+OIS2:
+  name: "Maintain serial number profile"
+  modules: [PM]
+  release: both
+OIPT:
+  name: "FunctLocation Categories"
+  modules: [PM]
+  release: both
+OIOD:
+  name: "Valid Order Types by PlanPlant"
+  modules: [PM]
+  release: both
+OQN5:
+  name: "Maintain catalogs for notif. types"
+  modules: [QM]
+  release: both
+OQN6:
+  name: "Maintain cat. profile for Q-notific."
+  modules: [QM]
+  release: both
+KGI2:
+  name: "Act. Overhead:  Int.Order   Ind.Pro"
+  modules: [CO]
+  release: both
+QDP1:
+  name: "Create sampling scheme"
+  modules: [QM]
+  release: both
+QC51:
+  name: "Create certificate in procurement"
+  modules: [QM]
+  release: both
+QA51:
+  name: "Scheduling Source Inspections"
+  modules: [QM]
+  release: both
+SE71:
+  name: "SAPscript form"
+  modules: [BC]
+  release: both
+OPJ8:
+  name: "Maintain Operation Control Key"
+  modules: [PP]
+  release: both
+OPJK:
+  name: "Maintain Control"
+  modules: [PP]
+  release: both
+CM40:
+  name: "Capacity leveling in the background"
+  modules: [PP]
+  release: both
+CORN:
+  name: "Order Types Process Order"
+  modules: [PP]
+  release: both
+COR4:
+  name: "Customizing Process Order RecTypePar"
+  modules: [PP]
+  release: both
+SMLT:
+  name: "Language Management"
+  modules: [BC]
+  release: both
+SE63:
+  name: "Translation Editor"
+  modules: [BC]
+  release: both
+SCDO:
+  name: "Display Change Document Objects"
+  modules: [BC]
+  release: both
+ATC:
+  name: "ATC Administration"
+  modules: [BC]
+  release: both
+VCH2:
+  name: "Change Batch Search Strategy"
+  modules: [MM, SD, PP]
+  release: both
+VCH3:
+  name: "Display Batch Search Strategy"
+  modules: [MM, SD, PP]
+  release: both
+CU70:
+  name: "Create Sort Sequence"
+  modules: [PP]
+  release: both
+CX50:
+  name: "Enter posting document"
+  modules: [EC-CS]
+  release: both
+MDS_LOAD_COCKPIT:
+  name: "Synchronization Cockpit"
+  modules: [BC]
+  release: both
+MDS_PPO2:
+  name: "PPO for Master Data Synchronization"
+  modules: [BC]
+  release: both
+SCC9:
+  name: "Remote Client Copy"
+  modules: [BC]
+  release: both
+SE14:
+  name: "Utilities for Dictionary Tables"
+  modules: [BC]
+  release: both
+SRALMANAGER:
+  name: "Read Access Logging Manager"
+  modules: [BC]
+  release: both
+SUMG:
+  name: "Unicode Postconversion"
+  modules: [BC]
+  release: both
+UCCHECK:
+  name: "Unicode Syntax Check"
+  modules: [BC]
+  release: both
+WPER:
+  name: "POS interface monitor"
+  modules: [SD]
+  release: both
+BDLS:
+  name: "Convert Logical System Names"
+  modules: [BC]
+  release: both
+FS04:
+  name: "G/L Account Changes (Centrally)"
+  modules: [FI]
+  release: both
+FSP0:
+  name: "G/L acct master record in chrt/accts"
+  modules: [FI]
+  release: both
+MMSC:
+  name: "Enter Storage Locations Collectively"
+  modules: [MM]
+  release: both
+VOE2:
+  name: "SD EDI Customer/Vendor"
+  modules: [SD]
+  release: both
+VOE4:
+  name: "SD EDI Conversion"
+  modules: [SD]
+  release: both
+WE82:
+  name: "Assign Messages for IDoc Type"
+  modules: [BC]
+  release: both
+OMRDC:
+  name: "Configure Duplicate Invoice Check"
+  modules: [MM]
+  release: both
+FAGL_FCV:
+  name: "Foreign Currency Valuation"
+  modules: [FI]
+  release: both
+BAPI:
+  name: "BAPI Explorer"
+  modules: [ABAP]
+  release: both
+BP:
+  name: "Maintain Business Partner"
+  modules: [MM, SD, FI]
+  release: both
+"/IWFND/V4_ADMIN":
+  name: "SAP Gateway V4 Service Administration"
+  modules: [BC]
+  release: s4

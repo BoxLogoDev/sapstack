@@ -40,9 +40,9 @@ MIRO 포스팅 시 세금코드(MWSKZ)가 자동 결정되지 않아 차단됨
 
 ## ✅ Check (T-code + Table.Field)
 1. **ME23N** → 선택한 PO → Invoice 탭 → MWSKZ 필드 값
-2. **FTXP** → 해당 세금코드 존재 + 회사코드 할당 확인
+2. **FTXP** → 해당 세금코드가 회사코드의 국가에 있는지 확인
 3. **OBBG** → 국가 → Tax Procedure 할당 (TAXKR for Korea)
-4. **ME13** → Info Record → Conditions → Tax 조건
+4. **ME13** → Info Record → Purchasing Org. Data 1 → Tax code
 5. 테이블 레벨: EKPO.MWSKZ (PO item), EINE.MWSKZ (Info Record 세금코드)
 
 ## 🛠 Fix (단계별)
@@ -51,7 +51,7 @@ MIRO 포스팅 시 세금코드(MWSKZ)가 자동 결정되지 않아 차단됨
 2. Save → 재시도 MIRO
 
 ### Case B: Info Record 재설정
-1. ME12 → Info Record → Conditions → Tax 섹션 확인
+1. ME12 → Info Record → Purchasing Org. Data 1 → Tax code 확인
 2. 기본 세금코드 설정
 3. 향후 PO 자동 상속
 
@@ -61,7 +61,6 @@ MIRO 포스팅 시 세금코드(MWSKZ)가 자동 결정되지 않아 차단됨
 
 ## 🛡 Prevention
 - Info Record 생성 시 기본 세금코드 설정 (EINE-MWSKZ)
-- Info Record 생성 시 세금 조건 필수 입력
 - K-SOX: MIRO 입력 담당자 교육 매뉴얼
 
 ## 📖 SAP Note (data/sap-notes.yaml)

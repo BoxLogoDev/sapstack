@@ -68,11 +68,7 @@ bridge/
 ├── rest-pattern.md           ← REST API (S/4HANA Cloud PE)
 ├── idoc-pattern.md           ← IDoc 메시징
 ├── cpi-pattern.md            ← SAP Cloud Integration (BTP)
-└── templates/
-    ├── python-rfc-client.py   ← PyRFC 샘플 코드
-    ├── javascript-odata.js    ← OData 호출 샘플
-    ├── bash-evidence-script.sh ← Evidence 수집 배치 스크립트
-    └── sap-note-checklist.md  ← SAP Note 참조 체크리스트
+└── templates/                ← 예정 (저장소에 아직 없음)
 ```
 
 ---
@@ -88,7 +84,7 @@ bridge/
 │  └─ RFC 불가 (망분리) → 파일 기반 (배치 스크립트)
 │
 ├─ S/4HANA (클라우드) → OData 패턴 추천
-│  └─ 높은 보안 → SAP Cloud Platform (SCP) OAuth
+│  └─ 높은 보안 → SAP BTP(구 SAP Cloud Platform) OAuth
 │
 ├─ 외부 시스템과 실시간 연동 → CPI 패턴 추천
 │  └─ 또는 REST API + API Management
@@ -159,10 +155,10 @@ bridge/
 | BAPI | 용도 |
 |------|------|
 | **BAPI_COMPANYCODE_GETDETAIL** | 회사 정보 |
-| **BAPI_COSTCENTER_READ** | 원가센터 정보 |
-| **BAPI_EMPLOYEE_GETDATETIME** | 직원 정보 |
-| **BAPI_TRANSACTION_ROLLBACK** | 거래 롤백 |
-| **BAPI_JOURNAL_ENTRY_POST** | 분개 게시 |
+| **BAPI_COSTCENTER_GETDETAIL1** | 원가센터 정보 |
+| **BAPI_EMPLOYEE_GETDATA** | 검색 조건으로 사번 찾기 |
+| **BAPI_TRANSACTION_ROLLBACK** | 커밋 전 변경 롤백 (이미 전기된 전표는 역분개) |
+| **BAPI_ACC_DOCUMENT_POST** | 회계 전표 전기 (성공 후 BAPI_TRANSACTION_COMMIT 필요) |
 
 ### 리포팅
 
@@ -170,7 +166,7 @@ bridge/
 |------|------|
 | **SCU3** | 테이블 변경 로그 (감시 추적) |
 | **S_ALR_87012357** | 부가세 신고 보조 |
-| **FTXP** | 세금 코드 조회 |
+| **FTXP** | 세금 코드 유지보수 |
 | **F110** | 자동 지급 운영 |
 
 ---
@@ -181,7 +177,7 @@ bridge/
 |-----|------|------|-------------|
 | **RFC** | 실시간, BAPI 풍부 | 직접 연결 필수, 관리 복잡 | Direct / VPN |
 | **OData** | REST 표준, 도큐먼트 풍부 | 성능 낮음 (HTTP overhead) | HTTPS |
-| **REST** | 클라우드 표준 | S/4 Cloud만 지원 | HTTPS |
+| **REST** | 클라우드 표준 | S/4HANA Cloud와 BTP 중심 | HTTPS |
 | **IDoc** | 비동기, 신뢰성 | 느림, 별도 구성 필수 | 파일 또는 VPN |
 | **CPI** | 중앙화, 관리 용이 | 라이선스 추가 비용 | BTP 연결 |
 | **파일 배치** | 망분리 안전 | 느림, 실시간 불가 | SFTP / 파일 서버 |
@@ -194,18 +190,18 @@ bridge/
 
 ```
 STEP 1: INTAKE
-  사용자: "4월 부가세 신고에서 10,000,000 원 누락 의심"
+  사용자: "4월에 낸 1기 예정신고(1~3월분)에서 1,500,000 원 차이 의심"
   
 STEP 2: HYPOTHESIS
   sapstack: "VAT 거래 인식 시점 문제? 또는 데이터 입력 오류?"
   
 STEP 3: COLLECT (자동화)
-  RFC BAPI_TRANSACTION_READ:
-    - 3월 수출 거래 (VAT 0%) 확인
-    - 4월 판매 거래 (VAT 10%) 확인
+  RFC_READ_TABLE (BKPF 전표 헤더 + BSET 세금 데이터):
+    - 1~3월 수출 거래 (영세율 0%) 확인
+    - 1~3월 과세 매출 (VAT 10%) 확인
     - 크레딧 메모 (환급액) 확인
   
-  OData /sap/opu/odata/sap/GLM_POSTING_SRV:
+  OData /sap/opu/odata/sap/API_OPLACCTGDOCITEMCUBE_SRV:
     - G/L 계정별 월별 집계
   
   CSV 생성: evidence-bundle-202604.csv
@@ -213,11 +209,11 @@ STEP 3: COLLECT (자동화)
 STEP 4: VERIFY
   sapstack:
     "발견: 크레딧 메모 1건(1,500,000)이 3월 대신 5월에 기록됨
-     → 4월 신고 시 미포함
-     → 원인: 거래일(문서일) vs 발행일 혼동
-     권장: 해당 전표의 세금 보고일(BKPF-VATDATE)과 신고 기준일 확인"
+     → 1~3월분 예정신고에 미포함
+     → 원인: 전기일과 세금계산서 작성일 혼동
+     권장: 해당 전표의 세금 보고일(BKPF-VATDATE, 회사코드에 활성화된 경우)과 신고 기준일 확인"
   
-  사용자: 권장사항 검토 후 수정 (예정세금)
+  사용자: 권장사항 검토 후 수정
 ```
 
 ---
@@ -246,8 +242,8 @@ STEP 4: VERIFY
    - 위의 "패턴 선택 가이드" 참조
    - 해당 문서 읽기 (RFC-pattern.md, OData-pattern.md 등)
 
-3. **템플릿 코드 다운로드**
-   - templates/ 폴더의 샘플 코드 (Python/JS/Bash)
+3. **샘플 코드 활용**
+   - 각 패턴 문서 안의 샘플 코드 (Python/JS)
    - 환경에 맞춰 커스터마이징
 
 4. **감시 추적 설정**
@@ -268,11 +264,10 @@ STEP 4: VERIFY
 
 ## 참고 자료
 
-- [SAP RFC SDK](https://help.sap.com/docs/SAP_NW_750/developing-applications-with-sap-nw-as-for-java/819f7f7eb2e04e0e8d8c0d5b2f1a1b1b.html)
+- [SAP NetWeaver RFC SDK](https://support.sap.com/en/product/connectors/nwrfcsdk.html)
 - [OData Documentation](https://www.odata.org/)
-- [SAP S/4HANA REST API](https://help.sap.com/docs/SAP_S4HANA_OP)
+- [SAP Business Accelerator Hub (API 명세)](https://api.sap.com/)
 - [SAP BTP Cloud Integration](https://help.sap.com/docs/CLOUD_INTEGRATION)
-- [SAP ABAP Standards](https://help.sap.com/docs/ABAP)
 
 ---
 

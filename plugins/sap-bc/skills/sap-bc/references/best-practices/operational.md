@@ -1,6 +1,6 @@
 # 한국 BC 일상 운영 (Tier 1) Best Practice
 
-> 한국 BC(Basis Components) 컨설턴트 관점. SAP Basis 표준 + 한국 특화(K-SOX·망분리·전자세금계산서·Solman Korea).
+> 한국 BC(Basis Components) 컨설턴트 관점. SAP Basis 표준 + 한국 특화(K-SOX·망분리·전자세금계산서).
 
 ## 적용 범위
 - **ECC**: ✓ / **S/4 HANA**: ✓
@@ -13,14 +13,14 @@
 - 한국 영업일 09:00 시점에 USA·DE 시스템 영향 사전 점검
 
 ### 한국 특화 모니터링
-- [ ] **STMS Korea route** — 한국 시스템 전용 트포 라우팅
+- [ ] **STMS** — 한국 시스템의 import 큐와 실패한 요청
 - [ ] **국세청 e-Tax invoice 인터페이스** — 인증서 정상
 - [ ] **사회보험 EDI 인터페이스** — 4대보험 전송 큐
 - [ ] **국내 은행 인터페이스** — 자동이체·계좌이체
 
 ## 주간
 
-### Solman Korea
+### 시스템 모니터링
 - [ ] **Solman 대시보드** — 한국 인스턴스 상태
 - [ ] 한국어 에러 메시지 분류·집계
 - [ ] 운영자 KT/이관 일지
@@ -35,7 +35,7 @@
 ### 망분리 환경
 - 외부 RFC: 모든 외부 통신 보안 게이트웨이 경유
 - 인터넷 분리: PRD는 인터넷 직접 접근 금지
-- DMZ Gateway: SMGW 별도 구성·모니터링
+- DMZ: SAProuter / SAP Web Dispatcher 구성·모니터링
 
 ### 한국어 인코딩
 - UTF-8 통일 (CP949는 legacy 시스템만)
@@ -46,9 +46,8 @@
 
 | 도구 | 용도 |
 |---|---|
-| Solman Korea | 한국 특화 모니터링 통합 |
-| Korea SAP User Group portal | 정보 공유 |
-| SAP Note 검색: language=KO | 한국어 KBA 우선 |
+| Solution Manager / Cloud ALM | 모니터링 통합 |
+| SAP for Me | Note·KBA 검색, 케이스 접수 |
 
 ## 연관 문서
 - `period-end.md`, `governance.md`

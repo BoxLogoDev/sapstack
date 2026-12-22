@@ -20,7 +20,7 @@ allowed-tools: Read, Grep
 □ Is on-premise HCM still running? (hybrid or full cloud?)
 □ Integration middleware? (SAP Integration Suite / BTP / Dell Boomi / MuleSoft / other)
 □ SF datacenter region? (affects API base URLs, data residency, release timing)
-□ Release version? (SF releases twice per year: 1H = March/April, 2H = September/October)
+□ Release version? (SF releases twice per year: 1H production around May, 2H production around November)
 ```
 
 ---
@@ -55,7 +55,7 @@ Analytics & Planning
 **Data model** (fundamentally different from HCM infotypes):
 - **Person** → **Employment** → **Job Information** (portlets, not infotypes)
 - All data is date-effective — changes create new effective-dated records
-- No "time constraint" concept — any portlet can have any number of records
+- No HCM-style "time constraint" setting per infotype — how records may overlap or repeat depends on the entity (e.g. several Job Information records on one day are kept apart by sequence number)
 
 **Key framework components**:
 - **MDF (Metadata Framework)**: generic object type → create custom business objects
@@ -63,9 +63,9 @@ Analytics & Planning
 - **Workflows**: approval chains for master data changes → multi-step, conditional routing
 
 **Admin configuration areas**:
-- Manage Business Configuration (BCUI): picklist values, field labels, field visibility
+- Manage Business Configuration (BCUI): field labels, visibility, required fields (picklist values: Picklist Center)
 - Role-Based Permissions (RBP): who can see/edit what for whom
-- Manage Data: portlet field configuration, required fields
+- Manage Data: create and maintain MDF object records
 
 ### Common EC Issues
 
@@ -98,7 +98,7 @@ Analytics & Planning
 - **Payroll Control Center (PCC)**: central monitoring → replaces PA03 for status management
 - Replication monitor: Admin Center → Monitor Replication → EC → ECP sync status
 - Pay statement integration: EC → Payslip portlet → pulls from payroll cluster
-- OAuth 2.0 config: report **RP_HRSFEC_PAY_OAUTH_CONFIG** automates setup
+- OAuth 2.0 config: report **RP_HRSFEC_PAY_OAUTH_CONFIG** supports the setup (upload X.509 certificates, not .p7b files)
 
 ### Common ECP Issues
 
@@ -178,8 +178,8 @@ Key iFlows: Employee Replication, Cost Center Replication, Payroll Posting
 
 | API Type | Usage | Access |
 |----------|-------|--------|
-| OData V2/V4 | Entity CRUD operations | SF API Explorer (api.sap.com) |
-| SFAPI (SOAP) | Legacy — some entities only support SFAPI | SF API Explorer |
+| OData V2/V4 | Entity CRUD operations | SAP Business Accelerator Hub (api.sap.com) |
+| SFAPI (SOAP) | Legacy — some entities only support SFAPI | SAP Business Accelerator Hub |
 | Compound Employee API | Bulk employee data extraction | Scheduled job or on-demand |
 | Integration Center | No-code integration builder | Admin Center → Integration Center |
 
@@ -187,9 +187,9 @@ Key iFlows: Employee Replication, Cost Center Replication, Payroll Posting
 
 | Error | Root Cause | Fix |
 |-------|-----------|-----|
-| "Employee not found in target" | Replication lag or mapping error | Wait 30 min; check replication log |
+| "Employee not found in target" | Replication lag or mapping error | Check the replication schedule and log, then re-run |
 | "Cost center does not exist" | S/4HANA master data not yet created | Create cost center first in S/4HANA |
-| "Auth error 401" | OAuth2 token expired | Admin Center → OAuth2 → regenerate client credentials |
+| "Auth error 401" | OAuth2 token expired or client/certificate wrong | Request a new token; check Admin Center → Manage OAuth2 Client Applications |
 | "Field mapping error" | Source field value not mapped to target | Review iFlow mapping / Integration Center field mapping |
 
 ---
@@ -217,7 +217,7 @@ Phase 3 — Full Cloud (Optional)
 
 ### Migration Tools
 
-- EC Data Migration Templates (HRDP workbook): defines field mapping HCM IT → EC portlet
+- EC data import templates plus a field mapping workbook: define field mapping HCM IT → EC portlet
 - Admin Center → Import & Export Data → Employee Import: CSV-based mass load
 - Historical data strategy: bring minimum — EC is a forward-looking system
 
@@ -235,8 +235,8 @@ Phase 3 — Full Cloud (Optional)
 
 ## 9. SF Release Governance
 
-- Releases: **1H** (March/April) and **2H** (September/October) annually
-- Preview instance: available ~4 weeks before production upgrade
+- Releases: **1H** (production around May) and **2H** (production around November) annually — check the published release calendar
+- Preview instance: upgraded about 5 weeks before production (around April / October)
 - Required actions: review What's New → test in preview → communicate changes to users
 - Release notes: help.sap.com → SAP SuccessFactors → What's New Viewer
 

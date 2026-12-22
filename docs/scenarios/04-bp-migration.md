@@ -27,30 +27,30 @@ Brownfield 중 CVI 오류 — 근본 원인 분석 후 데이터 클렌징 선�
 - 한국 Localization: **CVI KR 특수** — 한국 세법 필드 매핑
 
 ## ⚠️ Top 5 Risks
-1. **KNA1-STCD1 (사업자등록번호)** 필드 길이/형식 불일치
-2. **여러 역할** (Customer + Vendor + Creditor) 동시 통합 시 중복
-3. **Address 필드** 한글 인코딩 (Unicode 전환 미완료)
-4. **KNB1-FDGRV (공정거래 그룹)** 매핑 누락
-5. **Bank Details (LFBK)** 한국 은행 코드 변환
+1. **KNA1-STCD2 (사업자등록번호)** 필드 길이/형식 불일치
+2. **여러 역할** (Customer + Vendor) 동시 통합 시 중복
+3. **Address 필드** 필수값·형식 불일치 (우편번호, 지역)
+4. **필수 필드 누락** — BP와 고객의 필드 상태 차이
+5. **Bank Details (고객 KNBK, 벤더 LFBK)** 은행 키·계좌 형식 불일치
 
 ## 🛠 Fix — 단계별
 
 ### Phase 1: 데이터 프로파일링
-1. **BP Migration Report 실행**:
-   - `CVI_MIG_MASTER` — 마스터 레벨
-   - `CVI_MAPPING_ERROR` — 매핑 오류 상세
+1. **동기화 오류 확인**:
+   - `MDS_LOAD_COCKPIT` — 고객·벤더 → BP 동기화 실행과 결과
+   - `MDS_PPO2` — 동기화 오류 상세 (Postprocessing Office)
 2. **SE16N → KNA1**: 문제 고객 확인 (**읽기만**)
-3. 사업자등록번호 형식 검증:
+3. 사업자등록번호 형식 검증 (하이픈 유무를 하나로 통일):
    - Regex: `^[0-9]{3}-[0-9]{2}-[0-9]{5}$` 또는 `^[0-9]{10}$`
 
 ### Phase 2: 매핑 규칙 조정
 1. **CVI Customizing**:
-   - BP Role mapping (BUP001, BUP002, FLCU00, FLVN00)
-   - Number range 통합
-   - Field mapping table (CVI_VCMAP 등)
+   - BP Role mapping (고객 FLCU00·FLCU01, 벤더 FLVN00·FLVN01)
+   - 계정그룹 ↔ BP Grouping, Number range
+   - 연결 테이블 확인: CVI_CUST_LINK, CVI_VEND_LINK
 2. 한국 특수 필드 매핑 규칙:
-   - KNA1.STCD1 → BUT000.TAXNUM1 (사업자등록번호)
-   - KNA1.STCD2 → BUT000.TAXNUM2 (주민번호 — 마스킹 필수)
+   - KNA1.STCD2 (사업자등록번호) → DFKKBPTAXNUM (BP 세금번호, 국가별 세금 유형)
+   - KNA1.STCD1에 주민번호가 있으면 마스킹 필수. 회사마다 쓰임이 다르므로 먼저 조사
 
 ### Phase 3: 데이터 클렌징
 1. 프로파일링에서 발견한 문제 데이터 수정
@@ -58,11 +58,11 @@ Brownfield 중 CVI 오류 — 근본 원인 분석 후 데이터 클렌징 선�
 3. 고객/벤더 데이터 중복 제거
 
 ### Phase 4: 재실행
-1. **CVI_MIG_MASTER** 재실행
+1. **MDS_LOAD_COCKPIT** 재실행
 2. Error log 재검토
 3. 단계별 roll-forward
 
-## 🛣 Phase Plan (Brownfield 변환 전체)
+## 🛣 Phase Plan (Brownfield 변환 전체, 기간은 예시)
 - **Phase 1 (준비, 2~3개월)**: Readiness Check, ATC, BP 사전 변환
 - **Phase 2 (전환, 1~2개월)**: SUM 실행, DB 업그레이드
 - **Phase 3 (안정화, 1~2개월)**: UAT, 성능 튜닝, 사용자 교육
@@ -79,7 +79,7 @@ Brownfield 중 CVI 오류 — 근본 원인 분석 후 데이터 클렌징 선�
 ## 📚 배운 것
 - **한국 특수 필드**는 별도 매핑 규칙 필요 (사업자등록번호, 주민번호)
 - **개인정보 마스킹** — 주민번호는 추가 보호
-- **Data quality가 migration 성공의 80%** — 기술 이슈 이전에 데이터 정제
+- **Data quality가 먼저** — 기술 이슈 이전에 데이터 정제
 - **4 Phase 접근** — 준비·전환·안정화·운영
 
 ## 🔗 관련

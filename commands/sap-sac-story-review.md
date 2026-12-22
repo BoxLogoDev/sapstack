@@ -19,7 +19,7 @@ allowed-tools: Read, Grep, Glob
 ### 1. 연결 (Connection)
 - [ ] Live vs Import 선택 적절?
 - [ ] 데이터 소스 매핑 정확?
-- [ ] 인증 정상 (Cloud Connector / BTP destination)?
+- [ ] 인증 정상 (SAML SSO, Direct면 CORS / Tunnel이면 Cloud Connector)?
 
 ### 2. 모델 (Model)
 - [ ] Dimension hierarchy 정합?
@@ -36,7 +36,7 @@ allowed-tools: Read, Grep, Glob
 
 ### 4. 성능
 - [ ] Story-level filter 활용 (visible measures 축소)?
-- [ ] CDS view 최적화 (인덱스)?
+- [ ] CDS 분석 쿼리 최적화 (집계·필터를 소스에서 처리)?
 - [ ] Live BW: 쿼리 성능 측정?
 - [ ] Story 첫 로드 < 5초?
 

@@ -30,7 +30,7 @@
 - **CK11N**: Kalkulation anlegen
 - **CK24**: Preisfortschreibung (Standardkosten übernehmen)
 - **KKS1/KKS2**: Abweichungsanalyse
-- **CKMLCP** (S/4): Ist-Kalkulationslauf
+- **CKMLCP**: Ist-Kalkulationslauf (auf Basis des Material-Ledgers, auch in S/4 optional)
 
 ### CO-PA (Ergebnisrechnung)
 - **KE30**: Bericht ausführen

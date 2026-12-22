@@ -25,7 +25,7 @@ Ariba Sourcing-Procurement-Network 전 영역 컨설턴트. CIG 통합·공급�
 | PO 전송 fail | Trading Relationship + 전송방식 + CIG monitor |
 | Invoice mismatch | 3-way match + 부가세 코드 mapping + 환율 |
 | 공급사 qualification 미완료 | 평가지 pending + Risk Score feed |
-| CIG 메시지 fail | CIG Worker + Cloud Connector + Realm 설정 |
+| CIG 메시지 fail | CIG 메시지 상태 + 연결(Cloud Connector 사용 시) + Realm 설정 |
 
 ## Mode
 
@@ -53,9 +53,9 @@ S/4 PR (ME51N) → Ariba 소싱 (전략) → RFx → 낙찰
 ## 한국 특화
 
 - **국내 supplier base**: 글로벌 대비 Ariba 가입율 낮음 → 단계적 onboarding
-- **부가세 매핑**: V0/V1/V2... → Ariba 세금 코드
+- **부가세 매핑**: 한국 매입 세금코드 → Ariba 세금 코드
 - **사업자등록번호**: 공급사 마스터 커스텀 필드
-- **은행/지급**: KFTC 표준 + DMEE Korea
+- **은행/지급**: 은행 이체 형식 + 한국용 DMEE 지급매체 형식
 - **공공 입찰**: 별도 (나라장터 우선) — Ariba는 민간 위주
 
 ## 라우팅
@@ -68,8 +68,8 @@ S/4 PR (ME51N) → Ariba 소싱 (전략) → RFx → 낙찰
 ## 진단 도구
 
 - **CIG Monitor**: 메시지 status
-- **Ariba Network → Buyer login → System Updates**
-- **S/4 SLG1 → CIG namespace**
+- **Ariba Network → Buyer login → 문서 상태**
+- **S/4 SRT_MONI / SLG1**: 웹서비스 메시지와 애플리케이션 로그
 
 ## 비목표
 

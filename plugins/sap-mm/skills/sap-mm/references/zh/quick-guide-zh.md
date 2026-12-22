@@ -21,18 +21,18 @@
 
 ### 采购订单
 - **ME21N / ME22N / ME23N** — 创建 / 修改 / 显示 PO
-- PO 类型: NB (标准)、FO (框架)、UB (库存转移)、RA (退货)
+- PO 类型: NB (标准)、FO (框架)、UB (库存转移)；退货使用 PO 行项目的退货标识
 - 输出 (打印/邮件): ME9F → 手动输出, NACE (配置)
 
 ### 收货
 - **MIGO** — 移动类型 101 (收货)、102 (冲销)、161 (退货)
-- 入库通知 (集成 EWM): VL31N → VL32N → MIGO
+- 内向交货: VL31N → 用 VL32N 或 MIGO 收货；若库存地点由 EWM 管理，则在 EWM 中收货过账
 - 库存类型: 非限制 (自由)、质量 (Q)、冻结 (S)
 
 ### 发票校验
 - **MIRO** — 发票接收 (3 向匹配: PO/GR/Invoice)
 - 容差: OMR6 (按公司代码)
-- 冻结: 行项 payment block → 释放 MRBR
+- 冻结: 抬头 payment block → 释放 MRBR
 
 ### 主数据
 - **MM01/MM02/MM03** — 物料主数据
@@ -44,7 +44,7 @@
 
 ### "MIGO 入库失败 — M7 错误"
 - 期间已关闭 (MMRV / MMPV)
-- 物料过账冻结 (MM02 → 工厂数据)
+- 工厂特定物料状态阻止过账 (MM02 → MRP 1 / 采购视图)
 - 科目确定缺失 (OBYC)
 - 特别库存 (E/Q/K) 要求
 
@@ -71,12 +71,12 @@
 | 主数据 | MM01/02/03, XK01/02/03 (ECC), BP (S/4) |
 | 信息记录 | ME11/12/13 |
 | 货源清单 | ME01 |
-| 框架协议 | ME31K (合同), ME31L (调度) |
+| 框架协议 | ME31K (合同), ME31L (计划协议) |
 
 ## ECC vs S/4HANA
 
 - **供应商**: XK → BP (统一业务伙伴)
-- **物料**: 同 MM01-03 但 MARA 结构简化
+- **物料**: 同 MM01-03；物料编号最长 40 位；物料凭证存储在 MATDOC
 - **EWM 集成**: S/4 更深 (内置 EWM)
 - **集中采购 (Centralized Sourcing)**: S/4 独有
 
@@ -98,5 +98,5 @@
 ## 📚 参考
 
 - `references/img/account-determination.md` — OBYC 配置
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — 发票过账集成
-- `../../../sap-ariba/skills/sap-ariba/SKILL.md` — 战略采购
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — 发票过账集成
+- `../../../../../sap-ariba/skills/sap-ariba/SKILL.md` — 战略采购

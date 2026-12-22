@@ -16,17 +16,17 @@
 - **MD04**: Bedarfs-/Bestandsliste
 
 ### MRP
-- **MD01**: MRP-Lauf (gesamt — i. d. R. nicht empfohlen)
+- **MD01**: MRP-Lauf (gesamt — nicht während der Betriebszeit)
 - **MD02**: MRP-Lauf (Einzelmaterial, mehrstufig)
 - **MD03**: MRP-Lauf (Einzelmaterial, einstufig)
-- **MD41/MD43**: MPS-Lauf (Einzelposition, mehrstufig / interaktiv)
+- **MD41/MD43**: MPS-Lauf (Einzelmaterial, mehrstufig / interaktiv)
 - S/4HANA: **MRP Live** (CDS + HANA Push-down)
 
 ### Fertigungsaufträge
 - **CO01/CO02**: Fertigungsauftrag anlegen/ändern
 - **CO11N**: Rückmeldung (Confirmation)
 - **CO13**: Rückmeldung stornieren
-- **COGI**: Liste fehlgeschlagener Auto-Wareneingänge bearbeiten
+- **COGI**: fehlerhafte automatische Warenbewegungen nachbearbeiten
 
 ### Serienfertigung
 - **MFBF**: Backflush
@@ -34,7 +34,7 @@
 
 ## 🇩🇪 Deutsche Lokalisierung
 - **Fertigungsstarke Regionen** — PP ist Kernmodul
-- **Lohnbearbeitung** (Subcontracting) komplex — Beistell-/Auswärtsvergabe unterscheiden
+- **Lohnbearbeitung** (Subcontracting) komplex — eigene Vergabe mit Beistellung und Fertigung im Kundenauftrag unterscheiden
 - **Liefersteuerung** oft streng (OEM-Lieferantenstandards, z. B. Automotive)
 
 ## ⚠️ Hinweise

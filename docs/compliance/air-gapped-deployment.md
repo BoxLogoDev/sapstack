@@ -196,7 +196,7 @@ audit:
   enabled: true
   trail_file: "/opt/sapstack/audit-trail.jsonl"
   immutable: true
-  retention_days: 2555         # 7년 (한국 법령 기준)
+  retention_days: 2555         # 7년 (예시, 회사 보존 규정에 맞춘다)
 
 # 규정 준수
 compliance:
@@ -239,14 +239,14 @@ MCP 서버 동작:
   3. 외부 API 호출 없음
   4. 모든 동작 감사추적에 기록
 
-예제: GL 잔액 조회
-  입력:  "GL 1101000 2026-03의 잔액?"
-  처리:  SAP 시스템의 로컬 ABAP 런타임 호출 (네트워크 X)
-  출력:  "GL 1101000: 5,234,567 KRW"
+예제: GL 잔액 차이 진단
+  입력:  "GL 1101000 2026-03 잔액이 안 맞음" + 사용자가 FAGLB03에서 내려받은 증거 파일
+  처리:  로컬 파일과 지식 데이터만 조회 (SAP 접속 없음, 네트워크 X)
+  출력:  점검할 T-code와 가설 목록
   기록:  audit-trail.jsonl에 기록
          {"timestamp": "2026-04-13T10:00:00Z", 
           "who": "FIN_OPERATOR", 
-          "what": "query_gl", 
+          "what": "add_evidence", 
           "result": "success"}
 
 클로드(Claude) 호출:
@@ -434,9 +434,8 @@ tail -5 .sapstack/audit-trail.jsonl
   해결: sapstack 로그 확인
   $ tail -100 /opt/sapstack/logs/mcp.log
   
-원인 2: SAP 시스템 연결 끊김
-  해결: SAP 연결 설정 확인
-  $ sapstack diagnose --sap-connectivity
+원인 2: 경로 설정 오류 (sapstack은 SAP에 접속하지 않으므로 SAP 연결과 무관)
+  해결: SAPSTACK_ROOT, SAPSTACK_WORKSPACE 환경 변수 확인
   
 원인 3: 권한 부족
   해결: 파일 권한 확인

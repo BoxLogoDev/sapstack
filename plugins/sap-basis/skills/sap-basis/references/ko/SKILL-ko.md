@@ -37,8 +37,7 @@
 
 ### System Log
 - **SM21**: 시스템 로그 (전체)
-- **/nSM21** 으로 역순 조회
-- Severity 레벨 필터링
+- 시간대, 사용자, T-code, 문제 등급으로 필터링
 
 ---
 
@@ -54,8 +53,8 @@
 ### 주요 덤프 유형
 | 덤프 | 원인 | 해결 |
 |------|------|------|
-| TIME_LIMIT_EXCEEDED | 실행 시간 초과 | 쿼리 최적화, 파라미터 조정 |
-| MEMORY_NO_MORE_PAGING | 메모리 부족 | 처리 분할, em/initial_size_MB 증가 |
+| TIME_OUT | 실행 시간 초과 | 쿼리 최적화, 파라미터 조정 |
+| MEMORY_NO_MORE_PAGING | SAP Paging 영역 부족 | ST02에서 Paging 사용률 확인, rdisp/PG_MAXFS 검토 |
 | DBIF_RSQL_SQL_ERROR | DB SQL 오류 | SAP Note 2399990 (HANA 환경 덤프 분석), HANA plan cache |
 | CONVT_CODEPAGE | Unicode 변환 | SAP Note 1929350 (Unicode 변환 후 덤프), 한글 이슈 |
 | OBJECTS_OBJREF_NOT_ASSIGNED | Null pointer | IS BOUND 체크 |
@@ -78,8 +77,8 @@ DEV (Development) → QAS (Quality Assurance) → PRD (Production)
 
 ### Transport Request Types
 - **Workbench (K)**: 코드 + 글로벌 customizing
-- **Customizing (Y)**: 클라이언트별 설정
-- **Transport of Copies**: 일회성
+- **Customizing (W)**: 클라이언트별 설정
+- **Transport of Copies (T)**: 원본을 릴리즈하지 않고 사본 이관
 
 ### Release 순서
 ```
@@ -90,9 +89,9 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 
 ### tp 로그
 위치: `/usr/sap/trans/log/`
-- ALOG — 전체 액션
-- ULOG — 사용자
-- SLOG — Short log
+- ALOG — 전송 단계별 Return Code
+- ULOG — 실행된 tp 명령
+- SLOG — 해당 시스템의 import 진행 개요
 - Return Code 8 이상 = 오류
 
 ---
@@ -164,9 +163,9 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 
 ### 트랜잭션
 - **SCC4**: Client 설정 (변경 허용/금지)
-- **SCC1**: Client Copy from Transport
+- **SCC1**: 트랜스포트 요청 단위 클라이언트 복사
 - **SCC3**: Client Copy Log
-- **SCC7**: Post-Client Import
+- **SCC7**: Client Import 후처리
 - **SCC8**: Client Export
 - **SCCL**: Local Client Copy
 
@@ -186,12 +185,12 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 - **SM37C**: Flexible selection
 
 ### Job Status
-- Released (대기)
-- Ready (실행 준비)
+- Released (시작 조건 대기)
+- Ready (조건 충족, 빈 WP 대기)
 - Active (실행 중)
 - Finished (성공)
 - Cancelled (실패)
-- Scheduled (예약됨)
+- Scheduled (정의됨, 릴리즈 전)
 
 ### 주요 Standard Job
 - **SAP_REORG_\*** — 재구성 (ABAP, Spool, Job)
@@ -203,10 +202,10 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 
 ### RFC Destinations (SM59)
 - **3 (ABAP)**: SAP-to-SAP
-- **G (HTTP)**: HTTP 외부
-- **H (HTTPS)**: HTTPS 외부
-- **I (Internal)**: 내부 Gateway
-- **T (TCP/IP)**: 외부 프로그램
+- **G**: 외부 서버로의 HTTP(S) 연결
+- **H**: ABAP 시스템으로의 HTTP(S) 연결
+- **I**: 같은 DB를 쓰는 애플리케이션 서버 연결
+- **T**: TCP/IP 외부 프로그램
 
 ### Test & Debug
 - **SM59** Connection Test
@@ -241,8 +240,8 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 ### SNOTE
 - **SNOTE**: Note Assistant
 - SAP Support Portal에서 Note 다운로드
-- 의존성 자동 해결
-- **Unicode 호환** 필수
+- 선행 Note를 함께 확인해 적용
+- 적용 후 수동 작업(Manual Activities) 확인
 
 ---
 
@@ -281,8 +280,8 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 
 ### 전략
 - **3-2-1 규칙**: 3 copies, 2 media, 1 offsite
-- **RPO** (Recovery Point Objective): 얼마나 자주
-- **RTO** (Recovery Time Objective): 얼마나 빠르게
+- **RPO** (Recovery Point Objective): 허용 가능한 데이터 손실 시점
+- **RTO** (Recovery Time Objective): 복구까지 허용되는 시간
 
 ---
 
@@ -292,9 +291,9 @@ DEV에서 개발 → SE10 Release → STMS에 Queue 등장
 
 - **망분리 환경** — 외부망 차단, Offline Note 필수
 - **한글 Unicode** — CONVT_CODEPAGE 빈번
-- **K-SOX** — 분기별 권한 재인증
+- **내부회계관리제도(K-SOX)** — 정기 권한 재검토
 - **한국 OSS** — SAP Korea Support 한국어 지원
-- **공인인증서** — STRUST 한국 CA 등록
+- **공동인증서(구 공인인증서)** — 연동 상대의 CA 체인을 STRUST에 등록
 
 ## 14. 자주 참조하는 SAP Note
 - **2000000** — FAQ: SAP HANA Performance Optimization

@@ -5,7 +5,7 @@
 - **EC Payroll**: ✓
 - **Recruiting / Onboarding**: ✓
 - **Performance & Goals**: ✓
-- **한국 특화**: ✓ (4대보험·연말정산·전자세금계산서)
+- **한국 특화**: ✓ (4대보험·연말정산)
 
 ## 일간
 

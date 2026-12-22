@@ -16,7 +16,7 @@
 - **MD04**: Danh sách Stock/Requirements
 
 ### MRP
-- **MD01**: MRP Run (toàn nhà máy — thường không khuyến nghị)
+- **MD01**: MRP Run (toàn nhà máy — không khuyến nghị trong giờ vận hành)
 - **MD02**: MRP Run (một vật tư đa cấp)
 - **MD03**: MRP Run (một vật tư một cấp)
 - **MD41/MD43**: MPS Run (một mặt hàng đa cấp / tương tác)
@@ -26,7 +26,7 @@
 - **CO01/CO02**: Tạo/sửa lệnh sản xuất
 - **CO11N**: Xác nhận (Confirmation)
 - **CO13**: Hủy xác nhận
-- **COGI**: Xử lý danh sách auto-GR thất bại
+- **COGI**: Xử lý lại lỗi dịch chuyển kho tự động (xuất/nhập)
 
 ### Repetitive Manufacturing
 - **MFBF**: Backflush

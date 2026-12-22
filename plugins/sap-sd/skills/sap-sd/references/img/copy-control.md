@@ -1,13 +1,17 @@
 # 복사제어(Copy Control) IMG 구성 가이드
 
 ## SPRO 경로
-`SPRO → Sales and Distribution → Document Flow → Define Copy Control for Documents`
+복사제어 활동은 SPRO에서 세 곳에 나뉘어 있습니다. 활동 이름으로 검색합니다.
+
+- 판매문서: `Maintain Copy Control for Sales Documents` (VTAA 등)
+- 납품: `Specify Copy Control for Deliveries` (VTLA)
+- 빌링: `Maintain Copying Control For Billing Documents` (VTFL, VTFA, VTFF)
 
 Primary T-codes: **VTLA** (SO→Delivery), **VTFL** (Delivery→Billing), **VTFA** (Order→Billing)
 
 ## 필수 선행 구성
-- [ ] 문서유형 정의 (VOV8, OVLK, VOFA) — TA(판매오더), LF(배송오더), RV(송장)
-- [ ] 항목카테고리 정의 (VOV7, VOV4) — 100(표준), 110(용역) 등
+- [ ] 문서유형 정의 (VOV8, OVLK, VOFA) — OR(판매오더, 독일어 화면은 TA), LF(납품), F2(송장)
+- [ ] 항목카테고리 정의 (VOV7, VOV4) — TAN(표준 자재), TAD(용역) 등
 - [ ] 계정결정 (VKOA)
 
 ## 핵심 개념: Copy Control이란
@@ -16,433 +20,234 @@ Primary T-codes: **VTLA** (SO→Delivery), **VTFL** (Delivery→Billing), **VTFA
 판매 프로세스:
 1. 판매오더 (Sales Order, VA01)
    ↓ [VTLA 적용]
-2. 배송오더 (Delivery, VL01)
+2. 납품 (Delivery, VL01N)
    ↓ [VTFL 적용]
 3. 송장 (Billing, VF01)
 
 각 단계 전환 시:
-- 어떤 필드를 복사할지?
-- 수량은 자동으로 복사할지?
-- 부분 배송/부분 송장 허용할지?
+- 어떤 문서유형·항목카테고리끼리 복사할 수 있는지?
+- 어떤 조건(Copying Requirement)을 만족해야 하는지?
+- 어떤 루틴(Data Transfer)으로 데이터를 넘기는지?
+- 수량과 가격을 어떻게 결정하는지?
 ```
+
+복사제어는 필드마다 복사 여부를 고르는 화면이 아닙니다. 필드 단위 동작은 VOFM의 데이터 전송 루틴이 정합니다.
 
 ## 구성 단계
 
-### 1단계: VTLA 설정 — 판매오더 → 배송오더
+### 1단계: VTLA 설정 — 판매오더 → 납품
 
-T-code: **VTLA** (Copy Control: OTF Source → LF Target)
-
-```
-화면:
-┌────────────────────────────────┐
-│ Copy Control: Sales Order → DLV│
-├────────────────────────────────┤
-│ Source Doc Type: TA (SO)       │
-│ Target Doc Type: LF (Delivery) │
-│                                │
-│ Copy Control Table:            │
-│ ├─ Document Category           │
-│ ├─ Item Category (100, 110...) │
-│ └─ Target Item Category        │
-│                                │
-│ Field Copy Rules:              │
-│ ├─ Quantity: Copy / Manual     │
-│ ├─ Price: Copy / Blank         │
-│ └─ Text: Copy / Blank          │
-│                                │
-│ Special Options:               │
-│ ├─ Immediate Delivery: ☐       │
-│ ├─ Split Delivery: ☑           │
-│ └─ Partial Delivery: ☑         │
-└────────────────────────────────┘
-```
-
-#### VTLA 상세 설정 — Item Category 100 (표준)
-
-**FROM: Sales Order (TA) — Item Category 100**
-**TO: Delivery (LF) — Item Category 100**
+T-code: **VTLA** (Copying Control: Sales Document to Delivery Document)
 
 ```
-Row: TA | | | 100 (SO Item Cat) | LF | | | 100 (DLV Item Cat)
-
-Copy Control Parameters:
-├─ Qty Determination:
-│  ├─ Delivery Qty = Ordered Qty (전량)
-│  └─ OR Manual Input
-│
-├─ Copy Required:
-│  └─ ☑ (배송오더 생성 시 SO 자동 참조)
-│
-├─ Field Copy:
-│  ├─ Quantity: ✓ (수량 자동 복사)
-│  ├─ Unit: ✓ (단위 복사)
-│  ├─ Plant: ✓ (출고소 복사)
-│  ├─ Ship-to: ✓ (배송처 복사)
-│  ├─ Price: ✗ (배송에서 가격 불필요)
-│  └─ Text: ✓ (자유텍스트 복사)
-│
-├─ Delivery Type:
-│  └─ TA (판매오더용 배송유형)
-│
-├─ Partial Delivery:
-│  └─ ☑ Allowed (부분배송 허용)
-│
-├─ Delivery Blocking:
-│  └─ ☐ (배송 블로킹 없음)
-│
-└─ Manual Confirmation:
-   └─ ☐ (자동 확인)
+Target: LF (Delivery) / Source: OR (Sales Order)
+├─ Header: 오더 요건, 합치기 요건, 헤더 데이터 전송 루틴
+└─ Item: TAN
+   ├─ 품목 요건 / 납품일정 요건 (Requirements)
+   ├─ 품목 데이터 전송 루틴 (Data transfer)
+   ├─ Update document flow (문서 흐름 갱신)
+   └─ Pos./neg. quantity (미결 수량을 줄이는지 여부: +)
 ```
 
-#### VTLA 상세 설정 — Item Category 110 (용역)
+- 납품 항목카테고리는 판매오더의 항목카테고리를 그대로 씁니다.
+- 납품 가격은 복사 대상이 아닙니다. 가격은 빌링에서 결정합니다.
 
-**FROM: Sales Order (TA) — Item Category 110**
-**TO: Delivery (LF) — Item Category 110**
+#### 부분 납품은 어디서 정하나
 
-```
-Row: TA | | | 110 (Services) | LF | | | 110
+VTLA가 아니라 고객 마스터(KNVV-KZTLF), 고객-자재 정보, 판매오더 품목(VBAP-KZTLF)의 Partial Delivery 값으로 정합니다. 미납 수량이 남아 있으면 같은 오더로 납품을 다시 만들 수 있습니다.
 
-특수 설정:
-├─ Quantity Determination:
-│  └─ Service Qty = SO Qty (그대로)
-│
-├─ Field Copy:
-│  ├─ Quantity: ✓
-│  ├─ Price: ✗ (용역 가격은 송장에서만)
-│  ├─ Service Date: ✓ (제공일자)
-│  └─ Billing Block: ☑ (송장 블로킹 선택)
-│
-└─ Special Options:
-   └─ No Delivery Document Creation
-      (용역은 배송오더 미생성 가능)
-```
+### 2단계: VTFL 설정 — 납품 → 송장
 
-### 2단계: VTFL 설정 — 배송오더 → 송장
-
-T-code: **VTFL** (Copy Control: LF Source → RV Target)
+T-code: **VTFL** (Copying Control: Delivery Document to Billing Document)
 
 ```
-화면:
-┌──────────────────────────────┐
-│ Copy Control: Delivery → Bill│
-├──────────────────────────────┤
-│ Source Doc Type: LF (DLV)    │
-│ Target Doc Type: RV (Invoice)│
-│                              │
-│ Item Category Mapping:       │
-│ └─ LF 100 → RV 100 (표준)   │
-│    LF 110 → RV 110 (용역)   │
-│                              │
-│ Field Copy:                  │
-│ ├─ Quantity: ✓              │
-│ ├─ Price from SO: ✓          │
-│ ├─ Conditions: ✓             │
-│ └─ Tax Calculation: ✓        │
-│                              │
-│ Billing Rules:               │
-│ ├─ Create Item: ✓            │
-│ ├─ Quantity to Bill: (자동)  │
-│ └─ Partial Billing: ☑        │
-└──────────────────────────────┘
+Target: F2 (Invoice) / Source: LF (Delivery)
+├─ Header: 복사 요건, 참조번호/지정(Assignment) 번호 결정
+└─ Item: TAN
+   ├─ Copying requirements
+   ├─ Data VBRK/VBRP (데이터 전송·송장 분할 루틴)
+   ├─ Billing quantity (청구 수량)
+   ├─ Pos./neg. quantity
+   ├─ Pricing type (가격 결정 방식)
+   └─ Price source (가격을 가져올 문서)
 ```
 
-#### VTFL 상세 설정 — Item Category 100
+**Billing quantity (주요 값)**
 
-**FROM: Delivery (LF) — Item Category 100**
-**TO: Billing (RV) — Item Category 100**
+| 값 | 의미 |
+|----|------|
+| A | 오더 수량 - 이미 청구한 수량 |
+| B | 납품 수량 - 이미 청구한 수량 |
+| C | 오더 수량 |
+| D | 납품 수량 |
 
-```
-Row: LF | | | 100 | RV | | | 100
+**Pricing type (주요 값)**
 
-설정:
-├─ Billing Quantity = GI Quantity (배송 확정 수량)
-│  ├─ If Full Delivery: 전량 송장화
-│  └─ If Partial: 배송량만 송장화
-│
-├─ Copy Fields:
-│  ├─ Quantity: ✓ (배송 수량)
-│  ├─ Unit Price: ✓ (SO에서 기억된 가격)
-│  ├─ Conditions: ✓ (할인/세금)
-│  ├─ Delivery Date: ✓
-│  └─ Cost Center: ✗ (수정필요 시)
-│
-├─ Billing Plan:
-│  └─ Manual or Automatic
-│
-├─ Billing Block:
-│  └─ ☐ (블로킹 없음, 즉시 송장화)
-│
-└─ Invoice Document Type:
-   └─ RV (표준 송장)
-```
+| 값 | 의미 |
+|----|------|
+| A | 가격 요소를 복사하고 구간(Scale)만 다시 결정 |
+| B | 가격을 새로 결정 |
+| C | 수동 요소는 복사하고 나머지는 다시 결정 |
+| D | 가격 요소를 바꾸지 않고 복사 |
+| G | 가격 요소는 그대로 복사하고 세금만 다시 결정 |
 
-#### VTFL 특수: 부분배송 → 부분송장 (Milestone Billing)
+#### 예시: 부분 납품 → 부분 송장
 
 ```
-시나리오:
 1. SO 수량: 1000 EA
-2. 배송 1차: 300 EA GI
-3. 배송 2차: 700 EA GI
+2. 납품 1차: 300 EA 출고
+3. 납품 2차: 700 EA 출고
 
-VTFL 적용:
-├─ 배송 1차 → 송장 1 (300 EA)
-├─ 배송 2차 → 송장 2 (700 EA)
-└─ 정산 완료
-
-설정:
-├─ Partial Billing: ☑ (필수)
-├─ Qty to Bill = GI Qty (배송 수량만)
-└─ Allow Multiple Invoices: ☑
+VTFL 적용 (Billing quantity = B):
+├─ 납품 1차 → 송장 1 (300 EA)
+└─ 납품 2차 → 송장 2 (700 EA)
 ```
+
+납품 기준 청구는 납품마다 송장을 만들므로 별도의 부분 송장 허용 설정이 필요 없습니다. 마일스톤 청구는 이것과 다르며 Billing Plan(OVBI)으로 처리합니다.
 
 ### 3단계: VTFA 설정 — 판매오더 → 송장 (직접)
 
-T-code: **VTFA** (Copy Control: TA Source → RV Target)
+T-code: **VTFA** (Copying Control: Sales Document to Billing Document)
 
-배송오더를 거치지 않고 직접 SO에서 RV로 가는 경로 (용역/디지털 재화):
-
-```
-화면:
-┌──────────────────────────────┐
-│ Copy Control: SO → Bill (Dir)│
-├──────────────────────────────┤
-│ Source Doc Type: TA (SO)     │
-│ Target Doc Type: RV (Invoice)│
-│                              │
-│ Direct Billing (No Delivery) │
-│ └─ 용역, 용품, 컨설팅       │
-│                              │
-│ Item Category:               │
-│ └─ TA 110 → RV 110 (용역)  │
-└──────────────────────────────┘
-```
-
-#### VTFA 예시 — Item Category 110 (용역)
+납품 없이 판매오더에서 바로 청구하는 경로입니다 (용역 등).
 
 ```
-Row: TA | | | 110 | RV | | | 110
-
-특수:
-├─ Billing Qty = SO Qty (전량)
-│  (배송 프로세스 없음)
-│
-├─ Field Copy:
-│  ├─ Service Qty: ✓
-│  ├─ Price: ✓ (SO 가격 그대로)
-│  ├─ Conditions: ✓
-│  └─ Billing Date: Manual Input
-│
-├─ Skip Delivery:
-│  └─ ☑ (배송오더 미생성)
-│
-└─ Direct Invoice Creation:
-   └─ VF01 or VF04 (배치)
+Target: F2 (Invoice) / Source: OR (Sales Order)
+└─ Item: TAD (용역)
+   ├─ Billing quantity: A (오더 수량 - 청구 수량)
+   └─ Pricing type: 회사 기준에 맞게 지정
 ```
 
-### 4단계: Item Category Determination (VOV4)
+오더 기준인지 납품 기준인지는 항목카테고리(VOV7)의 Billing Relevance로 정합니다. TAN은 납품 기준, TAD는 오더 기준이 표준입니다.
 
-T-code: **VOV4** (Determine Item Category)
+### 4단계: 항목카테고리 결정
 
-Item Category는 복사제어의 핵심 — 각 항목이 어느 규칙을 따를지 결정:
-
-```
-화면:
-┌───────────────────────────────────┐
-│ Item Category Determination        │
-├───────────────────────────────────┤
-│ Sales Org: 1000                   │
-│ Dist Channel: 01                  │
-│ Division: 00                      │
-│                                   │
-│ Item Category Group: PROD(Product)│
-│ Item Usage: (Blank = Standard)    │
-│ Higher-Level Item: (Blank)        │
-│ └─ → Item Category: 100 (Standard)│
-│                                   │
-│ Item Category Group: SERV(Service)│
-│ Item Usage: (Blank)               │
-│ └─ → Item Category: 110 (Service) │
-│                                   │
-│ Item Category Group: MISC(기타)   │
-│ Item Usage: (Blank)               │
-│ └─ → Item Category: 120 (Misc)    │
-└───────────────────────────────────┘
-```
-
-**VOV4 결정 로직:**
+SPRO 활동 `Assign Item Categories`에서 지정합니다. 항목카테고리는 복사제어가 어느 규칙을 따를지 정하는 기준입니다.
 
 ```
-VA01 (판매오더) 항목 입력:
-├─ Material: MAT-001
-├─ Material Master (MARA) 조회:
-│  └─ Item Category Group: PROD
-│
-├─ VOV4 조회:
-│  └─ Sales Org 1000 + DC 01 + Item Cat Group PROD
-│     → Item Category: 100 ✓
-│
-└─ 복사제어 VTLA 조회:
-   └─ TA Item Cat 100 → LF Item Cat 100
-      (해당 규칙 적용)
+결정 키:
+├─ 판매문서 유형 (예: OR)
+├─ 항목카테고리 그룹 (자재 마스터 Sales 2 뷰, MVKE-MTPOS)
+├─ 항목 용도 (Item Usage)
+└─ 상위 품목의 항목카테고리
+   → 기본 항목카테고리 + 수동으로 바꿀 수 있는 항목카테고리
+
+예시:
+├─ OR + NORM (표준 자재)        → TAN
+└─ OR + DIEN (용역·비재고 자재) → TAD
 ```
+
+판매조직, 유통채널, 제품군은 이 결정의 키가 아닙니다. **VOV4**는 납품일정 카테고리(Schedule Line Category) 할당이며, 항목카테고리 + MRP 유형으로 결정합니다.
 
 ## 복사제어 흐름 예시
 
 ### 완전 프로세스: SO → Delivery → Billing
 
+문서 번호, 계정, 금액은 예시입니다.
+
 ```
 Step 1: 판매오더 생성 (VA01)
-├─ Material: MAT-001 (Item Cat Group: PROD)
-├─ Item Category: 100 (자동 결정, VOV4)
-├─ Qty: 100 EA
-├─ Price: 100 EUR
-└─ [Save] → SO #4500001
+├─ Material: MAT-001 (항목카테고리 그룹: NORM)
+├─ Item Category: TAN (자동 결정)
+├─ Qty: 100 EA, Net Value: 100 EUR
+└─ [Save]
 
-Step 2: 배송오더 생성 (VL01 또는 VL10)
-├─ SO: #4500001 참조
-├─ VTLA 적용:
-│  ├─ TA Item Cat 100 → LF Item Cat 100
-│  ├─ Qty: 100 EA (복사)
-│  ├─ Price: (배송에는 불필요, 미복사)
-│  └─ Delivery Type: TA
-├─ [Create] → Delivery #80001
-└─ (배송 프로세스 완료)
+Step 2: 납품 생성 (VL01N 또는 VL10A)
+├─ SO 참조
+├─ VTLA 적용: OR/TAN → LF
+└─ Qty: 100 EA (확정된 납품일정 수량)
 
-Step 3: 상품인수(Goods Issue) 확인 (VL02N → Post Goods Issue)
-├─ Delivery: #80001
-├─ Movement Type: 601 (납품 출고)
-├─ Quantity: 100 EA GI
-└─ [Post] → Stock 감소, 매출원가 전기 (BSX/GBB)
+Step 3: 출고 (VL02N → Post Goods Issue)
+├─ Movement Type: 601
+└─ 자동전기: 차변 매출원가(GBB, 수정자 VAX 또는 VAY) / 대변 재고(BSX)
 
 Step 4: 송장 생성 (VF01)
-├─ Delivery: #80001 참조
-├─ VTFL 적용:
-│  ├─ LF Item Cat 100 → RV Item Cat 100
-│  ├─ Qty to Bill: 100 EA (배송 GI 수량)
-│  ├─ Price: 100 EUR (SO에서 기억)
-│  ├─ Conditions: 할인/세금 자동 조회
-│  └─ Total: 119 EUR (부가세 포함)
-├─ [Create] → Billing #9000001
-└─ (자동 FI 전기: AR + Revenue + Tax)
+├─ 납품 참조
+├─ VTFL 적용: LF/TAN → F2
+├─ 청구 수량: 100 EA
+├─ Total: 119 EUR (세금 19 % 포함)
+└─ 자동 FI 전기: 차변 고객 119 / 대변 매출 100, 매출세 19
 
 Step 5: 입금 처리 (F-28)
-├─ Customer: C00001
-├─ AR Balance: 119 EUR (미수금)
-├─ Payment Received: 119 EUR
-└─ AR Clearing → AR Balance: 0 (정산)
+└─ 고객 미결 항목 119 EUR 정산
 ```
 
 ## 구성 검증
 
 ### 검증 1: VTLA 확인
 ```
-T-code: VTLA → Display Mode
-├─ Source: TA (Sales Order)
-├─ Target: LF (Delivery)
-├─ Item Category 100:
-│  ├─ Quantity: Copied ✓
-│  ├─ Price: Not Copied ✓
-│  └─ Delivery Type: TA ✓
-└─ Item Category 110:
-   ├─ Quantity: Copied ✓
-   └─ No Delivery Doc (Service): ✓
+T-code: VTLA
+├─ Target LF / Source OR 조합이 존재 ✓
+└─ Item TAN: 요건, 데이터 전송 루틴, 문서 흐름 갱신 ✓
 ```
 
 ### 검증 2: VTFL 확인
 ```
-T-code: VTFL → Display Mode
-├─ Source: LF (Delivery)
-├─ Target: RV (Billing)
-├─ Item Category 100:
-│  ├─ Qty to Bill: GI Qty ✓
-│  ├─ Conditions: Copied ✓
-│  └─ Partial Billing: Allowed ✓
-└─ Item Category 110:
-   ├─ Direct Invoice: Yes ✓
-   └─ Skip Delivery: Yes ✓
+T-code: VTFL
+├─ Target F2 / Source LF 조합이 존재 ✓
+└─ Item TAN: Billing quantity, Pricing type ✓
 ```
 
-### 검증 3: VOV4 확인
+### 검증 3: 항목카테고리 결정 확인
 ```
-T-code: VOV4 → Display Mode
-├─ Sales Org: 1000
-├─ DC: 01
-├─ Item Cat Group PROD → Item Cat 100 ✓
-├─ Item Cat Group SERV → Item Cat 110 ✓
-└─ Item Cat Group MISC → Item Cat 120 ✓
+SPRO: Assign Item Categories
+├─ OR + NORM → TAN ✓
+└─ OR + DIEN → TAD ✓
 ```
 
 ### 검증 4: 엔드-투-엔드 테스트
 
 ```
-1. VA01: 판매오더 생성
-   ├─ SO #4500001 생성 ✓
-   └─ Status: "Not Yet Delivered"
-
-2. VL01: 배송오더 생성
-   ├─ Delivery #80001 생성 ✓
-   ├─ Quantity: 100 EA (VTLA 복사) ✓
-   └─ Status: "Not Yet Goods Issued"
-
-3. VL02N: 상품출고 (Post Goods Issue)
-   ├─ Movement Type: 601 ✓
-   ├─ Quantity: 100 EA GI ✓
-   └─ Status: "Goods Issued"
-
-4. VF01: 송장 생성
-   ├─ Billing #9000001 생성 ✓
-   ├─ Quantity to Bill: 100 EA (VTFL) ✓
-   └─ Amount: 119 EUR
-
-5. FB03: FI 문서 확인
-   ├─ DR 112100 (AR) 119 EUR ✓
-   ├─ CR 400000 (Revenue) 100 EUR ✓
-   └─ CR 172000 (Tax) 19 EUR ✓
+1. VA01: 판매오더 생성 → 항목카테고리 확인
+2. VL01N: 납품 생성 → 수량 확인
+3. VL02N: 출고 전기 (Movement Type 601)
+4. VF01: 송장 생성 → 청구 수량과 가격 확인
+5. FB03: FI 문서 확인 → 차변/대변 합계 일치
+6. VA03: Document Flow에서 오더 → 납품 → 송장 연결 확인
 ```
 
 ## 주의사항
 
-### 1. Item Category 미결정 → 복사제어 미적용
-**문제**: VOV4에서 Item Cat Group PROD의 매핑 누락
+### 1. Item Category 미결정 → 품목 입력 불가
+**문제**: 판매문서 유형 + 항목카테고리 그룹 조합이 할당되지 않음
 ```
-결과: VA01 항목 → Item Category 0 (미분류)
-      → VTLA 규칙 찾을 수 없음 → 배송오더 자동생성 불가
+결과: VA01에서 항목카테고리를 결정하지 못해 품목 에러
 ```
-**해결**: VOV4 → 모든 Item Cat Group에 대해 Item Category 할당
+**해결**: `Assign Item Categories`에서 조합 추가, 자재 마스터의 항목카테고리 그룹 확인
 
-### 2. 부분배송 허용 안 함 → 배송 유연성 부족
-**문제**: VTLA에서 "Partial Delivery: Not Allowed" 설정
+### 2. 부분 납품이 안 됨
+**문제**: 고객 마스터 또는 오더 품목의 Partial Delivery 값이 전량 납품으로 설정
 ```
-결과: SO 100 EA → 50 EA 배송 시도 → 블로킹
-      수정불가능 → 새 배송오더 생성 해야 함
+결과: 일부 수량만 있으면 납품이 생성되지 않음
 ```
-**해결**: VTLA → Partial Delivery 허용으로 변경
+**해결**: KNVV-KZTLF, VBAP-KZTLF 값 확인 (VTLA 설정이 아님)
 
-### 3. VTFL 부분송장 미지원 → 과다청구 위험
-**문제**: VTFL에서 "Partial Billing: Not Allowed"
+### 3. 청구 수량 설정 오류 → 이중 청구 위험
+**문제**: VTFL의 Billing quantity가 이미 청구한 수량을 빼지 않는 값으로 설정
 ```
-결과: 배송 2차 도착 전에 전량 송장화 → 수금 후 불만족
+결과: 같은 납품 수량이 다시 청구될 수 있음
 ```
-**해결**: VTFL → Partial Billing 허용
+**해결**: 표준 F2 / LF / TAN 항목과 비교해 Billing quantity와 Pos./neg. quantity 확인
 
-### 4. 가격 복사 오류 → 부정확한 송장
-**문제**: VTFL에서 Price: Copied, 하지만 SO 가격이 이미 변경됨
+### 4. 송장 가격이 오더와 다름
+**문제**: VTFL의 Pricing type이 새로 결정(B)으로 설정되어 있거나, 반대로 최신 가격이 필요한데 그대로 복사(D, G)로 설정
 ```
-결과: 과거 가격으로 송장화 → 회계 차이
+결과: 오더 가격과 송장 가격 차이
 ```
-**해결**: VTFL에서 Price는 SO(VTFA) 또는 VF01 수동 입력으로 통제
+**해결**: 업무 규칙에 맞는 Pricing type 지정, VF02의 Conditions에서 결과 확인
 
 ## ECC vs S/4HANA 차이점
 
-| 항목 | ECC | S/4HANA 2020+ |
-|------|-----|-------------|
-| VTLA | 수동 설정 | 자동 제안 기능 |
-| VTFL | 고정 규칙 | 유연한 매핑 |
-| VOV4 | 간단 | 확장 (Item Usage, Higher Level) |
-| Delivery Blocking | 수동 | 자동 규칙 |
-| Partial Delivery | 선택적 | 기본값 (권장) |
+| 항목 | ECC | S/4HANA |
+|------|-----|---------|
+| 복사제어 설정 | VTLA, VTFL, VTFA | 동일 |
+| 항목카테고리 결정 | Assign Item Categories | 동일 |
+| 문서 상태 저장 | VBUK, VBUP | 헤더·품목 테이블(VBAK, VBAP, LIKP, LIPS 등) |
+
+사용자 정의 복사 루틴(VOFM)이 VBUK, VBUP를 읽으면 S/4 전환 때 수정해야 합니다.
 
 ## 참고 자료
 
-- **SAP 공식**: IMG → SD → Document Flow
-- **T-codes**: VTLA(SO→DLV), VTFL(DLV→Bill), VTFA(SO→Bill), VOV4(Item Cat)
+- **SAP 공식**: IMG → Sales and Distribution, Logistics Execution → Copy Control 활동
+- **T-codes**: VTLA(SO→DLV), VTFL(DLV→Bill), VTFA(SO→Bill), VOV7(항목카테고리), VOV4(납품일정 카테고리)
+- **Incompletion Log**: OVA2 → 필수 필드 체크

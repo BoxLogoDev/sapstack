@@ -2,7 +2,7 @@
 
 ## 🔑 환경 인테이크
 1. SuccessFactors 모듈 (EC / ECP / Recruiting / LMS / Performance)
-2. Data Center (한국은 주로 APJ/Singapore)
+2. Data Center (테넌트 지역 확인)
 3. ECC/H4S4 연동 여부 (하이브리드 / 풀 클라우드)
 
 ## 📚 핵심
@@ -33,7 +33,7 @@
 - OData API (Query + Upsert)
 
 ## 🇰🇷 특화
-- **주민등록번호** — APJ DC 저장 허용 여부 법적 검토 필요
+- **주민등록번호** — 국외 DC 저장 시 국외 이전 요건 법적 검토 필요
 - **4대보험 연동** — ECP로 가는 경우만 Korea payroll 계산
 - **한국어 UI** — SFSF 표준 지원 (i18n)
 - **연말정산** — ECP 또는 on-prem H4S4에서 처리 (SFSF 자체는 계산 안함)

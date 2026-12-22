@@ -12,9 +12,9 @@ allowed-tools: Read, Grep
 
 ## 1. Environment Intake (Critical)
 
-**ECC vs S/4HANA Alert**: WM is **DEPRECATED in S/4HANA (all releases)**. 
-- **S/4HANA on-premise / RISE**: Use embedded EWM (`sap-ewm` skill) or Stock Room Management
-- **ECC 6.0**: WM fully supported through extended maintenance (2025)
+**ECC vs S/4HANA Alert**: classic WM (LE-WM) is **not the target architecture in S/4HANA**; it was delivered only under the compatibility scope (see section 10 for the dates). 
+- **S/4HANA**: Use EWM (embedded or decentralized, `sap-ewm` skill) or Stock Room Management
+- **ECC 6.0**: WM follows ECC maintenance — EhP 6-8: mainstream until end of 2027, optional extended maintenance until end of 2030; EhP 0-5: mainstream ended in 2025
 - **Dual-run transition**: ECC WM → S/4HANA EWM requires process redesign (not 1:1 mapping)
 
 **Questions to ask user**:
@@ -271,7 +271,7 @@ LI21 (clear differences in IM) → MM doc created (711/712 MVT)
 
 ## 9. Decentralized WM
 
-The warehouse runs in its own ERP instance, separate from the central ERP. Deliveries are sent to the warehouse system and confirmed back through BAPIs/IDocs. Bins, strategies and RF work as in central WM.
+The warehouse runs in its own ERP instance, separate from the central ERP. Deliveries are sent to the warehouse system and confirmed back through IDocs (ALE). Bins, strategies and RF work as in central WM.
 
 **When to use**: Warehouse must keep running independently of the central ERP (24h operation, high volume)
 **When NOT to use**: Small sites without bin management → Lean WM (picking lists only, no quants)
@@ -284,8 +284,13 @@ The warehouse runs in its own ERP instance, separate from the central ERP. Deliv
 
 ### Why WM Deprecated
 
-**Classic WM is not the target architecture in S/4HANA**. It may be used only for a limited time under the compatibility scope. Alternatives:
-- **Embedded EWM** (enhanced warehouse management with resource management)
+**Classic WM is not the target architecture in S/4HANA**. The right to use it under the compatibility scope is limited:
+- **S/4HANA on-premise**: the original end date was 2025-12-31; SAP announced a final transition period until the end of May 2026
+- **S/4HANA under a cloud subscription contract (e.g. RISE)**: until the end of 2030
+- Confirm the contract situation with SAP and check the current version of Notes 2269324 and 2577428
+
+Alternatives:
+- **EWM** (embedded in S/4HANA, or decentralized)
 - **Stock Room Management** (simplified, basic movements)
 
 SAP Notes: 2270211 (S4TWL - Warehouse Management (WM)), 2577428 (Road map for LE-WM in SAP S/4HANA), 2269324 (Compatibility Scope Matrix for SAP S/4HANA)
@@ -306,8 +311,8 @@ SAP Notes: 2270211 (S4TWL - Warehouse Management (WM)), 2577428 (Road map for LE
 | WM Movement Type | Warehouse Process Type |
 | Transfer Order (LTAK) | Warehouse Task, bundled into Warehouse Orders |
 | Putaway Strategy (F/I/L/C/B/P) | Putaway Rule (different config) |
-| RF (LM00) | RF Screen (/SCWM/RFUI — new tech) |
-| ❌ Not available | Adds in EWM: Resource Mgmt, Yard Mgmt, Labor Mgmt |
+| RF (LM00) | RF framework (/SCWM/RFUI) |
+| Task & Resource Mgmt (LE-TRM), Yard Mgmt: separate components | Resource Mgmt, Yard Mgmt integrated; Labor Mgmt added |
 
 **Recommendation**: Use EWM for S/4HANA (see `sap-ewm` skill). WM 1:1 not possible.
 
@@ -331,14 +336,14 @@ SAP Notes: 2270211 (S4TWL - Warehouse Management (WM)), 2577428 (Road map for LE
 ### Example: Korean Food Distribution WH
 
 ```
-Warehouse "PJ" (plant JP01, company 1000):
-  ST 01 (rack, ambient) → Sec A1-A5 (fast-movers), Sec A6-A10 (slow)
-  ST 02 (cold, 2-8°C) → Sec C1-C3 (yogurt, milk, frozen)
-  ST 03 (returns) → Sec R1 (defects, quarantine)
+Warehouse "100" (plant 1000, sample values):
+  ST 001 (rack, ambient) → Sec A1-A5 (fast-movers), Sec A6-A10 (slow)
+  ST 002 (cold, 2-8°C) → Sec C1-C3 (yogurt, milk); frozen goods need their own storage type
+  ST 003 (returns) → Sec R1 (defects, quarantine)
 
 Putaway: I (addition), else L (next empty bin)
 Picking: H (shelf life) or F (FIFO)
-RF Terminal: Symbol/Zebra with ZMM
+RF Terminal: handheld logged on through LM00
 Inventory: Monthly cycle count (LX26)
 ```
 
@@ -368,5 +373,5 @@ Inventory: Monthly cycle count (LX26)
 
 ---
 
-**Last Updated**: 2025 | **ECC Status**: Extended Support | **S/4HANA**: Use EWM skill
+**ECC Status**: follows ECC 6.0 maintenance (section 1) | **S/4HANA**: Use EWM skill
 

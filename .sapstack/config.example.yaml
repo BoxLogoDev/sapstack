@@ -11,7 +11,7 @@
 # 1) 시스템 기본 정보
 # ──────────────────────────────────────────────────────────────
 system:
-  # SAP 릴리스: ECC_6_EHP8 / S4HANA_2022 / S4HANA_2023 / S4HANA_2024
+  # SAP 릴리스: ECC_6_EHP8 / S4HANA_2022 / S4HANA_2023 / S4HANA_2025
   release: S4HANA_2023
 
   # 배포 모델: on_premise / rise / cloud_pe
@@ -21,7 +21,7 @@ system:
   database: hana
 
   # Kernel 레벨 (x.xx)
-  kernel: "7.89"
+  kernel: "7.93"
 
   # Unicode: true / false (S/4HANA는 항상 true)
   unicode: true
@@ -34,7 +34,7 @@ organization:
   primary_company_code: "<YOUR_COMPANY_CODE>"
 
   # 회계연도 변형
-  # K4 = calendar (1~12월), V3 = non-calendar (예: 4월~3월)
+  # K4 = calendar (1~12월), V3 = 4월~3월, V6 = 7월~6월, V9 = 10월~9월
   fiscal_year_variant: K4
 
   # 통화 (현지통화)
@@ -89,7 +89,7 @@ project:
 
   # S/4HANA 마이그레이션 진행 중이면 경로 지정
   # migration_path: brownfield / greenfield / selective
-  # migration_target: S4HANA_2024
+  # migration_target: S4HANA_2025
 
   # 주요 커스텀 모듈 (자주 확장한 영역)
   custom_focus:

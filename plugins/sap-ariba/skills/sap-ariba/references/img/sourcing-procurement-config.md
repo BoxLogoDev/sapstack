@@ -8,7 +8,7 @@ Ariba 클라우드 SaaS — SPRO 미해당. 구성 위치:
 Ariba Administration → Sourcing / Contracts / Procurement
 Ariba → Templates (Sourcing Project / Contract Workspace)
 Ariba → Approvable / Approval Rules
-S/4 연동 부분만: SPRO → Integration with SAP Ariba
+S/4 연동 부분만: `cig-integration.md`의 애드온 SPRO 노드
 ```
 
 ## 필수 선행 구성

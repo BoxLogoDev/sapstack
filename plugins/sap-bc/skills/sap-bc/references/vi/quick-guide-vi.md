@@ -6,7 +6,7 @@
 
 ## 🔑 Thu thập thông tin môi trường (ưu tiên nội địa)
 1. Hình thức triển khai: On-Prem / RISE / phân tách mạng (mạng đóng)
-2. Bản địa hóa: CVI quốc gia / hóa đơn điện tử / e-Document
+2. Bản địa hóa: country version / hóa đơn điện tử / e-Document
 3. DB: HANA (thiết lập locale) / Oracle (NLS_LANG)
 4. Ngôn ngữ SAPGUI: nội địa / EN / hỗn hợp
 
@@ -15,16 +15,16 @@
 ### 1. Dump codepage (CONVT_CODEPAGE)
 - Triệu chứng: ABAP dump `CONVT_CODEPAGE`
 - Nguyên nhân: lỗi chuyển Unicode (legacy non-Unicode)
-- Khắc phục: SAP Note 1929350, `NLS_LANG=*.AL32UTF8`
+- Khắc phục: SAP Note 1929350, khớp code page của file và RFC; giữ `NLS_LANG` do bản cài đặt thiết lập
 
-### 2. STMS import lỗi 8 (short text đa byte)
-- Nguyên nhân: tên object đa byte làm hỏng parser tp
-- Log: `/usr/sap/trans/log/ULOG`, `ALOG`
-- Khắc phục: nâng cấp tp, chuyển đổi tp Unicode
+### 2. STMS import lỗi 8
+- Nguyên nhân: thiếu transport tiên quyết, lỗi kích hoạt Dictionary, lỗi cú pháp
+- Log: log từng bước và `ALOG` trong `/usr/sap/trans/log/`
+- Khắc phục: sửa object rồi import lại; nếu chỉ thiếu văn bản tiếng Việt, kiểm tra ngôn ngữ đã cài (SMLT)
 
 ### 3. Tích hợp hóa đơn điện tử (STRUST)
-- Đăng ký **chứng thư số CA quốc gia**
-- Root CA: tổ chức chứng thực nội địa
+- Đăng ký **chuỗi CA** của máy chủ đối tác
+- Chứng thư chữ ký số: do tổ chức chứng thực nội địa cấp
 - **Bắt buộc TLS 1.2+** (hướng dẫn an ninh nội địa)
 - Tăng cường Web Dispatcher `ssl/ciphersuites`
 
@@ -36,12 +36,12 @@
 5. Thay `/usr/sap/<SID>/SYS/exe/` mạng trong
 
 ### 5. SAPGUI lỗi font
-- Patch SAPGUI 770+
+- Bản SAP GUI còn được hỗ trợ (8.x)
 - Windows "Language for non-Unicode programs"
-- Kiểm tra `NLSPATH`
+- Kiểm tra font SAP GUI có hỗ trợ tiếng Việt
 
 ### 6. Tái chứng nhận quyền SOX
-- Audit review role PFCG hàng quý
+- Review role PFCG định kỳ (ví dụ hàng quý)
 - SUIM / S_BCE_68001398
 - Quản lý ma trận SoD (FI/MM)
 
@@ -51,14 +51,14 @@
 - Priority Very High (production down) → 24/7
 
 ### 8. HANA locale
-- `COLLATION` phù hợp
-- CDS `@Semantics.text.languageCode`
+- Sắp xếp bằng ABAP `SORT ... AS TEXT`
+- CDS text view: `@Semantics.language`, `@Semantics.text`
 - Khác biệt render SAPGUI vs Fiori
 
 ### 9. ChaRM workflow
-- Urgent → Normal change cần tài liệu kiểm soát nội bộ
+- Urgent change cần lý do và bằng chứng phê duyệt sau
 - Đường phê duyệt map theo sơ đồ tổ chức nội địa
-- Chính sách bypass tự duyệt cuối tuần/lễ
+- Chỉ định người duyệt thay cho cuối tuần/lễ
 
 ### 10. Tích hợp SaaS nội địa
 - SaaS kế toán nội địa — nhiều connector legacy
@@ -81,8 +81,8 @@
 
 ## ⚠️ Cấm tuyệt đối
 - ❌ Sửa trực tiếp SE16N production (vi phạm SOX)
-- ❌ STMS forced import (tp -i ignore)
-- ❌ Lưu chứng thư CA dạng file OS (dùng STRUST)
+- ❌ STMS forced import (lạm dụng tp unconditional mode)
+- ❌ Lưu khóa riêng dạng file OS không bảo vệ
 - ❌ Nâng Kernel không backup + test khởi động lại
 
 ## 📖 Liên quan

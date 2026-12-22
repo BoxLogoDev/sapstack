@@ -29,7 +29,7 @@
 | Business rule design | Consulting | Business rule catalog |
 | Role-Based Permission (RBP) design | Consulting | RBP matrix (role → permission → target population) |
 | Integration design | IT / Integration team | Integration architecture diagram + iFlow design |
-| Data migration template preparation | IT + HR | HRDP workbook with field mapping |
+| Data migration template preparation | IT + HR | Data migration workbook with field mapping |
 | HCM Infotype → EC portlet mapping | Consulting | Field-level mapping document |
 | Test scenario design | QA + HR | Test case catalog |
 
@@ -81,9 +81,9 @@
 | IT0007 Planned Working Time | Job Information (work schedule) | Work schedule rule → Work Schedule |
 | IT0008 Basic Pay | Compensation Information | Wage type → Pay Component; amount → Pay Component Value |
 | IT0009 Bank Details | Payment Information | Bank key, account number, currency |
-| IT0014 Recurring Payments | Compensation (recurring) | Wage type → recurring pay component |
-| IT0015 Additional Payments | Compensation (one-time) | Wage type → one-time payment |
-| IT0027 Cost Distribution | Cost Center Assignment (portlet) | Cost center, percentage |
+| IT0014 Recurring Payments | Compensation Information (recurring pay components) | Wage type → recurring pay component |
+| IT0015 Additional Payments | Spot Bonus / One-Time Payment (non-recurring pay components) | Wage type → non-recurring pay component |
+| IT0027 Cost Distribution | Alternative Cost Distribution | Cost center, percentage |
 | IT0041 Date Specifications | Employment (date fields) | Seniority date → custom date field |
 | IT0016 Contract Elements | Employment Details | Contract type, contract end date |
 
@@ -91,14 +91,14 @@
 
 ## Integration Content — SAP Business Accelerator Hub
 
-Pre-built iFlows available for download:
+Typical integration scenarios. The names below describe the scenario; look up the exact package and iFlow names on the hub, because they differ by release:
 
-| iFlow Name | Direction | Description |
+| Scenario | Direction | Description |
 |-----------|-----------|-------------|
 | Replicate Employee from SuccessFactors to SAP S/4HANA | SF → S/4HANA | Employee master data sync |
 | Replicate Cost Center from S/4HANA to SuccessFactors | S/4HANA → SF | Cost center sync for org assignment |
 | Replicate G/L Account from S/4HANA to SuccessFactors | S/4HANA → SF | G/L accounts for payroll posting |
-| Replicate Payroll Results from ECP to S/4HANA | ECP → S/4HANA | Payroll posting (FI document) |
+| Post Payroll Results from ECP to S/4HANA | ECP → S/4HANA | Payroll posting (FI document) |
 | Replicate Organizational Units from SF to S/4HANA | SF → S/4HANA | Org unit sync |
 
 Access: https://api.sap.com → Integration → SAP SuccessFactors

@@ -6,8 +6,8 @@
 
 SFSF 이슈 보고 시 확인:
 - 활성 모듈 (EC / ECP / Recruiting / LMS / Performance / Onboarding / People Analytics)
-- Data Center (한국은 주로 **APJ / Singapore**)
-- Subscription 레벨 (Core / Standard / Enterprise)
+- Data Center (테넌트가 있는 지역 — SAP 계약 또는 테넌트 URL로 확인)
+- 구독 중인 모듈과 옵션 (계약서 기준)
 - ECC/H4S4 연동 여부 (하이브리드 / 풀 클라우드)
 - SAP CPI (Cloud Integration) 사용 여부
 
@@ -66,7 +66,7 @@ SFSF 이슈 보고 시 확인:
 ### 특징
 - SAP HR Korea Payroll 로직을 **cloud-hosted**로 실행
 - on-prem H4S4 Payroll과 **코드베이스 공유**
-- ERP HCM이 마이그레이션 없이 cloud 전환 가능
+- 스키마·PCR·임금유형 구조가 같아 기존 급여 로직을 재사용하기 쉬움 (구성·데이터 이관은 필요)
 
 ### 한국 Payroll 유지
 - **PC00_M41_CALC** — 한국 급여계산 (ECP에서도 동일)
@@ -146,9 +146,9 @@ SFSF 이슈 보고 시 확인:
 ## 9. 한국 Localization
 
 ### 주민등록번호 취급
-- **APJ DC 저장 허용 여부** 법적 검토 필요 (개인정보보호법)
+- 국외 DC 저장 시 **국외 이전 요건** 법적 검토 필요 (개인정보보호법)
 - **마스킹 필수**: 화면·로그·export
-- **암호화** 추가 권장 (AES-256)
+- 저장·전송 시 **암호화 필수**
 
 ### 4대보험 연동
 - ECP로 가는 경우에만 Korean Payroll 계산
@@ -156,7 +156,7 @@ SFSF 이슈 보고 시 확인:
 
 ### 한국어 UI
 - SFSF 표준 **i18n 지원**
-- Language Pack 설치
+- Language Pack 활성화 (Provisioning)
 - Picklist 한국어 번역
 
 ### 연말정산

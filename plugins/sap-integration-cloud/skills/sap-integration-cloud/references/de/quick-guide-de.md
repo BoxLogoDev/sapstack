@@ -16,15 +16,15 @@
 ### Integration Suite
 | Komponente | Verwendung |
 |---|---|
-| **CPI** | Cloud Integration (ex-HCI) — iFlow Message-Routing/-Transformation |
+| **Cloud Integration** | Früher CPI / HCI — iFlow Message-Routing/-Transformation |
 | **API Mgmt** | Gateway · Throttling · Security |
 | **Event Mesh** | Pub/Sub-Messaging |
-| **Open Connectors** | Nicht-SAP-Pre-Built-Connectors |
+| **Open Connectors** | Nicht-SAP-Pre-Built-Connectors (nicht mehr in Verlängerungen; Verfügbarkeit prüfen) |
 
 ### Datasphere
 - Früher DWC (Data Warehouse Cloud)
 - Space (Isolation) + Local Table + View + Federation
-- Data Provisioning Agent für On-Prem-Konnektivität
+- On-Prem-Konnektivität: Data Provisioning Agent für Remote Tables, Cloud Connector für Replication und Data Flows
 
 ## 🇩🇪 Deutsche Lokalisierung
 
@@ -36,8 +36,8 @@
 - **ELSTER-Schnittstelle**: dedizierte API + Auth
 
 #### Bank-Integration
-- **MT940-Parsing**: Clearing-Standard + bankspezifische Dialekte
-- **Überweisungsdatei**: DMEE SEPA-Format + Bankleitzahlen
+- **Kontoauszüge**: MT940 (SWIFT) / camt.053 (ISO 20022) mit bankspezifischen Varianten
+- **Überweisungsdatei**: DMEE SEPA-Format (pain.001) mit IBAN
 
 #### Interne Integration
 - **Zentrale ↔ Tochtergesellschaften**: Multi-Country-Konsolidierung (Datasphere)
@@ -75,7 +75,7 @@
 
 ### „Cloud Connector verbindet nicht"
 - Outbound-443-Firewall
-- Region-Endpoint (kr/eu/us)
+- Region-Host des Subaccounts (z. B. eu10)
 - Virtual-Host-Mapping (intern vs extern)
 
 ## 🔧 Empfohlene Muster
@@ -84,13 +84,13 @@
 1. S/4 ABAP CDS View freigegeben
 2. CPI iFlow: S/4 OData → Mapping → SFSF OData
 3. SFSF Write API
-4. Error → E-Mail/Slack-Alert + Reprocess
+4. Error → E-Mail/Slack-Alert; JMS-Queue oder Data Store für die Wiederverarbeitung vorsehen
 
 ### MT940 Bankdatei-Parsing
 1. SFTP-Polling (Sender-Adapter)
-2. MT940 → XML (Standard-Adapter)
-3. Mapping → S/4 FF.5 Input
-4. RFC-Call zu S/4
+2. Integrität und Zeichensatz prüfen, Original archivieren
+3. Datei an einen für S/4 lesbaren Ort liefern
+4. Import in S/4 mit FF_5 (Format MT940)
 
 ### Datasphere → SAC
 1. Analytic Model in Datasphere Space gestalten
@@ -101,12 +101,12 @@
 
 - `references/iflow-patterns.md` — iFlow-Designmuster (TBD)
 - `references/datasphere-modeling.md` — Datasphere-Modellierung (TBD)
-- `../../../sap-btp/skills/sap-btp/SKILL.md` — BTP-Umgebung
-- `../../../sap-sac/skills/sap-sac/SKILL.md` — SAC-Integration
-- `../../../sap-sfsf/skills/sap-sfsf/SKILL.md` — SFSF-Integration
+- `../../../../../sap-btp/skills/sap-btp/SKILL.md` — BTP-Umgebung
+- `../../../../../sap-sac/skills/sap-sac/SKILL.md` — SAC-Integration
+- `../../../../../sap-sfsf/skills/sap-sfsf/SKILL.md` — SFSF-Integration
 
 ## ⚠️ Nicht im Umfang
 
 - BW/4HANA On-Prem Data Warehouse (BW)
 - Nicht-SAP-iPaaS (Boomi, MuleSoft, Workato)
-- PO/PI (Legacy-SAP-Integration — veraltet; Migration zu CPI)
+- PO/PI (On-Premise-Generation — Mainstream-Wartung bis Ende 2027; Umstieg auf Integration Suite planen)

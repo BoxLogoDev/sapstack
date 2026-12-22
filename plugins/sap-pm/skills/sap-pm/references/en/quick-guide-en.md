@@ -52,14 +52,14 @@
 ## Locale Considerations
 
 ### Occupational safety regulation
-- Equipment inspection history **retention obligation** (notification = inspection record)
+- Equipment inspection history: retention period depends on local law
 - Severe-accident liability: strengthened equipment safety duty
 - Reflect statutory inspection cycles in preventive maintenance plans
 
 ### Manufacturing equipment management
-- MES integration: real-time equipment status → auto IW21
+- MES integration: equipment status → notification through an interface (custom development)
 - 3-shift operation: per-shift equipment handover record
-- Outsourced maintenance: external service entry (e.g. PM10 service)
+- Outsourced maintenance: external operation in the order → PO → goods receipt or service entry (ML81N)
 
 ### KPI
 - MTBF (mean time between failures): higher is better

@@ -19,7 +19,7 @@ PR (ME51N) → RFQ (ME41) → Quotation (ME47) → PO (ME21N)
 ```
 
 Shortcut flows:
-- Without RFQ: PR → PO (ME58 — auto-convert PR to PO)
+- Without RFQ: PR → PO (ME59N — automatic PO creation; ME58 — order from the list of assigned PRs)
 - Consignment: PO item cat K → GR → settlement (MRKO)
 - Subcontracting: PO item cat L → GI components → GR finished
 
@@ -50,10 +50,10 @@ Shortcut flows:
 | MVT | Description | Notes |
 |-----|-------------|-------|
 | 101 | GR for purchase order | Standard GR |
-| 102 | Return to vendor (reversal of 101) | Requires original GR doc |
-| 122 | Return delivery to vendor | With return PO |
-| 161 | GR for return PO | For returns with credit |
-| 201 | GI to cost center | Free goods issue |
+| 102 | Reversal of 101 | Corrects a wrong GR; not a vendor return |
+| 122 | Return delivery to vendor | With reference to the original GR / PO |
+| 161 | Return for return PO | PO item with the Returns flag |
+| 201 | GI to cost center | Consumption, cost center required |
 | 261 | GI for production order | Component consumption |
 | 301 | Transfer plant to plant (1 step) | Same company code |
 | 311 | Transfer storage location to storage location | Same plant |
@@ -73,13 +73,17 @@ Shortcut flows:
 
 **Blocking reasons**
 
-| Code | Reason | Release T-code |
-|------|--------|----------------|
-| R | Manual block | MR02 / MRBR |
-| A | Amount exceeds tolerance | MRBR (automatic) |
-| D | Date issue | MRBR |
-| Q | Quantity variance | MRBR |
-| P | Price variance | MRBR |
+| Reason | RSEG field | Release T-code |
+|--------|------------|----------------|
+| Quantity variance | SPGRM | MRBR |
+| Price variance | SPGRP | MRBR |
+| Date variance | SPGRT | MRBR |
+| Order price quantity variance | SPGRG | MRBR |
+| Item amount too high | SPGRS | MRBR |
+| Quality inspection | SPGRC | MRBR |
+| Manual block of the item | SPGRQ | MRBR |
+
+A variance beyond tolerance sets the payment block (R) on the vendor line of the whole invoice.
 
 **Parked invoices**: MIR7 (park) → MIR6 (list and process) / MIR4 (display)
 
@@ -116,7 +120,7 @@ Shortcut flows:
 | MRP 3 | Strategy group (make-to-stock vs make-to-order) |
 | MRP 4 | BOM explosion, individual/collective requirements |
 | Accounting 1 | Valuation class, price control (S/V), standard/moving avg price |
-| Purchasing | Purchasing group, info update, GR processing time |
+| Purchasing | Purchasing group, purchasing value key, GR processing time |
 | Plant Data/Stor.1 | Storage conditions, shelf life, batch management |
 
 Extend to new plant: MM01 → select org levels → plant / storage location
@@ -125,7 +129,7 @@ Extend to new plant: MM01 → select org levels → plant / storage location
 
 ## 7. MM Period Close
 
-- **MMPV**: close MM posting period — must precede FI period close (OB52)
+- **MMPV**: open the new MM period (the period before it stays open only if MMRV allows it) — coordinate with FI periods (OB52)
 - **MMRV**: allow posting to previous MM period (emergency use only — document reason)
 - Check open GR/IR before closing: MB5S → identify items needing MR11
 
@@ -136,8 +140,8 @@ Extend to new plant: MM01 → select org levels → plant / storage location
 | Topic | ECC | S/4HANA |
 |-------|-----|---------|
 | Material document tables | MKPF / MSEG | MATDOC |
-| CDS access | SELECT MKPF/MSEG | I_MaterialDocumentItem |
-| Stock in transit | Not available | New concept for plant-to-plant |
+| CDS access | SELECT MKPF/MSEG | I_MaterialDocumentItem_2 |
+| Material Ledger | Optional | Mandatory for valuation (actual costing stays optional) |
 | Inbound delivery | Optional | Mandatory for some scenarios |
 | MRP run | MD01 | MD01N (MRP Live — HANA optimized) |
-| Purchase order history | EKBE | I_PurchaseOrderHistory (CDS) |
+| Purchase order history | EKBE | EKBE, CDS I_PurchaseOrderHistoryAPI01 |

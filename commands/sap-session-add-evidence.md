@@ -40,7 +40,7 @@ plugin: sap-session
 3. **SHA-256 해시 계산**
 4. **kind 자동 감지** (sap-session-start의 감지 로직과 동일)
 5. **민감 필드 자동 스캔**:
-   - CSV에서 컬럼명 기준: `STCD1`, `STCD3`, `BANKN`, `KONTO`, `SY-UNAME`, `BNAME`
+   - CSV에서 컬럼명 기준: `STCD1`, `STCD2`, `STCD3`, `BANKN`, `KONTO`, `SY-UNAME`, `BNAME`
    - 텍스트에서 패턴 기준: 주민번호 형식(`\d{6}-\d{7}`), 카드번호(`\d{4}-\d{4}-\d{4}-\d{4}`)
    - 발견 시 운영자에게 **경고**하고 계속할지 확인 (또는 `--force`로 우회)
 6. **기본 source 추론**
@@ -113,7 +113,7 @@ items:
 
 ### 📋 수집된 아이템
 - evi-001: `table_export` from `LFB1` (lfb1-vendor-100234.csv, 2.3 KB)
-  - redacted_fields: [STCD1, STCD3]
+  - redacted_fields: [STCD1, STCD2, STCD3]
   - ✓ 스키마 준수
 - evi-002: `screenshot` from FBZP (fbzp-bank-det.png, 487 KB)
   - ✓ 스키마 준수

@@ -138,7 +138,7 @@ Follow-up을 출력하기 전 AI 스스로 다음을 체크합니다:
 - 지급방법 코드: 'T'(이체), 'C'(수표) — 'S'(SEPA)는 무관
 - 은행 키는 IBAN이 아닌 한국 은행 코드 (004, 088, 020, ...)
 - 전자세금계산서: EDOC_COCKPIT(eDocument Cockpit)
-- LFBK 대신 LFBK_KR 커스텀 뷰가 있는 회사도 있음
+- LFBK 대신 자체 Z-테이블에 계좌를 관리하는 회사도 있음
 
 ### 🇩🇪 독일
 - SEPA 필수 — IBAN/BIC 검증 체크 포함
@@ -242,7 +242,7 @@ escalation_hint:
   action:
     type: read_dump
     tcode: ST22
-    description: "지난 24시간 내 'F110' 또는 'SAPLFPAYH' 포함 덤프 검색"
+    description: "지난 24시간 내 'SAPF110S' 또는 'SAPFPAYM' 포함 덤프 검색"
   expected_outcome: "덤프가 있으면 H3 확정 + 덤프 텍스트를 inline으로 첨부"
   priority: medium
   estimated_minutes: 4

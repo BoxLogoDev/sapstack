@@ -99,4 +99,4 @@ sapstack は辞書直訳でなく SAP 現場用語を使用:
 ## 📚 さらに読む
 - `references/turn-formats.md`, `references/evidence-bundle-guide.md`
 - `references/session-state-lifecycle.md`, `references/korean-field-language.md`
-- `../../../schemas/` — 5 つの JSON Schema; `../../../CLAUDE.md` — Universal Rules
+- `../../../../../../schemas/` — 7 つの JSON Schema; `../../../../../../CLAUDE.md` — Universal Rules

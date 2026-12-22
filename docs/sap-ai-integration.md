@@ -8,7 +8,7 @@
 
 ## 개요
 
-SAP Joule(2024 출시)은 SAP 내장 AI 코파일럿으로 자연어 기반 업무 자동화를 제공합니다.
+SAP Joule(2023년 9월 발표)은 SAP 내장 AI 코파일럿으로 자연어 기반 업무 자동화를 제공합니다.
 sapstack(Knowledge Hub + Evidence Loop)은 **외부 AI 컨설턴트**로 깊이 있는 진단과 구성 가이드를 제공합니다.
 
 이 문서는 두 플랫폼이 상호 보완 관계로 어떻게 연동될 수 있는지 분석합니다.
@@ -23,7 +23,7 @@ sapstack(Knowledge Hub + Evidence Loop)은 **외부 AI 컨설턴트**로 깊이 
 |-----|------|------|
 | **Presentation** | SAP UI (Fiori, Launchpad) | 자연어 채팅 인터페이스 |
 | **Orchestration** | SAP Joule Engine | 쿼리 분석, 의도(Intent) 매핑, 실행 분기 |
-| **AI/ML** | SAP AI Foundation + LLM | 사전 훈련된 SAP 비즈니스 모델 + GPT/Claude/Gemini 연동 |
+| **AI/ML** | SAP AI Foundation + LLM | 여러 LLM 연동 |
 | **Integration** | Generative AI Hub, BTP | 외부 LLM 오케스트레이션, API 게이트웨이 |
 | **Data Access** | SAP Data API, OData v4 | 실시간 ERP 데이터 조회/수정 |
 
@@ -35,12 +35,12 @@ sapstack(Knowledge Hub + Evidence Loop)은 **외부 AI 컨설턴트**로 깊이 
 - **Concur** (경비 관리)
 - **BTP** (Business Technology Platform)
 
-**핵심 제약**: Joule은 **SAP 프로덕션 데이터**에만 접근 가능 (Test 시스템 미지원 대부분).
+**핵심 제약**: Joule이 할 수 있는 일은 제품과 릴리스, 구독 범위에 따라 다르며 사용자 권한 안에서만 데이터에 접근한다.
 
 ### 1-3. Joule의 대표 기능
 
 1. **자연어 질의** — "이번 달 매출은?" → 실시간 쿼리 + 응답
-2. **트랜잭션 자동화** — "이 인보이스를 FB02로 수정해줘" → 자동 실행 (권한 검증 후)
+2. **트랜잭션 지원** — "구매요청을 승인해줘" → 지원되는 기능만 사용자 확인 후 실행
 3. **데이터 분석** — "예산 대비 실제 지출의 차이 분석" → 대시보드 생성
 4. **프로세스 추천** — "월마감 준비할 사항?" → 체크리스트 제시
 5. **코드 생성** (S/4HANA Cloud 한정) — "BADI를 구현해줘" → ABAP 코드 생성
@@ -95,7 +95,7 @@ sapstack = Active Advisor + Context Persistence + Quality Gates
 | **데이터 접근** | 실시간 라이브 (권한 기반) | 오프라인 (Evidence Loop) |
 | **특장점** | 즉각적 조회/실행, 간단한 자동화 | 깊이 있는 진단, 원인 분석, 구성 가이드 |
 | **확장성** | SAP 통제 (제한적) | 오픈소스 (무한 확장) |
-| **비용** | SAP 라이선스 포함 | 무료 (MIT) |
+| **비용** | SAP 계약에 따라 다름 (일부 기능은 유료 AI 단위) | 무료 (MIT) |
 | **다국어** | SAP 기본 언어 | 6개 언어 (한국어 최적화) |
 | **IMG 가이드** | 기본 설명만 | 52+ 구성 단계별 가이드 |
 | **Evidence Loop** | 없음 | 4-turn 구조화된 진단 |
@@ -133,10 +133,10 @@ sapstack = Active Advisor + Context Persistence + Quality Gates
 [sapstack Evidence Loop]
 Turn 1: 증상 수집 (주문 감소? 환율? 반품?)
 Turn 2: 가설 제시 + MM에서 가격 인상 여부 확인 요청
-Turn 3: 운영자 피드백 (MM02에서 표준원가 30% 인상함)
-Turn 4: 원인 확인 (MM 원가 변경이 CO 마진에 반영되어 마진율 악화)
+Turn 3: 운영자 피드백 (CK24로 표준원가 30% 인상함)
+Turn 4: 원인 확인 (표준원가 변경이 CO 마진에 반영되어 마진율 악화)
   ↓
-[Action] CK11N/CK24로 원가 재평가 또는 가격 정책 수정
+[Action] CK11N으로 원가 추정 재검토 또는 가격 정책 수정
 ```
 
 **사용자 경험**: 의사결정 품질 향상 (추측 → 분석)
@@ -158,8 +158,8 @@ Turn 4: 발견: 벤더 XK001의 지급방법이 공란
 [Joule] 
 "이 벤더의 지급방법을 T(금융기관 이체)로 설정해줘"
   ↓
-[Joule 자동 실행]
-Joule이 XK02 트랜잭션을 대신 열고 설정 변경
+[실행]
+담당자가 XK02(S/4HANA: BP)에서 변경. Joule이 이 작업을 지원하는 환경이면 확인 후 대신 실행
   ↓
 다시 F110 실행 → 성공
 ```
@@ -178,9 +178,9 @@ Joule이 XK02 트랜잭션을 대신 열고 설정 변경
 "MIGO는 Goods Receipt를 등록하는 트랜잭션이고,
 이동유형 101(구매발주에서 입고)을 주로 쓰며,
 실패하는 이유는 다음 3가지가 대부분입니다:
-1. PO 상태가 Cancelled
-2. 수량 Over-GR
-3. 회사코드 Blocking"
+1. PO 품목이 삭제 또는 납품 완료 표시됨
+2. 수량이 초과 허용 한도를 넘음
+3. MM 전기 기간이 닫힘"
 
 그리고 MIGO의 각 필드 설명
   ↓
@@ -202,14 +202,14 @@ Joule이 XK02 트랜잭션을 대신 열고 설정 변경
 "S/4로 업그레이드했는데 CONFIG 신규 설정이 100개 넘네"
   ↓
 [sapstack IMG Reference]
-52+ 가이드 중 "SPRO > FI > Receivables > Payment Terms 설정" 선택
+52+ 가이드 중 "여신관리 설정" 선택
   ↓
 [Reference Content]
 단계별 가이드:
 1. SPRO 시작 → IMG 버튼
 2. IMG 경로: SAP Customizing: Financial Accounting > Accounts Receivable > Credit Management > Credit Limits and Creditworthiness > Define Credit Master Data
 3. 각 필드 설명 + S/4 변경사항 + ECC와의 차이
-4. 검증: FD33(S/4HANA: UKM_BP)으로 고객 크레딧 확인
+4. 검증: FD32(S/4HANA: UKM_BP)으로 고객 크레딧 확인
   ↓
 [Joule Assistant (미래)]
 "위 가이드를 자동으로 설정해줄까? 
@@ -219,7 +219,7 @@ Joule이 XK02 트랜잭션을 대신 열고 설정 변경
 100개 기본 설정값이 자동 입력
 ```
 
-**효과**: 구성 시간 1주일 → 1일
+**기대 효과**: 구성 시간 단축 (측정값 없음)
 
 ---
 
@@ -401,7 +401,7 @@ T로 설정해줄래?" (Joule 자동화)
    → **차별점**: 로컬 컴플라이언스 가이드
 
 3. **레거시 시스템**
-   - ECC 6.0 + Extension (최신)
+   - ECC 6.0 + Enhancement Package
    - S/4 이관 단계별 (2-3년 소요)
    - Joule은 S/4 Cloud 중심
    → **sapstack의 기회**: ECC 전담 (273 T-codes 데이터베이스)
@@ -467,8 +467,8 @@ T로 설정해줄래?" (Joule 자동화)
 | 레이어 | 기술 | 선택 이유 |
 |-------|------|---------|
 | **Vector DB** | SAP HANA Vector Engine 또는 Weaviate | SAP 통합 또는 오픈소스 |
-| **Embedding Model** | multilingual-e5-large (384 dims) | 한영일 모두 지원 |
-| **LLM** | Claude 3.5 또는 Generative AI Hub | 한국어 최적화 |
+| **Embedding Model** | multilingual-e5-large (1024 dims) | 한영일 모두 지원 |
+| **LLM** | Generative AI Hub에서 제공하는 모델 | 한국어 성능 비교 후 선택 |
 | **Orchestration** | LangChain 또는 LlamaIndex | 프롬프트 체이닝 간편 |
 | **API Framework** | FastAPI (Python) 또는 Node.js | Serverless 배포 용이 |
 | **DevOps** | Docker + Kubernetes 또는 BTP Cloud Foundry | 멀티클라우드 지원 |

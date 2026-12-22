@@ -2,7 +2,7 @@
 
 # sap-btp Schnellanleitung (Deutsch)
 
-> Kompakte Referenz für SAP Business Technology Platform. Details in `SKILL.md` und `references/cap-patterns.md`.
+> Kompakte Referenz für SAP Business Technology Platform. Details in `SKILL.md` und `references/ko/SKILL-ko.md`.
 
 ## 🔑 Umgebungsabfrage
 
@@ -25,7 +25,7 @@
 - i18n via Locale-Resource-Bundles
 
 ### Integration Suite
-- **iFlow-Design** — Open Connectors, Cloud Integration
+- **iFlow-Design** — Cloud Integration (Open Connectors nicht mehr in Verlängerungen; Verfügbarkeit prüfen)
 - Wichtigste Adapter: HTTP/REST, SFTP, SOAP, OData, IDoc
 - **API Management** — Rate Limiting, Policy Enforcement
 
@@ -36,7 +36,7 @@
 
 ## 🇩🇪 Deutsche Lokalisierung
 
-- **EU-Region (Frankfurt)** — DSGVO-konforme Datenresidenz
+- **EU-Region (Frankfurt)** — Datenhaltung in der EU; Dienst- und Supportzugriff vertraglich prüfen
 - **DSGVO** — Auftragsverarbeitungsverträge (AVV) mit SAP, Pseudonymisierung
 - **Schufa / Bonitätsprüfung** — Integration Suite iFlow für externe Dienste
 - **Lieferkettensorgfaltspflichtengesetz (LkSG)** — Lieferantendaten in BTP
@@ -49,9 +49,9 @@
 
 ## ⚠️ Hinweise
 - **Cloud Foundry Space**-Trennung — Dev/Test/Prod
-- **Destination**-Credentials Verschlüsselung aktivieren
+- **Destination**: keine Zugangsdaten im Quellcode; Zertifikate oder OAuth bevorzugen
 - **XSUAA xs-security.json**-Änderungen erfordern Redeploy
 
 ## 📖 Referenzen
-- `../cap-patterns.md`
-- `../btp-security.md`
+- `../../SKILL.md`
+- `../ko/SKILL-ko.md`

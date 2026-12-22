@@ -14,11 +14,11 @@
 - **PA40**: Hành động nhân sự (tuyển/nghỉ/thăng chức)
 - Infotype chính:
   - 0001 (gán tổ chức), 0002 (thông tin cá nhân), 0006 (địa chỉ)
-  - 0008 (lương cơ bản), 0014 (khấu trừ định kỳ), 0015 (một lần)
+  - 0008 (lương cơ bản), 0014 (chi trả/khấu trừ định kỳ), 0015 (chi trả một lần)
 
 ### Time Management
 - **PT60**: Time Evaluation
-- **PT01**: Work Schedule Rule
+- **PT01**: Tạo lịch làm việc hằng tháng
 - **CAT2**: Nhập chấm công
 
 ### Payroll (theo quốc gia)
@@ -31,7 +31,7 @@
 - **PC00_M99_CIPE**: Lương → post FI
 
 ## 🇻🇳 Bản địa hóa Việt Nam
-- **Số CCCD/CMND** masking bắt buộc (NĐ 13/2023 bảo vệ dữ liệu cá nhân)
+- **Số CCCD/CMND** masking bắt buộc (quy định hiện hành về bảo vệ dữ liệu cá nhân)
 - **Bảo hiểm bắt buộc** (BHXH/BHYT/BHTN) tự động tính
 - **Quyết toán thuế TNCN** — quy trình payroll chuẩn Việt Nam
 - **Biểu thuế lũy tiến TNCN** cập nhật theo lịch cơ quan thuế

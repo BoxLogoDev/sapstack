@@ -16,7 +16,7 @@
 - **MD04**: Stock/Requirements list
 
 ### MRP
-- **MD01**: MRP run (total — generally discouraged)
+- **MD01**: MRP run (total — not during operating hours)
 - **MD02**: MRP run (single material, multi-level)
 - **MD03**: MRP run (single material, single-level)
 - **MD41/MD43**: MPS run (single item, multi-level / interactive)
@@ -26,7 +26,7 @@
 - **CO01/CO02**: Create/change production order
 - **CO11N**: Confirmation
 - **CO13**: Cancel confirmation
-- **COGI**: Process automatic-GR failure list
+- **COGI**: Reprocess failed automatic goods movements (issues and receipts)
 
 ### Repetitive Manufacturing
 - **MFBF**: Backflush
@@ -34,7 +34,7 @@
 
 ## 🌍 Locale Considerations
 - **Manufacturing-heavy regions** — PP is a core module
-- **Subcontracting** is complex — distinguish inbound/outbound consignment
+- **Subcontracting** is complex — distinguish work you give out from work you take in
 - **Delivery control** requirements often strict (OEM supplier standards)
 
 ## ⚠️ Cautions

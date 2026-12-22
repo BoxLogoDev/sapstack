@@ -35,8 +35,8 @@ allowed-tools: Read, Grep, Glob
 - [ ] Vendor selection (catalog/preferred/sourcing)
 
 ### Stage 4: CIG → S/4 PO 생성
-- [ ] CIG Worker 상태 (Cloud Connector)
-- [ ] S/4 ME21N 호출 정상
+- [ ] CIG 메시지 상태와 연결 (Cloud Connector 사용 시 상태)
+- [ ] S/4 PO 생성 확인 (ME23N, 오류는 SRT_MONI / SLG1)
 - [ ] PO Type / Document Type 매핑
 - [ ] Account Assignment 정상
 - [ ] 부가세 코드 매핑

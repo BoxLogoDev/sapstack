@@ -25,11 +25,11 @@
 ### Risk
 - **L/C Management** — 信用状
 - **Preference** — 原産地 / FTA
-- **Restitution** — 輸出還付
+- **Restitution** — EU CAP の輸出還付
 
 ## 🇯🇵 日本ローカル
 - **NACCS** (輸出入・港湾関連情報処理システム — 税関電子通関)
-- **HS コード** — 日本輸出統計品目番号
+- **HS コード** — 日本の輸出入統計品目番号
 - **外為法 / 安全保障輸出管理** — リスト規制・キャッチオール
 - **FTA/EPA ネットワーク** — 原産地証明 (多数の協定)
 
@@ -38,7 +38,7 @@
 - 例: `/SAPSLL/MENU_LEGALR3`, `/SAPSLL/BL_DOCS_EXP`, `/SAPSLL/PRODUCT_02`
 
 ## ⚠️ 注意
-- CA 証明書 (STRUST) 登録必須
+- 電子署名用証明書と TLS 証明書 (STRUST) の有効期限を管理
 - HS コード誤り → 関税追徴
 - FTA ごとに原産地基準が異なる
 

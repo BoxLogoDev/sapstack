@@ -21,18 +21,18 @@
 
 ### Đơn mua hàng (PO)
 - **ME21N / ME22N / ME23N** — Tạo / Sửa / Hiển thị
-- Loại PO: NB (chuẩn), FO (hợp đồng khung), UB (chuyển kho), RA (trả hàng)
+- Loại PO: NB (chuẩn), FO (đơn hàng khung), UB (chuyển kho); trả hàng dùng cờ Returns trên dòng PO
 - Output (in/email): ME9F → thủ công, NACE (cấu hình)
 
 ### Nhập kho (GR)
 - **MIGO** — Loại chuyển động 101 (nhập kho), 102 (đảo), 161 (trả lại)
-- Thông báo nhập kho (kết hợp EWM): VL31N → VL32N → MIGO
+- Giao hàng đến (inbound delivery): VL31N → nhập kho bằng VL32N hoặc MIGO; nếu EWM quản lý kho thì nhập kho được ghi trong EWM
 - Loại tồn kho: tự do, chất lượng (Q), bị khóa (S)
 
 ### Kiểm tra hóa đơn (IV)
 - **MIRO** — Nhận hóa đơn (3-way match: PO/GR/Invoice)
 - Dung sai: OMR6 (theo mã công ty)
-- Khóa: payment block trên dòng → giải phóng MRBR
+- Khóa: payment block ở header → giải phóng MRBR
 
 ### Dữ liệu chủ
 - **MM01/MM02/MM03** — Vật tư
@@ -44,7 +44,7 @@
 
 ### "Nhập kho MIGO lỗi — M7"
 - Kỳ đã đóng (MMRV / MMPV)
-- Khóa hạch toán trên vật tư (MM02 → dữ liệu nhà máy)
+- Trạng thái vật tư theo nhà máy chặn hạch toán (MM02 → MRP 1 / Purchasing)
 - Thiếu xác định tài khoản (OBYC)
 - Yêu cầu tồn kho đặc biệt (E/Q/K)
 
@@ -70,24 +70,24 @@
 | Tồn kho | MMBE, MB52, MB5B, MB5T (đang vận chuyển) |
 | Dữ liệu chủ | MM01/02/03, XK01/02/03 (ECC), BP (S/4) |
 | Info | ME11/12/13 |
-| Nguồn cung | ME01 |
+| Danh sách nguồn cung (source list) | ME01 |
 | Hợp đồng khung | ME31K (hợp đồng), ME31L (lịch giao hàng) |
 
 ## ECC vs S/4HANA
 
 - **Nhà cung cấp**: XK → BP (Business Partner thống nhất)
-- **Vật tư**: MM01-03 giữ nguyên, MARA đơn giản hóa
+- **Vật tư**: MM01-03 giữ nguyên; mã vật tư tối đa 40 ký tự; chứng từ vật tư lưu trong MATDOC
 - **Tích hợp EWM**: sâu hơn trong S/4 (embedded EWM)
 - **Centralized Sourcing**: chỉ có S/4
 
 ## 🇻🇳 Bản địa hóa Việt Nam
 
-- **VAT (Thuế GTGT)**: 0%, 5%, 8%, 10% — cấu hình FTXP
-- **Hóa đơn điện tử**: bắt buộc từ 2022 (Nghị định 123/2020/NĐ-CP)
+- **VAT (Thuế GTGT)**: 0%, 5%, 10% (mức giảm tạm thời 8% đến 31/12/2026) — cấu hình FTXP
+- **Hóa đơn điện tử**: bắt buộc từ 01/07/2022 (Nghị định 123/2020/NĐ-CP)
 - **Thuế nhập khẩu**: tích hợp tờ khai hải quan
 - **Đa tệ**: VND bản tệ + ngoại tệ (FAGL_FC_VAL)
 - **Hải quan VNACCS**: kết nối hệ thống hải quan điện tử
-- **Báo cáo thuế**: hàng tháng (đầu tháng kế tiếp)
+- **Báo cáo thuế**: kê khai GTGT theo tháng hoặc theo quý
 
 ## ⚠️ Ngoài phạm vi
 
@@ -99,5 +99,5 @@
 ## 📚 Tham khảo
 
 - `references/img/account-determination.md` — cấu hình OBYC
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — tích hợp hạch toán hóa đơn
-- `../../../sap-ariba/skills/sap-ariba/SKILL.md` — mua chiến lược
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — tích hợp hạch toán hóa đơn
+- `../../../../../sap-ariba/skills/sap-ariba/SKILL.md` — mua chiến lược

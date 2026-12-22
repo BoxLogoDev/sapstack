@@ -134,7 +134,7 @@ agents/                                           모듈 컨설턴트 20개
 commands/                                         증상별, 마감별 절차 22개
 schemas/                                          Evidence Loop 데이터 형식
 data/                                             T-code, SAP Note, 증상, 동의어, 마감 순서
-country/  bridge/  exceptions/                    국가별 자료, 연동 패턴, ABAP 예외
+country/  bridge/  exceptions/                    국가별 자료, 연동 패턴, 오류 메시지와 예외
 docs/                                             가이드, 시나리오, 컴플라이언스
 ```
 

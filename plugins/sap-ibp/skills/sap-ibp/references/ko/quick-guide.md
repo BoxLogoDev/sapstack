@@ -5,11 +5,11 @@
 ## 🔑 환경 인테이크
 
 1. **IBP 릴리스** — 2402/2308/2305 등 분기 릴리스
-2. **배포** — BTP SaaS only (온프레미스 없음)
+2. **배포** — SaaS only (온프레미스 없음)
 3. **모듈** — Demand / S&OP / Supply / Inventory / Response / Control Tower
-4. **연동** — S/4HANA → CPI Integration Content, 또는 BW
+4. **연동** — 시계열은 CI-DS, order-based는 RTI/SDI
 5. **Excel UI 버전** — 사용자 워크스테이션의 IBP Excel Add-In
-6. **Planning Area** — 표준(SAP7, SAPIBP1) 또는 커스텀
+6. **Planning Area** — SAP 샘플 복사(SAPIBP1, SAP7F, I_SAPIBP2) 또는 커스텀
 
 ## 📚 모듈 개요
 
@@ -19,14 +19,14 @@
 | **S&OP** | 영업·운영계획 | 수요/공급/재무 통합 |
 | **Supply** | 공급계획 | 다단계 공급망 (heuristic/optimizer) |
 | **Inventory** | 재고최적화 | 안전재고·재발주 |
-| **Response & Supply** | 응답계획 | ATP·할당·gating |
+| **Response & Supply** | 응답계획 | 주문 확약·할당·gating |
 | **Control Tower** | 통제탑 | KPI·이상감지 |
 
 ## 🇰🇷 한국 현장 특화
 
 ### 수요 예측 패턴
-- **추석/설**: 음력 기반 → 시간 이벤트 마스터에 등록 (Time Event Master)
-- **유통기한 단축 품목**: 식품·화장품·반도체 → 짧은 horizon
+- **추석/설**: 음력 기반이라 매년 날짜 이동 → 독립변수나 히스토리 보정으로 반영
+- **유통기한이 짧은 품목**: 식품·화장품·반도체 → 짧은 horizon
 - **단종/신제품 도입**: Product Lifecycle 명시 (NPI/EOL)
 - **프로모션 영향 분리**: 베이스라인 vs 이벤트 lift
 
@@ -42,7 +42,7 @@
 
 ## 🔧 핵심 T-code/UI
 
-IBP는 BTP SaaS이라 SAP GUI T-code 없음. 대신:
+IBP는 SaaS라서 SAP GUI T-code 없음. 대신:
 
 | UI | 용도 |
 |---|---|
@@ -59,23 +59,23 @@ IBP는 BTP SaaS이라 SAP GUI T-code 없음. 대신:
 ## 🚨 자주 마주치는 이슈
 
 ### "예측이 안 나와요"
-- 원인: 운영자 정의 누락, 히스토리 부족, master 매핑 오류
+- 원인: 플래닝 오퍼레이터 정의 누락, 히스토리 부족, master 매핑 오류
 - 진단:
-  1. Planning Area Configuration → Forecast Model 확인
+  1. Manage / Assign Forecast Models 앱에서 모델과 배정 확인
   2. Planning Run 로그 확인 (Application Job Monitor)
   3. 마스터 매핑 (Product, Location) 확인
 
 ### "Excel UI가 느려요"
 - 원인: Planning View 너무 큼, 동시 사용자 많음
 - 해결:
-  1. Planning View 크기 축소 (≤ 10K cells 권장)
+  1. Planning View 크기 축소 (기간·조합 필터)
   2. Batch refresh 활용
   3. View 분리 (모듈별)
 
 ### "CPI 연동 fail"
-- 원인: 메시지 mapping 오류, S/4 마스터 변경 시 ID mismatch
-- 진단: CPI tenant → Monitor → Messages → Error 분류
-- 해결: IBP Configuration → External Codes 재매핑
+- 원인: CI-DS/RTI 매핑 오류, S/4 마스터 변경 시 ID mismatch
+- 진단: CI-DS task log, IBP Data Integration Jobs 앱에서 거부 행 확인
+- 해결: CI-DS 변환 규칙(ID 매핑) 수정 후 재적재
 
 ## 🔄 PP와 페어로 일하기
 
@@ -93,8 +93,8 @@ IBP가 만든 계획을 S/4 PP가 실행:
 
 - `references/forecast-models.md` — 통계 예측 모델 비교 (TBD)
 - `references/cpi-integration.md` — CPI 메시지 매핑 (TBD)
-- `../../../sap-pp/skills/sap-pp/SKILL.md` — PP 연동
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CPI 가이드 (예정)
+- `../../../../../sap-pp/skills/sap-pp/SKILL.md` — PP 연동
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CPI 가이드
 
 ## ⚠️ 비목표
 

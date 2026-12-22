@@ -1,5 +1,5 @@
 ---
-description: sapstack — SAP operations advisory rules (13 modules, Korean + global)
+description: sapstack — SAP operations advisory rules (23 modules, Korean + global)
 globs:
   - "**/*.md"
   - "**/*.abap"

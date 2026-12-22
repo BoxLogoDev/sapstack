@@ -52,7 +52,7 @@ Chủ đề đặc thù khu vực — phân tách mạng, xử lý Unicode, STRU
 - ❌ Sửa dữ liệu trực tiếp SE16N ở production
 - ❌ STMS forced push (tp forced import)
 - ❌ Nâng cấp SAP Kernel không backup
-- ❌ PRD client 405 (gỡ bảo vệ SCC4)
+- ❌ Gỡ bảo vệ SCC4 trên client PRD
 
 ## 📖 Plugin liên quan
 - `sap-bc` — chiều sâu góc nhìn tư vấn BC nội địa

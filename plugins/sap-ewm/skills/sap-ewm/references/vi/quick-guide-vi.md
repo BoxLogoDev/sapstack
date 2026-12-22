@@ -4,16 +4,16 @@
 
 ## 🔑 Thu thập thông tin môi trường
 
-Trước khi làm SAP EWM (Enhanced Warehouse Management) xác nhận:
+Trước khi làm SAP EWM (Extended Warehouse Management) xác nhận:
 
 ### 1. Nền tảng SAP & triển khai
-- **S/4HANA On-Premise**: khuyến nghị EWM 2020+
-- **RISE (Private Cloud)**: EWM đầy đủ + tự cập nhật
-- **Cloud Public Edition**: EWM hạn chế (chỉ cơ bản)
+- **S/4HANA On-Premise**: embedded EWM từ 1610, decentralized EWM trên S/4HANA từ 1809 FPS
+- **RISE (Private Cloud)**: có EWM, lịch nâng cấp do khách hàng quyết định
+- **Cloud Public Edition**: phạm vi quản lý kho khác (kiểm tra scope item)
 
 ### 2. Kiến trúc triển khai EWM
-- **Embedded**: cùng instance S/4HANA (nhỏ/vừa)
-- **Decentralized**: instance độc lập + RFC (lớn, khuyến nghị > 5.000 dòng/ngày)
+- **Embedded**: cùng instance S/4HANA 
+- **Decentralized**: instance độc lập + RFC/ALE (vận hành độc lập hoặc khối lượng lớn)
 
 ### 3. Quy mô & độ phức tạp DC
 - Lượng ngày (dòng nhập/xuất)
@@ -22,7 +22,7 @@ Trước khi làm SAP EWM (Enhanced Warehouse Management) xác nhận:
 
 ### 4. Yêu cầu bản địa
 - **TMĐT**: giao trong ngày/hôm sau → picking/phân loại tự động
-- **Quy định**: mã hóa địa chỉ giao, chứng từ giao điện tử (kết nối đơn vị VC)
+- **Quy định**: bảo vệ địa chỉ giao, chứng từ giao điện tử (kết nối đơn vị VC)
 - **Vận hành**: đêm/24h → ổn định hệ thống critical
 
 ## 📚 T-code chính & vai trò
@@ -40,7 +40,7 @@ Trước khi làm SAP EWM (Enhanced Warehouse Management) xác nhận:
 | **/SCWM/TODLV_I** | Tạo warehouse task cất hàng |
 | **/SCWM/TO_CONF** | Xác nhận warehouse task (desktop) |
 
-Luồng: MM PO → EWM → /SCWM/PRDI inbound delivery → scan + QC → /SCWM/TODLV_I auto-bin → RF xác nhận.
+Luồng: MM PO → inbound delivery → EWM (/SCWM/PRDI) → scan + QC → /SCWM/TODLV_I auto-bin → RF xác nhận.
 
 ### Outbound
 | T-code | Chức năng |
@@ -50,7 +50,7 @@ Luồng: MM PO → EWM → /SCWM/PRDI inbound delivery → scan + QC → /SCWM/T
 | **/SCWM/PACK** | Đóng gói & nhãn |
 | **/SCWM/PRDO** | Outbound delivery order, post goods issue |
 
-Luồng: SD SO → EWM → /SCWM/WAVE nhóm → /SCWM/RFUI (barcode) → /SCWM/PACK gợi ý thùng → /SCWM/PRDO goods issue → chứng từ giao của đơn vị VC.
+Luồng: SD SO → outbound delivery → EWM → /SCWM/WAVE nhóm → /SCWM/RFUI (barcode) → /SCWM/PACK đóng gói → /SCWM/PRDO goods issue → chứng từ giao của đơn vị VC.
 
 ### RF / Mobile
 | T-code | Chức năng |
@@ -67,47 +67,46 @@ Luồng: SD SO → EWM → /SCWM/WAVE nhóm → /SCWM/RFUI (barcode) → /SCWM/P
 
 ## 🇻🇳 Bản địa hóa Việt Nam
 
-### Vận hành trung tâm fulfillment online hằng ngày
+### Vận hành trung tâm fulfillment online hằng ngày (số liệu ví dụ)
 - Sáng(06-12): tập trung nhập — /SCWM/PRDI + /SCWM/TODLV_I (mục tiêu: nhận→bin < 2h)
 - Trưa(12-17): tập trung picking — /SCWM/WAVE chia 3-4 wave, song song /SCWM/RFUI + /SCWM/PACK (300-500 dòng/h)
 - Tối(17-22): đơn vị VC lấy hàng — /SCWM/PRDO + VLPOD (API chứng từ giao → khách theo dõi)
 
 ### Tích hợp tự động hóa
-- Sorter: /SCWM/PACK chỉ thị cửa ra sorter
-- AS/RS: /SCWM/TODLV_I tự phân bổ bin
+- Sorter, băng tải, AS/RS: Material Flow System (kết nối PLC) hoặc giao diện WCS
 
 ### Trung tâm hoàn trả
 - /SCWM/PRDI (bin khu hoàn trả riêng) → QC → xuất lại or loại bỏ
 - Tỷ lệ hoàn trả TMĐT cao (sau sale) → theo dõi riêng là thiết yếu
 
 ### Quyền riêng tư địa chỉ
-- Mã hóa địa chỉ giao; đội picking chỉ thấy số chứng từ giao
+- Bảo vệ địa chỉ giao; vai trò picking không có quyền xem địa chỉ
 - Xóa địa chỉ sau thời gian lưu trữ
 
 ## ⚠️ Embedded vs Decentralized
 
 | | Embedded | Decentralized |
 |---|---|---|
-| Ưu | đơn giản, chi phí thấp | throughput cao, độc lập, dễ mở rộng |
-| Nhược | tải hệ thống cao, giới hạn mở rộng | cấu hình phức tạp, quản lý RFC |
-| Khuyến nghị | DC < 2.000 dòng/ngày | DC > 5.000 dòng/ngày |
+| Ưu | đơn giản, không cần sao chép master data | throughput cao, độc lập, dễ mở rộng |
+| Nhược | dùng chung tài nguyên và downtime với ERP | cấu hình phức tạp, giám sát giao diện |
+| Khuyến nghị | kho có thể chạy cùng ERP | vận hành 24h, nhiều ERP, khối lượng lớn (quyết định theo sizing) |
 
-Kiến trúc tham chiếu: S/4HANA (Core) → RFC/OData → EWM (Decentralized) → API/EDI → TM → Sorter/RF/hệ thống VC.
+Kiến trúc tham chiếu: S/4HANA (Core) → qRFC (deliveries) / ALE, DRF (master data) → EWM (Decentralized) → API/EDI → TM → Sorter/RF/hệ thống VC.
 
 ## Vấn đề thường gặp
 
 | Triệu chứng | Nguyên nhân | Chẩn đoán | Khắc phục |
 |------------|------------|-----------|-----------|
-| Picking trễ (wave ùn) | thiếu bin/bố trí item | /SCWM/MON | tối ưu put-away (FIFO) |
+| Picking trễ (wave ùn) | thiếu bin/bố trí item | /SCWM/MON | kiểm tra replenishment (/SCWM/REPL) và storage type search |
 | Chứng từ giao chưa liên kết | chưa post goods issue/API VC | /SCWM/PRDO, VLPOD | kiểm tra API VC |
 | Lỗi RF (không thấy hàng) | dữ liệu scan lệch | log RF | kiểm tra lại barcode |
 | Lệch tồn | chưa xác nhận nhập/xuất | /SCWM/ERP_STOCKCHECK (EWM vs ERP) | post nhập/xuất còn mở, cycle count |
 | Giảm hiệu năng | lượng > năng lực | /SCWM/MON, ST03N | chỉnh wave/scale |
 
-## 📊 KPI
+## 📊 KPI (mục tiêu là ví dụ)
 - Throughput nhập (100-200/h)
 - Độ chính xác picking (lỗi /SCWM/MON < 0.5%)
-- Thời gian giao (đơn → chứng từ giao < 30 phút)
+- Thời gian giao (tạo đơn → in vận đơn < 30 phút)
 - Độ chính xác tồn (> 99.5%)
 - Khả dụng hệ thống (99.9% SLA)
 
@@ -115,18 +114,18 @@ Kiến trúc tham chiếu: S/4HANA (Core) → RFC/OData → EWM (Decentralized) 
 
 Inbound:
 ```
-MM PO → EWM tự chuyển
-/SCWM/PRDI: đăng ký inbound delivery
+MM PO → inbound delivery → phân phối sang EWM
+/SCWM/PRDI: kiểm tra inbound delivery, post goods receipt
 scan + QC → bất thường thì chỉ thị trả hàng
 /SCWM/TODLV_I: tự phân bổ bin → RF xác nhận
 ```
 
 Outbound:
 ```
-SD SO → EWM tự chuyển
+SD SO → outbound delivery → phân phối sang EWM
 /SCWM/WAVE: nhóm thành 3-4 wave
 /SCWM/RFUI: picking (barcode) → RF scan xác nhận
-/SCWM/PACK gợi ý thùng → /SCWM/PRDO goods issue → chứng từ giao
+/SCWM/PACK đóng gói → /SCWM/PRDO goods issue → chứng từ giao
 ```
 
 Công việc RF:
@@ -146,7 +145,7 @@ Vận hành hằng ngày:
 
 Kiến trúc tham chiếu:
 ```
-S/4HANA (Core) → RFC/OData
+S/4HANA (Core) → qRFC (deliveries) / ALE, DRF (master data)
   → EWM (Decentralized) → API/EDI
   → TM → Sorter / RF / hệ thống VC
 ```
@@ -160,5 +159,5 @@ Theo dõi /SCWM/MON; xóa địa chỉ sau thời hạn lưu
 
 ## Liên quan
 - `../../SKILL.md` — hướng dẫn EWM đầy đủ
-- `references/img/ewm-configuration.md` — thiết lập IMG
-- `docs/enterprise/ewm-operations-korea.md` — hướng dẫn vận hành
+- `../img/overview.md` — thiết lập IMG
+- `../best-practices/operational.md` — hướng dẫn vận hành

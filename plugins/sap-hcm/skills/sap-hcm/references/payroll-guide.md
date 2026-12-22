@@ -22,14 +22,17 @@
 ### Schema Hierarchy
 
 ```
-Country Schema (e.g., D000 for Germany)
-  └── Sub-schema: XAL0 — Gross Pay calculation
-  └── Sub-schema: XAL1 — Net Pay / Deductions
-  └── Sub-schema: XAL2 — Tax calculation
-  └── Sub-schema: X013 — Time-related wage types
-  └── Sub-schema: X020 — Factoring / Partial periods
-  └── Sub-schema: XCU1 — Currency conversion
-  └── Sub-schema: XEND — End of payroll processing
+International schema X000 (country schemas such as D000 follow the same pattern with their own subschemas)
+  └── XIN0 — Initialization
+  └── XBD0 — Edit basic data
+  └── XPRO — Import previous result for the current period
+  └── XLR0 — Import last payroll result
+  └── XT00 — Gross remuneration (time management)
+  └── XAP0 — Import further payments / deductions
+  └── XAL0 — Factoring and storage
+  └── XRR0 — Retroactive accounting
+  └── XNN0 — Net payments / deductions and transfer
+  └── XEND — Final processing
 ```
 
 ### Schema Editing (PE01)
@@ -44,10 +47,11 @@ Country Schema (e.g., D000 for Germany)
 | BLOCK | Begin / end block (BEG/END) |
 | IF | Conditional processing |
 | ACTIO | Call to a PCR (Personnel Calculation Rule) |
-| P0001 | Read infotype 0001 |
-| P0008 | Read infotype 0008 (basic pay) |
-| GEN | Generate wage types from time data |
-| MULTI | Multiplication of wage types |
+| WPBP | Read work center and basic pay data (IT0000, IT0001, IT0007, IT0008) |
+| P0014 | Read infotype 0014 (recurring payments / deductions) |
+| P0015 | Read infotype 0015 (additional payments) |
+| PIT | Process input table IT with a PCR |
+| PRT | Process results table RT with a PCR |
 
 ---
 
@@ -65,22 +69,22 @@ Each PCR processes wage types through:
 
 | Operation | Description |
 |-----------|-------------|
-| ADDWT | Add wage type to result table |
-| SUBWT | Subtract wage type |
-| MULTI | Multiply by factor |
+| ADDWT | Transfer wage type to the output or another table (ADDWTE → RT) |
+| SUBWT | Like ADDWT, with the sign reversed |
+| MULTI | Multiply two of the fields number / rate / amount |
 | AMT=  | Set amount |
 | NUM=  | Set number |
-| ELIMI | Delete wage type from table |
-| VARST | Set variable |
+| ELIMI | Remove split indicators from a wage type |
 
-### Operation Classes
+### Internal Tables Used by Rules
 
-| Class | Table | Description |
-|-------|-------|-------------|
-| A | RT (Result Table) | Current payroll result |
-| B | BT (Benefits Table) | Benefits wage types |
-| T | IT (Input Table) | Input wage types |
-| G | CRT (Cumulation Result) | Cumulated results |
+| Table | Description |
+|-------|-------------|
+| IT | Input table: wage types being processed |
+| OT | Output table: result of a rule, becomes the next IT |
+| RT | Results table of the current payroll period |
+| CRT | Cumulated results (month / quarter / year) |
+| BT | Bank transfer data |
 
 ---
 
@@ -90,21 +94,22 @@ Each PCR processes wage types through:
 
 | Table | Description |
 |-------|-------------|
-| V_T512W | Wage type characteristics (amount / number / rate) |
-| V_T512W_B | Permissibility per infotype (IT0008, IT0014, IT0015) |
-| V_T512W_D | Dialog characteristics (display on screen) |
-| V_T512W_O | Processing classes (processing in schema) |
-| T512Z | Cumulation wage types |
+| T512W | Wage type valuation (valuation bases, processing classes, cumulations, evaluation classes) |
+| T512Z | Permissibility per infotype (IT0008, IT0014, IT0015) |
+| T511 | Wage type characteristics for data entry (amount / number / unit, limits) |
 
-### Processing Classes (V_T512W_O)
+T512W is maintained through partial views: V_512W_B (valuation bases), V_512W_D (processing classes, cumulations, evaluation classes), V_512W_O (complete view), V_512W_T (texts).
+
+### Processing Classes (V_512W_D)
 
 | Class | Description |
 |-------|-------------|
-| 01 | Cumulation wage type (for cumulation to other wage types) |
-| 20 | Net payment processing |
-| 30 | Tax processing |
-| 71 | Statistics reporting |
-| 76 | Evaluation basis for average |
+| 1 | Valuation bases (which wage types go into /001 and following) |
+| 3 | Cumulation and storage of time wage types |
+| 20 | Cumulation and storage of master data wage types after factoring |
+| 30 | Annual cumulation (CRT, function ADDCU) |
+
+Specifications and country-specific classes: check the values offered in V_512W_D or run report RPDLGA40.
 
 ---
 
@@ -116,7 +121,7 @@ Each PCR processes wage types through:
 Initial
   → Released for payroll    (PA03: Release payroll)
   → Released for correction  (PA03: Release for correction — if errors found)
-  → Exited                  (PA03: Exit payroll — after posting complete)
+  → Exited                  (PA03: Exit payroll — after results are checked and correct)
 ```
 
 ### PA03 Actions
@@ -125,7 +130,8 @@ Initial
 |--------|-------------|------|
 | Release payroll | Allow payroll run | Before PC00_Mxx_CALC |
 | Release for correction | Allow master data changes after run | When errors found in log |
-| Exit payroll | Close period — no more changes | After FI posting complete |
+| Check payroll results | Lock period while results are checked | After the run |
+| Exit payroll | Close period — later changes are handled by retroactive accounting | When results are correct, normally before posting and bank transfer |
 | Set payroll status back | Reset to earlier status | Emergency — document reason |
 
 ---
@@ -135,11 +141,10 @@ Initial
 ### Mapping Chain
 
 ```
-Wage type (V_T512W)
-  → Processing class 20 attribute
-    → Symbolic account (V_T52EL)
-      → G/L account (SPRO: Payroll → Reporting for Posting → Set Up Symbolic Accounts → Assign G/L Accounts)
-        → FI document (creditor: employee vendor / debtor: salary expense)
+Wage type in RT
+  → Symbolic account (V_T52EL)
+    → G/L account (expense: OBYE, balance sheet: OBYG)
+      → FI document (debit: salary expense / credit: wages payable, tax and insurance payables)
 ```
 
 ### Key Posting Tables
@@ -148,10 +153,10 @@ Wage type (V_T512W)
 |-------|-------------|
 | V_T52EL | Wage type → symbolic account assignment |
 | T52EK | Symbolic account definition |
-| OHKA* | Country-specific G/L account assignment |
+| T030 | Symbolic account → G/L account (maintained with OBYE / OBYG) |
 
 ### Cost Distribution (IT0027)
 
 - Multiple cost centers / orders from one employee's pay
-- Distribution by percentage or fixed amount
+- Distribution by percentage
 - If IT0027 not maintained: cost goes to IT0001 cost center

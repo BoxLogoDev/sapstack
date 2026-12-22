@@ -7,7 +7,7 @@ SAC 클라우드 SaaS — SPRO 미해당. 구성 위치:
 ```
 SAC → Modeler → Planning Model
 SAC → Files → (Planning Story / Data Action / Multi Action)
-SAC → ⚙ System → Administration → Data Locking
+SAC → Modeler → 모델 → Model Preferences (Data Locking 활성) → 모델의 Data Locking 화면
 ```
 
 ## 필수 선행 구성
@@ -29,13 +29,13 @@ SAC → ⚙ System → Administration → Data Locking
 3. Version별 권한 (publish 권한 분리)
 
 ### 3. Data Locking
-1. System → Administration → Data Locking 활성
-2. Locking dimension 지정 (예: Version + Org)
+1. Planning Model의 Model Preferences에서 Data Locking 활성
+2. Driving dimension 지정 (예: Version + Org)
 3. Lock state: Open / Restricted / Locked
-4. Data Locking Task로 영역별 잠금 스케줄
+4. Calendar의 Data Locking Task로 영역별 잠금 상태 변경 예약
 
 ### 4. Data Action / Multi Action
-1. Data Action: copy / spread / advanced formula
+1. Data Action: copy / allocation / advanced formula
 2. Multi Action: Data Action + version publish + predictive 체이닝
 3. Trigger: 수동 / 스케줄
 
@@ -43,7 +43,7 @@ SAC → ⚙ System → Administration → Data Locking
 
 - [ ] Private version 입력 → Publish → Public 반영 확인
 - [ ] Data Locking: Locked 영역에 입력 차단되는지
-- [ ] Data Action 실행 결과가 의도대로 (copy/spread 정확)
+- [ ] Data Action 실행 결과가 의도대로 (copy/allocation 정확)
 - [ ] 동시 편집 충돌 시 잠금 메시지 표시
 - [ ] 권한 없는 사용자 입력 거부
 

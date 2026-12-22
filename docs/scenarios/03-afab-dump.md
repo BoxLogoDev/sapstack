@@ -26,9 +26,9 @@ ST22로 덤프를 읽고 원인을 식별해줘. sap-basis-consultant 플로우 
 AFAB Test Run 중 DBIF_RSQL_SQL_ERROR — 대상 자산 접근 실패
 
 ## 🧠 Root Cause
-1. **HANA plan cache 오염** (자주 발생) — 동일 SQL이 갑자기 실패
+1. **DB 계층 SQL 오류** — ST22의 SQL 오류 코드와 메시지로 구분 (메모리, plan cache 등)
 2. **특정 자산 데이터 불일치** — ANLA/ANLB 참조 끊김
-3. **Index 문제** — 자산 테이블 index 재구성 필요
+3. **DB 객체 불일치** — SE14로 테이블과 DB 정의 일치 확인
 4. **Parallel ledger** (S/4) — ACDOCA 불일치
 
 ## ✅ Check
@@ -42,17 +42,17 @@ AFAB Test Run 중 DBIF_RSQL_SQL_ERROR — 대상 자산 접근 실패
 5. **AW01N**: 평가영역(원장)별 값 비교 (S/4)
 
 ## 🛠 Fix
-### Case A: HANA plan cache
+### Case A: HANA plan cache (SQL 오류가 plan cache로 확인된 경우만)
 ```
 ALTER SYSTEM CLEAR SQL PLAN CACHE
 ```
 → Basis팀 지원 필요 (DB 권한)
 
 ### Case B: 문제 자산 격리
-1. AFAB → "Restrict" → 문제 자산만 제외
-2. 나머지 자산 먼저 감가상각
-3. 문제 자산은 **AW01N**로 개별 조사
-4. Data 불일치면 **AFBN** (Depreciation area 추가) 또는 수동 조정
+1. AFAB Test Run의 자산 선택 조건으로 문제 자산을 좁힘
+2. 문제 자산은 **AW01N**로 개별 조사
+3. 감가상각 영역이 자산에 없으면 **AFBN**(영역 사후 추가) 검토
+4. 데이터 불일치는 테이블을 직접 고치지 않고 SAP 지원에 문의
 
 ### Case C: Parallel Ledger 불일치
 1. AW01N에서 평가영역(원장)별 감가상각 값 비교

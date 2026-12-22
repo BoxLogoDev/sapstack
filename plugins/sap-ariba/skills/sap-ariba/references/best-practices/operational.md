@@ -1,7 +1,7 @@
 # Ariba 일상 운영 (Tier 1) Best Practice
 
 ## 적용 범위
-- **S/4 HANA**: ✓ (CIG / ERP Add-on)
+- **S/4 HANA**: ✓ (CIG / CIG 애드온)
 - **ECC**: ✓ (일부 제한)
 - **한국 특화**: ✓ (부가세, 사업자번호, 국내 공급사 onboarding)
 
@@ -16,11 +16,11 @@
   - 왜: PR/PO/Invoice 미전송 → 조달 지연
   - 빈도: 일간 (오전)
   - 담당: 통합/조달 운영
-  - 확인항목: error 0, retry 적체 없음, S/4 SLG1 CIG 로그 클린
+  - 확인항목: error 0, retry 적체 없음, S/4 SRT_MONI·SLG1 오류 없음
 
-#### CIG Worker / Cloud Connector
-- [ ] **Cloud Connector status GREEN**
-  - 왜: Worker DOWN 시 전체 연동 중단
+#### CIG 연결 / Cloud Connector
+- [ ] **연결 상태 정상 (Cloud Connector 사용 시 상태 확인)**
+  - 왜: 연결이 끊기면 전체 연동 중단
   - 빈도: 일간
   - 담당: 통합 담당
 
@@ -38,7 +38,7 @@
 - [ ] 신규 공급사 onboarding 진척 (국내 공급사 우선)
 
 ## 한국 현장 체크
-- 한국 부가세 코드 V0~V9 ↔ Ariba tax mapping 일치
+- 한국 매입 세금코드 ↔ Ariba tax mapping 일치
 - 사업자등록번호 사용자정의 필드 동기
 - 국내 공급사 Network 미가입 → 이메일 폴백 전송 운용
 

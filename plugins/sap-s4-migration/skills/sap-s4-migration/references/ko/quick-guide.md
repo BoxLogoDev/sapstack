@@ -18,8 +18,8 @@
 
 ### Brownfield
 - Custom code 대량 수정 (ACDOCA 적응)
-- BSEG 직접 참조 Z-프로그램 → ACDOCA 전환
-- 한국 CVI KR 커스텀 재검증
+- BSEG로 G/L을 집계하는 Z-프로그램 → ACDOCA 기반 뷰로 전환
+- CVI(고객/벤더 통합)와 한국 국가 버전 커스텀 재검증
 
 ### Greenfield
 - 데이터 이관 범위·전략

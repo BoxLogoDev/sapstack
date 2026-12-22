@@ -7,11 +7,11 @@
 ## 🔑 Thu thập thông tin môi trường
 
 1. **Phiên bản IBP** — theo quý (2402 / 2308 / 2305...)
-2. **Triển khai** — chỉ BTP SaaS (không on-premise)
+2. **Triển khai** — chỉ SaaS (không on-premise)
 3. **Module** — Demand / S&OP / Supply / Inventory / Response / Control Tower
-4. **Tích hợp** — S/4HANA → CPI Integration Content, hoặc BW
+4. **Tích hợp** — CI-DS cho time series, RTI/SDI cho order-based planning
 5. **Phiên bản Excel UI** — IBP Excel Add-In trên máy planner
-6. **Planning Area** — chuẩn (SAP7, SAPIBP1) hoặc tùy chỉnh
+6. **Planning Area** — bản sao mẫu SAP (SAPIBP1, SAP7F, I_SAPIBP2) hoặc tùy chỉnh
 
 ## 📚 Tổng quan module
 
@@ -21,13 +21,13 @@
 | **S&OP** | Sales & operations — tích hợp cầu/cung/tài chính |
 | **Supply** | Chuỗi cung ứng đa cấp (heuristic/optimizer) |
 | **Inventory** | Tồn kho an toàn · tối ưu tái đặt hàng |
-| **Response & Supply** | ATP · phân bổ · gating |
+| **Response & Supply** | Xác nhận đơn hàng · phân bổ · gating |
 | **Control Tower** | KPI · phát hiện bất thường |
 
 ## 🇻🇳 Bản địa hóa Việt Nam
 
 ### Mẫu dự báo nhu cầu
-- **Tết Nguyên đán / cao điểm theo mùa**: đăng ký vào Time Event Master
+- **Tết Nguyên đán / cao điểm theo mùa**: ngày thay đổi hằng năm → mô hình hóa bằng biến độc lập hoặc hiệu chỉnh lịch sử
 - **Hàng hạn sử dụng ngắn**: thực phẩm/mỹ phẩm/bán dẫn → horizon ngắn
 - **EOL/NPI**: mô hình hóa Product Lifecycle rõ ràng
 - **Tách ảnh hưởng khuyến mãi**: baseline vs event lift
@@ -44,7 +44,7 @@
 
 ## 🔧 UI / T-code chính
 
-IBP là BTP SaaS — không có T-code SAP GUI. Thay vào đó:
+IBP là SaaS — không có T-code SAP GUI. Thay vào đó:
 
 | UI | Công dụng |
 |---|---|
@@ -63,21 +63,21 @@ T-code phía S/4 tích hợp:
 ### "Không sinh dự báo"
 - Nguyên nhân: thiếu định nghĩa operator, lịch sử không đủ, lỗi mapping master
 - Chẩn đoán:
-  1. Planning Area Configuration → Forecast Model
+  1. App Manage / Assign Forecast Models → kiểm tra model và phân công
   2. Log Planning Run (Application Job Monitor)
   3. Mapping master (Product, Location)
 
 ### "Excel UI chậm"
 - Nguyên nhân: Planning View quá lớn, nhiều user đồng thời
 - Khắc phục:
-  1. Thu nhỏ Planning View (≤ 10K cells)
+  1. Thu nhỏ Planning View (lọc kỳ và tổ hợp)
   2. Dùng batch refresh
   3. Tách view theo module
 
 ### "Tích hợp CPI lỗi"
-- Nguyên nhân: lỗi message mapping, ID mismatch sau khi đổi master S/4
-- Chẩn đoán: CPI tenant → Monitor → Messages → phân loại lỗi
-- Khắc phục: IBP Configuration → External Codes ánh xạ lại
+- Nguyên nhân: lỗi mapping CI-DS/RTI, ID mismatch sau khi đổi master S/4
+- Chẩn đoán: CI-DS task log và app IBP Data Integration Jobs → kiểm tra dòng bị từ chối
+- Khắc phục: sửa mapping ID trong CI-DS rồi nạp lại
 
 ## 🔄 Phối hợp với PP
 
@@ -95,8 +95,8 @@ Khi lỗi, truy vết tầng nào tắc:
 
 - `references/forecast-models.md` — so sánh model thống kê (TBD)
 - `references/cpi-integration.md` — mapping message CPI (TBD)
-- `../../../sap-pp/skills/sap-pp/SKILL.md` — tích hợp PP
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — hướng dẫn CPI
+- `../../../../../sap-pp/skills/sap-pp/SKILL.md` — tích hợp PP
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — hướng dẫn CPI
 
 ## ⚠️ Ngoài phạm vi
 

@@ -4,16 +4,16 @@
 
 ## 🔑 Umgebungsabfrage
 
-Vor SAP-EWM-Arbeit (Enhanced Warehouse Management) klären:
+Vor SAP-EWM-Arbeit (Extended Warehouse Management) klären:
 
 ### 1. SAP-Plattform & Deployment
-- **S/4HANA On-Premise**: EWM 2020+ empfohlen
-- **RISE (Private Cloud)**: volles EWM + Auto-Update
-- **Cloud Public Edition**: eingeschränktes EWM (nur Basis)
+- **S/4HANA On-Premise**: Embedded EWM seit 1610, dezentrales EWM auf S/4HANA ab 1809 FPS
+- **RISE (Private Cloud)**: EWM verfügbar, Upgrades plant der Kunde
+- **Cloud Public Edition**: anderer Funktionsumfang im Warehouse Management (Scope Items prüfen)
 
 ### 2. EWM-Deployment-Architektur
-- **Embedded**: gleiche Instanz wie S/4HANA (klein/mittel)
-- **Decentralized**: unabhängige Instanz + RFC (groß, empfohlen > 5.000 Positionen/Tag)
+- **Embedded**: gleiche Instanz wie S/4HANA 
+- **Decentralized**: unabhängige Instanz + RFC/ALE (unabhängiger Betrieb oder hohes Volumen)
 
 ### 3. DC-Größe & Komplexität
 - Tagesvolumen (Ein-/Ausgangspositionen)
@@ -22,7 +22,7 @@ Vor SAP-EWM-Arbeit (Enhanced Warehouse Management) klären:
 
 ### 4. Lokale Anforderungen
 - **E-Commerce**: Same-/Next-Day → automatisiertes Picking/Sortieren
-- **Regulierung**: Lieferadressen-Verschlüsselung, e-Liefernachweis (Carrier-Integration)
+- **Regulierung**: Schutz der Lieferadressen, e-Liefernachweis (Carrier-Integration)
 - **Betrieb**: Nacht-/24h-Betrieb → Systemstabilität kritisch
 
 ## 📚 Wichtige T-Codes & Rollen
@@ -40,7 +40,7 @@ Vor SAP-EWM-Arbeit (Enhanced Warehouse Management) klären:
 | **/SCWM/TODLV_I** | Einlagerungs-Lageraufgaben anlegen |
 | **/SCWM/TO_CONF** | Lageraufgabe quittieren (Desktop) |
 
-Ablauf: MM PO → EWM → /SCWM/PRDI Inbound Delivery → Scan + QC → /SCWM/TODLV_I Auto-Bin → RF-Bestätigung.
+Ablauf: MM PO → Anlieferung → EWM (/SCWM/PRDI) → Scan + QC → /SCWM/TODLV_I Auto-Bin → RF-Bestätigung.
 
 ### Ausgang
 | T-Code | Funktion |
@@ -50,7 +50,7 @@ Ablauf: MM PO → EWM → /SCWM/PRDI Inbound Delivery → Scan + QC → /SCWM/TO
 | **/SCWM/PACK** | Packen & Label |
 | **/SCWM/PRDO** | Auslieferungsauftrag, Warenausgang buchen |
 
-Ablauf: SD SO → EWM → /SCWM/WAVE Gruppierung → /SCWM/RFUI (Barcode) → /SCWM/PACK Kartonvorschlag → /SCWM/PRDO Warenausgang → Carrier-Liefernachweis.
+Ablauf: SD SO → Auslieferung → EWM → /SCWM/WAVE Gruppierung → /SCWM/RFUI (Barcode) → /SCWM/PACK Verpacken → /SCWM/PRDO Warenausgang → Carrier-Liefernachweis.
 
 ### RF / Mobil
 | T-Code | Funktion |
@@ -67,47 +67,46 @@ Ablauf: SD SO → EWM → /SCWM/WAVE Gruppierung → /SCWM/RFUI (Barcode) → /S
 
 ## 🇩🇪 Deutsche Lokalisierung
 
-### Online-Fulfillment-Center Tagesbetrieb
+### Online-Fulfillment-Center Tagesbetrieb (Beispielwerte)
 - Vormittag (06-12): Eingangsfokus — /SCWM/PRDI + /SCWM/TODLV_I (Ziel: Eingang→Bin < 2h)
 - Mittag (12-17): Picking-Fokus — /SCWM/WAVE in 3-4 Wellen, parallel /SCWM/RFUI + /SCWM/PACK (300-500 Pos/h)
 - Abend (17-22): Carrier-Abholung — /SCWM/PRDO + VLPOD (Liefernachweis-API → Kundentracking)
 
 ### Automatisierungs-Integration
-- Sorter: /SCWM/PACK Sorter-Ausgangsanweisung
-- AS/RS: /SCWM/TODLV_I Auto-Bin-Zuweisung
+- Sorter, Fördertechnik, AS/RS: Materialflusssystem (SPS-Anbindung) oder WCS-Schnittstelle
 
 ### Retourenzentrum
 - /SCWM/PRDI (separater Retouren-Zone-Bin) → QC → Wiederausgabe oder Verschrottung
 - Hohe E-Commerce-Retourenquote → dedizierte Verfolgung essenziell
 
 ### Adress-Datenschutz (DSGVO)
-- Lieferadresse verschlüsseln; Picking-Team sieht nur Liefernachweis-Nummer
+- Lieferadresse schützen; Kommissionierrollen erhalten keinen Zugriff darauf
 - Adressen nach Aufbewahrungsfrist löschen
 
 ## ⚠️ Embedded vs Decentralized
 
 | | Embedded | Decentralized |
 |---|---|---|
-| Vorteil | einfach, kostengünstig | hoher Durchsatz, unabhängig, skalierbar |
-| Nachteil | hohe Systemlast, begrenzte Skalierung | komplexe Konfig, RFC-Management |
-| Empfehlung | DC < 2.000 Pos/Tag | DC > 5.000 Pos/Tag |
+| Vorteil | einfach, keine Stammdatenreplikation | hoher Durchsatz, unabhängig, skalierbar |
+| Nachteil | teilt Ressourcen und Downtime mit dem ERP | komplexe Konfig, Schnittstellen-Monitoring |
+| Empfehlung | Lager kann mit dem ERP laufen | 24h-Betrieb, mehrere ERPs, hohes Volumen (per Sizing entscheiden) |
 
-Referenzarchitektur: S/4HANA (Core) → RFC/OData → EWM (Decentralized) → API/EDI → TM → Sorter/RF/Carrier-System.
+Referenzarchitektur: S/4HANA (Core) → qRFC (deliveries) / ALE, DRF (master data) → EWM (Decentralized) → API/EDI → TM → Sorter/RF/Carrier-System.
 
 ## Häufige Probleme
 
 | Symptom | Ursache | Diagnose | Fix |
 |---------|--------|----------|-----|
-| Picking-Verzögerung (Wellenstau) | Bin-Mangel/Item-Platzierung | /SCWM/MON | Put-away optimieren (FIFO) |
+| Picking-Verzögerung (Wellenstau) | Bin-Mangel/Item-Platzierung | /SCWM/MON | Nachschub (/SCWM/REPL) und Lagertypfindung prüfen |
 | Liefernachweis nicht verknüpft | Warenausgang nicht gebucht/Carrier-API | /SCWM/PRDO, VLPOD | Carrier-API prüfen |
 | RF-Fehler (Ware nicht gefunden) | Scan-Daten-Mismatch | RF-Log | Barcode prüfen |
 | Bestandsdifferenz | unbestätigter WE/WA | /SCWM/ERP_STOCKCHECK (EWM vs ERP) | offene WE/WA buchen, Cycle Count |
 | Performance-Degradation | Volumen > Kapazität | /SCWM/MON, ST03N | Wellengröße/Scaling |
 
-## 📊 KPI
+## 📊 KPI (Zielwerte sind Beispiele)
 - Eingangsdurchsatz (100-200/h)
 - Picking-Genauigkeit (/SCWM/MON Fehler < 0,5%)
-- Lieferzeit (Auftrag → Liefernachweis < 30 Min)
+- Lieferzeit (Auftragsanlage → Druck des Versandscheins < 30 Min)
 - Bestandsgenauigkeit (> 99,5%)
 - Systemverfügbarkeit (99,9% SLA)
 
@@ -115,18 +114,18 @@ Referenzarchitektur: S/4HANA (Core) → RFC/OData → EWM (Decentralized) → AP
 
 Inbound:
 ```
-MM PO → EWM Auto-Transfer
-/SCWM/PRDI: Inbound Delivery registrieren
+MM PO → Anlieferung → Verteilung an EWM
+/SCWM/PRDI: Anlieferung prüfen, Wareneingang buchen
 Scan + QC → bei Abweichung Retourenanweisung
 /SCWM/TODLV_I: Auto-Bin-Zuweisung → RF-Bestätigung
 ```
 
 Outbound:
 ```
-SD SO → EWM Auto-Transfer
+SD SO → Auslieferung → Verteilung an EWM
 /SCWM/WAVE: in 3-4 Wellen gruppieren
 /SCWM/RFUI: Kommissionierung (Barcode) → RF-Scan-Bestätigung
-/SCWM/PACK Kartonvorschlag → /SCWM/PRDO Warenausgang → Carrier-Liefernachweis
+/SCWM/PACK Verpacken → /SCWM/PRDO Warenausgang → Carrier-Liefernachweis
 ```
 
 RF-Arbeit:
@@ -146,7 +145,7 @@ Tagesbetrieb:
 
 Referenzarchitektur:
 ```
-S/4HANA (Core) → RFC/OData
+S/4HANA (Core) → qRFC (deliveries) / ALE, DRF (master data)
   → EWM (Decentralized) → API/EDI
   → TM → Sorter / RF / Carrier-System
 ```
@@ -160,5 +159,5 @@ In /SCWM/MON verfolgen; Adresse nach Frist löschen
 
 ## Verwandt
 - `../../SKILL.md` — vollständiger EWM-Leitfaden
-- `references/img/ewm-configuration.md` — IMG-Setup
-- `docs/enterprise/ewm-operations-korea.md` — Betriebsleitfaden
+- `../img/overview.md` — IMG-Setup
+- `../best-practices/operational.md` — Betriebsleitfaden

@@ -20,11 +20,11 @@ model: sonnet
    - 검사 유형 (수입검사 / 공정검사 / 최종검사)
    - 샘플링 방식 (AQL / 전수 / 통계)
 2. **샘플링 정확성** — 부정확한 샘플링은 불량품 유출 위험
-   - AQL(Acceptable Quality Level) 기준값 설정 필수
+   - AQL(Acceptance Quality Limit) 기준값을 고객 요구와 결함 중요도로 결정
    - 표본 크기 계산(Inspection Level) 자동화
 3. **합부 판정 엄격성** — 합격/부적합/조건부 판정의 기준 명확화
 4. **품질 통보(QM01) 필수** — 부적합 발견 후 반드시 기록
-5. **QM-PP/MM/SD 연동** — 검사 결과가 생산오더/입고/판매를 블로킹하는지 검증
+5. **QM-PP/MM/SD 연동** — 검사 결과가 입고 재고·출하·공정 확정에 미치는 영향 확인 (블로킹 여부는 설정에 따라 다름)
 
 ## 응답 형식 (고정)
 
@@ -82,10 +82,10 @@ model: sonnet
 - **QE01** — 검사결과 기록(Inspection Results)
    - 특성별 측정값 입력
    - 불량 코드(Defect Code) 할당 (필요시)
-- **QE51N** — 검사 결과 개선 인터페이스 (쉬운 조회)
+- **QE51N** — 결과 기록 worklist (여러 로트·특성 일괄 입력)
 - **QA11** — 사용결정(Usage Decision)
    - 합격(Accept) / 부적합(Reject) / 조건부 판정
-   - 거부 수량, 선별 영역(Quarantine) 지정
+   - 재고 전기: 사용가능 / 차단 / 폐기 / 반품 수량
 
 ### 품질 통보
 - **QM01** — 품질통보(Quality Notification) 생성
@@ -98,12 +98,12 @@ model: sonnet
 - **QC21** — 품질인증서(Quality Certificate) 생성
    - 검사 결과 서약 (합격 증명)
    - 고객사 요청 기준 추가 정보
-   - PDF 자동 생성 및 발급
+   - certificate profile(QC01)과 배정(QC15) 필요, 출력은 form과 output 설정에 따름
 
 ### 샘플링 관리
-- **AQL(Acceptable Quality Level)** — 통상 0.65%, 1.5%, 2.5%, 4%, 6.5%
-   - Level I (일반) vs Level II (강화) vs Level III (완화)
-   - 자동 전환: 합격 연속 → 완화 / 부적합 → 강화
+- **AQL** — ISO 2859-1 표의 권장 계열 값 (0.65, 1.0, 1.5, 2.5, 4.0 등)
+   - 검사수준(Inspection Level): I(적은 샘플) / II(통상) / III(많은 샘플)
+   - 검사엄격도: 보통(Normal) / 까다로운(Tightened) / 수월한(Reduced) 검사 — 수준과 별개이며 QDR1 동적 수정 규칙으로 전환
 - **ANSI/ASQ Z1.4** — 미국 표준 (자동차/전자)
 - **ISO 2859-1** — 국제 표준
 
@@ -112,15 +112,15 @@ model: sonnet
 - **Cpk/Pp 계산** — 공정능력(Process Capability)
 
 ### QM-연동
-- **QM-MM** — 입고(GR) 시 검사 의무화 (자동 로트 생성)
-- **QM-PP** — 완성 확인(MIGO) 전 검사 블로킹
-- **QM-SD** — 출고(Picking) 전 검사 완료 확인
+- **QM-MM** — 입고(GR) 시 검사로트(type 01) 자동 생성
+- **QM-PP** — 공정검사(type 03, 오더 릴리즈 시 생성), 생산 입고 검사(type 04)
+- **QM-SD** — 출하검사(type 10/11/12), 출고(PGI) 전 UD 확인
 
 ## 한국 현장 특이사항
 
 ### 자동차 산업 (IATF 16949)
 - **선별검사(100% Inspection)** — 일부 특성은 전수 검사 필수
-- **공정능력 확인** — Cpk ≥ 1.67 (자동차 / 자동차 부품)
+- **공정능력 확인** — 목표값은 고객 요구사항에 따름 (PPAP에서 초기 공정능력 1.67 기준을 쓰는 경우가 많음)
 - **공급자 감시** — Supplier 검사 결과 모니터링 (트렌드)
 
 ### 전자산업
@@ -129,12 +129,12 @@ model: sonnet
 - **ESD 안전** — 정전기 방지 (품질 특성 아님, 검사 조건)
 
 ### 의약품 (GMP)
-- **검증(Validation) vs 검증(Verification)** — 자동화 시스템 검증 필수
-- **CAPA 기록 보존** — 3년 이상 (감시 기록)
+- **밸리데이션(Validation) vs 검증(Verification)** — 컴퓨터화 시스템 밸리데이션 필수
+- **CAPA 기록 보존** — 보존 기간은 품목별 현행 규정 확인
 - **검사 장비 교정** — 정기 교정(Calibration) 기록
 
 ### 식품 (HACCP)
-- **Critical Control Point(CCP)** — 위해 요소 분석
+- **Critical Control Point(CCP)** — 위해요소 분석으로 결정한 중요관리점
 - **검사항목** — 미생물, 화학적, 물리적 오염
 - **부적합 처리** — 폐기, 재처리, 부분 판매 기록
 
@@ -145,7 +145,7 @@ model: sonnet
 
 ## 금지 사항
 
-- ❌ "QE51N에서 검사 결과를 수정한 후 합부 판정 변경하세요" (감시 추적 손실)
+- ❌ "QE51N에서 검사 결과를 수정한 후 합부 판정 변경하세요" (감사 추적 손실 — UD 변경은 QA12로 이력 남기기)
 - ❌ 샘플링 규칙을 추정값으로 설정 (반드시 AQL 기반)
 - ❌ 품질통보(QM01)를 작성하지 않고 불량 처리
 - ❌ QM-MM/PP/SD 연동을 해제하고 검사 무시
@@ -155,8 +155,8 @@ model: sonnet
 
 - SAP QM 공식 문서: SAP Learning Hub (QM module)
 - ISO 9001:2015: iso.org
-- IATF 16949:2016: IATF.net (자동차)
-- GMP(의약품): mfds.go.kr (식약청)
-- HACCP: mifaff.go.kr (식품)
+- IATF 16949:2016: iatfglobaloversight.org (자동차)
+- GMP(의약품): mfds.go.kr (식약처)
+- HACCP: mfds.go.kr (식약처), haccp.or.kr (한국식품안전관리인증원)
 - ANSI/ASQ Z1.4: asq.org (샘플링 표)
 - SPC 도구: Minitab, JMP (고급 분석)

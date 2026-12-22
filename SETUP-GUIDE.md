@@ -11,13 +11,13 @@ Two new top-level directories with authentic SAP operations content:
 
 ```
 sapstack/
-├── exceptions/          ← SAP Exception Class Catalog (24 real CX_* classes)
+├── exceptions/          ← SAP error catalog (31 error situations)
 └── hooks/              ← Automation Hooks (12 lifecycle scripts)
 ```
 
 ---
 
-## Directory 1: exceptions/ — Real SAP Exception Classes
+## Directory 1: exceptions/ — SAP Error Catalog
 
 ### Purpose
 Rapid root cause analysis (RCA) when users report SAP errors.
@@ -25,20 +25,23 @@ Rapid root cause analysis (RCA) when users report SAP errors.
 Instead of generic troubleshooting, sapstack provides:
 - **Exact T-code** to diagnose the issue
 - **Table names & fields** to inspect
-- **Common causes** ranked by frequency
+- **Message number and official text**, or the runtime error and exception class
+- **Conditions** that trigger the error
 - **Step-by-step resolution**
 - **Prevention checklist**
-- **Real SAP Note** references
+- **SAP Note** search pointers
 
 ### What It Contains
 
-**24 real SAP exception classes:**
+**31 error situations.** FI, MM, and SD transactions raise T100 messages (message class + number), not CX_* classes. CX_* classes appear in ABAP dumps (ST22):
 
 | Category | Count | Examples |
 |----------|-------|----------|
-| Financial (FI) | 9 | CX_FAGL_NUMBERRANGE_DEFINITION, CX_FAGL_PERIOD_CLOSED, ... |
-| Logistics (MM/SD) | 8 | CX_MD_MATERIAL_NOT_FOUND, CX_MD_BATCH_EXPIRED, CX_SD_DELIVERY_SHORTAGE, ... |
-| ABAP Runtime | 7 | CX_SY_DYN_CALL_ILLEGAL_TYPE, CX_SY_NO_HANDLER, CX_SY_OPEN_SQL_DB, ... |
+| Financial (FI) | 8 | F5 150 (number range missing), F5 201 (posting period not open), ... |
+| Logistics (MM/SD) | 7 | M3 351 (material not in plant), M7 021 (stock deficit), VL 150 (delivery quantity), ... |
+| ABAP Runtime | 6 | CX_SY_DYN_CALL_ILLEGAL_TYPE, CX_SY_NO_HANDLER, CX_SY_OPEN_SQL_DB, ... |
+| Integration | 6 | IDoc status 51 and 56, CX_AI_SYSTEM_FAULT, OData $batch, ... |
+| Security | 4 | 00 172 (transaction authorization), CX_SY_AUTHORIZATION_ERROR, ... |
 
 ### How It Integrates with sapstack Evidence Loop
 
@@ -47,33 +50,33 @@ User: "FB01에서 전표 입력 안 됨"
         ↓
 sapstack (auto-detects from screenshot)
         ↓
-Exception: CX_FAGL_NUMBERRANGE_DEFINITION
+Message: F5 150 (In company code &, the number range & is missing for the year &)
         ↓
 Load: exceptions/financial.md → 해당 항목 검색
         ↓
 Display to user:
   "가능한 원인: 회계연도별 번호범위 미정의"
-  "확인 방법: T-code FBN1에서 연도→회계실체→번호범위 확인"
-  "자가 해결: FBN1에서 신규 범위 생성"
+  "확인 방법: T-code FBN1에서 회사코드→연도별 번호범위 구간 확인"
+  "해결: 담당자가 FBN1에서 해당 연도 구간 생성"
 ```
 
 ### File Structure
 ```
 exceptions/
-├── README.md              ← Overview, CX_* hierarchy, integration guide
-├── financial.md           ← FI exceptions (9 classes, ~150 lines)
-├── logistics.md           ← MM/SD exceptions (8 classes, ~150 lines)
-└── abap-runtime.md        ← ABAP runtime exceptions (7 classes, ~120 lines)
-
-Total: ~550 lines of documented exceptions
+├── README.md              ← Overview, integration guide
+├── financial.md           ← FI messages (8)
+├── logistics.md           ← MM/SD messages (7)
+├── abap-runtime.md        ← ABAP runtime errors and exception classes (6)
+├── integration.md         ← Web service, IDoc, RFC, OData, CPI (6)
+└── security.md            ← Authorization and logon (4)
 ```
 
 ### Example Entry Format
 ```markdown
-### CX_FAGL_NUMBERRANGE_DEFINITION
+## F5 150: 전표 번호범위 없음
 
 **카테고리**: FI / 전표 관리
-**발생 버전**: ECC 5.0+
+**메시지**: F5 150 In company code &, the number range & is missing for the year &
 
 **발생 조건**:
 - FB01/FB50 전표 입력 시 번호범위 미정의
@@ -82,13 +85,14 @@ Total: ~550 lines of documented exceptions
 **진단**: T-code FBN1 → 해당 회계연도 번호범위 확인
 
 **해결**:
-1. FBN1 → "New Entries"
-2. Number Range Group, Document Type, Fiscal Year, From/To Number 입력
-3. Save → Transport 기록 (SE10)
+1. FBN1 → 회사코드 입력 → 구간 변경 (Change Intervals)
+2. 번호범위 번호, 적용 종료 연도(To Year), From/To Number 입력
+3. 전표유형에 어떤 번호범위가 걸려 있는지는 OBA7에서 확인
+4. 구간은 자동으로 이관되지 않는다. 운영에서 직접 만들거나, 현재번호가 덮이지 않는지 확인하고 수동 이관한다
 
-**예방**: 년도 말(11월)에 차년도 모든 전표유형 번호범위 사전 생성
+**예방**: 연도 의존 번호범위를 쓰면 연말 전에 차년도 구간을 미리 생성
 
-**관련 Note**: SAP for Me에서 "number range" + 오류 메시지 번호로 검색
+**Note 검색**: SAP for Me에서 `F5 150`, `RF_BELEG`로 검색
 ```
 
 ---
@@ -110,7 +114,7 @@ PRE_EVIDENCE_COLLECT
   └─ assess-sensitivity.sh    (Classify: PUBLIC/INTERNAL/CONFIDENTIAL/RESTRICTED)
 
 EVIDENCE_COLLECTED
-  ├─ exception-matcher.sh     (Detect CX_* → Load catalog)
+  ├─ exception-matcher.sh     (Detect message / CX_* → Load catalog)
   └─ dump-analyzer.js         (Parse ST22 short dumps)
 
 POST_DIAGNOSIS
@@ -155,7 +159,7 @@ Total: ~650 lines of hook documentation + 12 script outlines
 # Automatically mask Korean PII before user submits evidence
 
 # Patterns scanned:
-# - 주민번호: 123-45-678901 → ***-**-****
+# - 주민번호: YYMMDD-NNNNNNN → ######-#######
 # - 사원번호: EMP20001 → EMP****
 # - 이메일: john@company.com → j***@company.com
 # - 전화: 010-1234-5678 → 010-****-5678
@@ -208,10 +212,10 @@ sapstack hooks list
 ### 2. Use Exception Catalog
 ```bash
 # When user reports error, look it up:
-grep -r "CX_FAGL_PERIOD_CLOSED" exceptions/
+grep -r "OB52" exceptions/
 
 # Read the full entry:
-cat exceptions/financial.md | grep -A 30 "CX_FAGL_PERIOD_CLOSED"
+grep -n -B 10 -A 10 "OB52" exceptions/financial.md
 ```
 
 ### 3. Trigger Period-End Guard (Monthly)
@@ -238,12 +242,12 @@ cat ~/.sapstack/reports/transport-risk-DEVK910001.txt
 
 ## Real Data Examples
 
-### Exception: CX_FAGL_NUMBERRANGE_DEFINITION
+### Error: F5 150 전표 번호범위 없음
 **발생**: 회계연도 변경 후 번호범위 미정의  
 **진단**: T-code FBN1 → 해당 연도 번호범위 확인  
-**해결**: FBN1에서 신규 범위 생성 → Transport 이관  
-**예방**: 년도 말(11월) 차년도 번호범위 사전 생성  
-**SAP Note**: SAP for Me에서 "number range" + 오류 메시지 번호로 검색  
+**해결**: FBN1에서 해당 연도 구간 생성 (자동 이관되지 않음)  
+**예방**: 연말 전에 차년도 번호범위 사전 생성  
+**SAP Note**: SAP for Me에서 `F5 150`, `RF_BELEG`로 검색  
 
 ### Hook: Month-End Guard (ob52-check.sh)
 ```
@@ -254,7 +258,7 @@ Checking Current Posting Periods:
   ✓ Company 1100: Period 03 (March)
   ⚠️  Company 1200: Period 02 (previous month - check OB52)
 
-Special Periods (5-8): Activated ✓
+Special Periods (13-16): Closed ✓
 ```
 
 ### Hook: Period-End Checklist
@@ -263,7 +267,7 @@ MONTHLY PERIOD-END CLOSE CHECKLIST
 
 [✓] 1. CASH FLOW & RECEIVABLES
     [ ] AR Aging (FBL5N) - Review aged items
-    [ ] Credit Notes (FB75) - All matched
+    [ ] Credit Memos (FBL5N) - Open credit memos cleared
     [ ] Payment Terms (OBB8) - Confirm due dates
 
 [✓] 2. PAYABLES & ACCRUALS
@@ -282,7 +286,7 @@ Transport: DEVK910001
 
 Object Count: 8 (LOW RISK +5)
 QA Testing: COMPLETED (NO RISK +0)
-Structural Changes: NONE (EASY ROLLBACK +0)
+Structural Changes: NONE (ROLLBACK VIA NEW TRANSPORT +0)
 Critical Module: NO (NO RISK +0)
 
 Total Risk Score: 5 / 100
@@ -296,11 +300,9 @@ Recommendation: Can proceed with import immediately
 
 | Metric | Value |
 |--------|-------|
-| Total Files | 9 (4 exceptions + 5 hooks) |
-| Total Lines | 3,573 |
-| Total Size | 128 KB |
-| Real CX_* Classes | 24 (FI 9, MM/SD 8, ABAP 7) |
-| Real T-codes | 50+ (FB01, MIGO, FBN1, OB52, etc.) |
+| Total Files | 12 (6 exceptions + 6 hooks) |
+| Error situations | 31 (FI 8, MM/SD 7, ABAP 6, Integration 6, Security 4) |
+| T-codes | 50+ (FB01, MIGO, FBN1, OB52, etc.) |
 | Automation Scripts | 12 (Bash + Node.js) |
 | Language | Korean-first (with English tech terms) |
 
@@ -309,7 +311,7 @@ Recommendation: Can proceed with import immediately
 ## Maintenance
 
 ### Quarterly Updates
-- New exceptions from SAP Note analysis
+- New entries for messages confirmed in SE91/T100 or a public source
 - Hook script improvements
 
 ### Testing

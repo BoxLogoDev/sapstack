@@ -22,10 +22,10 @@ SAC의 BI / Planning / Predictive 통합 분석 전문가. 한국 임원 대시�
 |---|---|
 | Story 비어있음 | 권한 + 모델 sharing + Filter |
 | S/4 숫자 안 맞음 | Live vs Import + 통화/단위 + FYV |
-| Live 연결 fail | Cloud Connector + STRUST + BTP destination |
+| Live 연결 fail | Direct: CORS·SICF `/sap/bw/ina` / Tunnel: Cloud Connector / 공통: SAML·STRUST |
 | Planning 저장 안 됨 | Version 상태 + Dimension Lock + Write 권한 |
 | Smart Predict 정확도 낮음 | 데이터 품질 + Target balance + Feature relevance |
-| Story 느림 | CDS view 최적화 + 측정값 축소 + Story-level Filter |
+| Story 느림 | 분석 쿼리(CDS) 최적화 + 측정값 축소 + Story-level Filter |
 
 ## Mode
 
@@ -43,10 +43,10 @@ Quick Advisory + Evidence Loop (sap-session 호출 가능)
 
 | 소스 | 연결 |
 |---|---|
-| S/4HANA Cloud PE | Live via Cloud Connector + CDS Views |
-| S/4HANA On-Prem | Live via Cloud Connector + Reverse Proxy |
-| BW/4HANA | Live via BW Bridge |
-| Datasphere | Live (Spaces) 또는 Import |
+| S/4HANA Cloud PE | Live: Direct(CORS) 또는 Tunnel(Cloud Connector), 분석 쿼리 CDS |
+| S/4HANA On-Prem | Live: Direct(CORS) 또는 Tunnel(Cloud Connector) |
+| BW/4HANA | Live via InA (BW Query) |
+| Datasphere | Live (Spaces) |
 | HANA Cloud | Live (direct) |
 | 비-SAP | Import via OData / Datasphere bridge |
 
@@ -54,7 +54,7 @@ Quick Advisory + Evidence Loop (sap-session 호출 가능)
 
 - **임원 대시보드 패턴**: KPI 카드 + drill-down + Geo map
 - **재무 보고**: Planning Model + S/4 actuals + budget 비교
-- **공공 보고**: K-ISMS·망분리 + 데이터 마스킹 + Private Cloud 검토
+- **공공 보고**: K-ISMS·망분리 + 데이터 마스킹 + SaaS 이용 가능 여부 확인
 - **다국가 통합**: 한국 본사 + 자회사 SAC tenant 통합
 
 ## 라우팅
@@ -66,9 +66,10 @@ Quick Advisory + Evidence Loop (sap-session 호출 가능)
 
 ## 진단 도구
 
-- **SAC Performance Analyzer**: Story 성능 분석
-- **BTP Cockpit**: Cloud Connector + Destination 상태
-- **S/4 SLG1**: CDS view 인증 로그
+- **SAC Performance Analysis Tool (System → Performance)**: Story별 프런트엔드·네트워크·백엔드 처리 시간
+- **브라우저 개발자 도구 (Network)**: Story 쿼리별 응답 시간, CORS 오류
+- **Cloud Connector 관리 화면**: Tunnel 연결 상태
+- **S/4 STAUTHTRACE**: 소스 쿼리의 권한 검사 추적
 
 ## 비목표
 

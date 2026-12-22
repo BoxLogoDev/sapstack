@@ -2,7 +2,8 @@
 
 ## SPRO 경로
 ```
-SPRO → Financial Accounting → Treasury → Cash Management
+SPRO에서 아래 T-code 또는 활동명으로 검색
+(예: "Define House Banks", "Make Global Settings for Electronic Bank Statement", "Define Planning Levels")
 ```
 
 ## TR IMG 주요 영역
@@ -23,7 +24,7 @@ SPRO → Financial Accounting → Treasury → Cash Management
 - **지급 메서드** (T-code: FBZP)
 - **지급 파일 포맷** (T-code: DMEE)
 - **지급 조건 정의** (T-code: OBB8)
-- **지급차이 계정** (T-code: OBXL)
+- **지급차이 계정** (T-code: OBXL, 입금·지급 반제용)
 
 ### 4. 외환 관리
 - **환율 유형** (T-code: OB07)
@@ -81,7 +82,7 @@ SPRO → Financial Accounting → Treasury → Cash Management
 
 4. 은행명세서 수령
    ├─ 자동 다운로드 (MT940)
-   └─ 현금 수량 확인
+   └─ 계좌 잔액 확인
 
 5. 조정 및 대사
    ├─ FEBAN: 미처리 항목 후처리
@@ -93,14 +94,13 @@ SPRO → Financial Accounting → Treasury → Cash Management
 
 ```
 Company Code 1000
-  └─ Controlling Area KOR
-      └─ House Bank HB-001 (은행 A)
-          ├─ Account ID 1001 (당좌 계좌)
-          │   └─ Currency KRW
-          ├─ Account ID 1002 (저축 계좌)
-          │   └─ Currency KRW
-          └─ Account ID 1003 (외화 계좌)
-              └─ Currency USD
+  └─ House Bank BANKA (은행 A, 최대 5자리)
+      ├─ Account ID KRW01 (당좌 계좌)
+      │   └─ Currency KRW
+      ├─ Account ID KRW02 (저축 계좌)
+      │   └─ Currency KRW
+      └─ Account ID USD01 (외화 계좌)
+          └─ Currency USD
 ```
 
 ## 주요 T-codes
@@ -123,12 +123,12 @@ Company Code 1000
 
 | 항목 | ECC | S/4 |
 |------|-----|-----|
-| **하우스뱅크** | FI12 (동일) | FI12 (동일) |
+| **하우스뱅크** | FI12 | FI12, 계좌 마스터는 Bank Account Management 앱 |
 | **지급 관리** | F110/F110S | F110/F110S (동일) |
 | **은행명세서** | FF_5 (배치 예약 가능) | FF_5, FEB_FILE_HANDLING (자동 임포트) |
-| **환율 관리** | OB08 (수동) | OB08 (자동 연계) |
+| **환율 관리** | OB08, 외부 연동 가능 | 동일 |
 | **현금분석** | FF7A/FF7B | Fiori 현금 포지션·유동성 예측 앱 |
-| **DMEE** | DMEE | DMEEX로 전환 (DMEE 대체) |
+| **지급 파일 포맷** | DMEE | DMEEX (기존 트리는 계속 실행 가능) |
 
 ## 공통 용어
 

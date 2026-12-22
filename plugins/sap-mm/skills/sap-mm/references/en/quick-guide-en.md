@@ -21,12 +21,12 @@
 
 ### Purchase Order
 - **ME21N / ME22N / ME23N** — Create / Change / Display PO
-- PO types: NB (standard), FO (framework), UB (stock transfer), RA (return)
+- PO types: NB (standard), FO (framework), UB (stock transfer); returns use the Returns flag on the PO item
 - Output (print/email): ME9F → manual output, NACE (config)
 
 ### Goods Receipt
 - **MIGO** — Movement type 101 (GR), 102 (reverse), 161 (return)
-- Inbound delivery (with EWM): VL31N → VL32N → MIGO
+- Inbound delivery: VL31N → goods receipt in VL32N or MIGO; if EWM manages the storage location, goods receipt is posted in EWM
 - Stock types: Unrestricted (free), Quality (Q), Blocked (S)
 
 ### Invoice Verification
@@ -44,7 +44,7 @@
 
 ### "MIGO posting fails — M7 error"
 - Period closed (MMRV / MMPV)
-- Posting block on material (MM02 → Plant data)
+- Plant-specific material status blocks the posting (MM02 → MRP 1 / Purchasing view)
 - Account determination missing (OBYC)
 - Special stock (E/Q/K) requirements
 
@@ -76,7 +76,7 @@
 ## ECC vs S/4HANA
 
 - **Vendor**: XK → BP (Business Partner unified)
-- **Material**: same MM01-03 but MARA structure simplified
+- **Material**: same MM01-03; material number up to 40 characters; material documents stored in MATDOC
 - **EWM integration**: deeper in S/4 (embedded EWM)
 - **Centralized Sourcing**: S/4 only
 
@@ -96,5 +96,5 @@
 ## 📚 References
 
 - `references/img/account-determination.md` — OBYC config
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — invoice posting integration
-- `../../../sap-ariba/skills/sap-ariba/SKILL.md` — strategic sourcing
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — invoice posting integration
+- `../../../../../sap-ariba/skills/sap-ariba/SKILL.md` — strategic sourcing

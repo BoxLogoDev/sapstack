@@ -1,7 +1,7 @@
 # WM 물리적 재고실사 (Physical Inventory) IMG 구성 가이드
 
 ## SPRO 경로
-`SPRO → Logistics Execution → Warehouse Management → Activities → Physical Inventory`
+SPRO의 `Logistics Execution → Warehouse Management` 영역에서 재고실사 활동 검색 (기본값: 'Define Default Values', OMLK)
 
 ## 필수 선행 구성
 - [ ] 창고 구조 정의 완료
@@ -11,28 +11,23 @@
 ## 구성 단계
 
 ### 1. Physical Inventory 유형 정의 — T-code: OMLK
-- Inventory methods:
+- 저장유형별로 허용할 실사 방법:
   - **Continuous Inventory**: 상시 실사
   - **Annual Inventory**: 연간 실사
   - **Cycle Counting**: 주기적 실사
   - **Zero Stock Check**: 0 재고 확인
-- Document category: WI (Warehouse Inventory)
 
 ### 2. Cycle Counting 설정 — SPRO
-- `SPRO → WM → Activities → Physical Inventory → Cycle Counting`
 - Cycle Counting Indicator (A/B/C/D)
 - 자재 마스터 MARC-ABCIN 필드에 지시자 할당
-- A: 연 4회 | B: 연 2회 | C: 연 1회 | D: 필요시
+- 지시자별 실사 간격 예시 — A: 연 4회 | B: 연 2회 | C: 연 1회 | D: 필요시
 
 ### 3. 실사 문서 번호범위 — T-code: LN05
-- Number range object: LVS_LINV
-- Internal vs External 번호 채번
+- 창고번호별 실사 문서 번호 구간 지정
 
 ### 4. 실사 차이 처리 규칙 — SPRO
-- `SPRO → WM → Physical Inventory → Clear Differences`
-- 차이 한도 설정 (Tolerance)
-- 자동 승인 임계값
-- GL 계정 결정 (OBYC INV 키)
+- IMG 활동 'Clear Differences (Interface to Inventory Management)': LI21이 쓸 재고관리 이동유형 지정 (표준 711/712)
+- GL 계정 결정: OBYC 거래 키 GBB, 계정 수정자 INV
 
 ### 5. 실사 진행 절차 — T-codes
 - **LI01N**: 실사 문서 생성 (Create PI Document)
@@ -52,10 +47,10 @@
 ## MM 재고실사와의 관계
 - WM 실사(LI01N)는 Storage Bin 단위
 - MM 실사(MI01)는 Plant/Storage Location 단위
-- 두 실사 결과는 별도 관리, 최종 대사 필수
+- WM 관리 저장위치는 WM에서 실사하고 LI21로 MM 재고를 맞춤. 최종 대사는 LX23
 
 ## 주의사항
-- 실사 기간 중에는 해당 Bin에 Transfer Order 생성 차단
+- 실사 문서를 활성화하면 해당 Bin이 차단되어 TO를 만들 수 없음
 - 차이 정산(LI21)은 MM 전표 자동 생성 — 회계 영향
 - Cycle Counting 지시자는 자재별 설정 — 일관성 유지
-- **S/4HANA**: WM deprecated → EWM의 /SCWM/PI_CREATE, /SCWM/PI_PROCESS 사용
+- **S/4HANA**: EWM 전환 시 /SCWM/PI_CREATE, /SCWM/PI_PROCESS 사용

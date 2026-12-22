@@ -46,13 +46,13 @@
 - **BD54**: Logisches System
 
 ## 🇩🇪 Deutsche Lokalisierung
-Regionsspezifische Themen — Netzwerktrennung, Unicode-Handling, E-Rechnung STRUST, SOX/IDW-PS-330-Berechtigung — siehe `sap-bc` Plugin `SKILL.md`. `sap-basis` liefert die globale Baseline; `sap-bc` ergänzt lokalen Kontext.
+Regionsspezifische Themen — Netzwerktrennung, Unicode-Handling, E-Rechnung STRUST, SOX/ISA-[DE]-315-Berechtigung — siehe `sap-bc` Plugin `SKILL.md`. `sap-basis` liefert die globale Baseline; `sap-bc` ergänzt lokalen Kontext.
 
 ## ⚠️ Verboten
 - ❌ Direkte SE16N-Datenänderung im Produktivsystem
 - ❌ STMS Forced Push (tp Forced Import)
 - ❌ SAP-Kernel-Upgrade ohne Backup
-- ❌ PRD-Mandant 405 (SCC4-Schutz aufgehoben)
+- ❌ SCC4-Schutz des PRD-Mandanten aufheben
 
 ## 📖 Zugehörige Plugins
 - `sap-bc` — lokale BC-Berater-Tiefe

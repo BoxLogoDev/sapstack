@@ -5,7 +5,7 @@
 ## Umgebungsabfrage
 1. SAP-Release (ECC EhP / S/4HANA-Jahr)
 2. Deployment-Modell (On-Premise / RISE / Cloud PE)
-3. QM-Aktivierungsstatus (Prüfeinrichtung je Materialart)
+3. QM-Aktivierungsstatus (aktive Prüfarten in der QM-Sicht des Materialstamms)
 4. Branche (Fertigung, Pharma, Lebensmittel, Automotive)
 
 ## Wichtige T-Codes
@@ -30,7 +30,7 @@
 | T-Code | Verwendung |
 |--------|------|
 | QA11 | Verwendungsentscheid |
-| QA32 | Verwendungsentscheid (kollektiv) |
+| QA32 | Prüflosliste (Ergebnisse/Verwendungsentscheid aus der Liste) |
 
 ### Qualitätsmeldung
 | T-Code | Verwendung |
@@ -53,7 +53,7 @@
 - Prüfplan (QP01) ist zentraler Auditnachweis
 
 ### Pharma GMP
-- Regulatorische Behördenstandards (BfArM/EMA)
+- EU-GMP-Leitfaden, Überwachung durch die Landesbehörden
 - Validierung 3-stufig: IQ → OQ → PQ
 - Abweichungsmanagement: über Qualitätsmeldung (QM01) verfolgt
 
@@ -63,7 +63,7 @@
 
 ### Lieferanten-Qualitätsmanagement
 - Verschärfte Wareneingangsprüfung (Inspection Type 01)
-- Lieferantenbeurteilung (ME61): Qualitätsscore automatisch
+- Lieferantenbeurteilung (ME61): Qualitätsnote wird mit ME63 aktualisiert
 - Nichtkonformität → Qualitätsmeldung (Q2) → Korrekturmaßnahme
 
 ## Verwandt

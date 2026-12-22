@@ -33,10 +33,10 @@ SAP 시스템 성능을 **레이어별로** 체계적으로 진단합니다:
 
 ### Kernel 레벨
 - `disp+work -v`: Kernel 패치 레벨
-- `dev_w*.log`: Work Process 로그 (/usr/sap/<SID>/<INST>/work/)
-- `disp+work.log`: Dispatcher 로그
+- `dev_w*`: Work Process 추적 파일 (/usr/sap/<SID>/<INST>/work/)
+- `dev_disp`: Dispatcher 추적 파일
 
-### 체크 항목
+### 체크 항목 (기준값은 예시)
 - [ ] CPU 사용률 80% 이하 유지
 - [ ] Memory swap 거의 없음
 - [ ] Disk I/O wait < 10%
@@ -60,7 +60,7 @@ SAP 시스템 성능을 **레이어별로** 체계적으로 진단합니다:
 - **ST04** (ECC): Oracle performance
 - **DB13**: Backup / Reorg 스케줄
 - 체크:
-  - Cache hit ratio > 95%
+  - Buffer cache hit ratio (참고 지표, 예: 95% 이상)
   - Wait events (top 5)
   - Table 통계 최신 여부
 
@@ -86,10 +86,10 @@ SAP 시스템 성능을 **레이어별로** 체계적으로 진단합니다:
 
 ### 메모리 버퍼
 - **ST02**: 주요 버퍼 상태
-  - Program buffer: hit ratio ≥ 98%
-  - Table buffer: hit ratio ≥ 95%
+  - Program buffer: hit ratio (예: 98% 이상), swap
+  - Table buffer: hit ratio (예: 95% 이상)
   - Roll / Paging: extended memory 사용률
-- **ST03**: Workload Analysis — response time 분포
+- **ST03N**: Workload Analysis — response time 분포
 
 ### Job 스케줄
 - **SM37**: Background job
@@ -111,10 +111,9 @@ SAP 시스템 성능을 **레이어별로** 체계적으로 진단합니다:
 - **SAT**: SE30의 신버전
 - Call hierarchy 분석
 - Hot spot 식별 (top 20 methods)
-- **Tools** — ABAP Test Cockpit과 연계
 
 ### 비효율 패턴 찾기
-- **ATC (ABAP Test Cockpit)**: S4HANA_READINESS variant
+- **ATC (ABAP Test Cockpit)**: 성능 체크 variant (S/4HANA 전환 점검은 `S4HANA_READINESS_<릴리스>`)
 - **Code Inspector (SCI)**: 성능 체크 variant
 - **SCOV**: Code coverage
 
@@ -130,13 +129,13 @@ SAP 시스템 성능을 **레이어별로** 체계적으로 진단합니다:
 ## 레이어 5 — Network / Client
 
 ### SAPGUI 성능
-- **ST03** → Response Time Distribution
+- **ST03N** → Response Time Distribution
 - **SMICM**: HTTP 서비스
 - **SMLG**: Logon Groups 로드 분산
 
 ### WAN 최적화
-- Front-end server 지연 (한국-유럽, 한국-미국)
-- Compression (SAPGUI 760+)
+- 프런트엔드 네트워크 지연 (한국-유럽, 한국-미국)
+- SAP GUI의 저속 연결(Low Speed Connection) 설정
 
 ---
 
@@ -187,7 +186,7 @@ Layer 1~5 모두
 3. 장기 (아키텍처)
 
 ## 📊 측정 근거
-- ST03 Response Time: 
+- ST03N Response Time: 
 - ST02 Buffer Hit Ratio:
 - ST05 Long Runners:
 - ST06 CPU/Memory:

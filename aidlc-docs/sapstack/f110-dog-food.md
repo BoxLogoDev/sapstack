@@ -23,7 +23,7 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 ## 🧪 시나리오 개요
 
 **보고된 증상**: 월마감 D-1에 F110 돌렸는데 **벤더 100234 하나만 Proposal에서
-튕김**. 에러 메시지: `No valid payment method found for vendor`.
+튕김**. 에러 메시지: `No valid payment method found` (FZ 506).
 나머지 147건은 정상으로 탔음.
 
 **환경**:
@@ -33,7 +33,7 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 - Company Code: 1000 (Korean legal entity)
 - 최근 변경: 없다고 알고 있음
 
-**배경**: 운영자 왈 "어제까지는 멀쩡했는데요". 한국 ACH 이체(페이먼트 메소드 'T', 즉 ZWELS='T') 사용.
+**배경**: 운영자 왈 "어제까지는 멀쩡했는데요". 국내 은행 이체용 페이먼트 메소드 'T'(예시 값, 즉 ZWELS='T') 사용.
 
 ---
 
@@ -57,7 +57,7 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
   3. 하우스뱅크(HBKID) Account ID 매핑 누락
 
 ## 🛠 수정 단계
-1. XK02 → 벤더 100234 → Payment transactions → ZWELS 확인
+1. BP(ECC는 XK02) → 벤더 100234 → 회사코드 데이터의 지급 정보 → ZWELS 확인
 2. 필요 시 'T' 박기
 3. FBZP → 뱅크 디터미네이션 점검
 
@@ -65,7 +65,7 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 - 벤더 마스터 생성 시 ZWELS 필수 validation
 
 ## 📖 SAP Note / T-code
-- F110, XK03, FBZP, FI12
+- F110, BP(ECC는 XK03), FBZP, FI12
 ```
 
 ### 이 응답의 문제점
@@ -77,7 +77,7 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 - **운영자 컨텍스트 미반영**: "어제까지 정상이었다"는 증언이 답변에 반영되지
   않음. 어제-오늘 사이 무엇이 바뀌었는지 추적하지 않음.
 - **Localization 무반응**: country=KR이 명시되었지만 한국 특화 관점(은행 코드
-  체계, 전자세금계산서 연동) 언급 없음.
+  체계, 이체 파일 포맷) 언급 없음.
 - **"조언봇" 느낌**: 운영자가 Fix를 시도해 실패해도 AI는 "한 번 더 시도해
   보세요" 정도만 할 수 있음. 가설 공간이 좁음.
 
@@ -113,8 +113,8 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
   - 발췌:
     ```
     Run 2026-04-12 / Identification KR01
-    Status: Proposal run ended with errors
-    Error: No valid payment method found for vendor 100234
+    Status: Payment proposal has been created (1 exception)
+    Vendor 100234: No valid payment method found
     Company code: 1000
     ```
 
@@ -149,7 +149,7 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 
 ### 📦 증거 요약
 - Bundle 1 (evb-20260412-a7k3qz, 2026-04-12 09:10):
-  - evi-001 transaction_log: F110 error "No valid payment method for vendor 100234"
+  - evi-001 transaction_log: F110 예외 "No valid payment method found" (벤더 100234)
 - 운영자 증언: 어제 17:00까지 정상, 벤더는 KR 국내, 변경 이력 미확인
 
 ### 💡 가설 4개
@@ -167,12 +167,12 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 - `LFB1.ZWELS = 'T'` (또는 다른 유효 값) → 기각
 - 다른 벤더들도 같은 에러 → 약화 (시스템 전역 문제 의심)
 
-**관련 T-code/에이전트**: F110, XK03, FBZP · sap-fi-consultant
+**관련 T-code/에이전트**: F110, BP, FBZP · sap-fi-consultant
 **신뢰도가 medium인 이유**: "어제까지 멀쩡"이 ZWELS 공란 가설과 잘 맞지 않음.
 누가 일부러 지웠어야 말이 됨.
 
 #### H2 — CDHDR 기반 최근 마스터 변경 [신뢰도: high 0.70]
-**statement**: 어제 17시 이후 누가 XK02로 벤더 100234의 결제 관련 필드를
+**statement**: 어제 17시 이후 누가 BP로 벤더 100234의 결제 관련 필드를
 건드렸고 그 변경이 페이먼트 메소드를 무효화함.
 
 **기술 체인**:
@@ -183,7 +183,7 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 - CDHDR에 어제 17시 이후 100234 관련 변경 없음 → 기각
 - 변경은 있으나 결제 관련 필드가 아님 → 기각
 
-**관련**: F110, XK03, CDHDR, CDPOS · sap-fi-consultant, sap-basis-consultant
+**관련**: F110, BP, CDHDR, CDPOS · sap-fi-consultant, sap-basis-consultant
 **가장 높은 이유**: "어제까지 멀쩡" 시간적 증언과 "한 건만" 튕기는 선택성이
 모두 이 가설에 정합.
 
@@ -215,10 +215,10 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 | # | Priority | Purpose | Action | Est. | Format |
 |---|---|---|---|---|---|
 | chk-001 | critical | H4 기각 (또는 확정) — 재시도만 해보기 | F110 Proposal 재실행 (test only) | 5분 | text_paste |
-| chk-002 | critical | H2 검증 — CDHDR에서 벤더 100234 변경 이력 | SE16N CDHDR OBJECTCLAS=KRED OBJECTID=100234 UDATE>=어제 | 4분 | csv_export |
+| chk-002 | critical | H2 검증 — CDHDR에서 벤더 100234 변경 이력 | SE16N CDHDR OBJECTCLAS=KRED OBJECTID=0000100234 UDATE>=어제 → CHANGENR로 CDPOS 조회 | 4분 | csv_export |
 | chk-003 | high | H1 + H2 검증 — 현재 LFB1 상태 | SE16N LFB1 LIFNR=100234 → ZWELS,ZAHLS,ERDAT,ERNAM | 3분 | csv_export |
 | chk-004 | medium | H2 보강 — LFBK 은행 정보 존재 여부 | SE16N LFBK LIFNR=100234 | 3분 | csv_export |
-| chk-005 | low | H3 검증 — FBZP 지급방법 정의 스크린샷 | FBZP → Payment methods in company code (KR1000) | 7분 | screenshot_png |
+| chk-005 | low | H3 검증 — FBZP 지급방법 정의 스크린샷 | FBZP → Payment methods in company code (1000) | 7분 | screenshot_png |
 
 **순서 권장**: chk-001을 먼저 하세요. 만약 재시도로 해결되면 나머지 스킵 가능.
 
@@ -238,13 +238,13 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 
 운영자는 체크 5개 중 chk-001을 먼저 수행:
 
-> F110 Proposal 재실행 결과: 동일 에러 "No valid payment method found for vendor 100234"
+> F110 Proposal 재실행 결과: 벤더 100234에 동일 에러 "No valid payment method found"
 > → H4 확정적으로 기각. chk-001 결과를 텍스트로 저장.
 
 이어 chk-002 (CDHDR 조회) 수행:
 
-> CDHDR 결과: 어제 2026-04-11 17:42에 사용자 XYZ가 LFB1 변경. UNAME 마스킹.
-> → CDPOS 드릴다운: 필드 ZWELS가 'T' → '' (공란)으로 변경됨. 변경 사유 필드 공란.
+> CDHDR 결과: 어제 2026-04-11 17:42에 사용자 XYZ가 LFB1 변경. USERNAME 마스킹.
+> → CDPOS 드릴다운: 필드 ZWELS가 'T' → '' (공란)으로 변경됨. (CDHDR/CDPOS에는 변경 사유 필드가 없으므로 사유는 변경자에게 확인)
 > **"어제까지 정상 → 어젯밤 사용자가 ZWELS를 지웠다"** 가 입증됨.
 
 운영자는 나머지 체크를 **스킵**하고 (chk-002가 H2를 확정했으므로) 증거 업로드:
@@ -267,7 +267,7 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
   - inline_content에 포함 (크기 작음)
 - evi-002: `table_export` (chk-002-cdhdr-cdpos.csv, 1.1 KB)
   - source: table CDHDR
-  - redacted_fields: [UNAME]
+  - redacted_fields: [USERNAME]
   - ✓ 스키마 준수
 
 ### 📊 Follow-up Request 매핑 (flr-20260412-b8m2nc)
@@ -313,22 +313,22 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 **상태**: ✅ **confirmed**
 
 **판정 근거**:
-- evi-002 CDHDR row: OBJECTCLAS=KRED, OBJECTID=100234, UDATE=2026-04-11, UTIME=17:42
+- evi-002 CDHDR row: OBJECTCLAS=KRED, OBJECTID=0000100234, UDATE=2026-04-11, UTIME=17:42
 - CDPOS row: TABNAME=LFB1, FNAME=ZWELS, VALUE_OLD='T', VALUE_NEW=''
-- 변경 사유 필드 공란
+- 변경 사유는 변경 문서에 남지 않음 → 변경자 확인 필요
 
 **기술적 체인** (재구성):
-1. 어제 17:42, 사용자 XYZ가 XK02로 벤더 100234를 열었음
-2. Payment transactions 탭에서 ZWELS 'T' → 공란으로 저장
+1. 어제 17:42, 사용자 XYZ가 BP로 벤더 100234를 열었음
+2. 회사코드 1000의 지급 정보에서 ZWELS 'T' → 공란으로 저장
 3. 저장 직후부터 F110이 이 벤더한테서 페이먼트 메소드를 못 찾음
 
 ##### 🛠 Fix Plan
 **대상**: operator · **Transport**: 불필요 · **리뷰어**: 필수 · **예상**: 5분
 
-1. XK02 치기
-   - 메뉴: `Accounting → Financial accounting → Accounts payable → Master records → Change`
-2. 벤더 100234 → 회사코드 1000 → Payment transactions 탭
-3. ZWELS 필드에 `'T'` 박기 (한국 ACH 이체)
+1. BP 치기 (S/4HANA에서는 XK02를 쳐도 BP로 넘어감)
+   - 메뉴: SAP Easy Access의 `Accounting → Financial Accounting → Accounts Payable → Master Records` 아래 비즈니스 파트너 유지보수
+2. 벤더 100234의 비즈니스 파트너 → FI 벤더 역할 → 회사코드 1000 → 지급 정보
+3. ZWELS 필드에 `'T'` 박기 (이 시나리오의 국내 이체용 메소드)
 4. Save
 5. F110 다시 돌려서 벤더 100234 Proposal이 정상으로 타는지 확인
 
@@ -344,22 +344,22 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 
 **롤백 범위**: 60분 내
 
-1. XK02 → 벤더 100234 → 회사코드 1000 → ZWELS 공란으로 되돌리기 → Save
+1. BP → 벤더 100234 → 회사코드 1000 → ZWELS 공란으로 되돌리기 → Save
 2. 변경 이력을 audit_trail과 Jira 티켓에 기록
 
 ##### 🛡 Prevention
 
-1. **변경 모니터링**: 매일 `SE16N CDHDR OBJECTCLAS=KRED FNAME=ZWELS UDATE=TODAY`
-   돌려서 일 1회 모니터링
-2. **권한 검토**: 어제 17:42에 변경 친 사용자 XYZ의 XK02 권한이 적절한지
+1. **변경 모니터링**: 매일 CDHDR(OBJECTCLAS=KRED, UDATE=당일)를 뽑아 CDPOS(FNAME=ZWELS)와
+   CHANGENR로 이어서 일 1회 모니터링
+2. **권한 검토**: 어제 17:42에 변경 친 사용자 XYZ의 벤더 마스터(BP) 변경 권한이 적절한지
    SUIM으로 확인 (sap-basis-consultant로 에스컬레이션 권장)
 3. **Change Approval**: 벤더 마스터 변경 시 Workflow 승인 도입 고려 (MDG-S)
 
 ##### 🌐 Localization Sign-off
 - 🇰🇷 KR: sap-fi-consultant — **signed off**
-  - 한국 국내 벤더의 이체 Payment Method 'T' 사용 적절
+  - 국내 벤더의 이체 Payment Method 'T'가 이 회사코드 설정과 일치
   - 한국 은행 코드 체계와 정합
-  - 전자세금계산서 원천세 처리에 영향 없음
+  - 전자세금계산서(부가세)와 원천세 처리에 영향 없음
 
 ### 📜 세션 요약
 - 총 4턴 (INTAKE → HYPOTHESIS → COLLECT → VERIFY)

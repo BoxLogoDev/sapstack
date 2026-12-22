@@ -98,14 +98,14 @@ MIRO에서 세금코드가 안 잡혀서 포스팅이 막혀요.
 MIRO 송장 입력 시 세금코드(MWSKZ)가 자동으로 결정되지 않음
 
 ## 🧠 Root Cause
-1. 세금 절차(Tax Procedure)가 회사코드에 할당되지 않음
+1. 세금 절차(Tax Procedure)가 회사코드의 국가에 할당되지 않음
 2. PO 항목의 세금코드 필드가 빈 값
-3. Vendor Master의 Tax indicator 누락
+3. Info Record의 기본 세금코드(EINE-MWSKZ) 누락
 
 ## ✅ Check
-1. FTXP → 해당 세금코드 존재 여부 + 회사코드 할당
+1. FTXP → 해당 세금코드가 회사코드의 국가에 있는지
 2. ME23N → PO 항목 → Invoice 탭 → 세금코드 확인
-3. XK03 → Vendor → Control tab → Tax indicator
+3. ME13 → Info Record → Purchasing Org. Data 1 → Tax code
 ...
 ```
 

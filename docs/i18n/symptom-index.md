@@ -36,19 +36,19 @@
 ### 번역 품질 기준
 
 1. **SAP 공식 번역 용어 사용**
-   - 독일어: SAP German terminology (Zahlungsmethode, Lieferant, Buchung)
+   - 독일어: SAP German terminology (Zahlweg, Lieferant, Buchung)
    - 일본어: SAP Japan terminology (支払方法, 仕入先, 計上)
    - 자의적 번역 금지
 
 2. **에러 메시지는 SAP 원본 참조**
    - 예: `No valid payment method found` 는 독일어 SAP에서
-     `Keine gültige Zahlungsmethode gefunden`으로 고정
+     `Kein gültiger Zahlweg gefunden`으로 고정
    - SE91로 원본 확인 가능 (해당 언어 로그온 후)
 
 3. **맥락 보존**
    - 증상 설명은 "상황 + 메시지" 구조
    - 예(ko): "F110 실행 시 'No valid payment method found for vendor' 에러"
-   - 예(de): "F110 schlägt fehl mit 'Keine gültige Zahlungsmethode für Lieferant gefunden'"
+   - 예(de): "F110 schlägt fehl mit 'Kein gültiger Zahlweg für Lieferant gefunden'"
 
 4. **국가별 특수 맥락은 localized_checks에**
    - `symptom_{lang}`에는 번역만
@@ -61,7 +61,7 @@
 
 - [ ] SAP German official terminology 사용
 - [ ] Umlaut 정확 (ä, ö, ü, ß)
-- [ ] Compound noun 분리 없이 (Zahlungsmethode, 아니라 Zahlungs methode)
+- [ ] Compound noun 분리 없이 (Zahlungsbedingung, 아니라 Zahlungs bedingung)
 - [ ] SEPA / DATEV / ELSTER 관련 용어는 원어 유지
 - [ ] 대문자 명사 규칙 준수
 
@@ -78,7 +78,7 @@
 | 자재 | Material |
 | 플랜트 | Werk |
 | 저장위치 | Lagerort |
-| 지급방법 | Zahlungsmethode |
+| 지급방법 | Zahlweg |
 | 원천세 | Quellensteuer |
 
 ---
@@ -131,7 +131,7 @@
 
 5. **로컬라이제이션 컨설턴트 에이전트 추가** (v1.7+)
    - `agents/sap-zh-localization-consultant.md`
-   - 중국 세무 / 금세권 / 외환 관리 규정 참조
+   - 중국 세무 / 금세(金税) / 외환 관리 규정 참조
 
 ---
 

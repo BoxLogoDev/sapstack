@@ -5,7 +5,7 @@
 ## Environment Intake
 1. SAP release (ECC EhP / S/4HANA year)
 2. Deployment model (On-Premise / RISE / Cloud PE)
-3. QM activation status (inspection setup per material type)
+3. QM activation status (inspection types activated in the material master QM view)
 4. Industry (manufacturing, pharma, food, automotive parts)
 
 ## Key T-codes
@@ -30,7 +30,7 @@
 | T-code | Use |
 |--------|------|
 | QA11 | Usage decision |
-| QA32 | Usage decision (collective) |
+| QA32 | Inspection lot worklist (process results/UD from the list) |
 
 ### Quality Notification
 | T-code | Use |
@@ -63,7 +63,7 @@
 
 ### Supplier quality management
 - Strengthened incoming inspection (Inspection Type 01)
-- Vendor evaluation (ME61): auto-reflect quality score
+- Vendor evaluation (ME61): quality score is updated when ME63 is run
 - Nonconformance → quality notification (Q2) → corrective action
 
 ## Related

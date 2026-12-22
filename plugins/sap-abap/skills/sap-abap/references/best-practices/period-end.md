@@ -9,7 +9,7 @@
 - [ ] ATC 위반 0 확인
 - [ ] 단위 테스트 100% pass
 - [ ] 코드 커버리지 보고서 (ABAP Unit → Coverage, ADT 또는 SE80)
-- [ ] 트포 의존성 그래프 점검 (CTS+ 또는 ChaRM)
+- [ ] 트포 의존성·순서 점검 (ChaRM, ATC, 오브젝트 버전 비교)
 
 ### 릴리스 (D-Day)
 - [ ] DEV → QAS import (운영자 협업)

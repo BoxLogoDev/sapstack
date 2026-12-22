@@ -79,7 +79,7 @@ Continue가 sapstack SKILL.md를 컨텍스트로 포함.
 AFAB Test Run 중 DBIF_RSQL_SQL_ERROR 덤프
 
 ## 🧠 Root Cause
-1. HANA plan cache 오염
+1. DB 계층 SQL 오류 (ST22의 SQL 오류 코드로 구분)
 2. 특정 자산 데이터 불일치 (ANLA/ANLB)
 3. Parallel ledger 불일치 (S/4)
 
@@ -89,7 +89,7 @@ AFAB Test Run 중 DBIF_RSQL_SQL_ERROR 덤프
 3. AW01N → 평가영역별 값 비교
 
 ## 🛠 Fix
-Case A: HANA plan cache clear (Basis 권한)
+Case A: SQL 오류 코드에 맞는 DB 조치 (Basis 권한)
 Case B: 문제 자산 격리 → AW01N 개별 조사
 
 ## 📖 SAP Note

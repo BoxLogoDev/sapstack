@@ -3,7 +3,7 @@ name: sap-bc
 description: >
   This skill handles SAP BC (Basis Component) tasks from the Korean consulting
   field perspective. Use when the user mentions BC, 베이시스, Solution Manager Korea,
-  HANA locale, 한국 세금계산서, e-Document, 망분리, KISA, 공인인증서, 전자서명,
+  HANA locale, 한국 세금계산서, e-Document, 망분리, KISA, 공인인증서, 공동인증서, 전자서명,
   한국 특수 STMS, PFCG 한국 권한, SM50/SM66 한국어 환경, 한국어 SAPGUI, Unicode
   변환, 한국 고객지원 OSS, 한국 SAP BTP 리전, local 코드 페이지, NLS 설정, SAP
   한국법인 SAPNet. Covers classic Basis topics (STMS, PFCG, SM50, ST22, SM21, SM36,
@@ -28,7 +28,7 @@ BC 이슈 보고 시 답변 전 아래 항목을 반드시 수집하세요.
 
 | # | 항목 | 질문 예시 |
 |---|------|----------|
-| 1 | **SAP 릴리스** | ECC 6.0 EhP? / S/4HANA 릴리스 (1909/2020/2021/2022/2023)? |
+| 1 | **SAP 릴리스** | ECC 6.0 EhP? / S/4HANA 릴리스 (1909/2020/2021/2022/2023/2025)? |
 | 2 | **배포 모델** | On-Premise / RISE / Public Cloud / Private Cloud |
 | 3 | **DB 종류** | HANA / Oracle / DB2 / MSSQL (S/4는 HANA 전용) |
 | 4 | **OS** | Linux (SLES/RHEL) / Windows / AIX |
@@ -46,13 +46,13 @@ BC 이슈 보고 시 답변 전 아래 항목을 반드시 수집하세요.
 **증상: DIA 프로세스 Long Running**
 - SM50 → Process Type = DIA → Status = Running → Time 확인
 - 장시간 걸리는 트랜잭션은 ST05 SQL Trace로 원인 파악
-- 한국 현장 특이점: **KRW 환율 변환이 잦은 FI 트랜잭션**은 TCURR 테이블 캐시 미스로 느려짐 → HANA에서는 Column Store 캐싱 확인
+- SM50의 Table·Action 컬럼으로 대기 대상 테이블을 확인
 
 **Work Process Dump 분석 (ST22)**
 - 한국어 환경에서 자주 발생하는 덤프:
   - `CONVT_CODEPAGE` — 한국어 Unicode 변환 오류 (SAP Note 1929350)
-  - `MESSAGE_TYPE_X` with 한글 메시지 — 한국어 메시지 클래스 번역 누락
-  - `DBIF_RSQL_SQL_ERROR` + HANA Korean collation 이슈
+  - `MESSAGE_TYPE_X` — 프로그램이 의도적으로 중단한 덤프. 메시지 클래스·번호와 호출 스택으로 원인 확인 (번역 문제가 아님)
+  - `DBIF_RSQL_SQL_ERROR` — DB가 반환한 SQL 오류. 덤프 안의 DB 오류 코드 확인
 
 ### 백업/복구 (한국 현장 특화)
 - BR*Tools (Oracle)는 한국 대형 금융·제조 현장에 여전히 광범위
@@ -74,15 +74,16 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
 
 ### Transport Release 이슈
 **증상: STMS에서 Import가 에러 8로 멈춤**
-- tp 로그(`ALOG`, `ULOG`, `IMPORT_LOG`) 확인 — `/usr/sap/trans/log/`
-- 한국 현장 원인:
-  - **한글 오브젝트 이름**이 tp 파서에서 ambiguous (2000년대 초반 프로젝트 유산)
-  - SPDD/SPAU 한글 짧은 텍스트(Short Text) 변환 실패
-  - NLS_LANG 환경변수 미설정 (Oracle 기반)
+- tp 로그(`ALOG`, `SLOG`, 단계별 로그) 확인 — `/usr/sap/trans/log/`
+- 흔한 원인:
+  - 선행 TR 미import로 참조 오브젝트 누락
+  - Dictionary 활성화 오류
+  - 프로그램 생성 시 구문 오류
+- 한글 텍스트만 안 보이면 대상 시스템의 KO 언어 설치(SMLT)를 확인
 
 ### ChaRM (Solman)
 - 한국어 Workflow 승인 루틴 커스터마이징 사례 많음
-- 운영 Normal Change → Urgent Change 전환 시 **Regulatory Change Document** 요구 (한국 상장사 내부통제 K-SOX)
+- Urgent Change는 사유와 사후 승인 증빙을 남김 (내부회계관리제도 대응)
 
 ---
 
@@ -90,7 +91,7 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
 
 ### 한국 상장사 내부통제 (K-SOX) 요구사항
 - **SoD (Segregation of Duties)**: FI 분개 입력자 ≠ 승인자, 마스터 생성 ≠ 승인
-- **권한 Recertification**: 분기별 PFCG 롤 재인증 (감사팀 제출)
+- **권한 Recertification**: 정기(예: 분기) PFCG 롤 재검토
 - 관련 T-code: SUIM (사용자 정보), S_BCE_68001398 (복합 조건별 사용자 조회)
 
 ### 자주 쓰는 권한 객체
@@ -111,15 +112,15 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
 
 ### 배경
 - 한국은 2011년부터 법인 전자세금계산서 의무화 (부가가치세법)
-- SAP 운영 현장에서는 **SAP DRC (Document and Reporting Compliance)** 또는 **국내 이카운트·비즈플레이·SmartBill** 연동
+- SAP 운영 현장에서는 **SAP DRC (Document and Reporting Compliance)** 또는 **국내 전자세금계산서 중계 서비스(예: SmartBill)** 연동
 
 ### BC 관점 이슈
-- 인증서 저장소: STRUST에 한국 공인인증서 등록 (한국정보인증/코스콤/NICE평가정보 루트 CA)
+- 인증서 저장소: 연동 상대 서버의 CA 체인은 STRUST에 등록. 전자서명용 공동인증서(구 공인인증서, 한국정보인증·코스콤·한국전자인증 등)는 연동 솔루션의 보관 방식을 따름
 - **TLS 1.2 이상** 필수 (KISA 가이드) — SAP Web Dispatcher `ssl/ciphersuites` 조정
 - XML 전자서명 오류 → SMICM 로그 + SSFA(SSF 애플리케이션 설정)·STRUST 인증서 확인
 
 **SAP Note 참조 키워드**
-- Korea e-Tax Invoice, KR Tax Invoice, Country Version Korea (CVI KR)
+- Korea e-Tax Invoice, KR Tax Invoice, Country Version Korea
 - 관련 Note: **2738889** (Request for activation of South Korea), **2780200** (No ETax Invoice Created for South Korea)
 
 ---
@@ -128,7 +129,7 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
 
 ### 한국 금융·공공 현장의 제약
 - **SAP Marketplace/Support Portal 접근 불가** → Offline Note 다운로드 필요
-- SNOTE(Tcode)에서 Online Download 실패 시 수동 .TXT 업로드
+- SNOTE에서 온라인 다운로드가 안 되면 디지털 서명된 Note 파일(SAR)을 받아 업로드
 - SUM/SWPM 미디어를 USB·내부 파일서버 경유 반입
 
 ### Kernel 업그레이드 절차 (망분리)
@@ -136,27 +137,27 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
 2. 해시 검증 (SHA256)
 3. 보안 승인 (정보보호팀)
 4. 내부망 반입 (USB 암호화)
-5. `/usr/sap/<SID>/SYS/exe/` 교체 → `sapcontrol StopStart`
+5. `/usr/sap/<SID>/SYS/exe/` 교체 → `sapcontrol -nr <NN> -function StopSystem` / `StartSystem`
 
 ---
 
 ## 7. HANA DB 한국 로케일 이슈
 
 ### 한글 정렬(Collation)
-- HANA 기본 collation은 `BINARY` → 한글 정렬 시 유니코드 바이트 순서로 깨짐
-- 해결: `COLLATION KOREAN_CI_AS` 지정 또는 CDS View에 `@ObjectModel.text.element` 조합
+- HANA 기본 정렬은 바이너리(코드포인트) 순서. 한글 음절끼리는 가나다순과 같지만 영문·한자·기호가 섞이면 기대와 다를 수 있음
+- 해결: ABAP에서 `SORT ... AS TEXT` (로그온 언어 기준 정렬)
 
 ### Code Page
-- 한국 고객사는 Unicode(UTF-8/UTF-16) 표준 (비-Unicode ECC는 2020년 이후 거의 소멸)
-- 레거시 ECC → S/4 마이그레이션 시 **Unicode Conversion (SPUMG)** 사전 필수
+- S/4HANA와 NetWeaver 7.50 이상은 Unicode 전용. 비-Unicode는 구버전 ECC에만 남아 있음
+- 레거시 비-Unicode ECC → S/4 마이그레이션 시 **Unicode Conversion (SPUMG)** 선행 필요
 
 ### SAPGUI 한글 깨짐
 - **증상**: Transaction 화면 한글이 "??" 또는 `·`
 - 원인:
-  - SAPGUI 패치 레벨(760 이하) + 최신 Kernel 불일치
-  - `i18n` 폰트 설정 누락
+  - 지원이 끝난 SAP GUI 버전
+  - SAP GUI 폰트 설정이 한글 미지원
   - Windows OS 지역 설정 (`Korean (Korea)`) 미적용
-- 해결: SAPGUI 770 이상, `NLSPATH` 확인, Windows OS "Language for non-Unicode programs" = Korean
+- 해결: 지원 중인 SAP GUI(8.x), 한글 지원 폰트, Windows OS "Language for non-Unicode programs" = Korean
 
 ---
 
@@ -194,11 +195,11 @@ BC 이슈 답변은 반드시 다음 구조를 따릅니다 (루트 원칙 — �
 **Issue → Root Cause → Check (T-code + Table/Field) → Fix (Steps) → Prevention → SAP Note**
 
 예시:
-- **Issue**: STMS Import가 에러 8로 중단
-- **Root Cause**: 한글 Short Text 변환 실패 (코드페이지 불일치)
-- **Check**: `/usr/sap/trans/log/ULOG`, tp 버전, DEFAULT_PROFILE의 `rdisp/langs`
-- **Fix**: Unicode tp 버전 업그레이드, `sapcpe` 재실행, `NLS_LANG=KOREAN_KOREA.AL32UTF8` 설정
-- **Prevention**: 개발 단계부터 Unicode 표준 준수, SPDD/SPAU 자동화
+- **Issue**: 레거시 인터페이스 실행 중 `CONVT_CODEPAGE` 덤프
+- **Root Cause**: 외부 파일의 문자가 지정한 코드페이지로 변환되지 않음
+- **Check**: ST22의 소스 위치와 변환 코드페이지, 파일의 실제 인코딩, `OPEN DATASET ... ENCODING` 지정
+- **Fix**: 파일 인코딩과 프로그램의 코드페이지를 일치시키고 재처리
+- **Prevention**: 인터페이스 표준을 UTF-8로 통일
 - **SAP Note**: 1929350 (CONVT_CODEPAGE dump after Unicode conversion)
 
 ---

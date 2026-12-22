@@ -2,7 +2,7 @@
 
 # sap-btp 快速指南 (简体中文)
 
-> SAP Business Technology Platform 速查参考. 完整细节见 `SKILL.md` 和 `references/cap-patterns.md`.
+> SAP Business Technology Platform 速查参考. 完整细节见 `SKILL.md` 和 `references/ko/SKILL-ko.md`.
 
 ## 🔑 环境信息收集
 
@@ -25,7 +25,7 @@
 - i18n 资源包支持
 
 ### Integration Suite
-- **iFlow 设计** — Open Connectors, Cloud Integration
+- **iFlow 设计** — Cloud Integration (Open Connectors 不再续约提供, 请确认可用性)
 - 主要 Adapter: HTTP/REST, SFTP, SOAP, OData, IDoc
 - **API Management** — 限流, 策略
 
@@ -38,8 +38,8 @@
 
 - **数据出境合规** — 网络安全法 / 数据安全法 / 个保法 (PIPL) 要求
 - **中国区域可用性** — SAP 中国区 BTP 与全球区数据隔离
-- **微信/支付宝集成** — XSUAA 自定义 IdP + Integration Suite iFlow
-- **国内 CDN/对象存储** — 阿里云/腾讯云对接需 Cloud Connector
+- **微信/支付宝集成** — 登录经 Identity Authentication (IAS), 支付经 Integration Suite iFlow
+- **国内 CDN/对象存储** — 阿里云/腾讯云通过公网 API 对接 (Cloud Connector 只用于本地系统)
 
 ## 🤖 开发工作流
 1. `cds init` + 本地建模
@@ -49,9 +49,9 @@
 
 ## ⚠️ 注意事项
 - **Cloud Foundry Space** 分离 — Dev/Test/Prod
-- **Destination** 凭证存储需启用加密
+- **Destination** 凭证不要写入源代码, 优先使用证书或 OAuth
 - **XSUAA xs-security.json** 变更需重新部署
 
 ## 📖 参考
-- `../cap-patterns.md`
-- `../btp-security.md`
+- `../../SKILL.md`
+- `../ko/SKILL-ko.md`

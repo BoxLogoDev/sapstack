@@ -32,21 +32,21 @@
 - Down payment: **F-37** (request), **F-29** (post), **F-39** (clear)
 
 ### GL — General Ledger
-- Field status conflict — three sources: **OBC4** (field status group, assigned to the account in **FS00**) + **OB41** (posting key) + **OBD4** (account group)
+- Field status conflict in document entry — two sources: **OBC4** (field status group, assigned to the account in **FS00**) + **OB41** (posting key). Required + suppressed = error. **OBD4** (account group) only controls the fields of the account master
 - Foreign currency valuation — **FAGL_FC_VAL** (always Test Run first)
 - Automatic clearing — **F.13** (Test Run first)
-- Balance carry forward — **F.16** (ECC) / **FAGLGVTR** (New G/L)
+- Balance carry forward — **F.16** (ECC) / **FAGLGVTR** (New G/L, S/4HANA)
 
 ### AA — Asset Accounting
 - Depreciation run — **AFAB**
 - Asset transfer — **ABUMN**
-- Year-end **AJAB** (close fiscal year)
+- Year-end **AJAB** (close fiscal year; S/4HANA 1909+: **FAA_CMP**)
 
 ## 🚨 Common Issues
 
 ### "FB01 won't post to vendor reconciliation account"
 - Root: LFB1-AKONT is a recon account
-- Fix: Use **FB60** (vendor invoice) or Special G/L (F-47/F-48). FB01 cannot post directly to recon accounts.
+- Fix: Post to the vendor: **FB60**, or FB01 with the vendor number and a vendor posting key (e.g. 31). A recon account cannot be entered as a G/L item.
 
 ### "F110 selects nothing"
 - Vendor missing payment method (XK03 → LFB1.ZWELS empty)
@@ -79,10 +79,10 @@
 
 ## ECC vs S/4HANA Highlights
 
-- **GL**: BSEG/BKPF → ACDOCA (Universal Journal in S/4)
+- **GL**: ACDOCA (Universal Journal) is the main line item table in S/4; BKPF/BSEG are still written
 - **AR Credit**: FD32 → UKM_BP (FSCM)
 - **AA**: classic AA → New Asset Accounting (mandatory in S/4)
-- **Bank**: FI12 → BAM (Bank Account Management)
+- **Bank**: FI12 → FI12 plus BAM (Bank Account Management) for bank account master data
 
 ## ⚠️ Out of Scope
 
@@ -95,5 +95,5 @@
 
 - `closing-checklist.md` — month/quarter/year-end checklist
 - `tcode-reference.md` — full T-code list
-- `../../../sap-co/skills/sap-co/SKILL.md` — Cost accounting integration
-- `../../../sap-tr/skills/sap-tr/SKILL.md` — Treasury integration
+- `../../../../../sap-co/skills/sap-co/SKILL.md` — Cost accounting integration
+- `../../../../../sap-tr/skills/sap-tr/SKILL.md` — Treasury integration

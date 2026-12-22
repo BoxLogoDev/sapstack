@@ -5,13 +5,15 @@
 "아무것도 커스터마이징하지 말고, 프로세스를 SAP 표준에 맞춰라"
 
 - **최소 확장**: 꼭 필요한 것만 Tier 1/2/3 추가
-- **장기 유지보수성**: 확장이 적을수록 quarterly release 영향도 낮음
+- **장기 유지보수성**: 확장이 적을수록 릴리스 업그레이드 영향도 낮음
 - **빠른 구현**: 표준 프로세스는 pre-configured → 설정만 하면 됨
 - **낮은 비용**: 커스텀 개발 최소화
 
 ---
 
 ## Fit-to-Standard 워크숍 구조 (3일)
+
+일정과 시간은 예시입니다. SAP Activate에서는 Explore 단계에서 scope item별로 진행합니다.
 
 ### **Day 1: Current State Assessment (현재 상태 분석)**
 
@@ -41,7 +43,9 @@
    ↓
 공급자 → Invoice 제출 (EDI, email, web portal?)
    ↓
-회계팀 → 인수/검품 및 Invoice match
+창고/검수 담당 → 인수/검품 (GR)
+   ↓
+회계팀 → Invoice match
    ↓
 회계팀 → Payment (F110 자동 또는 manual?)
    ↓
@@ -61,7 +65,7 @@
 | **ABAP Programs** | Custom reports / interfaces? | ZMM_PO_ANALYSIS (monthly report) |
 | **Function Exits (SMOD/CMOD)** | Standard function 후킹? | MM06E005 (PO customer fields/checks) |
 | **Workflows (SWDD)** | Custom workflow? | 3단 승인 (draft→manager→cfo) |
-| **Interfaces/Integrations** | External system calls? | Legacy MAPICS → SAP via EDI/IDOCs |
+| **Interfaces/Integrations** | External system calls? | Legacy MAPICS → SAP via EDI/IDoc |
 | **Data Validation** | Custom checks? | "PO qty <= contract qty" |
 | **Reports** | Custom Fiori apps? | "Monthly spend by cost center" |
 
@@ -71,62 +75,52 @@
 Priority | Component      | Current Tech  | Cloud PE Possible? | Gap (Fit/Extend/WA)
 ---------|------------------|---------------|-------------------|------------------
 High    | 3-Tier PO Approval | SWDD workflow | YES (std workflow) | FIT
-High    | GR from PO auto  | Custom exit   | YES (std config)   | FIT
+High    | GR from PO auto  | Custom exit   | 확인 필요          | 표준 구성 확인
 Medium  | Vendor scorecard | ABAP report   | YES (CDS analytics)| Extend (Tier 1 CDS)
-Low     | Email to vendor  | custom Z-func | NO (use Tier 2)    | Extend (Tier 2)
+Low     | Email to vendor  | custom Z-func | YES (output mgmt)  | FIT
 ```
 
 #### Phase 1.3: 현재 상태 요약 문서 작성 (1시간)
 
-**작성:**
+**작성 (가상 고객 예시):**
 
 ```
-CURRENT STATE ASSESSMENT (고객사 OO)
+CURRENT STATE ASSESSMENT (예시)
 ===================================
 
 1. Deployment Model
-   - Current: SAP ECC 6.0 (on-premise, 2015년 구축)
-   - Target: Cloud PE 2405
+   - Current: SAP ECC 6.0 (on-premise)
+   - Target: Cloud PE <릴리스>
 
 2. Organizational Structure
-   - Companies: 한국(1), 미국(1) = 2개 회사코드
-   - Plants: 서울, 경기 (2개 공장)
-   - Cost Centers: 350개 (조직도 기반 3단계)
+   - 회사코드, 플랜트, 코스트 센터 계층
 
 3. Key Modules in Scope
    ✓ MM (Materials Management) — Purchasing, Inventory
    ✓ FI (Financial Accounting) — GL, AP, AR, AA
-   ✓ SD (Sales) — Orders, Billing, AR
+   ✓ SD (Sales) — Orders, Billing
    ✗ PM (Plant Maintenance) — out of scope
    ✗ PP (Production Planning) — future phase
 
 4. Current Customizations (High Impact)
    a) Approval Workflow (3-level PO approval)
-      - Draft by buyer → Manager approval → Finance approval → Posted
       - Current: SWDD classic workflow
-      - Impact: MUST preserve in Cloud PE
+      - Impact: 플렉시블 워크플로우로 재구성
    
    b) Vendor Scorecard (Procurement)
-      - Monthly supplier rating (quality, delivery, cost)
       - Current: Custom Z-table + manual ABAP report
-      - Impact: Can be replaced by CDS analytics
+      - Impact: 표준 공급업체 평가 앱 확인, 부족하면 CDS analytics
    
    c) EDI Interface (Purchasing)
-      - PO transmitted to vendors via EDI
-      - Current: IDOC-based (outbound, segments E1EDK1, E1EDP01)
-      - Impact: Cloud PE does NOT support IDOCs
-             → Need Tier 2 BTP integration
+      - Current: IDoc-based (ORDERS, segments E1EDK01, E1EDP01)
+      - Impact: 릴리즈된 통신 시나리오(API/SOAP/IDoc) + Integration Suite로 재설계
 
 5. Pain Points (User Feedback)
-   - Monthly close takes 7 days (slow compared to peers)
-   - Vendor master updates delayed (approval process too strict)
-   - Budget tracking not real-time (monthly batch process)
-   - Legacy PO visibility (some vendors still on email system)
+   - 월마감이 오래 걸림
+   - 예산 현황이 월 배치라 실시간이 아님
 
 6. Initial Assessment
-   Total Custom Components: 8
-   Expected Reduction: 70% (via Cloud PE standard)
-   Remaining Custom Effort: Tier 1 (40%), Tier 2 (60%)
+   - 커스텀 항목 수, Fit / Extend / 폐기 후보 수
 ```
 
 ---
@@ -138,202 +132,83 @@ CURRENT STATE ASSESSMENT (고객사 OO)
 **목표:** "SAP는 어떻게 하는가?" 이해
 
 **방법:**
-- SAP 컨설턴트가 DEV 테넌트에서 live demo
-- P2P (Purchase-to-Pay) end-to-end workflow 시연
-  - PR creation (material request)
+- SAP 컨설턴트가 starter 또는 개발 시스템에서 live demo
+- P2P (Purchase-to-Pay) end-to-end 시연
+  - PR creation
   - PO generation (sourcing, contract reference)
   - GR (goods receipt)
   - Invoice receipt & matching
-  - Payment (F110 automatic payment run)
+  - Payment (automatic payment)
 
 **Key Takeaway:** 고객이 "아, 우리와 다르지 않네" 또는 "이건 우리가 못 쓰겠어" 깨달음
 
 **예 (Standard SAP PO Workflow):**
 
 ```
-1. Material Request (MR) — requisitioner creates
-2. PR (Purchasing Request) — system auto-converts from MR
-3. PO (Purchase Order) — buyer creates from PR
-   ├─ Approval workflow (if configured, 1-3 levels)
-   └─ GR-based Invoicing flag (invoice only after GR)
-4. Goods Receipt (GR) — warehouse confirms receipt
-5. Invoice Receipt (FI document FB60 / MIRO)
-   ├─ Three-way match: PO ↔ GR ↔ Invoice (auto or manual)
-   └─ Tolerance check (amount, qty, %)
-6. Payment (F110) — automatic payment run by finance
-   ├─ Due date calculation
-   ├─ Discount opportunity check
-   └─ Payment method selection (bank transfer, check, etc.)
+1. PR (Purchase Requisition) — 요청자 생성 또는 MRP 생성
+2. PO (Purchase Order) — PR에서 전환
+   ├─ Approval workflow (구성 시)
+   └─ GR-based invoice verification 지시자
+3. Goods Receipt (GR) — 창고 입고
+4. Supplier Invoice (Create Supplier Invoice 앱)
+   ├─ Three-way match: PO ↔ GR ↔ Invoice
+   └─ Tolerance check (금액, 수량)
+5. Payment (Manage Automatic Payments 앱)
+   ├─ Due date와 할인 계산
+   └─ Payment method selection
 ```
 
 #### Phase 2.2: Delta Design — Gap Analysis (2시간)
 
-**방법:** Spreadsheet로 고객 요구사항 vs. SAP 표준 비교
+**방법:** Spreadsheet로 고객 요구사항 vs. SAP 표준 비교 (예시)
 
-| 요구사항 / 프로세스 | 고객 현재 | Cloud PE 표준 | 차이? | 분류 | Tier |
-|----------|---------|-----------|------|------|------|
-| **PO Approval** | 3단 (구매→관리→회계) | 1~N단 configurable | 동일 | FIT | - |
-| **GR-based IV** | GR 필수 후 Invoice | Invoice dependent on GR | 동일 | FIT | - |
-| **Vendor Performance** | 월별 scorecard (Z-table) | No standard report | 부족 | EXTEND | Tier 1 (CDS) |
-| **EDI Integration** | Outbound PO to vendor | No IDOC in Cloud PE | 불가 | EXTEND | Tier 2 (BTP) |
-| **Budget Check** | Monthly batch 실행 | Real-time (standard config) | 향상 | FIT | - |
-| **Tax Reporting** | Monthly VAT summary | Auto (standard) | 동일 | FIT | - |
-| **Fixed Asset Tagging** | Custom asset ID prefix | Flexible asset numbering | 동일 | FIT | - |
-| **Cost Center Split** | Multi-CC per PO item | Split capability (standard) | 동일 | FIT | - |
+| 요구사항 / 프로세스 | 고객 현재 | Cloud PE 표준 | 분류 | Tier |
+|----------|---------|-----------|------|------|
+| **PO Approval** | 3단 (구매→관리→회계) | 플렉시블 워크플로우로 다단 승인 | FIT | - |
+| **GR-based IV** | GR 필수 후 Invoice | GR 기준 송장검증 지원 | FIT | - |
+| **Vendor Performance** | 월별 scorecard (Z-table) | 공급업체 평가 앱 확인 | FIT 또는 EXTEND | Tier 1 (CDS) |
+| **EDI Integration** | Outbound PO to vendor (IDoc) | 릴리즈된 통신 시나리오 | EXTEND | Integration Suite |
+| **Tax Reporting** | Monthly VAT summary | 국가 버전 신고 리포트 확인 | FIT | - |
+| **Fixed Asset Tagging** | Custom asset ID prefix | 자산번호·재고번호 필드 활용 | FIT | - |
+| **Cost Center Split** | Multi-CC per PO item | 복수 계정지정 지원 | FIT | - |
 
 #### Phase 2.3: Delta Design 문서 작성 (1시간)
 
-**문서 포맷:**
+**문서 포맷 (예시):**
 
 ```
 DELTA DESIGN DOCUMENT
 ====================
-Customer: OO Corporation
-Date: 2024-04-20
-Workshop Lead: SAP Consultant A, Functional Lead B, IT Lead C
-
-1. PROCESSES FITTING STANDARD (0 EXTENSIONS NEEDED)
-   ==========================================
-   
+1. PROCESSES FITTING STANDARD
    Process: Purchase Order Processing
-   Current State: 3-level approval (buyer → manager → finance)
-   SAP Standard: Configurable approval (1-N levels) ✓
-   Decision: FIT — Use standard SAP workflow
-   Effort: 0 (already in Cloud PE)
-   Release: Available immediately
-   Risk: NONE
-   
-   Process: Goods Receipt & Invoice Matching
-   Current State: GR required before IV posting
-   SAP Standard: Three-way match + tolerance checks ✓
-   Decision: FIT — Use standard MIRO (Invoice Receipt)
-   Effort: 0
-   Release: Available immediately
-   Risk: NONE
-   
-   Process: Automatic Payment Run
-   Current State: Manual F110 selection by finance
-   SAP Standard: F110 (fully automated) ✓
-   Decision: FIT — Use standard payment automation
-   Effort: Configuration only (2 days)
-   Release: Available immediately
-   Risk: NONE (can run in test mode first)
+   Current State: 3-level approval
+   SAP Standard: Flexible workflow
+   Decision: FIT — 구성만
 
 2. REQUIRED EXTENSIONS (TIER 1/2/3)
-   =============================
-   
    a) VENDOR PERFORMANCE SCORECARD
-      Current Tech: Custom Z-table + ABAP report
-      Cloud PE Path: Tier 1 Custom CDS Analytics
-      SAP Alternative: No standard report (thus custom needed)
-      
-      Scope:
-      - Create CDS View: Z_VENDOR_SCORECARD
-        Dimensions: Vendor, Month, Category (Quality/Delivery/Cost)
-        Measures: Rating, Weighted Score
-      - Create Fiori Analytical App (template-based)
-      
-      Effort: 1 week (CDS design + testing + UAT)
-      Deployment: CSP → Cloud ALM → Prod
-      Risk: LOW (read-only analytics, no transactional logic)
-      Business Impact: HIGH (critical for procurement decisions)
-      Rollback: Easy (rollback via Cloud ALM instant)
-      
-      Recommended: YES (value-add feature)
-      Go/No-Go: GO (execute after PO process stabilized)
-      Timeline: Week 3 of implementation
-   
+      Path: 표준 평가 앱 확인 → 부족분만 Tier 1 Custom CDS View
+      Deployment: Software collection → Test → Production
    b) EDI INTEGRATION (Outbound PO to Vendors)
-      Current Tech: IDOC (ORDERS message type)
-      Cloud PE Path: NOT POSSIBLE via standard IDOC
-                     Tier 2 required (BTP integration)
-      Alternative Approaches:
-        Option 1: PDF email (manual) → workaround, slow
-        Option 2: BTP CAP app → vendor portal (web-based)
-        Option 3: 3rd-party EDI provider (e.g., GXS, OpenText)
-      
-      Scope (BTP Option):
-      - Create BTP Node.js app (CAP)
-      - Consume Cloud PE OData (PO API)
-      - Transform to EDI format (EDIFACT)
-      - Transmit to vendor (SFTP or REST API)
-      - Create vendor dashboard (Fiori)
-      
-      Effort: 6-8 weeks (includes BTP setup, vendor onboarding)
-      Cost: High (BTP licensing + development)
-      Risk: MEDIUM (3rd-party dependency, vendor readiness)
-      Business Impact: HIGH (affects 80% of vendors)
-      Timeline: Phase 2 (post go-live stabilization)
-   
-   c) SUBSIDY TRACKING (Government Support)
-      Current Tech: Manual tracking, spreadsheet
-      Cloud PE Path: Tier 1 Custom Fields + Custom Logic
-      Scope:
-      - Add Custom Field on PO: ZZ_SUBSIDY_CODE (dropdown)
-      - Add Custom CDS View: Z_SUBSIDY_MONTHLY_REPORT
-      
-      Effort: 3-5 days (custom field + analytics)
-      Deployment: Immediate (via Fiori Manage Custom Fields)
-      Risk: LOW
-      Business Impact: MEDIUM (regulatory requirement for K-SOX)
-      Timeline: Pre-go-live (Week 1)
+      Path: 릴리즈된 API/통신 시나리오 + Integration Suite, 또는 EDI 사업자
+      Dependency: 공급업체 준비 상태
+   c) SUBSIDY TRACKING (정부지원금)
+      Path: Tier 1 Custom Field (코드 리스트) + Custom CDS View
 
-3. WORKAROUNDS (MANUAL STEPS — NOT IDEAL)
-   ====================================
-   
+3. WORKAROUNDS (MANUAL STEPS)
    Process: Legacy Budget System Integration
-   Current: Real-time sync with budgeting tool (on-prem)
-   Cloud PE Path: Not feasible (requires Tier 2 BTP + custom API)
-   Workaround: Weekly batch export (PO data) → email to budget team
-   Impact: 1-2 day lag in budget visibility (acceptable interim solution)
-   Timeline: Phase 2 (Phase 1 uses manual budget tracking)
+   Workaround: 정기 추출 → 예산팀 전달, 이후 API 연동
 
 4. IMPLEMENTATION ROADMAP
-   ======================
-   
-   PHASE 1 (GO-LIVE PREPARATION) — 12 weeks
-   ├─ Weeks 1-4: Design & configuration (standard Cloud PE setup)
-   ├─ Weeks 5-8: Custom development (Vendor scorecard, subsidy tracking)
-   ├─ Weeks 9-11: Testing (SIT, UAT)
-   └─ Week 12: Go-live (Cutover & data migration)
-   
-   PHASE 2 (POST GO-LIVE) — Months 2-4
-   ├─ Stabilization (production support)
-   ├─ EDI Tier 2 development
-   └─ Legacy system decommissioning
+   단계, 게이트, 담당자, 날짜
 
 5. EFFORT & COST SUMMARY
-   ====================
-   
-   | Component | Tier | Effort | Cost | Timeline |
-   |-----------|------|--------|------|----------|
-   | Standard Config | - | 4 weeks | $80K | W1-4 |
-   | Vendor Scorecard (CDS) | Tier 1 | 1 week | $15K | W5 |
-   | Subsidy Tracking | Tier 1 | 5 days | $8K | W6 |
-   | EDI Integration | Tier 2 | 6 weeks | $120K | W13+ |
-   | **TOTAL** | - | **16 weeks** | **$223K** | **Phase 1+2** |
-   
-   **Comparison:**
-   - If NO Fit-to-Standard (full customization): $500K+, 6+ months
-   - With Fit-to-Standard: $223K, 4 months → **55% cost savings**
+   항목별 공수와 비용은 견적 근거와 함께 기록
 
-6. GOVERNANCE & DECISION GATES
-   ===========================
-   
-   Gate 1 (Week 4): Standard config complete → UAT sign-off
-   Gate 2 (Week 8): Tier 1 custom dev complete → QA testing
-   Gate 3 (Week 11): Regression testing passed → Ready for go-live
-   Gate 4 (Month 1): Production stable (no critical issues) → Phase 2 kickoff
-
-7. RISK ASSESSMENT
-   ================
-   
-   Risk | Likelihood | Impact | Mitigation |
-   -----|------------|--------|------------|
-   EDI vendor resistance | Medium | High | Early vendor communication, test program |
-   Subsidy tracking complexity | Low | Medium | Custom field is simple, easy to adjust |
-   Quarterly release impact | Low | Low | Cloud PE backward-compatible, test in advance |
-   Budget system lag | Low | Medium | Use workaround, plan Tier 2 integration |
+6. RISK ASSESSMENT
+   Risk | Likelihood | Impact | Mitigation
+   EDI vendor readiness | Medium | High | 조기 협의, 파일럿
+   Release upgrade | Low | Medium | Test 시스템에서 회귀 테스트
 ```
 
 ---
@@ -343,7 +218,7 @@ Workshop Lead: SAP Consultant A, Functional Lead B, IT Lead C
 #### Phase 3.1: 기술 리뷰 (1시간)
 
 - Tier 1/2/3 선택 기준 재확인
-- 각 커스텀의 기술 가능성 평가
+- 각 커스텀의 기술 가능성 평가 (릴리즈된 BAdI·API 존재 여부)
 - 아키텍처 (BTP integration, API usage, data flow) 검토
 
 #### Phase 3.2: 비용/일정 추정 (1시간)
@@ -356,61 +231,58 @@ Workshop Lead: SAP Consultant A, Functional Lead B, IT Lead C
 
 #### Phase 3.3: Executive Recommendation (1시간)
 
-최종 결정 매트릭스:
+최종 결정 매트릭스 (예시):
 
-| Extension | Fit/Extend | Tier | Effort | Business Value | Recommendation |
-|-----------|-----------|------|--------|---------------|-----------------|
-| Vendor Scorecard | Extend | 1 | 5d | HIGH | GO |
-| EDI Integration | Extend | 2 | 40d | HIGH | Defer to Phase 2 |
-| Subsidy Tracking | Extend | 1 | 3d | MEDIUM | GO |
-
-**최종 Go/No-Go Decision:**
-✓ GO for Phase 1 with Tier 1 extensions (vendor scorecard + subsidy tracking)
-- Defer Phase 2 for EDI Tier 2 (post-stabilization)
-- Use workaround for budget sync (manual weekly export)
+| Extension | Fit/Extend | Tier | Business Value | Recommendation |
+|-----------|-----------|------|---------------|-----------------|
+| Vendor Scorecard | Extend | 1 | HIGH | GO |
+| EDI Integration | Extend | 2 | HIGH | Defer to Phase 2 |
+| Subsidy Tracking | Extend | 1 | MEDIUM | GO |
 
 ---
 
 ## Fit-to-Standard 성공 지표
 
-| 지표 | 목표 | 측정 방법 |
-|------|------|----------|
-| **Custom Code Footprint** | < 20% of standard | # of CSP artifacts / total modules |
-| **Time-to-Go-Live** | < 20 weeks | Project timeline |
-| **Quarterly Release Readiness** | < 2 days to patch | Test cycle duration |
-| **User Adoption** | > 90% within 30 days | Login/transaction frequency |
-| **System Stability** | < 2 critical issues in Month 1 | Production incident count |
+목표값은 프로젝트에서 정합니다. SAP가 정한 기준은 없습니다.
+
+| 지표 | 측정 방법 |
+|------|----------|
+| **Extension Footprint** | 확장 수, Tier별 분포 |
+| **Time-to-Go-Live** | Project timeline |
+| **Release Readiness** | 업그레이드 회귀 테스트 소요일 |
+| **User Adoption** | 앱 사용 현황 |
+| **System Stability** | Production incident count |
 
 ---
 
 ## SPRO 경로
 
 Cloud PE(Public Edition) — 전통 SPRO IMG 미해당. Fit-to-Standard는
-**구현 방법론**이며, 실제 구성은 SAP Central Business Configuration(CBC)
-및 Cloud ALM에서 수행:
+**구현 방법론**이며, 실제 구성은 SAP Central Business Configuration(CBC)에서,
+프로젝트·테스트 관리는 Cloud ALM에서 수행:
 
 ```
 SAP Central Business Configuration → Scope → Configure
-Cloud ALM → Implementation → Setup / Process Authoring
+Cloud ALM → Implementation (Processes / Tasks / Test Management)
 ```
 
 ## 구성 단계 (Configuration Steps)
 
 1. **Scoping**: CBC에서 country/industry/scope item 선택
 2. **Fit-to-Standard 워크숍**: 표준 프로세스 시연 → gap 식별 (위 워크숍 구조 참조)
-3. **Configuration**: CBC self-service configuration (Tier 0)
+3. **Configuration**: CBC 구성 활동
 4. **Extension 결정**: gap을 Tier 1/2/3로 분류 (`key-user-extensibility.md`)
-5. **Iteration**: Q-system 검증 → P-system 이관 (CSP via Cloud ALM)
+5. **Iteration**: Test 시스템 검증 → Production 이관 (software collection / 트랜스포트)
 
 ## 구성 검증 (Verification)
 
 - [ ] CBC scope가 비즈니스 요구를 커버 (gap 목록 0 critical)
-- [ ] 표준 프로세스 end-to-end 테스트 통과 (Q-system)
-- [ ] 확장(Tier 1/2/3)이 quarterly release 영향도 평가 완료
+- [ ] 표준 프로세스 end-to-end 테스트 통과 (Test 시스템)
+- [ ] 확장(Tier 1/2/3)이 릴리스 업그레이드 영향도 평가 완료
 - [ ] User adoption / system stability KPI 목표 설정 (위 표 참조)
 
 ## 참고
 
-- `overview.md` — Cloud ALM 설정
+- `overview.md` — Cloud PE 구성 개요
 - `key-user-extensibility.md` — Tier 1/2/3 기술 상세
-- `../../best-practices/governance.md` — Release governance
+- `../best-practices/governance.md` — Release governance

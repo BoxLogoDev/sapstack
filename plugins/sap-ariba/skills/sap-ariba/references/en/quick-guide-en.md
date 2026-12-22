@@ -7,7 +7,7 @@
 ## 🔑 Environment Intake
 
 1. **Ariba edition** — Sourcing / Procurement / SLP / Network?
-2. **S/4 integration** — CIG (Cloud Integration Gateway)
+2. **S/4 integration** — CIG (Cloud Integration Gateway; now SAP Integration Suite, managed gateway)
 3. **Supplier ecosystem** — number of Ariba Network-connected suppliers
 4. **Scenario** — sourcing event / contract / PR-to-PO / Network messaging
 
@@ -67,23 +67,23 @@ S/4 PR (ME51N) → Ariba sourcing (strategic category)
 ## 🔧 Integration Diagnosis
 
 CIG (Cloud Integration Gateway) flow:
-1. S/4: ERP Integration Add-on for Ariba active
-2. CIG Worker (Cloud Connector) GREEN
+1. S/4: SAP Ariba Cloud Integration Gateway add-on installed and configured
+2. Connection type checked (Cloud Connector status if used)
 3. Ariba Realm config
 4. Message mapping (Material, Vendor, PR, PO)
 
 When broken:
 - CIG monitor → Messages → classify by status
-- S/4 SLG1 → Application Log → CIG namespace
-- Ariba Network → Buyer login → System Updates
+- S/4 SRT_MONI (web service messages) / SLG1 (application log)
+- Ariba Network → Buyer login → document status
 
 ## 📚 References
 
 - `references/sourcing-event-types.md` — RFx types (TBD)
 - `references/network-onboarding.md` — supplier onboarding (TBD)
-- `../../../sap-mm/skills/sap-mm/SKILL.md` — MM integration
-- `../../../sap-fi/skills/sap-fi/SKILL.md` — VAT·payment
-- `../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
+- `../../../../../sap-mm/skills/sap-mm/SKILL.md` — MM integration
+- `../../../../../sap-fi/skills/sap-fi/SKILL.md` — VAT·payment
+- `../../../../../sap-integration-cloud/skills/sap-integration-cloud/SKILL.md` — CIG/CPI
 
 ## ⚠️ Out of Scope
 

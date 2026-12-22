@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **abaplint 시작 설정 3종**: `plugins/sap-abap/skills/sap-abap/references/abaplint/` (ECC 7.40, S/4HANA 2023, ABAP Cloud).
 - **CI**: 공식 플러그인 검증과 실제 설치, macOS bash 3.2 작업.
 - **`scripts/check-notes.sh`**: 출처가 없는 SAP Note와 등록되지 않은 번호를 막는다. CI에 추가.
+- **`scripts/check-sap-names.sh`**, **`data/sap-names-invalid.yaml`**: 잘못 적혀 있던 테이블, 필드, 함수, 예외 클래스 이름 50개가 다시 들어오면 막는다. CI에 추가.
 - **`data/tcodes-invalid.yaml`**: 이 저장소에 잘못 적혀 있던 T-code 204개. `check-tcodes.sh`가 저장소 전체에서 찾아 막는다.
 - **`docs/sap-dev.md`**: 개발 스택 가이드.
 
@@ -36,6 +37,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **SAP 내용 전수 검토**: 모든 모듈, 문서, 데이터의 SAP 설명을 공개 ABAP 사전, SPRO 활동 목록, SAP Simplification List(S/4HANA 2023), SAP 도움말과 대조했다.
+  - 회계연도 변형: K4는 달력 연도, V3는 4월~3월이다. 일본·미국·CO 문서가 K1, K2로 잘못 설명하고 있었다.
+  - 지어낸 테이블, 필드, BAPI, 예외 클래스, SPRO 활동 이름을 실제 이름으로 바꾸거나 지웠다.
+  - `exceptions/`: 지어낸 FI/MM/SD 예외 클래스 대신 실제 메시지 번호와 원문(예: F5 201)으로 다시 썼다.
+  - QM 검사 유형, 계정 키, 이동 유형, 감가상각과 GR/IR 처리, 이체 파일, 국가별 세율 설명을 바로잡았다.
+  - 출처 없는 비율과 기준 수치는 지우거나 예시로 표시했다.
+- **`get_master_data_rules`(MCP)**: 다른 테이블에 있는 필드를 `other_tables`로 알려 준다 (예: `BUKRS`는 `KNA1`이 아니라 `KNB1`).
+- **`check-ecc-s4-split.sh`**: 큰 파일에서 가끔 잘못 실패하던 문제.
 - **SAP Note 전수 대조**: 112건 중 공개 자료로 확인한 57건만 남기고, 18건은 확인된 번호로 바꾸고, 37건은 지웠다. 새로 확인한 26건을 더해 101건이며 모두 `source` 링크가 있다. 문서의 미확인 번호도 지우거나 바꿨다. 지운 번호는 "없는 Note"가 아니라 "공개 자료로 확인하지 못한 번호"다.
 - **T-code 전수 대조**: 13만여 개가 실린 공개 T-code 사전과 비교해 없는 코드를 고치거나 지우고, 뜻이 틀린 설명을 바로잡았다. 예: 리베이트는 `VB01`이 아니라 `VBO1`, `VKM1`은 차단된 문서 목록, WM의 `LT03`은 납품용 이동오더 생성.
 - **마켓플레이스 설치 실패**: `marketplace.json`이 공식 형식과 달라 `claude plugin marketplace add`가 실패했다. 루트 `agents/`와 `commands/`는 어떤 플러그인에도 들어 있지 않았다.
@@ -48,7 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 확인하지 못한 것
 
 - EWM(`/SCWM/`) T-code는 SAP 공식 전체 목록을 구하지 못해 공개된 메뉴 목록 하나에 기대고 있다.
-- SPRO 메뉴 경로, 테이블·BAPI·예외 클래스 이름은 이번 대조 범위가 아니다.
+- 공개 ABAP 사전은 ECC 6과 초기 S/4HANA 기준이다. 최신 CDS 뷰, Fiori 앱 이름, SPRO 상위 메뉴 이름은 일부만 확인했다.
+- 국가별 세율과 법령은 2026-12 기준 공개 자료를 참고했고 대부분 법령 원문은 열어 보지 않았다.
 - 실제 SAP 시스템에서 플레이북을 돌리거나 예제 ABAP을 활성화하지 않았다. 문법 검사만 했다.
 - 진단 정확도와 스킬 호출 품질은 측정하지 않았다.
 

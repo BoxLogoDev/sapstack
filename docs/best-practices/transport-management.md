@@ -13,9 +13,11 @@
 ### Transport 유형
 | 유형 | 용도 | 생성 |
 |------|------|------|
-| **Workbench** (SXXX) | ABAP 개발 객체 (프로그램, 함수, 테이블) | SE80, SE38 등 |
-| **Customizing** (CXXX) | IMG 설정 변경 | SPRO, SM30 등 |
+| **Workbench** (요청 유형 K) | ABAP 개발 객체 (프로그램, 함수, 테이블) | SE80, SE38 등 |
+| **Customizing** (요청 유형 W) | IMG 설정 변경 | SPRO, SM30 등 |
 | **Transport of Copies** (ToC) | 복사본 이관 (원본 잠금 없음) | SE01 |
+
+요청 번호는 유형과 관계없이 `<SID>K9nnnnn` 형식이다 (예: DEVK900123).
 
 ## 2. Transport 경로 설계
 
@@ -46,7 +48,7 @@ Change Request → Transport 자동 생성 → 승인 워크플로 → Import
 
 ### 월간 (Tier 3)
 - [ ] **Transport 경로 검증** — STMS 설정 정합성 확인
-- [ ] **버퍼 동기화** — STMS > Extras > Buffer Synchro
+- [ ] **Import Queue 정합성** — STMS에서 Queue를 새로고침하고 누락·중복 요청 확인
 - [ ] **tp 로그 디스크 정리** — /usr/sap/trans/log 용량 확인
 
 ## 4. Transport 오류 대응
@@ -58,13 +60,13 @@ Change Request → Transport 자동 생성 → 승인 워크플로 → Import
    - 네임스페이스 충돌 → SE03에서 네임스페이스 등록
    - 잠금 충돌 → 잠금 해제 후 재시도
    - 데이터 불일치 → 수동 조정 (최후의 수단)
-3. **재시도**: STMS > Import > Add to Queue > Import
+3. **재시도**: STMS Import Queue에서 요청 추가(Extras > Other Requests > Add) 후 재import
 4. **에스컬레이션**: RC=12+ → Basis 팀 + SAP 지원
 
 ### Transport 롤백
 - SAP는 **자동 롤백을 지원하지 않음**
-- 대안: 이전 상태의 Transport of Copies를 생성하여 덮어쓰기
-- 데이터 테이블: SE16N에서 이전 값 확인 → 수동 복원 (승인 필수)
+- 대안: 이전 버전으로 되돌린 객체를 새 Transport로 만들어 import
+- 설정 값: 변경 이력(SCU3)에서 이전 값을 확인하고 DEV에서 원복해 다시 이관 (운영 직접 수정 금지)
 
 ## 5. 한국 현장 특수 사항
 
@@ -81,8 +83,8 @@ Change Request → Transport 자동 생성 → 승인 워크플로 → Import
 
 | 항목 | ECC | S/4HANA |
 |------|-----|---------|
-| Transport 도구 | STMS | STMS + CTS+ (향상된 CTS) |
-| BTP 확장 | N/A | gCTS (Git-enabled CTS) |
+| Transport 도구 | STMS (비ABAP 객체는 CTS+) | STMS (비ABAP 객체는 CTS+) |
+| Git 연동 | N/A | gCTS (Git-enabled CTS, ABAP Platform 1909부터) |
 | Fiori Tile | N/A | Fiori Catalog/Group도 Transport 대상 |
 | Cloud | N/A | Cloud PE는 STMS 없음 (SAP 관리) |
 

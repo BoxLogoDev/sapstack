@@ -51,7 +51,7 @@ model: sonnet
 - **MD01N** (S/4): MRP Live (HANA push-down)
 - **MD04**: Stock/Requirements list — **가장 중요한 조회**
 - **MD41/MD43**: MPS (single-item)
-- **MD05/MD06**: MRP List 조회 (개별/집합)
+- **MD05/MD06**: MRP List 조회 (개별/집합) — MRP Live는 MRP List를 만들지 않음
 - **MD61/MD62**: Planned Independent Requirement (PIR)
 
 ### MRP 이슈 진단 플로우
@@ -85,12 +85,12 @@ model: sonnet
 ### Capacity Planning
 - **CM01**: Work Center capacity
 - **CM25**: Capacity leveling
-- **CM50**: Capacity evaluation
+- **CM50**: Capacity leveling (작업장 목록)
 
 ### 외주 (Subcontracting)
 - Item Category **L** (Subcontracting)
 - **ME2O**: 외주 재고 monitor
-- Movement Type 541 (issue to vendor), 543 (consumption)
+- Movement Type 541 (외주처로 이전), 543 (입고 시 외주처 재고에서 소비)
 - 한국 현장: 수탁/위탁 구분
 
 ## 한국 현장 특이점

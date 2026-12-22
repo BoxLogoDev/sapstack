@@ -7,7 +7,7 @@ description: "When the user describes a SAP system issue, error, transaction fai
 # sapstack Symptom Context
 
 이 steering은 사용자가 **SAP 증상을 언급할 때만** 자동 로드됩니다. 평소에는
-토큰 컨텍스트를 차지하지 않고, description에 매칭되는 발화가 감지되면 20개
+토큰 컨텍스트를 차지하지 않고, description에 매칭되는 발화가 감지되면 90개
 증상 인덱스 + synonym 사전이 주입됩니다.
 
 ## 원본 Symptom Index (실시간 참조)
@@ -42,7 +42,7 @@ description: "When the user describes a SAP system issue, error, transaction fai
 **[sym-f110-no-payment-method]** F110 돌리는데 벤더 하나만 No valid payment method 뜨는 경우 (신뢰도: 87%)
 
 관련 모듈: FI, TR
-초기 체크 T-code: F110, XK03, FBZP, SE16N
+초기 체크 T-code: F110, XK03(S/4HANA: BP), FBZP, SE16N
 
 ### 전형적 원인 (likely)
 1. 벤더 마스터에 ZWELS(페이먼트 메소드, LFB1) 비어있음 — 제일 흔함
@@ -78,7 +78,7 @@ Kiro가 직접 매칭 가능.
 
 ## 관련 파일
 
-- `data/symptom-index.yaml` — 20개 증상 원본
-- `data/synonyms.yaml` — 58 용어 + 10 약어 + 15 업무 시점
-- `data/tcode-pronunciation.yaml` — 41 T-code 발음
+- `data/symptom-index.yaml` — 90개 증상 원본
+- `data/synonyms.yaml` — 80 용어 + 10 약어 + 15 업무 시점
+- `data/tcode-pronunciation.yaml` — 49 T-code 발음
 - `sapstack-evidence-loop.md` — 매칭 이후 세션 시작 가이드
