@@ -7,7 +7,7 @@
 ## 🔑 Umgebungsabfrage
 
 1. Aktuelle ECC-Version (EhP) + DB + Unicode-Status
-2. Ziel-S/4HANA-Release (2022/2023/2024)
+2. Ziel-S/4HANA-Release (2022/2023/2025)
 3. Deployment-Modell (On-Prem / RISE / Cloud PE)
 4. Länderspezifische Lokalisierungsabhängigkeit
 
@@ -37,23 +37,23 @@
 
 ## 📚 Wichtige Werkzeuge
 
-- **Readiness Check**: `/SDF/RC_START_CHECK` — automatische Simplification-Item-Analyse
+- **Simplification Item-Check**: `/SDF/RC_START_CHECK` — Pflicht, wird von SUM aufgerufen
+- **SAP Readiness Check**: `RC_COLLECT_ANALYSIS_DATA`, dann Upload — Planungsüberblick (SNOTE 2913617)
 - **SUM (Software Update Manager)**: primäres Brownfield-Tool
 - **DMO (Database Migration Option)**: DB + SW kombinierte Konvertierung
-- **SUMCT**: Unicode-Konvertierung (ECC non-Unicode → Unicode)
-- **SAP Note Analyzer**: Note-Impact-Analyse für Zielrelease
+- **Non-Unicode-ECC**: zwei Schritte — zuerst Upgrade mit Unicode-Konvertierung, dann S/4HANA-Konvertierung
 
 ## 🇩🇪 Deutsche Lokalisierungsrisiken
 
 - **GoBD-Konformität** — Belegunveränderbarkeit, 10-Jahre-Aufbewahrung erneut prüfen
-- **DE CVI Simplification Item** — Umsatzsteuer-Kontenstruktur-Änderungen
+- **Steuernummern in der CVI** — Steuertyp je Land zuordnen, ungültige Nummern stoppen die Übernahme
 - **Country Version Germany Note** — DE-spezifische Lokalisierungs-Notes
 - **DATEV-Schnittstelle** — Buchungsstapel-Format nach Migration revalidieren
 - **DSGVO** — Datenklassifizierung bei Selective Transition kritisch
 
 ## ⚠️ Pflichtschritte
 1. **Readiness Check** ausführen (AS-IS-Impact)
-2. **Custom Code ATC** ausführen (`S4HANA_READINESS` Variante)
+2. **Custom Code ATC** ausführen (Variante `S4HANA_READINESS_<Release>`)
 3. **Dual-Cutover-Simulation** — mindestens 2 Zyklen
 4. **Business UAT** — STG-Umgebung empfohlen
 
@@ -63,4 +63,3 @@
 
 ## 📖 Referenzen
 - `../simplification-items.md`
-- `../atc-readiness-check.md`

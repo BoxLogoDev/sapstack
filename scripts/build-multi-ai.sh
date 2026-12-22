@@ -37,9 +37,9 @@ log() {
 # 1. 메타데이터 추출
 # ────────────────────────────────────────────────────
 VERSION=$(grep -E '^\s*"version"' package.json | head -1 | sed 's/.*: "\([^"]*\)".*/\1/')
-PLUGIN_COUNT=$(find plugins -maxdepth 1 -mindepth 1 -type d | wc -l)
-AGENT_COUNT=$(find agents -maxdepth 1 -name '*.md' -type f 2>/dev/null | wc -l)
-COMMAND_COUNT=$(find commands -maxdepth 1 -name '*.md' -type f 2>/dev/null | wc -l)
+PLUGIN_COUNT=$(find plugins -maxdepth 1 -mindepth 1 -type d | wc -l | tr -d ' ')
+AGENT_COUNT=$(find agents -maxdepth 1 -name '*.md' -type f 2>/dev/null | wc -l | tr -d ' ')
+COMMAND_COUNT=$(find commands -maxdepth 1 -name '*.md' -type f 2>/dev/null | wc -l | tr -d ' ')
 
 log "version=$VERSION plugins=$PLUGIN_COUNT agents=$AGENT_COUNT commands=$COMMAND_COUNT"
 
@@ -79,8 +79,9 @@ inject_block() {
 
   local tmp_file
   tmp_file=$(mktemp)
-  awk -v begin="$begin" -v end="$end" -v new="$new_content" '
-    BEGIN { in_block=0 }
+  # 여러 줄 값은 -v로 넘기면 macOS awk가 실패하므로 환경 변수로 넘긴다
+  NEW_CONTENT="$new_content" awk -v begin="$begin" -v end="$end" '
+    BEGIN { in_block=0; new=ENVIRON["NEW_CONTENT"] }
     $0 == begin { print; print new; in_block=1; next }
     $0 == end   { in_block=0; print; next }
     !in_block { print }
@@ -144,7 +145,8 @@ fi
 # ────────────────────────────────────────────────────
 # 6. 플러그인 수 일관성
 # ────────────────────────────────────────────────────
-MARKETPLACE_PLUGINS=$(grep -c '"id":' .claude-plugin/marketplace.json || echo 0)
+# "sapstack"(source "./")은 묶음이므로 세지 않는다
+MARKETPLACE_PLUGINS=$(grep -c '"source": "\./plugins/' .claude-plugin/marketplace.json || true)
 if [[ "$MARKETPLACE_PLUGINS" != "$PLUGIN_COUNT" ]]; then
   echo "❌ 플러그인 수 불일치: dir=$PLUGIN_COUNT vs marketplace=$MARKETPLACE_PLUGINS"
   exit 1

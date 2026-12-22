@@ -188,7 +188,7 @@ T-code: **XD02** (Customer Master Maintenance)
 고객 마스터에서 직접 Credit Limit 할당:
 
 ```
-고객: C00001 (Siemens)
+고객: C00001 (고객 A)
 
 Credit Management View:
 ├─ Credit Control Area: 1000
@@ -270,7 +270,7 @@ T-code: **VA01** (Create Sales Order)
 
 ```
 판매오더 입력:
-├─ Customer: C00001 (Siemens, Risk 01)
+├─ Customer: C00001 (고객 A, Risk 01)
 ├─ PO Amount: 200,000 EUR
 └─ [Create Item]
 
@@ -360,7 +360,7 @@ T-code: FD32 → Display Mode
 ### 검증 3: 고객 신용한도 확인 (XD02)
 ```
 T-code: XD02 → Customer Display
-├─ Customer: C00001 (Siemens)
+├─ Customer: C00001 (고객 A)
 ├─ Credit Control Area: 1000 ✓
 ├─ Credit Limit: 500,000 EUR ✓
 ├─ Risk Category: 01 ✓

@@ -1,93 +1,97 @@
 # ABAP Code Review Checklist
 
+Report a finding only with a failure scenario: input or state, what happens, who is affected.
+
 ## 1. Performance
 
 | Check | Explanation |
 |-------|-------------|
-| ☐ No `SELECT *` — only required fields | Fetching all columns wastes memory and network. Specify only fields needed. |
-| ☐ `WHERE` clause on primary key or indexed fields | Full table scans on large tables (BKPF, VBAK, EKKO) cause timeouts. |
-| ☐ No `SELECT` inside `LOOP AT` | This creates N+1 queries. Collect keys first, then use `FOR ALL ENTRIES`. |
-| ☐ `FOR ALL ENTRIES IN` — table not empty check | If internal table is empty, `FOR ALL ENTRIES` returns ALL rows. Always check `IF lt_table IS NOT INITIAL`. |
-| ☐ `PACKAGE SIZE` for mass data reads | Prevents memory overflow when processing millions of records. |
-| ☐ No `ORDER BY` in ABAP `SELECT` on large tables | Let ABAP sort internal table with `SORT` instead. DB `ORDER BY` uses index; may still be slow at scale. |
-| ☐ String concatenation uses `\|...\|` templates not `CONCATENATE` | String templates are faster and Unicode-safe. |
+| ☐ No `SELECT *` on wide tables | Name the needed fields. HANA is column based, so every extra column costs. |
+| ☐ `WHERE` is selective and matches a key or index | A scan of BKPF, VBAP or EKPO works in DEV and times out in PRD. |
+| ☐ No `SELECT` inside `LOOP AT` | One round trip per row. Use a join, or collect keys and use `FOR ALL ENTRIES`. |
+| ☐ `FOR ALL ENTRIES` has an empty check | An empty driver table ignores the whole `WHERE` condition and reads every row. |
+| ☐ `FOR ALL ENTRIES` selects the full key | It removes duplicate rows. Two equal amounts become one. |
+| ☐ `PACKAGE SIZE` for mass reads | Prevents TSV_TNEW_PAGE_ALLOC_FAILED. Do not commit inside `SELECT ... ENDSELECT`: a database commit closes the cursor. |
+| ☐ Order is explicit where it matters | Without `ORDER BY` or `SORT` the order is undefined. `BINARY SEARCH`, `DELETE ADJACENT DUPLICATES` and "first row" logic then fail at random. |
+| ☐ Nested loops use a sorted or hashed table | A loop inside a loop over standard tables grows with n × m. |
 
 ## 2. Error Handling
 
 | Check | Explanation |
 |-------|-------------|
-| ☐ All BAPI calls check `RETURN` table for type `E` or `A` | BAPIs return errors in table — no exception raised. Silent failure if not checked. |
-| ☐ `TRY-CATCH` for risky operations | File I/O, type conversions, JSON parsing — all can raise exceptions. |
-| ☐ No `COMMIT WORK` inside loops | Partial commits create inconsistent data if loop fails midway. |
-| ☐ Object references checked `IS BOUND` before method call | Calling method on initial reference → OBJECTS_OBJREF_NOT_ASSIGNED dump. |
-| ☐ `SY-SUBRC` checked after every DB operation | `SELECT SINGLE` may return no rows — always check `IF sy-subrc = 0`. |
-| ☐ `MESSAGE` statements use correct type | `TYPE 'E'` = error (stops processing). `TYPE 'S'` = success (continues). `TYPE 'I'` = info. |
+| ☐ BAPI `RETURN` checked for `E`, `A` and `X` | BAPIs report errors there and raise no exception. |
+| ☐ Error path calls `BAPI_TRANSACTION_ROLLBACK` | Without it the next commit in the session may write half of the failed call. |
+| ☐ No commit or rollback inside an exit, BAdI, update task or RAP handler | It breaks the LUW of the SAP caller. |
+| ☐ `COMMIT WORK` in loops is deliberate | One commit per document needs a restart concept. One commit per package: collect the keys first and select each package anew. `COMMIT WORK` closes every cursor, also one opened `WITH HOLD`. |
+| ☐ `CATCH` names a specific class and reacts | An empty `CATCH cx_root` hides the defect. |
+| ☐ `sy-subrc` read directly after the statement | Any statement in between can overwrite it. |
+| ☐ Initial reference understood | `IS BOUND` without an ELSE branch turns a dump into silent data loss. |
+| ☐ Message type fits the context | Type `E` in a loop stops at the first message. In background it cancels the job. |
 
 ## 3. Security
 
 | Check | Explanation |
 |-------|-------------|
-| ☐ `AUTHORITY-CHECK` for sensitive data | Programs reading/writing financial or personal data must check auth objects. |
-| ☐ No hardcoded passwords, API keys, tokens | Store in secure note (SM30 → SSFARGS) or encrypted configuration. |
-| ☐ Input validated before DB writes | Prevent SQL injection-style issues with dynamic SQL. |
-| ☐ Dynamic SQL (`SELECT (field_list)`) uses safe field list | Never build dynamic SQL from unvalidated user input. |
-| ☐ No `SUBMIT` with unvalidated external data | `SUBMIT` can run any program — validate program name before use. |
+| ☐ `AUTHORITY-CHECK` and `sy-subrc` evaluated | The statement alone blocks nothing. |
+| ☐ CDS entity has an access control | `#CHECK` without a DCL role does not restrict. |
+| ☐ `CALL TRANSACTION` states `WITH AUTHORITY-CHECK` | Otherwise the check depends on settings (SE97) and the called transaction. |
+| ☐ No passwords, API keys or tokens in code or Z tables | Use an SM59 destination, a communication arrangement or the secure store. |
+| ☐ Dynamic SQL and names validated | Use `CL_ABAP_DYN_PRG` or an allow list. Host variables for all values. |
+| ☐ File paths validated | Use logical file names (FILE) and `FILE_VALIDATE_NAME`. |
+| ☐ No personal data in logs, traces or messages | It stays in SLG1 and ST22. |
 
 ## 4. Clean Core / S/4HANA Compatibility
 
 | Check | Explanation |
 |-------|-------------|
-| ☐ No `SELECT` from BSEG without all key fields | BSEG is cluster table — always select with full key (MANDT+BUKRS+BELNR+GJAHR+BUZEI). Better: use CDS. |
-| ☐ No `SELECT` from MKPF/MSEG | Use `I_MaterialDocumentItem` CDS view in S/4HANA. |
-| ☐ No `SELECT` from BSID/BSAD/BSIK/BSAK | Use `I_CustomerLineItem` / `I_SupplierLineItem` CDS views. |
-| ☐ No `CALL TRANSACTION` in batch-capable programs | Use BAPI or RAP action instead for background-capable processing. |
-| ☐ No SAP standard object modifications | Use BAdI / enhancement spot. Modifications break on upgrade. |
-| ☐ Only released SAP APIs used | Check release state in SE80 → API State. Use released BAPIs/function modules only. |
-| ☐ ATC check run — no Priority 1/2 findings | Run ATC before transport to QAS. Fix P1 (blocker) and P2 (high) mandatory. |
+| ☐ No write access to SAP tables | In S/4HANA some are views now. In others, such as MSEG, a write runs and has no effect. |
+| ☐ `SELECT` from BSEG | ECC on a classic database: cluster table, so no join and weak non-key selection. S/4HANA: still filled, holds the operational view. Released successor `I_OperationalAcctgDocItem`. |
+| ☐ `SELECT` from MKPF / MSEG | Data is in MATDOC. Released successors `I_MaterialDocumentHeader_2`, `I_MaterialDocumentItem_2`. |
+| ☐ `SELECT` from BSID / BSAD / BSIK / BSAK | Compatibility views. SAP names no direct released successor. |
+| ☐ Material number length | Fields with 18 characters cut off 40-character numbers. |
+| ☐ No modification, no implicit enhancement | Level D. |
+| ☐ Only released APIs in ABAP Cloud packages | ADT → Properties → API State. |
+| ☐ ATC run before release | Fix priority 1 and 2. An exemption needs a reason and a second person. |
 
 ## 5. Technical Quality
 
 | Check | Explanation |
 |-------|-------------|
-| ☐ No hardcoded organizational values | No literal company codes, plant codes, G/L accounts, cost centers in code. |
-| ☐ Unicode-compatible | SE38 → Program Attributes → Unicode check flag must be set. |
-| ☐ Program type correct | Type 1 = report (SE38). Type M = module pool. Type F = function group. |
-| ☐ Meaningful variable names | `lv_company_code` not `lv_x` or `lv_temp1`. |
-| ☐ Modern ABAP syntax | Use inline declarations `DATA(lv_var)`, string templates `\|...\|`, constructor expressions `NEW`. |
-| ☐ No obsolete statements | No `MOVE ... TO` (use `=`). No `WRITE TO` for type conversion (use `CONV`). No `TABLES` parameters in new FMs. |
+| ☐ No hardcoded organizational values | No literal company codes, plants, G/L accounts or cost centers. |
+| ☐ Syntax fits the oldest target release | Code written in 758 does not activate in 740. |
+| ☐ Amounts and quantities use DDIC types with currency or unit | JPY and KRW have no decimals. Conversion by hand shifts the value by 100. |
+| ☐ Dates and times consider the time zone | `sy-datum` is server time, `sy-datlo` user time. |
+| ☐ No obsolete statements in new code | No header lines, no `TABLES` parameters outside RFC, no `MOVE` or `COMPUTE`. |
+| ☐ Names say what the variable holds | Follow the project convention. |
 
 ## 6. Transport and Documentation
 
 | Check | Explanation |
 |-------|-------------|
-| ☐ Transport request assigned (not `$TMP`) | Objects in `$TMP` cannot be transported. Must be in a named request. |
-| ☐ Object in correct package | Z-objects in customer namespace package. Not in SAP standard packages. |
-| ☐ ABAP Unit test class included | Minimum: test happy path + error path. Use `RISK LEVEL HARMLESS` for read-only tests. |
-| ☐ Program documentation updated | SE38 → Documentation tab or header comment updated. |
-| ☐ RICEF / functional spec reference in header | Include spec ID and description in program header comment. |
-| ☐ Peer review documented | Review comment in transport request or linked work item. |
+| ☐ All dependent objects are in the request or already in the target | A missing domain or structure ends the import with return code 8. |
+| ☐ Workbench and customizing order defined | Code that reads new customizing needs it at the same time. |
+| ☐ Not in `$TMP` | Local objects do not move. |
+| ☐ ABAP Unit test included | It fails without the change and passes with it. |
+| ☐ Requirement referenced | Ticket or specification ID in the request text. |
+| ☐ Fallback described | An import cannot be taken back. The fallback is a second request with the old version. |
 
 ## 7. Specific Object Checks
 
-### Function Modules
-- ☐ Pass-by-reference for large tables (TABLES parameter or `CHANGING TYPE ... PASS BY REFERENCE`)
-- ☐ EXCEPTIONS defined for error cases
-- ☐ No global data modifications (side-effect free where possible)
+### Function modules
+- ☐ RFC-enabled modules check authorization inside. Any RFC user can call them directly.
+- ☐ Errors come back through `EXCEPTIONS`, class-based exceptions or `RETURN`, not through `MESSAGE` on a screen.
 
-### Classes / Methods
-- ☐ Single responsibility principle — one method does one thing
-- ☐ Instance methods vs static methods — use instance for stateful behavior
-- ☐ Interfaces defined for testability (mock-friendly design)
+### Classes
+- ☐ Database, time and user access sit behind an interface that a test can replace.
+- ☐ No static state that survives between two calls in one session.
 
-### CDS Views
-- ☐ `@AccessControl.authorizationCheck` set appropriately (not `#NOT_REQUIRED` on sensitive data)
-- ☐ `@EndUserText.label` defined for all views and fields
-- ☐ Associations exposed only when needed (don't expose everything)
-- ☐ No complex logic in CDS — keep it as projection / filter, move logic to ABAP
+### CDS views
+- ☐ Cardinality of every association and join is true. A wrong `[0..1]` gives wrong totals.
+- ☐ Client handling and language fields are correct for text joins.
 
-### RAP Behavior Definitions
-- ☐ `strict (2)` mode activated (enforces clean RAP patterns)
-- ☐ `etag master` defined for optimistic locking
-- ☐ Mandatory fields declared with `field (mandatory)`
-- ☐ Read-only fields declared with `field (readonly)`
-- ☐ Behavior implementation class follows naming convention `ZBP_*`
+### RAP behavior definitions
+- ☐ `strict ( 2 )` where the release supports it.
+- ☐ `etag master` present; `total etag` on another field for draft.
+- ☐ `authorization master` covers `global` for create and `instance` for update, delete and actions.
+- ☐ Every handler fills `failed` and `reported` for each rejected key.
+- ☐ No `COMMIT WORK`, `ROLLBACK WORK` or direct write to other objects in a handler.

@@ -8,7 +8,7 @@ description: >
   변환, 한국 고객지원 OSS, 한국 SAP BTP 리전, local 코드 페이지, NLS 설정, SAP
   한국법인 SAPNet. Covers classic Basis topics (STMS, PFCG, SM50, ST22, SM21, SM36,
   performance, authorization, transports) with Korean enterprise specifics layered
-  on top — Solman 연동, HANA 한국 로케일, KT/LG/SK CDN 연동, 망분리·폐쇄망 배포,
+  on top — Solman 연동, HANA 한국 로케일, 국내 CDN 연동, 망분리·폐쇄망 배포,
   한국 전자세금계산서 규제, 개인정보보호법 준수, 한국 SAP 계정 SAP OSS 사용법.
 allowed-tools: Read, Grep
 ---
@@ -81,7 +81,6 @@ DEV (100) → QAS (200) → STG (300) → PRD (400)
   - NLS_LANG 환경변수 미설정 (Oracle 기반)
 
 ### ChaRM (Solman)
-- 한국 대기업(삼성·LG·SK·현대)은 대부분 ChaRM 표준
 - 한국어 Workflow 승인 루틴 커스터마이징 사례 많음
 - 운영 Normal Change → Urgent Change 전환 시 **Regulatory Change Document** 요구 (한국 상장사 내부통제 K-SOX)
 

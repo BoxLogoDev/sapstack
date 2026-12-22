@@ -587,18 +587,13 @@ Example budget structure:
 
 ## 12. 한국 현장 특이점 (Korean Manufacturing Context)
 
-### 삼성/LG/현대 공장의 SAP PM 운영 특징
-
-**설비 가동률 (Equipment Availability) 관리**
-- 한국 제조 표준: 최소 95% 가용율 목표 (글로벌 85% vs)
-- 목표 달성: 예방보전 비율 70%, 고장정비 비율 30% 이상
-- SAP tracking: IW29 → "설비가동 중단 시간 분석" 월간 report (OEE 연계)
+### 한국 제조 현장의 SAP PM 운영 고려사항
 
 **3교대 근무 환경에서의 설비 관리**
 - Maintenance team: 24시간 교대근무 (Day / Evening / Night shifts)
 - Notification 입력: 실시간 (각 라인의 작업자 → QMS 담당자 → PM팀에 자동 통보)
 - 야간 고장 처리: 긴급 외주(Emergency Vendor) 연동 (AUFK.AUART = ER01)
-- 근무 시간 외 작업 (야간할증 30%): CO11N 확인 시 "야간작업" 활동코드로 구분
+- 근무 시간 외 작업: CO11N 확인 시 "야간작업" 활동코드로 구분
 
 **안전관리와 PM 법적 연계 (산업안전보건법 제23조)**
 - 설비점검 이력: **무조건 5년 보관** (SAP Archive에 IW28 스냅샷)
@@ -608,8 +603,7 @@ Example budget structure:
   - AUFK → QAIN (inspection) → 외부검사기관 위탁 처리
 
 **MES ↔ SAP PM 실시간 연동**
-- MES (현대 DAPS, LG MES) → 설비 상태 센서 데이터 → 5분 간격 HTTP/SOAP 호출
-- SAP BAPI: `BAPI_EQUI_SET_COUNTER` → Equipment counter 자동 갱신
+- MES → 설비 상태 센서 데이터 → SAP Equipment counter 갱신
 - Trigger: Counter >= Preventive Maintenance Threshold → IP10 자동 IP30 Yellow 상태 전환
 - Example: Motor operating hours 10,000 threshold → MES 전송 → SAP 자동 "점검 예정" notification
 
@@ -624,14 +618,9 @@ Example budget structure:
 - Example: IP01 "Monthly bearing maintenance" → Task List에 "10kg Lubricant XYZ" 지정
 - → IP10 실행 시 자동으로 PR 생성 → 구매 부서 자동 승인 (workflow) → PO release
 
-**설비 성능 성과금(Incentive) 관리**
-- KPI 연계: MTBF ≥ 90 days → PM팀 보너스 10%, MTTR ≤ 4 hours → +5%
-- 월간: IW29 OLAP → Equipment별 MTBF/MTTR 계산 → 급여 시스템(HR) 연동 (BAPI_PAYROLL_PROCESS)
-
 **설비 감가상각과의 연계 (Asset Management Integration)**
 - Equipment EQUI-MATNR → Asset Master (AA) 자동 링크 (S/4: AA → FIAA table)
-- Maintenance cost tracking: AUFK 누적비용 / Asset net book value > 60% → 기업회계 기준 "경영상 결정" 입력
-- Example: Motor 구입가 100,000 EUR, 누적 maintenance cost 63,000 EUR → 신규 구입 검토 요청
+- Maintenance cost tracking: AUFK 누적비용과 Asset net book value 비교 → 신규 구입 검토
 
 ---
 

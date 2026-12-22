@@ -216,15 +216,18 @@ ST22 Dump
    - SELECT에 WAIT 옵션 또는 재시도 로직
    ```abap
    DO 3 TIMES.
-       TRY.
-           SELECT * FROM table WHERE ... INTO TABLE result.
-           BREAK. " 성공 시 루프 탈출
-       CATCH cx_sy_open_sql_db.
-           WAIT UP TO 1 SECONDS. " 1초 대기
-           IF sy-index = 3.
-               RAISE. " 3회 실패 시 exception 재발생
-           ENDIF.
-       ENDTRY.
+     TRY.
+         SELECT matnr, mtart
+           FROM mara
+           WHERE matnr IN @s_matnr
+           INTO TABLE @lt_result.
+         EXIT. " 성공 시 루프 탈출
+       CATCH cx_sy_open_sql_db INTO DATA(lx_sql).
+         IF sy-index = 3.
+           RAISE EXCEPTION lx_sql. " 3회 실패 시 호출자에게 전달
+         ENDIF.
+         WAIT UP TO 1 SECONDS.
+     ENDTRY.
    ENDDO.
    ```
 ```

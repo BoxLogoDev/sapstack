@@ -101,7 +101,7 @@ Access Sequence는 조건을 검색하는 **순서와 우선순위**를 정의:
 
 ```
 오더 입력:
-├─ Customer: C00001 (Siemens)
+├─ Customer: C00001 (고객 A)
 ├─ Material: MAT-001
 └─ Qty: 100 EA
 

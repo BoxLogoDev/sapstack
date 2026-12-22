@@ -102,9 +102,7 @@ Wave 4 (Month 9): Analytics & Integration
   ├─ 위험도 극대 (실패 시 전체 다운)
   ├─ Testing 시간 부족
   ├─ Go-Live 지원 복잡
-  └─ Cutover 3-5일 고위험 (매년 1-2회사만 성공)
-
-한국 사례: 삼성은 phased, SK그룹은 regional big bang 선택
+  └─ Cutover 3-5일 고위험
 ```
 
 ---
@@ -176,7 +174,7 @@ GL Structure (H1):
 ```
 T-code: FI12 (Payment Program)
 ├─ Bank Setup (T-code: FI12):
-│   ├─ Bank Name: 국민은행, 신한은행, 우리은행
+│   ├─ Bank Name: 은행 A, 은행 B, 은행 C
 │   ├─ Account Format: 12-digit 계좌번호
 │   └─ Payment Method: Domestic Wire, Check, Bill of Exchange
 │
@@ -490,50 +488,11 @@ Protection:
 
 ---
 
-## 5. 한국 기업의 글로벌 롤아웃 사례
-
-### Case Study: Samsung Global SAP Rollout (2018-2023)
-
-**Timeline**:
-
-```
-Phase 1: Core System (한국)
-  ├─ Period: 2018-2019 (18개월)
-  ├─ Scope: S/4HANA Core (FI, CO, MM, SD, HCM)
-  ├─ Go-live: 2019-09-01
-  ├─ Investment: $200M
-  └─ Result: 성공 (매출 통합 보고 시간 3주 → 2일)
-
-Phase 2: Asia Rollout
-  ├─ Period: 2020-2021 (12개월)
-  ├─ Countries: Japan, China, Vietnam, India
-  ├─ Go-live: 2021-06-01
-  ├─ Key Success:
-  │   ├─ Template Approach (Korea → Clone)
-  │   ├─ Localization Team (지역별 5명)
-  │   └─ Master Data Reuse (70% 재사용)
-  │
-  └─ Challenge:
-      ├─ China: Multi-invoice VAT 규정 복잡 (추가 3개월)
-      └─ India: GST 변경 빈번 (Update Cycle 단축)
-
-Phase 3: Global Rollout
-  ├─ Period: 2022-2023 (12개월)
-  ├─ Countries: USA, Germany, UK, Mexico, Brazil
-  ├─ Go-live: 2023-01-01
-  └─ Result: 50개 국가, 100개 회사 통합 (단일 ERP)
-
-Post-Rollout: Continuous Improvement
-  ├─ Year 1: Stabilization (버그 픽스, 성능 최적화)
-  ├─ Year 2-3: Enhancement (BTP Integration, Analytics)
-  └─ Year 4+: Innovation (AI/ML, Predictive Analytics)
-```
-
-**Key Success Factors**:
+## 5. 글로벌 롤아웃 성공 요인
 
 ```
 1. Template Discipline
-   ├─ Core Template (Korea) 엄격한 보호
+   ├─ Core Template 엄격한 보호
    ├─ Regional Extension만 허용
    └─ 변경 요청: Global CoE 승인 필수
 
@@ -543,19 +502,19 @@ Post-Rollout: Continuous Improvement
    └─ Best Practice Sharing (Regional Forum)
 
 3. Parallel Operations 최소화
-   ├─ Old System: 결산 마감 후 폐지 (90일 경과)
+   ├─ Old System: 결산 마감 후 폐지
    ├─ Cutover: 월초 (거래량 최소)
-   └─ Rollback Plan: 프로토콜 수립 후 실행 안 함 (신뢰도 99.8%)
+   └─ Rollback Plan: 프로토콜 사전 수립
 
 4. User Adoption
-   ├─ Training: 각국 언어 (70개 세션)
-   ├─ Support: Offshore + Onshore (24/7)
+   ├─ Training: 각국 언어
+   ├─ Support: Offshore + Onshore
    └─ Change Management: "Explain Why" (저항 감소)
 
 5. Data Quality
-   ├─ Pre-Rollout Cleanse: 3개월
-   ├─ Duplicate Elimination: 20,000+ 제거
-   └─ Validation Rule: 99.5% 정확도 기준
+   ├─ Pre-Rollout Cleanse
+   ├─ Duplicate Elimination
+   └─ Validation Rule: 정확도 기준 수립
 ```
 
 ---

@@ -10,7 +10,7 @@
 
 ### D-Day
 - [ ] **Cutover 시작** — 모든 잡 정지·사용자 차단
-- [ ] **DMO/SUM 실행** — 시간별 진행률
+- [ ] **DMO/SUM 실행** — 시간별 진행률, 이후 재무 데이터 마이그레이션 (클라이언트별)
 - [ ] **Sanity Check** — 핵심 거래 데이터 검증
 - [ ] **사용자 부서 통보** — 단계별 진행 보고
 
@@ -39,7 +39,8 @@
 - [ ] **마이그레이션 영향 영역 재검증**
   - FI: ACDOCA 통합 회계
   - CO: Profitability Analysis 변화
-  - MM: New Asset Accounting
+  - AA: New Asset Accounting
+  - MM: 재고 평가 (Material Ledger)
 - [ ] **결산 시뮬레이션** — 마이그레이션 전 결과와 비교
 
 ### D-Day

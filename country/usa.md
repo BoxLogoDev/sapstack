@@ -60,5 +60,4 @@
 
 ## 주요 SAP Notes
 - 14926: USA localization general
-- 1175458: Tax engine integration (Vertex)
 - 2517488: 1099 reporting

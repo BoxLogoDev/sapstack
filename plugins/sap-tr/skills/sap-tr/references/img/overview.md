@@ -96,7 +96,7 @@ SPRO → Financial Accounting → Treasury → Cash Management
 ```
 Company Code 1000
   └─ Controlling Area KOR
-      └─ House Bank HB-001 (우리은행)
+      └─ House Bank HB-001 (은행 A)
           ├─ Account ID 1001 (당좌 계좌)
           │   └─ Currency KRW
           ├─ Account ID 1002 (저축 계좌)

@@ -113,11 +113,11 @@ SD 배송 준비 (Delivery Creation)
 #### 예시: 완성차 핵심 부품 (자동차 부품사)
 
 ```
-Material: BEARING-NSK (베어링)
+Material: BEARING (베어링)
 
 QM Activation (QA37):
 ├── Plant: 1000
-├── Material: BEARING-NSK
+├── Material: BEARING
 └── Inspection Types:
     ├── Insp. Type 01 (수입검사) ✅
     │   └── Inspection Plan: QP02-BEARING (Material 기반)
@@ -191,7 +191,7 @@ SPRO > Quality Management → System Administration
 Create Entry:
 ├── Inspection Type: 01
 ├── Insp. Plan: QP02
-├── Material: BEARING-NSK
+├── Material: BEARING
 ├── Plant: 1000
 └── Stock Posting Logic:
     ├── IF Decision = ACCEPTED
@@ -231,7 +231,7 @@ MM02_GOODS_RECEIPT (입고 처리)
 └─→ Material Master → Insp. Type 01 ✅ 확인
 └─→ QA33 자동 호출
     ├── Insp. Lot = 202401-0001 (자동 채번)
-    ├── Material = BEARING-NSK
+    ├── Material = BEARING
     ├── Qty = 입고 수량
     ├── Insp. Plan = QP02-BEARING (Material에서 상속)
     ├── Sampling Procedure = QDV1 (Attributes)
@@ -263,7 +263,7 @@ Conditions:
 검증 체크리스트:
 
 1. Material QM 활성화 확인:
-   ├── Material: BEARING-NSK
+   ├── Material: BEARING
    ├── Inspection Types: 01, 04, 08 ✅
    └── Inspection Plans: 연결됨 확인
 
@@ -296,7 +296,7 @@ Conditions:
 
 **오류 메시지**:
 ```
-"No Inspection Plan Found for Material BEARING-NSK, Insp. Type 01"
+"No Inspection Plan Found for Material BEARING, Insp. Type 01"
 → QA37 또는 QP02에서 Plan 생성 및 할당
 ```
 

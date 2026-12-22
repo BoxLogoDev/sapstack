@@ -6,6 +6,8 @@ allowed-tools: Read, Grep, Glob
 
 # /sap-ibp-forecast-debug — IBP 수요 예측 디버그
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 ## 사용 시점
 - 통계 예측 (Statistical Forecast)이 생성 안 됨
 - 예측이 비현실적 (음수/0/극단치)

@@ -445,4 +445,4 @@ sapstack hooks disable --all
 
 **Last Updated**: 2026-04-13  
 **Maintenance**: Hooks 추가/수정 시 본 README 함께 업데이트  
-**Support**: hooks@sapstack.dev
+**Support**: [GitHub Issues](https://github.com/BoxLogoDev/sapstack/issues)

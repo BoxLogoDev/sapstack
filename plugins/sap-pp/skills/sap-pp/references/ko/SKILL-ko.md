@@ -110,7 +110,6 @@ Planned Order (MRP) → CO01 Production Order Create → Release
 
 ### 제조업 비중
 - 한국 대기업은 제조업 중심 — PP는 핵심 모듈
-- 삼성 반도체·LG 디스플레이·현대차·SK하이닉스 등
 
 ### 외주 처리
 - **Subcontracting** 복잡 — 수탁 vs 위탁 구분

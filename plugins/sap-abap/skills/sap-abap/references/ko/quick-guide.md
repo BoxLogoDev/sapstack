@@ -22,7 +22,7 @@
 - **Push-down** — CDS View, AMDP로 HANA에 로직 위임
 
 ### CDS Views
-- **@ObjectModel.text.element** — 언어 독립 텍스트
+- **@ObjectModel.text.element** — 코드 필드와 내역 필드를 연결
 - **@Semantics.amount.currencyCode** — 통화 필드
 - **@EndUserText.label** — i18n 지원 (한국어 라벨)
 
@@ -38,10 +38,10 @@
 - **SM50/SM66**: Work Process 상태
 
 ## 🇰🇷 특화
-- **대기업 Naming Guideline** — 삼성(Z*/Y*), LG(ZLG*), SK(ZSK*) 등 조직별
+- **명명 규칙** — 고객사 표준 문서를 받아서 따름 (추측 금지)
 - **개인정보 보호** — 주민번호/연락처는 **로그 출력 금지**, 화면 마스킹
-- **한글 덤프**: CONVT_CODEPAGE — Unicode 변환 이슈 (SNOTE 2452523)
-- **한국어 메시지 클래스** 번역 누락 시 MESSAGE_TYPE_X 빈번
+- **한글 덤프**: CONVT_CODEPAGE — 파일의 실제 인코딩을 `OPEN DATASET`에 지정
+- **MESSAGE_TYPE_X** — 프로그램이 의도적으로 중단한 덤프. 메시지 클래스·번호부터 확인
 
 ## ⚠️ 금지 사항
 - ❌ 표준 SAP 객체 수정 (Clean Core 위반)

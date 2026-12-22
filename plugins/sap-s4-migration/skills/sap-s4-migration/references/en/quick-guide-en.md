@@ -7,7 +7,7 @@
 ## 🔑 Environment Intake
 
 1. Current ECC version (EhP) + DB + Unicode status
-2. Target S/4HANA release (2022/2023/2024)
+2. Target S/4HANA release (2022/2023/2025)
 3. Deployment model (On-Prem / RISE / Cloud PE)
 4. Country localization dependency
 
@@ -37,22 +37,22 @@
 
 ## 📚 Key Tools
 
-- **Readiness Check**: `/SDF/RC_START_CHECK` — auto-analyzes Simplification Item impact
+- **Simplification Item-Check**: `/SDF/RC_START_CHECK` — mandatory, called by SUM
+- **SAP Readiness Check**: `RC_COLLECT_ANALYSIS_DATA`, then upload — planning overview (SNOTE 2913617)
 - **SUM (Software Update Manager)**: primary Brownfield tool
 - **DMO (Database Migration Option)**: DB + SW combined conversion
-- **SUMCT**: Unicode Conversion (ECC non-Unicode → Unicode)
-- **SAP Note Analyzer**: target release Note impact analysis
+- **Non-Unicode ECC**: two steps — upgrade with Unicode conversion first, S/4HANA conversion second
 
 ## 🌍 Localization Risks
 
 - **E-invoicing integration** — provider re-integration often required (consider SAP DRC)
-- **Country-specific CVI Simplification** — local tax account restructuring
+- **Tax numbers in CVI** — BP tax category per country, invalid numbers block the load
 - **Country Version Notes** — large note volumes for specific countries
-- **Local SI dependency** — accelerators from regional SI vendors
+- **Partner tools** — check cost, scope and exit before relying on them
 
 ## ⚠️ Mandatory Steps
 1. Run **Readiness Check** (AS-IS impact)
-2. Run **Custom Code ATC** (`S4HANA_READINESS` variant)
+2. Run **Custom Code ATC** (`S4HANA_READINESS_<release>` variant)
 3. **Dual Cutover Simulation** — minimum 2 cycles
 4. **Business UAT** — STG environment recommended
 
@@ -62,4 +62,3 @@
 
 ## 📖 References
 - `../simplification-items.md`
-- `../atc-readiness-check.md`

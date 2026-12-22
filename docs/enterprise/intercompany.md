@@ -49,7 +49,7 @@ Evidence Loop:
 2. VF04 → "Invoice-000100: Billed, Amount 10,000,000 KRW"
 3. FBL3N (CC 1000) → "Customer IC-CC1100: AR 10,000,000 (미수금)"
 4. FBL3N (CC 1100) → "Vendor IC-CC1000: AP 10,000,000 (미지급금)"
-5. FB09 (연결 결산) → "GL 190000 (Due-to): 상계 확인?"
+5. FS10N (연결 결산) → "GL 190000 (Due-to): 상계 확인?"
 
 문제 탐지:
 - "IC 청구서는 있는데, 일본 회사의 입고 기록 미흡"
@@ -201,7 +201,7 @@ Step 3: GL Auto-Posting (T-code: FB60)
 ```
 Evidence Loop:
 1. KOAK Execution Log → "KB31 배부 실행 여부 확인"
-2. FB09 → "CC 1000 GL 611000 vs CC 1100 611100 합계일치?"
+2. FS10N → "CC 1000 GL 611000 vs CC 1100 611100 합계일치?"
 3. FBL3N → "IC 미결제 건: CC 1100→1000 미수금 300M 확인"
 
 문제 탐지:
@@ -385,7 +385,7 @@ Evidence Loop:
 4. MB1C → "GR #000001: Plant 2100 재고 +1000 EA"
 5. MIRO → "Invoice #IC-200-001: Vendor CC 1200, Amount 10M"
 6. FBL3N (CC 1100) → "IC Payable to 1200: Status Paid ✓"
-7. FB09 → "GL 150100 (CR) vs 150200 (DR): 상계 확인"
+7. FS10N → "GL 150100 (CR) vs 150200 (DR): 상계 확인"
 
 문제 탐지:
 - "Order-Delivery-GR-Invoice 체인 끊김" 
@@ -543,14 +543,14 @@ Step 2: 소거 기준 설정
   └─ Schedule: Monthly (월말 자동 실행)
 
 Step 3: 자동 소거 실행
-  T-code: FB09 (before elimination)
+  T-code: FS10N (before elimination)
   ├─ GL 600100 (Sales): +100M
   ├─ GL 400100 (COGS): +100M
   ├─ GL 190000 (Due-to): -100M (신규 수동 입력)
   ├─ GL 190100 (Due-from): +100M (신규 수동 입력)
   └─ Status: "Unmatched" (미소거)
 
-  T-code: FB09 (after FI12 elimination)
+  T-code: FS10N (after FI12 elimination)
   ├─ GL 600100 (Sales): 0 (소거됨!)
   ├─ GL 400100 (COGS): 0 (소거됨!)
   ├─ GL 190000 (Due-to): 0 (상계됨)

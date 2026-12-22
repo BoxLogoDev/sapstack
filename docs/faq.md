@@ -1,13 +1,13 @@
 # sapstack FAQ — 자주 묻는 질문
 
-> 30개의 흔한 질문과 답변. 찾는 답이 없으면 [Issues](https://github.com/BoxLogoDev/sapstack/issues)에 등록해주세요.
+> 흔한 질문과 답변. 찾는 답이 없으면 [Issues](https://github.com/BoxLogoDev/sapstack/issues)에 등록해주세요.
 
 ---
 
 ## 📦 설치 & 시작
 
 ### Q1. sapstack이 지원하는 AI 도구는?
-Claude Code (네이티브), OpenAI Codex CLI, GitHub Copilot, Cursor, Continue.dev, Aider — 6개 도구. 자세한 내용은 [`multi-ai-compatibility.md`](multi-ai-compatibility.md).
+Claude Code(플러그인). 그 밖에 Codex CLI, GitHub Copilot, Cursor, Continue.dev, Aider, Kiro, Cody, Windsurf, JetBrains AI용 지침 파일이 있습니다. 자세한 내용은 [`multi-ai-compatibility.md`](multi-ai-compatibility.md).
 
 ### Q2. Claude Code가 아니면 어떻게 쓰나요?
 각 도구의 진입점 파일을 프로젝트에 복사하거나 git submodule로 추가합니다:
@@ -24,23 +24,33 @@ Claude Code (네이티브), OpenAI Codex CLI, GitHub Copilot, Cursor, Continue.d
 **무료 MIT 라이선스**입니다. AI 도구 자체(Claude API, OpenAI, Copilot 구독 등)는 별도입니다.
 
 ### Q5. SAP 시스템과 직접 연결되나요?
-**아니요**. sapstack은 **지식 참조** 전용입니다. 실제 SAP에 쓰기 작업을 하지 않습니다. 운영 시스템 접근은 사용자가 SAPGUI/Fiori 등을 통해 직접 수행합니다.
+**아니요**. SAP 접속 도구는 들어 있지 않습니다. 운영 시스템은 사용자가 SAPGUI나 Fiori로 직접 봅니다. DEV에 연결된 ADT나 MCP 도구를 이미 쓰고 있다면 `sap-dev`가 DEV에서만 그 도구를 쓸 수 있습니다. QAS와 PRD에는 쓰지 않습니다.
+
+### Q5-1. 어떻게 설치하나요?
+```
+/plugin marketplace add BoxLogoDev/sapstack
+/plugin install sapstack@sapstack
+```
+모듈 하나만 필요하면 둘째 줄 대신 `/plugin install sap-fi@sapstack`. 둘 다 설치하면 스킬이 두 번 뜹니다. 에이전트, 커맨드, `data/`는 `sapstack`에만 들어 있습니다.
+
+### Q5-2. ABAP도 짜주나요?
+네. `/sapstack:standard-mode`에 작업을 적으면 표준으로 되는지부터 보고, 필요하면 테스트와 코드를 씁니다. 활성화, 릴리즈, 임포트는 사람이 합니다. 자세히: [`sap-dev.md`](sap-dev.md).
 
 ---
 
-## 🧩 13개 모듈
+## 🧩 모듈
 
 ### Q6. 어떤 모듈이 포함되나요?
-FI, CO, TR (재무) / MM, SD, PP (물류) / HCM, SFSF (HR) / ABAP, S4-Migration, BTP, BASIS, **BC** (기술) — 총 13개.
+재무(FI, CO, TR), 물류(MM, SD, PP, PM, QM, WM, EWM), 인사(HCM, SFSF), 기술(ABAP, S/4 전환, BTP, BASIS, BC, Cloud PE), 클라우드와 통합(IBP, SAC, Ariba, Integration Suite), 무역(GTS), 진단(session)까지 24개. 여기에 개발 워크플로 `sap-dev`가 있습니다. 목록은 [README](../README.md#모듈).
 
 ### Q7. IS-Retail, IS-U 같은 Industry Solution은요?
-v1.3.0에는 미포함. [`roadmap.md`](roadmap.md)의 v1.4+ 후보입니다. 기여 환영.
+전용 모듈은 없습니다. 제조, 유통, 금융의 모듈 우선순위는 `data/industry-matrix.yaml`에 있습니다. 기여 환영.
 
 ### Q8. `sap-basis`와 `sap-bc`의 차이는?
-**BC = Basis의 한국 버전**입니다. 같은 Basis 영역(Transport·권한·성능)이지만 `sap-bc`는 한국 현장 특화(한글 Unicode·망분리·전자세금계산서·K-SOX)를 다룹니다. 한국 프로젝트는 **둘 다 설치 권장**. [자세히](../README.md#sap-basis-vs-sap-bc-관계).
+**BC = Basis의 한국 버전**입니다. 같은 Basis 영역(Transport·권한·성능)이지만 `sap-bc`는 한국 현장 특화(한글 Unicode·망분리·전자세금계산서·K-SOX)를 다룹니다. `sapstack`을 설치하면 둘 다 들어 있습니다.
 
 ### Q9. SuccessFactors는 어떻게 되나요?
-`sap-sfsf` 플러그인이 EC/ECP/Recruiting/LMS/Performance를 통합합니다. 개별 분리는 v1.4+에서 검토.
+`sap-sfsf` 플러그인이 EC/ECP/Recruiting/LMS/Performance를 통합합니다. 개별 분리 계획은 없습니다.
 
 ### Q10. BTP CAP/Fiori/Integration Suite는?
 `sap-btp` 플러그인에 통합 수록. 통합 아키텍처 주제는 `sap-integration-advisor` 에이전트에 위임 가능.
@@ -134,4 +144,5 @@ sapstack은 **회사 중립(vendor-neutral)**입니다. 회사별 설정은 `.sa
 - [용어집](glossary.md) — SAP 한국어/영문 용어
 - [트러블슈팅](troubleshooting.md) — sapstack 자체 문제 해결
 - [아키텍처](architecture.md) — 3축 구조
-- [로드맵](roadmap.md) — v1.4+ 계획
+- [개발 스택](sap-dev.md) — ABAP, 설정, 이관
+- [로드맵](roadmap.md)

@@ -91,7 +91,7 @@ allowed-tools: Read, Grep, Glob
 ### 한국 시나리오
 - **국세청 e-Tax invoice 연동**: CPI iFlow + 한국 인증서
 - **사회보험 EDI**: SFTP + 한국 정부 형식
-- **K-Bank file 파싱**: KFTC 표준 MT940 한국 dialect
+- **국내 은행 file 파싱**: KFTC 표준 MT940 한국 dialect
 - **망분리 환경**: Cloud Connector + DMZ + 보안 게이트웨이
 
 ### Datasphere 활용

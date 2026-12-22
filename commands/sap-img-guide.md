@@ -5,6 +5,8 @@ argument-hint: <모듈> <영역> [ECC|S/4]
 
 # SAP IMG 구성 가이드 조회
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 입력: `$ARGUMENTS`
 
 ## 목표
@@ -50,4 +52,3 @@ argument-hint: <모듈> <영역> [ECC|S/4]
 
 ## 참조
 - `plugins/sap-{모듈}/skills/sap-{모듈}/references/img/`
-- `data/img-checklist.yaml`

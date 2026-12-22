@@ -5,10 +5,8 @@
 ## 설치
 
 ```
-/plugin marketplace add https://github.com/BoxLogoDev/sapstack
-/plugin install sap-fi@sapstack
-/plugin install sap-abap@sapstack
-/plugin install sap-bc@sapstack
+/plugin marketplace add BoxLogoDev/sapstack
+/plugin install sapstack@sapstack
 ```
 
 ## 기본 워크플로
@@ -60,7 +58,7 @@ MIRO 포스팅 시 MWSKZ(세금코드) 필드가 자동 결정되지 않음
 
 **입력**:
 ```
-/sap-fi-closing 월결산 <회사코드>
+/sapstack:sap-fi-closing 월결산 <회사코드>
 ```
 
 **일어나는 일**:

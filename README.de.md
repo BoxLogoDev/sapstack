@@ -1,239 +1,142 @@
 <div align="center">
 
-# 🏛 sapstack
+# sapstack
 
-<img src="docs/assets/mascot/standard-en.png" alt="Ms. Standard — das sapstack-Maskottchen" width="280" />
+<img src="docs/assets/mascot/standard-en.png" alt="Ms. Standard, das sapstack-Maskottchen, mit Kaffeebecher, halbem Lächeln und erhobener Hand" width="360" />
 
-_„In SAP ist das Standard, also kann es nicht geändert werden." — Ms. Standard ([Markenrichtlinie](MASCOT.md))_
+**„Das ist Standard, das geht nicht. … Moment mal, irgendwie kriegen wir das hin.“**<br />
+<sub>Ms. Standard. Früher hat sie den Satz in der Buchhaltung gehört. Heute arbeitet sie im SAP-Betrieb und muss ihn selbst sagen. ([Über sie](MASCOT.md#in-english), Englisch)</sub>
 
-### AI-Codierungsassistent für SAP-Unternehmensoperationen
+SAP-Wissen für Entwicklung und Betrieb, für KI-Coding-Tools
 
 [![npm](https://img.shields.io/npm/v/@boxlogodev/sapstack-mcp?label=npm&color=cb3837)](https://www.npmjs.com/package/@boxlogodev/sapstack-mcp)
-[![release](https://img.shields.io/github/v/release/BoxLogoDev/sapstack?label=release&color=2ea043)](https://github.com/BoxLogoDev/sapstack/releases)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![languages](https://img.shields.io/badge/languages-6-orange)](#)
 
-**24 Plugins · 20 Agenten · 22 Befehle · MCP 23 Tools (npm) · VS Code-Erweiterung v2.4.0 · 8 KI-Tool-Kompatibilität · 6 Länder · 6 Sprachen · Konformitätsbereit**
-
-🌐 [🇰🇷 한국어](README.md) · [🇬🇧 English](README.en.md) · [🇨🇳 中文](README.zh.md) · [🇯🇵 日本語](README.ja.md) · [🇩🇪 Deutsch](README.de.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+[한국어](README.md) · [English](README.en.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
 
 </div>
 
----
+Wer SAP-Arbeit an eine KI gibt, bekommt manchmal erfundene T-Codes oder ein „behoben“, das niemand geprüft hat. sapstack ist ein Open-Source-Plugin, mit dem die KI so arbeitet wie ein SAP-Team.
 
-## Was ist sapstack?
+- **Entwicklung**: ABAP, Customizing und Transporte, Schritt für Schritt von der Anforderung bis zum Nachweis. Zuerst wird geprüft, ob der Standard reicht.
+- **Betrieb**: Störungen über Hypothese, Prüfung, Korrektur und Rollback eingrenzen. Eine SAP-Verbindung ist nicht nötig.
+- **Wissen**: T-Codes, Geschäftsabläufe und Unterschiede zwischen ECC und S/4HANA für 23 Module.
 
-**sapstack** spritzt **SAP-Fachwissen** in KI-Tools wie Claude, Copilot und Cursor ein. Es deckt den gesamten SAP-Betriebslebenszyklus ab — **Configure → Implement → Operate → Diagnose → Optimize**.
+## Installation
+
+Zwei Zeilen in Claude Code. Damit sind alle Module, Agenten, Befehle und der Entwicklungs-Stack installiert.
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│ SAP-Betreiber ┐                                               │
-│              ├─→ [AI Tool] ←── sapstack ──→ SAP-Wissen       │
-│ Trainer für ──┤      ↓                       + IMG-Leitfäden  │
-│ Neulinge     ├── Evidence Loop               + Best Practice  │
-│ Berater ──────┘   (4-Turn-Diagnose)          + Compliance     │
-└──────────────────────────────────────────────────────────────┘
+/plugin marketplace add BoxLogoDev/sapstack
+/plugin install sapstack@sapstack
 ```
 
-> Die Entscheidungsprinzipien stehen in [**ETHOS.md**](ETHOS.md) — Ground-truth · Evidenz zuerst · Kein Hardcoding · ECC≠S/4 · Feldsprache · Betreiber entscheidet.
+Danach einfach in eigenen Worten fragen. Eine Aufgabe übergeben Sie so:
 
----
+```
+/sapstack:standard-mode Kundenauftrag ohne Warenempfänger soll sich nicht sichern lassen. S/4HANA 2023, On-Premise
+/sapstack:sap-dev-help Ich weiß nicht, womit ich anfangen soll
+F110 ist gelaufen, aber ein Kreditor zeigt 'No valid payment method'
+```
 
-## 👥 Für wen das ist
+- Nur ein Modul nötig? Dann ersetzen Sie die zweite Zeile zum Beispiel durch `/plugin install sap-fi@sapstack`. **Wählen Sie entweder `sapstack` oder einzelne Module.** Mit beidem erscheint jeder Skill doppelt.
+- Ein einzelnes Modul enthält nur seinen eigenen Skill. Die Berater-Agenten, die Befehle und `data/` gibt es nur mit `sapstack`.
+- Vor Befehlen steht der Plugin-Name, zum Beispiel `/sapstack:sap-fi-closing`.
+- Neu hier? Siehe [5-Minuten-Start](docs/quickstart-5min.md) (Koreanisch).
 
-| Sie sind… | sapstack macht das |
+## Entwicklungs-Stack
+
+Es gibt einen Einstieg: `/sapstack:standard-mode` (Ms.-Standard-Modus). Er wählt das passende Playbook und arbeitet dessen Schritte als To-do-Liste ab.
+
+| Situation | Playbook |
 |---|---|
-| **SAP-Betreiber** (im Tagesgeschäft, im Abschlussstress) | Störungen über den **Evidence Loop (4 Runden)** diagnostizieren — Hypothese→Evidenz→Verifizierung→Rollback, ohne Live-Zugriff. Direkt einsteigen mit Symptom-Befehlen (`/sap-migo-debug`, `/sap-payment-run-debug` …). |
-| **Trainer für Neulinge / neue Mitarbeitende** | `sap-tutor` klassifiziert die Frage, delegiert an einen Modulspezialisten und übersetzt die Antwort in Anfängersprache. T-Code + Menüpfad immer gepaart. |
-| **SAP-Berater / Partner** | 24 Module Wissen + IMG-Konfiguration + 3-Tier Best Practice + Compliance in KI-Tools einspeisen, pro Kundenlandschaft angepasst. |
+| Wie funktioniert das, geht das überhaupt? | [investigation](plugins/sap-dev/skills/standard-mode/playbooks/investigation.md) |
+| Defekt, Dump, zu langsam | [incident-fix](plugins/sap-dev/skills/standard-mode/playbooks/incident-fix.md) · [short-dump](plugins/sap-dev/skills/standard-mode/playbooks/short-dump.md) · [performance](plugins/sap-dev/skills/standard-mode/playbooks/performance.md) |
+| Etwas ändern oder neu bauen | [enhancement](plugins/sap-dev/skills/standard-mode/playbooks/enhancement.md) · [new-development](plugins/sap-dev/skills/standard-mode/playbooks/new-development.md) · [interface](plugins/sap-dev/skills/standard-mode/playbooks/interface.md) · [config-change](plugins/sap-dev/skills/standard-mode/playbooks/config-change.md) |
+| Nach S/4HANA umziehen oder aufräumen | [custom-code-migration](plugins/sap-dev/skills/standard-mode/playbooks/custom-code-migration.md) · [refactoring](plugins/sap-dev/skills/standard-mode/playbooks/refactoring.md) |
+| Prüfen und transportieren | [code-review](plugins/sap-dev/skills/standard-mode/playbooks/code-review.md) · [transport-release](plugins/sap-dev/skills/standard-mode/playbooks/transport-release.md) |
 
----
+Skills lassen sich auch einzeln aufrufen.
 
-## 🧭 Golden Path — was wann verwenden
-
-Keine verstreuten Werkzeuge, sondern **ein Weg**. Vollständige Anleitung: **[docs/workflow.md](docs/workflow.md)** · Vollständigkeits-Gap-Analyse: [docs/gstack-gap-analysis.md](docs/gstack-gap-analysis.md)
-
-| Was Sie wollen | Der Weg |
+| Skill | Beantwortet die Frage |
 |---|---|
-| Schnelle Faktantwort | **Quick Advisory** — einfach fragen |
-| Störungsdiagnose | **Evidence Loop** (4 Runden) → Modul-Consultant / Symptom-Befehl |
-| Modul unbekannt | `sap-tutor` (klassifiziert, delegiert an Spezialist) |
-| Konfiguration (IMG) | `/sap-img-guide` |
-| Periodenabschluss | `/sap-fi-closing` → `/sap-quarter-close` → `/sap-year-end` |
-| Zum Projekt beitragen | Maintainer Golden Path |
+| [fit-to-standard](plugins/sap-dev/skills/fit-to-standard/SKILL.md) | Standard, Customizing, Erweiterung oder Eigenentwicklung, und was kostet es? |
+| [abap-test-first](plugins/sap-dev/skills/abap-test-first/SKILL.md) | Welcher Test muss vor der Korrektur fehlschlagen? |
+| [abap-interrogate](plugins/sap-dev/skills/abap-interrogate/SKILL.md) | Welche Eingabe bringt diese Änderung zu Fall? |
+| [transport-blast-radius](plugins/sap-dev/skills/transport-blast-radius/SKILL.md) | Was macht dieser Transport anderswo kaputt, und wie kommt man zurück? |
 
-> Stecken geblieben? Eine Ebene höher (Evidence Loop). Unsicher? Mit `sap-tutor` starten.
+Jede Aussage, auf der eine Entscheidung beruht, trägt eine Evidenzstufe: gehört (said), gelesen (read), mit einem Werkzeug geprüft (checked), in DEV gelaufen (ran in DEV), im Zielsystem beobachtet (observed in target). „Behoben“ gibt es erst auf der letzten Stufe.
 
----
+Er schreibt ABAP und Tests für DEV oder ein abapGit-Repository. Gemeinsam genutzte Objekte aktivieren, freigeben und importieren bleibt Sache eines Menschen. In QAS und PRD wird nie geschrieben. Mehr dazu: [Entwicklungsleitfaden](docs/sap-dev.md) (Koreanisch)
 
-## ✅ So funktioniert es (See it work)
+Der Aufbau orientiert sich an [pstack](https://github.com/cursor/plugins/tree/main/pstack) von Lauren Tan (MIT). Texte und SAP-Inhalte wurden für sapstack neu geschrieben.
 
-**Szenario**: _„Ich versuche, einen Wareneingang in MIGO zu buchen, aber es schlägt immer fehl."_ — der Evidence Loop grenzt mit Evidenz ein, nicht mit Behauptungen.
+## Betrieb: Evidence Loop
+
+Eine Störung wird in vier Runden eingegrenzt, nicht in einer für gelöst erklärt. Zu jeder Hypothese gehört eine Bedingung, die sie widerlegt. Zu jeder Korrektur gehört ein Rollback-Plan.
 
 ```
-Turn 1 · INTAKE      Zuerst die Umgebung: ECC(EhP?) / S/4(Release?), Bewegungsart (BWA),
-                     vollständige Fehlermeldung (M7 xxx).
-Turn 2 · HYPOTHESIS  A: Buchungsperiode nicht offen — Prüfung: Zeigt MMRV die aktuelle
-                     Periode passend zum Buchungsdatum? (Falsifikation: passt sie, A verwerfen)
-                     B: Bewegungsart / Kontenfindung (OBYC) — Prüfung: …
-Turn 3 · COLLECT     (Betreiber führt MMRV aus → meldet das Ergebnis)
-Turn 4 · VERIFY      Periodenkonflikt bestätigt → Fix: Periode mit MMPV verschieben
-                     (zuerst simulieren, via Transport). Rollback-Plan + relevanter SAP-Note-Verweis.
+Symptom       „Ich buche in MIGO einen Wareneingang und es klappt einfach nicht“
+1 Aufnahme    Fragt nach Release, Bewegungsart, M7-Meldungsnummer und Meldungstext
+2 Hypothesen  A. Materialperiode nicht offen. Entfällt, wenn die aktuelle Periode in MMRV passt
+              B. Kontenfindung (OBYC) fehlt. Entfällt, wenn die Meldung die Periode betrifft
+3 Prüfung     Der Betrieb sieht in MMRV nach und meldet das Ergebnis
+4 Bestätigung A trifft zu. Die zuständige Person prüft Buchungskreis und Periode, dann MMPV.
+              Ein Periodenwechsel ist schwer rückgängig zu machen. Das wird vorher gesagt
 ```
 
-> Jede Hypothese trägt ein **Falsifikationskriterium**, jeder Fix einen **Rollback-Plan**. Keine direkten Produktivschreibvorgänge — der Betreiber entscheidet. (→ [ETHOS](ETHOS.md))
+Für häufige Situationen gibt es Befehle. Alle 22 stehen im [Workflow-Leitfaden](docs/workflow.md) (Koreanisch).
 
----
+| Situation | Einstieg |
+|---|---|
+| Monats-, Quartals- und Jahresabschluss | `sap-fi-closing` · `sap-quarter-close` · `sap-year-end` |
+| Wareneingang, Zahllauf, koreanische E-Steuerrechnung | `sap-migo-debug` · `sap-payment-run-debug` · `sap-korean-tax-invoice-debug` |
+| Transportfehler, Performance, S/4HANA-Readiness | `sap-transport-debug` · `sap-performance-check` · `sap-s4-readiness` |
+| IMG-Customizing, Stammdaten | `sap-img-guide` · `sap-master-data-check` |
+| Diagnose über mehrere Runden | `sap-session-start` · `sap-session-add-evidence` · `sap-session-next-turn` |
+| Modul unklar oder neu bei SAP | Agent `sap-tutor` |
 
-## Kernfunktionen
-
-### 🎯 Vollständige SAP-Modulabdeckung
-FI · CO · TR · MM · SD · PP · HCM · PM · QM · WM · EWM · ABAP · BASIS · BTP · SFSF · S4Mig · GTS · BC · **Cloud PE** · Session
-
-### 🤖 19 Spezialagenten + 1 SAP-Tutor
-16 Modulberater (FI·CO·TR·MM·SD·PP·PM·QM·EWM·HCM·IBP·SAC·Ariba·Integration-Cloud·Cloud·BASIS) + ABAP developer + Integration advisor + S4 migration advisor + **SAP tutor** (Einarbeitung)
-
-### 🔁 Evidence Loop (v1.5+)
-Diagnose ohne Live-SAP-Zugriff — **INTAKE → HYPOTHESIS → COLLECT → VERIFY** 4-Runden-Struktur, Falsifikationskriterien erforderlich, Rollback-Paarung erforderlich
-
-### 🏗 IMG-Konfigurationsframework (v1.6+)
-76 SPRO-basierte Konfigurationsleitfäden — Konfigurationsschritte, ECC vs. S/4-Unterschiede, Verifizierungsmethoden
-
-### 📋 3-Tier Best Practice
-**Operational** (täglich) · **Period-End** (Abschluss) · **Governance** — auf 23 Module angewandt
-
-### 🌐 6-Sprachen-Unterstützung (v1.7+)
-한국어 · English · 中文 · 日本語 · Deutsch · Tiếng Việt — 24 Module × 5 Sprachen = 120 Quick-Guides
-
-### ☁️ S/4HANA Cloud PE bereit
-Clean Core · Key User Extensibility · 3-Tier Extension · Fit-to-Standard · Cloud ALM
-
-### 🚀 MCP Runtime (v2.0+)
-`@boxlogodev/sapstack-mcp` — den vollständigen Evidence Loop aus Claude Desktop ausführen. **23 Tools + 12 Prompts + 9 Ressourcen**.
-
-### 💻 VS Code Extension (v2.4.0)
-Sitzungs-Seitenleiste · YAML-Validierung · Webview-Rendering · File Watcher
-
-### 🛡 Konformitätsbereit (v2.0+)
-K-SOX · SOC 2 · ISO 27001 · GDPR · Air-Gap-Bereitstellung · automatische PII-Maskierung
-
----
-
-## Schnelleinstieg
-
-### ⚡ 5-Minuten-Onboarding (empfohlener Start)
-Von der Installation bis zur ersten Diagnose mit einem Befehl — kein Programmieren nötig. Details: [docs/quickstart-5min.md](docs/quickstart-5min.md)
-```bash
-git clone https://github.com/BoxLogoDev/sapstack.git && cd sapstack
-./setup.sh        # Windows: ./setup.ps1   ·   nur prüfen: ./setup.sh --check
-```
-
-### Claude Code
-```bash
-/plugin marketplace add https://github.com/BoxLogoDev/sapstack
-/plugin install sap-fi@sapstack sap-session@sapstack
-```
-
-### NPM (MCP-Server)
-```bash
-npm install -g @boxlogodev/sapstack-mcp
-sapstack-mcp --sessions-dir ~/.sapstack/sessions
-```
-
-### VS Code Extension
-Im VS Code Marketplace nach "sapstack" suchen → Install ·(oder die `.vsix` direkt aus einem [GitHub Release](https://github.com/BoxLogoDev/sapstack/releases) installieren)
-
-### Amazon Kiro IDE
-```bash
-git submodule add https://github.com/BoxLogoDev/sapstack sapstack
-cp sapstack/.kiro/settings/mcp.json .kiro/settings/
-cp sapstack/.kiro/steering/*.md .kiro/steering/
-```
-
-### Andere (Codex / Copilot / Cursor / Continue.dev / Aider)
-Repo klonen → automatisch erkannt. Details: [docs/multi-ai-compatibility.md](docs/multi-ai-compatibility.md)
-
----
-
-## Universal Rules
-
-1. **Niemals hardcoden** — keine festen Buchungskreise, Sachkonten oder Org-Einheiten
-2. **Umgebungsabfrage zuerst** — SAP-Release, Bereitstellungsmodell, Buchungskreis klären
-3. **ECC vs. S/4HANA explizit unterscheiden** — versionsspezifisches Verhalten klar machen
-4. **Transport erforderlich** — Produktivänderungen immer über Transport
-5. **Zuerst simulieren** — AFAB, F.13, FAGL_FC_VAL, MR11, F110 usw.
-6. **Keine SE16N-Bearbeitung** — direkte Produktivdatenänderungen nicht empfehlen
-7. **T-Code + SPRO-Pfad** — für jede Aktion beides angeben
-8. **Koreanisch: Feldsprache zuerst** — Doppelnotation "코스트 센터 (원가센터, KOSTL)"
-
-> Das *Warum* hinter diesen Regeln steht in [**ETHOS.md**](ETHOS.md), die vollständigen Betriebsregeln in [CLAUDE.md](CLAUDE.md).
-
----
-
-## Lernpfad
-
-| Stufe | Pfad |
-|------|------|
-| 🆕 **Einstieg** | [Tutorial (15 Min.)](docs/tutorial.md) → [FAQ](docs/faq.md) |
-| 📘 **Praxis** | [5 Szenarien](docs/scenarios/) → [Glossar](docs/glossary.md) |
-| 🧭 **Workflow** | [Golden Path](docs/workflow.md) → [Gap-Analyse](docs/gstack-gap-analysis.md) |
-| 🏗 **Vertiefung** | [Architektur](docs/architecture.md) → [Multi-AI-Leitfaden](docs/multi-ai-compatibility.md) |
-| 🔒 **Sicherheit** | [SECURITY.md](SECURITY.md) → [Compliance](docs/compliance/) |
-| 🤝 **Beitragen** | [CONTRIBUTING](CONTRIBUTING.md) → [Roadmap](docs/roadmap.md) |
-
----
-
-## Datenbestände
-
-| Asset | Anzahl | Datei |
-|------|------|------|
-| Verifizierte T-Codes | 361 | [`data/tcodes.yaml`](data/tcodes.yaml) |
-| Natürlichsprachiger Symptomindex | 90 (6 Sprachen) | [`data/symptom-index.yaml`](data/symptom-index.yaml) |
-| Verifizierte SAP Notes/KBAs | 112 | [`data/sap-notes.yaml`](data/sap-notes.yaml) |
-| Mehrsprachige Synonyme | 80+ terms × 6 langs | [`data/synonyms.yaml`](data/synonyms.yaml) |
-| Periodenabschlusssequenz | 24 Schritte | [`data/period-end-sequence.yaml`](data/period-end-sequence.yaml) |
-| Branchenmatrix | 7 industries | [`data/industry-matrix.yaml`](data/industry-matrix.yaml) |
-
----
-
-## Plugin-Katalog
+## Module
 
 | Bereich | Plugins |
-|------|----------|
-| 💰 **Finanzen** | [sap-fi](plugins/sap-fi/) · [sap-co](plugins/sap-co/) · [sap-tr](plugins/sap-tr/) |
-| 📦 **Logistik** | [sap-mm](plugins/sap-mm/) · [sap-sd](plugins/sap-sd/) · [sap-pp](plugins/sap-pp/) · [sap-pm](plugins/sap-pm/) · [sap-qm](plugins/sap-qm/) · [sap-wm](plugins/sap-wm/) · [sap-ewm](plugins/sap-ewm/) |
-| 👥 **Personal** | [sap-hcm](plugins/sap-hcm/) · [sap-sfsf](plugins/sap-sfsf/) |
-| 💻 **Technologie** | [sap-abap](plugins/sap-abap/) · [sap-s4-migration](plugins/sap-s4-migration/) · [sap-btp](plugins/sap-btp/) · [sap-basis](plugins/sap-basis/) · [sap-cloud](plugins/sap-cloud/) |
-| ☁️ **Cloud/Integration** | [sap-ibp](plugins/sap-ibp/) · [sap-sac](plugins/sap-sac/) · [sap-ariba](plugins/sap-ariba/) · [sap-integration-cloud](plugins/sap-integration-cloud/) |
-| 🇰🇷 **Korea/Global** | [sap-bc](plugins/sap-bc/) · [sap-gts](plugins/sap-gts/) |
-| 🔁 **Meta** | [sap-session](plugins/sap-session/) (Evidence Loop) |
+|---|---|
+| Finanzen | [sap-fi](plugins/sap-fi/) · [sap-co](plugins/sap-co/) · [sap-tr](plugins/sap-tr/) |
+| Logistik | [sap-mm](plugins/sap-mm/) · [sap-sd](plugins/sap-sd/) · [sap-pp](plugins/sap-pp/) · [sap-pm](plugins/sap-pm/) · [sap-qm](plugins/sap-qm/) · [sap-wm](plugins/sap-wm/) · [sap-ewm](plugins/sap-ewm/) |
+| Personal | [sap-hcm](plugins/sap-hcm/) · [sap-sfsf](plugins/sap-sfsf/) |
+| Technik | [sap-abap](plugins/sap-abap/) · [sap-s4-migration](plugins/sap-s4-migration/) · [sap-btp](plugins/sap-btp/) · [sap-basis](plugins/sap-basis/) · [sap-bc](plugins/sap-bc/) · [sap-cloud](plugins/sap-cloud/) |
+| Cloud, Integration, Handel | [sap-ibp](plugins/sap-ibp/) · [sap-sac](plugins/sap-sac/) · [sap-ariba](plugins/sap-ariba/) · [sap-integration-cloud](plugins/sap-integration-cloud/) · [sap-gts](plugins/sap-gts/) |
+| Diagnose | [sap-session](plugins/sap-session/) |
 
----
+Zu jedem Modul gibt es einen englischen Skill und Kurzanleitungen auf Koreanisch, Englisch, Chinesisch, Japanisch, Deutsch und Vietnamesisch. Dazu kommen 76 IMG-Anleitungen für 16 Module. `sap-bc` behandelt koreanische Basis-Themen wie Netztrennung, E-Steuerrechnung und K-SOX.
 
-## Übersetzungsreview — Beiträge willkommen
+Gemeinsame Daten liegen in [`data/`](data/): ein T-Code-Register, 90 Symptome (Koreanisch und Englisch, etwa ein Viertel auch auf Japanisch, Chinesisch, Deutsch und Vietnamesisch), 112 SAP-Hinweise und KBAs, Synonyme, eine Abschlussreihenfolge mit 24 Schritten und 3 Branchen. [`country/`](country/) deckt 6 Länder ab.
 
-Die Quick-Guides in 5 Sprachen (en/zh/ja/de/vi) sind **von Claude erstellte Entwürfe**. Review durch Muttersprachler + SAP-Fachexperten ist willkommen.
+## Andere Tools
 
-- Prozess · Kriterien · PR-Format: **[docs/TRANSLATION-REVIEW.md](docs/TRANSLATION-REVIEW.md)**
-- Feedback: [Translation Feedback Issue](https://github.com/BoxLogoDev/sapstack/issues/new?template=translation-feedback.md)
-- T-Code/Note-Nummern werden nicht übersetzt (wortgetreu beibehalten)
+| Tool | So geht es |
+|---|---|
+| Codex CLI, Copilot, Cursor, Continue.dev, Aider, Kiro, Cody, Windsurf, JetBrains AI | Repository klonen. Es enthält für jedes Tool eine Anweisungsdatei. [Anleitung je Tool](docs/multi-ai-compatibility.md) (Koreanisch) |
+| Claude Desktop und andere MCP-Clients | `npm install -g @boxlogodev/sapstack-mcp`. 20 Tools, 10 Prompts, gespeicherte Sitzungen |
+| VS Code | Erweiterung für Evidence-Loop-Sitzungen. Noch nicht im Marketplace, der Quellcode liegt in [`extension/`](extension/) |
 
----
+Das npm-Paket wird getrennt veröffentlicht. Weder das Paket noch die VS-Code-Erweiterung enthält bisher den Entwicklungs-Stack.
 
-## Lizenz & Beitrag
+## Grenzen
 
-**MIT License** — frei für kommerzielle und nicht-kommerzielle Nutzung. Copyright-Hinweis beibehalten.
+- Eine SAP-Verbindung ist nicht enthalten. Ein vorhandenes ADT- oder MCP-Werkzeug mit DEV-Verbindung wird nur auf DEV benutzt.
+- Für den Entwicklungs-Stack gibt es noch keinen dokumentierten vollständigen Durchlauf auf einem echten SAP-System. Die ABAP-Beispiele wurden nur mit abaplint auf Syntax geprüft.
+- Diagnosegenauigkeit und Zeitersparnis wurden nicht gemessen. Ein [Auswertungswerkzeug](docs/eval/methodology.md) ist da, ein dokumentierter Lauf noch nicht.
+- Die Kurzanleitungen auf Englisch, Chinesisch, Japanisch, Deutsch und Vietnamesisch sind KI-Entwürfe und [warten auf Durchsicht](docs/TRANSLATION-REVIEW.md).
+- sapstack kann sich irren. Vor der Produktion testen, entscheiden muss die zuständige Person. Kundennamen und personenbezogene Daten vor dem Einfügen entfernen.
 
-- 🐛 [Fehlerbericht](https://github.com/BoxLogoDev/sapstack/issues/new?template=bug_report.md)
-- ✨ [Funktionswunsch](https://github.com/BoxLogoDev/sapstack/issues/new?template=feature_request.md)
-- 💬 [Diskussionen](https://github.com/BoxLogoDev/sapstack/discussions)
-- 📖 [Beitragsleitfaden](CONTRIBUTING.md)
+## Mehr
 
----
+- Grundsätze: [ETHOS](ETHOS.md) · Alle Regeln: [CLAUDE.md](CLAUDE.md)
+- Lernen: [Tutorial](docs/tutorial.md) · [5 Szenarien](docs/scenarios/) · [Glossar](docs/glossary.md) · [FAQ](docs/faq.md)
+- Referenz zu Prüfung und Sicherheit: [Compliance](docs/compliance/) · [SECURITY](SECURITY.md)
+- Ausblick: [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md)
+- Mitmachen: [Beitragen](CONTRIBUTING.md) · [Issues](https://github.com/BoxLogoDev/sapstack/issues)
 
-<div align="center">
+## Lizenz
 
-**Made with 🇰🇷 by [@BoxLogoDev](https://github.com/BoxLogoDev)**
-Built for Korean SAP consultants · Shared with the global community
-
-</div>
+[MIT](LICENSE). sapstack ist ein inoffizielles Community-Projekt und steht in keiner Verbindung zu SAP SE. SAP und zugehörige Produktnamen sind Marken der SAP SE.

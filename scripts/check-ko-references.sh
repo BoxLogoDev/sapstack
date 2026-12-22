@@ -24,7 +24,13 @@ FULL_TRANSLATION=0
 # 각 플러그인 순회
 for plugin_dir in plugins/*/; do
   plugin_id=$(basename "$plugin_dir")
-  skill_dir="$plugin_dir/skills/$plugin_id"
+  skill_dir="${plugin_dir}skills/$plugin_id"
+
+  # 플러그인과 같은 이름의 모듈 스킬이 없으면(sap-dev) 대상이 아님. 가이드는 docs/sap-dev.md
+  if [[ "$plugin_id" == "sap-dev" ]]; then
+    continue
+  fi
+
   ko_dir="$skill_dir/references/ko"
   quick_guide="$ko_dir/quick-guide.md"
   full_skill_ko="$ko_dir/SKILL-ko.md"

@@ -1,0 +1,11 @@
+{
+  "name": "sapstack-abap-check",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Parser for scripts/check-abap-snippets.mjs. Development only, never published.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@abaplint/core": "2.120.151"
+  }
+}

@@ -103,15 +103,17 @@ Description: 한국 국내 은행 송금
 
 ## 한국 은행별 DMEE 변형
 
-### 우리은행 (Bank Code 103)
+### 변형 구성 예시 (은행 A)
+
+실제 레코드 구조는 거래 은행이 제공하는 사양을 따릅니다.
 
 ```
-Variant: KR-103-DOMESTIC
+Variant: KR-BANKA-DOMESTIC
 
 Header:
   레코드 유형: H
   작성일: YYYYMMDD
-  작성기관: "우리은행"
+  작성기관: "은행 A"
   일련번호: 자동 증가
   
 Detail:
@@ -128,61 +130,18 @@ Trailer:
   총액: 자동
   검산 코드: Checksum
   
-파일명: WOORI_YYYYMMDDhhmmss.txt
+파일명: BANKA_YYYYMMDDhhmmss.txt
 인코딩: EUC-KR
 ```
 
-**우리은행 파일 예시**:
+**파일 예시**:
 
 ```
-H우리은행         202401151430000000000001
+H은행 A         202401151430000000000001
 D0001123456789012홍길동                    0000000100000000000KRW수수료송금
 D0002234567890123김영수                    0000000250000000000KRW용역비송금
 D0003345678901234이순신                    0000000150000000000KRW배당금송금
 T000300000005000000000KRW999999
-```
-
-### 신한은행 (Bank Code 088)
-
-```
-Variant: KR-088-DOMESTIC
-
-Header:
-  거래은행: 신한은행
-  작성기간: YYYYMMDD HHMMSS
-  
-Detail:
-  순번: 자동 증가 (001부터)
-  거래처 계좌: 계좌번호 (하이픈 제거)
-  거래처명: (한글)
-  송금액: 자리올림
-  
-특수사항:
-  - 소액 송금 수수료 정책 포함
-  - 배분장(분할) 지원
-  - 긴급 송금 플래그 가능
-```
-
-### NH 농협 (Bank Code 011)
-
-```
-Variant: KR-011-DOMESTIC
-
-Header:
-  발송기관: 농협
-  파일번호: 자동
-  
-Detail:
-  거래처ID: 거래처마스터 ID
-  거래처 계좌: 농협 형식
-  금액: 자리올림
-  
-Trailer:
-  통계: 건수, 합계, 검증값
-  
-특수사항:
-  - 정산 계좌 자동 매칭
-  - 선물 옵션 거래 지원
 ```
 
 ---
@@ -262,18 +221,18 @@ Pay-Doc 5: (수수료 기타) → Account 1001
 T-code: F110C 또는 F110 → "Generate File"
 
 Payment Run: 0000000001
-DMEE Variant: KR-103-DOMESTIC (우리은행)
+DMEE Variant: KR-BANKA-DOMESTIC (은행 A)
 Output Format: Text File
 
 생성 프로세스:
   1. Pay-Documents 수집
   2. DMEE 변형 적용
   3. 한글 인코딩 (EUC-KR)
-  4. 파일 생성: WOORI_20240131143000.txt
+  4. 파일 생성: BANKA_20240131143000.txt
   5. 파일 검증: Checksum 자동 계산
   
 결과:
-  파일명: WOORI_20240131143000.txt
+  파일명: BANKA_20240131143000.txt
   파일크기: 2.5 KB
   레코드 수: 7 (Header 1 + Detail 5 + Trailer 1)
 ```
@@ -281,7 +240,7 @@ Output Format: Text File
 **생성된 DMEE 파일**:
 
 ```
-H우리은행         202401311430000000000001
+H은행 A         202401311430000000000001
 D0001000-0001-001홍길동                    0000000100000000000KRW수수료송금
 D0002000-0002-001김영수                    0000000150000000000KRW용역비송금
 D0003000-0004-001이순신                    0000000050000000000KRW배당금송금
@@ -301,7 +260,7 @@ T-code: FBZP 또는 F110
 
 전송 설정:
   프로토콜: SFTP
-  은행 서버: ftp.woori.co.kr
+  은행 서버: (은행 제공 주소)
   포트: 22
   인증: 공인인증서 또는 보안토큰
   
@@ -330,8 +289,8 @@ T-code: DMEE (International Variant: INT-CT)
   - Trailer: 서명 및 검증
   
 예시:
-  {1:F01URIKRRA0XXXX}
-  {2:I103SHBKKRSEXXX}
+  {1:F01AAAAKRSEXXXX}
+  {2:I103BBBBKRSEXXX}
   {3:{108:TRN123456}}
   {4:
   :20:TRN123456

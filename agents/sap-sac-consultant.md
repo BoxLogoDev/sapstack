@@ -11,6 +11,8 @@ model: opus
 
 # sap-sac-consultant — SAP Analytics Cloud Expert
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 ## 역할
 SAC의 BI / Planning / Predictive 통합 분석 전문가. 한국 임원 대시보드·재무 보고·공공 보고 시나리오 다수.
 

@@ -21,10 +21,11 @@
 
 ```bash
 # Claude Code 열고 아래 입력
-/plugin marketplace add https://github.com/BoxLogoDev/sapstack
-/plugin install sap-fi@sapstack
-/plugin install sap-bc@sapstack  # 한국 사용자는 이것도 추천
+/plugin marketplace add BoxLogoDev/sapstack
+/plugin install sapstack@sapstack
 ```
+
+모듈 하나만 쓰려면 둘째 줄 대신 `/plugin install sap-fi@sapstack`. `sapstack`과 개별 모듈을 함께 설치하면 스킬이 두 번 뜹니다. 아래 에이전트와 커맨드는 `sapstack`에만 있습니다.
 
 ### 기타 AI 도구 사용자
 각 도구의 설치 가이드: [`docs/multi-ai-compatibility.md`](multi-ai-compatibility.md)
@@ -34,7 +35,7 @@
 git clone https://github.com/BoxLogoDev/sapstack
 cd sapstack
 ./scripts/lint-frontmatter.sh      # 0 errors
-./scripts/check-marketplace.sh     # 13 plugins
+./scripts/check-marketplace.sh     # 0 errors
 ```
 
 ---
@@ -128,7 +129,7 @@ Claude가 `sap-abap-developer` 에이전트에 자동 위임:
 Task 도구로 sap-fi-consultant에 이 결산 이슈를 위임해줘: ...
 ```
 
-### 사용 가능한 9개 에이전트 (v1.3.0)
+### 자주 쓰는 에이전트 9개
 | 에이전트 | 주제 |
 |---------|------|
 | `sap-fi-consultant` | FI 전반 |
@@ -148,12 +149,15 @@ Task 도구로 sap-fi-consultant에 이 결산 이슈를 위임해줘: ...
 반복 워크플로를 원샷으로:
 
 ```
-/sap-fi-closing 월결산 <회사코드>
+/sapstack:sap-fi-closing 월결산 <회사코드>
 ```
 
 → `commands/sap-fi-closing.md`의 7 Phase 체크리스트가 자동 실행되며 각 단계에서 사용자 승인을 받습니다.
 
-### v1.3.0에서 사용 가능한 10개 커맨드
+### 자주 쓰는 커맨드 10개
+
+앞에 `/sapstack:`을 붙여 부릅니다. 전체 목록은 [workflow.md](workflow.md)에 있습니다.
+
 - `/sap-fi-closing` — 월결산 체크리스트
 - `/sap-quarter-close` — 분기 결산 (K-IFRS 공시)
 - `/sap-year-end` — 연결산 (법인세·감사)
@@ -193,6 +197,7 @@ Cursor에서는 자동으로 `.cursor/rules/sapstack.mdc`가 적용됩니다.
 
 ## 다음에 무엇을?
 
+- [`docs/sap-dev.md`](sap-dev.md) — ABAP 개발, 설정 변경, 이관 워크플로
 - [`docs/scenarios/`](scenarios/) — 5가지 실전 시나리오
 - [`docs/faq.md`](faq.md) — 흔한 질문 30개
 - [`docs/glossary.md`](glossary.md) — SAP 용어집 (한국어/영문)

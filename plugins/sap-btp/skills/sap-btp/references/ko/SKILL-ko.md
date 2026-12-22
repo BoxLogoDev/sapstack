@@ -46,6 +46,7 @@ my-cap-app/
 ```
 
 ### CDS 기본 예시
+<!-- abap-check: cap -->
 ```cds
 namespace my.bookshop;
 
@@ -58,6 +59,7 @@ entity Books {
 }
 ```
 
+<!-- abap-check: cap -->
 ```cds
 // srv/service.cds
 using my.bookshop as bookshop from '../db/schema';
@@ -213,7 +215,7 @@ GET /service/Books?$filter=stock gt 10
 - **카카오/네이버 로그인** — XSUAA custom IdP
 - **토스페이먼츠·KG이니시스·KCP** — REST + Webhook
 - **국세청 홈택스** — 전자세금계산서 (SAP DRC 경유)
-- **국민은행·신한은행** — Pen Banking API
+- **국내 은행** — 펌뱅킹 API
 
 ### 한국어 i18n
 - CAP `_i18n/messages_ko.properties` 지원

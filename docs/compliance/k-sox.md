@@ -507,7 +507,7 @@ status: "CLOSED"
 
 - [한국상법 제45조](https://www.law.go.kr/) — Record retention requirement (5 years)
 - [자본시장법 시행령 제7장](https://www.law.go.kr/) — ICFR disclosure requirements
-- [내부회계관리기준](https://www.ksox.or.kr/) — Official K-SOX framework
+- 내부회계관리기준 — Official K-SOX framework
 - [SAP Authorization Best Practices](https://support.sap.com/notes) — Segregation of duties
 - [SAP Transport Management Guide](https://support.sap.com/crmchangelog) — Change control
 

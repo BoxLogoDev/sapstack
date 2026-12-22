@@ -7,7 +7,7 @@
 ## 🔑 环境信息收集
 
 1. 当前 ECC 版本 (EhP) + 数据库 + Unicode 状态
-2. 目标 S/4HANA 版本 (2022/2023/2024)
+2. 目标 S/4HANA 版本 (2022/2023/2025)
 3. 部署模式 (本地 / RISE / Cloud PE)
 4. 国家本地化依赖度
 
@@ -37,22 +37,22 @@
 
 ## 📚 关键工具
 
-- **Readiness Check**: `/SDF/RC_START_CHECK` — 自动分析简化项影响
+- **Simplification Item-Check**: `/SDF/RC_START_CHECK` — 必须执行, 由 SUM 调用
+- **SAP Readiness Check**: 运行 `RC_COLLECT_ANALYSIS_DATA` 后上传 — 用于规划 (SNOTE 2913617)
 - **SUM (Software Update Manager)**: Brownfield 主工具
 - **DMO (Database Migration Option)**: 数据库 + 软件同步转换
-- **SUMCT**: Unicode 转换 (ECC non-Unicode → Unicode)
-- **SAP Note Analyzer**: 目标版本 Note 影响分析
+- **非 Unicode ECC**: 分两步 — 先做带 Unicode 转换的升级, 再做 S/4HANA 转换
 
 ## 🇨🇳 中国本地化风险
 
 - **金税系统改造** — 增值税专用发票接口可能需重构 (考虑 SAP DRC)
-- **CN CVI 简化项** — 增值税科目结构变更
+- **CVI 税号** — 按国家分配税类别, 无效税号会阻止加载
 - **中国版本 Note** — Country Version China 专属 Note 大量
-- **国内 SI 依赖** — 用友、汉得、东软等加速器版本
+- **合作伙伴工具** — 依赖之前先确认成本和范围
 
 ## ⚠️ 必经步骤
 1. 执行 **Readiness Check** (AS-IS 影响分析)
-2. 执行 **Custom Code ATC** (`S4HANA_READINESS` 变式)
+2. 执行 **Custom Code ATC** (`S4HANA_READINESS_<版本>` 变式)
 3. **双切换模拟** — 至少 2 轮
 4. **业务用户 UAT** — 推荐 STG 环境
 
@@ -62,4 +62,3 @@
 
 ## 📖 参考
 - `../simplification-items.md`
-- `../atc-readiness-check.md`

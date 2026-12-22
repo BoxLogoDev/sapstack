@@ -1,239 +1,142 @@
 <div align="center">
 
-# 🏛 sapstack
+# sapstack
 
-<img src="docs/assets/mascot/standard-en.png" alt="標準さん — sapstack マスコット" width="280" />
+<img src="docs/assets/mascot/standard-en.png" alt="sapstack のマスコット、Ms. Standard。マグカップを持ち、少し笑って片手を上げている" width="360" />
 
-_「SAPでは標準なので変更できません。」 — 標準さん ([ブランドガイド](MASCOT.md))_
+**「標準なので、できません。…あ、ちょっと待ってください。できる方法、探してみます。」**<br />
+<sub>Ms. Standard。経理でこの言葉を聞いていた人が、SAP 運用に移って言う側になりました。([紹介](MASCOT.md#in-english)、英語)</sub>
 
-### AI コーディング アシスタント向け SAP 企業運用プラットフォーム
+AI コーディングツールに入れる SAP 開発・運用の知識
 
 [![npm](https://img.shields.io/npm/v/@boxlogodev/sapstack-mcp?label=npm&color=cb3837)](https://www.npmjs.com/package/@boxlogodev/sapstack-mcp)
-[![release](https://img.shields.io/github/v/release/BoxLogoDev/sapstack?label=release&color=2ea043)](https://github.com/BoxLogoDev/sapstack/releases)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![languages](https://img.shields.io/badge/languages-6-orange)](#)
 
-**24 プラグイン · 20 エージェント · 22 コマンド · MCP 23 ツール (npm) · VS Code 拡張 v2.4.0 · 8 AI ツール対応 · 6 か国 · 6 言語 · コンプライアンス対応**
-
-🌐 [🇰🇷 한국어](README.md) · [🇬🇧 English](README.en.md) · [🇨🇳 中文](README.zh.md) · [🇯🇵 日本語](README.ja.md) · [🇩🇪 Deutsch](README.de.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+[한국어](README.md) · [English](README.en.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Tiếng Việt](README.vi.md)
 
 </div>
 
----
+SAP の仕事を AI に任せると、存在しない T-code を作ったり、確認せずに「解決しました」と言ったりすることがあります。sapstack は、AI に SAP 担当者と同じ進め方をさせるオープンソースのプラグインです。
 
-## sapstack とは？
+- **開発**: ABAP、設定変更、移送を、依頼からエビデンスまで手順どおりに進めます。まず標準でできるかを確認します。
+- **運用**: 障害を仮説、確認、対処、ロールバックの順に絞り込みます。SAP への接続は不要です。
+- **知識**: 23 モジュールの T-code、業務手順、ECC と S/4HANA の違いを根拠に答えます。
 
-**sapstack** は Claude、Copilot、Cursor などの AI ツールに **SAP 専門知識を注入**するオープンソースプラットフォームです。SAP 運用の全ライフサイクル — **Configure → Implement → Operate → Diagnose → Optimize** — をカバーします。
+## インストール
+
+Claude Code で 2 行入力します。全モジュール、エージェント、コマンド、開発スタックが入ります。
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│ SAP 運用担当 ─┐                                               │
-│              ├─→ [AI Tool] ←── sapstack ──→ SAP 知識         │
-│ 新人教育者 ───┤      ↓                       + IMG ガイド      │
-│              ├── Evidence Loop               + ベストプラクティス │
-│ コンサル ─────┘   (4ターン診断)              + コンプライアンス │
-└──────────────────────────────────────────────────────────────┘
+/plugin marketplace add BoxLogoDev/sapstack
+/plugin install sapstack@sapstack
 ```
 
-> 意思決定の原則は [**ETHOS.md**](ETHOS.md) — 実証優先 · 証拠ファースト · ハードコード禁止 · ECC≠S/4 · 現場用語 · 運用者が決める。
+あとは普段の言葉で質問してください。作業を任せるときは次のように始めます。
 
----
+```
+/sapstack:standard-mode 出荷先のない受注伝票は保存できないようにしたい。S/4HANA 2023、オンプレミス
+/sapstack:sap-dev-help 何から始めればいいか分かりません
+F110 を実行したら、1 社だけ 'No valid payment method' が出ます
+```
 
-## 👥 こんな方へ
+- 1 モジュールだけでよければ、2 行目を `/plugin install sap-fi@sapstack` のように変えます。**`sapstack` か個別モジュールか、どちらか一方を選んでください。** 両方入れるとスキルが二重に表示されます。
+- 個別モジュールに入るのは、そのモジュールのスキルだけです。コンサルタントエージェント、コマンド、`data/` は `sapstack` にだけ入っています。
+- コマンドにはプラグイン名が付きます。例: `/sapstack:sap-fi-closing`
+- 初めての方は [5 分スタート](docs/quickstart-5min.md)(韓国語)をどうぞ。
 
-| あなたは… | sapstack はこうします |
+## 開発スタック
+
+入口は 1 つ、`/sapstack:standard-mode`(Ms. Standard モード)です。作業に合うプレイブックを選び、その手順を ToDo リストにして進めます。
+
+| 状況 | プレイブック |
 |---|---|
-| **SAP 運用担当**（現場、締めに追われる） | 障害を **Evidence Loop（4ターン）** で診断 — 仮説→証拠→検証→ロールバック、ライブ接続不要。症状コマンド（`/sap-migo-debug`、`/sap-payment-run-debug` …）ですぐ開始。 |
-| **新人教育者 / 新規入社者** | `sap-tutor` が質問を分類してモジュール専門家に委任し、答えを初心者向けに翻訳。T-code + メニューパスを常に併記。 |
-| **SAP コンサル / パートナー** | 24 モジュールの知識 + IMG 構成 + 3層ベストプラクティス + コンプライアンスを AI ツールに注入し、顧客環境ごとに素早く適用。 |
+| 仕組みや実現可否を知りたい | [investigation](plugins/sap-dev/skills/standard-mode/playbooks/investigation.md) |
+| 壊れた、ダンプした、遅い | [incident-fix](plugins/sap-dev/skills/standard-mode/playbooks/incident-fix.md) · [short-dump](plugins/sap-dev/skills/standard-mode/playbooks/short-dump.md) · [performance](plugins/sap-dev/skills/standard-mode/playbooks/performance.md) |
+| 機能を変える、新しく作る | [enhancement](plugins/sap-dev/skills/standard-mode/playbooks/enhancement.md) · [new-development](plugins/sap-dev/skills/standard-mode/playbooks/new-development.md) · [interface](plugins/sap-dev/skills/standard-mode/playbooks/interface.md) · [config-change](plugins/sap-dev/skills/standard-mode/playbooks/config-change.md) |
+| S/4HANA へ移す、整理する | [custom-code-migration](plugins/sap-dev/skills/standard-mode/playbooks/custom-code-migration.md) · [refactoring](plugins/sap-dev/skills/standard-mode/playbooks/refactoring.md) |
+| レビューして移送する | [code-review](plugins/sap-dev/skills/standard-mode/playbooks/code-review.md) · [transport-release](plugins/sap-dev/skills/standard-mode/playbooks/transport-release.md) |
 
----
+スキルを単独で呼ぶこともできます。
 
-## 🧭 Golden Path — いつ何を使うか
-
-バラバラのツールではなく、**一本の道**です。完全ガイド: **[docs/workflow.md](docs/workflow.md)** · 完成度ギャップ分析: [docs/gstack-gap-analysis.md](docs/gstack-gap-analysis.md)
-
-| やりたいこと | 進む道 |
+| スキル | 答える問い |
 |---|---|
-| 手早く事実回答 | **Quick Advisory** — そのまま質問 |
-| 障害診断 | **Evidence Loop**（4ターン）→ モジュール consultant / 症状コマンド |
-| モジュールが不明 | `sap-tutor`（分類して専門家に委任） |
-| 設定（IMG）の問題 | `/sap-img-guide` |
-| 期末決算 | `/sap-fi-closing` → `/sap-quarter-close` → `/sap-year-end` |
-| プロジェクトに貢献 | メンテナ Golden Path |
+| [fit-to-standard](plugins/sap-dev/skills/fit-to-standard/SKILL.md) | 標準、設定、拡張、アドオンのどれが適切で、コストはどれくらいか |
+| [abap-test-first](plugins/sap-dev/skills/abap-test-first/SKILL.md) | 直す前に、どのテストが失敗するべきか |
+| [abap-interrogate](plugins/sap-dev/skills/abap-interrogate/SKILL.md) | どの入力がこの変更を壊すか |
+| [transport-blast-radius](plugins/sap-dev/skills/transport-blast-radius/SKILL.md) | この移送は他の何を壊し、どう戻すか |
 
-> 詰まったら一段上（Evidence Loop）へ、分からなければ `sap-tutor` から。
+判断の根拠になる主張には証拠レベルが付きます。聞いた(said)、読んだ(read)、ツールで検査した(checked)、DEV で実行した(ran in DEV)、実際のシステムで確認した(observed in target)。「解決」と言うのは最後のレベルだけです。
 
----
+DEV または abapGit リポジトリ向けの ABAP とテストを書きます。共有オブジェクトの有効化、リリース、インポートは人が行います。QAS と PRD には書き込みません。詳細: [開発ガイド](docs/sap-dev.md)(韓国語)
 
-## ✅ 実際の動き (See it work)
+構成は Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)(MIT)を参考にしました。文章と SAP の内容は sapstack のために書き起こしたものです。
 
-**シナリオ**：_「MIGO で入庫を転記しようとしても失敗し続けます。」_ — Evidence Loop は断定せず証拠で絞り込みます。
+## 運用: Evidence Loop
+
+障害は一度で断定せず、4 ターンで絞り込みます。仮説には反証条件が、対処にはロールバック計画が付きます。
 
 ```
-Turn 1 · INTAKE      まず環境：ECC(EhP?) / S/4(リリース?)、移動タイプ (MvT)、
-                     エラーメッセージ全文 (M7 xxx)。
-Turn 2 · HYPOTHESIS  A：転記期間が未オープン — 確認：MMRV で現在期間が転記日と一致するか？
-                     （反証：一致すれば A を棄却）
-                     B：移動タイプ / 勘定決定 (OBYC) — 確認：…
-Turn 3 · COLLECT     （運用者が MMRV を実行 → 結果を報告）
-Turn 4 · VERIFY      期間不一致を確認 → Fix：MMPV で期間を繰り越し（先にシミュレーション、
-                     Transport 経由）。ロールバック計画 + 関連 SAP Note ポインタを同梱。
+症状      「MIGO で入庫を転記しようとしても、ずっとエラーになります」
+1 受付    リリース、移動タイプ、M7 メッセージの番号と全文を聞く
+2 仮説    A. 品目の期間が開いていない。MMRV の当期が転記日付に合っていれば棄却
+          B. 勘定設定 (OBYC) がない。期間のメッセージなら棄却
+3 確認    運用担当者が MMRV を照会して結果を伝える
+4 検証    A で確定。担当者が会社コードと期間を確認し、MMPV で開く。
+          期間の繰越は戻しにくいため、実行前にその点を伝える
 ```
 
-> 各仮説には**反証基準**、各修正には**ロールバック計画**。本番への直接書き込みなし — 運用者が決定します。(→ [ETHOS](ETHOS.md))
+よくある状況にはコマンドがあります。全 22 個は[ワークフロー](docs/workflow.md)(韓国語)にあります。
 
----
+| 状況 | 開始点 |
+|---|---|
+| 月次、四半期、年次決算 | `sap-fi-closing` · `sap-quarter-close` · `sap-year-end` |
+| 入庫、支払、韓国の電子税金計算書 | `sap-migo-debug` · `sap-payment-run-debug` · `sap-korean-tax-invoice-debug` |
+| 移送失敗、性能、S/4HANA 準備状況 | `sap-transport-debug` · `sap-performance-check` · `sap-s4-readiness` |
+| IMG 設定、マスタデータ | `sap-img-guide` · `sap-master-data-check` |
+| 複数ターンの診断 | `sap-session-start` · `sap-session-add-evidence` · `sap-session-next-turn` |
+| モジュールが分からない、SAP が初めて | `sap-tutor` エージェント |
 
-## 主要機能
-
-### 🎯 SAP 全モジュール対応
-FI · CO · TR · MM · SD · PP · HCM · PM · QM · WM · EWM · ABAP · BASIS · BTP · SFSF · S4Mig · GTS · BC · **Cloud PE** · Session
-
-### 🤖 19 の専門エージェント + 1 SAP チューター
-16 モジュールコンサルタント (FI·CO·TR·MM·SD·PP·PM·QM·EWM·HCM·IBP·SAC·Ariba·Integration-Cloud·Cloud·BASIS) + ABAP developer + Integration advisor + S4 migration advisor + **SAP tutor**（新人教育）
-
-### 🔁 Evidence Loop (v1.5+)
-ライブ SAP 接続なしで診断 — **INTAKE → HYPOTHESIS → COLLECT → VERIFY** 4ターン構造、反証条件必須、ロールバックペア必須
-
-### 🏗 IMG 構成フレームワーク (v1.6+)
-76 の SPRO ベース構成ガイド — 構成手順、ECC と S/4 の差異、検証方法
-
-### 📋 3層ベストプラクティス
-**Operational**（日常）· **Period-End**（期末）· **Governance**（ガバナンス）— 23 モジュールに体系適用
-
-### 🌐 6言語対応 (v1.7+)
-한국어 · English · 中文 · 日本語 · Deutsch · Tiếng Việt — 24 モジュール × 5 言語 = 120 quick-guide
-
-### ☁️ S/4HANA Cloud PE 対応
-Clean Core · Key User Extensibility · 3-Tier Extension · Fit-to-Standard · Cloud ALM
-
-### 🚀 MCP Runtime (v2.0+)
-`@boxlogodev/sapstack-mcp` — Claude Desktop で Evidence Loop をフル実行。**23 ツール + 12 プロンプト + 9 リソース**。
-
-### 💻 VS Code Extension (v2.4.0)
-セッション管理サイドバー · YAML 検証 · Webview レンダリング · File Watcher
-
-### 🛡 コンプライアンス対応 (v2.0+)
-K-SOX · SOC 2 · ISO 27001 · GDPR · 分離ネットワーク展開 · PII 自動マスキング
-
----
-
-## クイック スタート
-
-### ⚡ 5分オンボーディング（推奨スタート）
-非開発者でもインストールから初回診断までコマンド1つ。詳細: [docs/quickstart-5min.md](docs/quickstart-5min.md)
-```bash
-git clone https://github.com/BoxLogoDev/sapstack.git && cd sapstack
-./setup.sh        # Windows: ./setup.ps1   ·   点検のみ: ./setup.sh --check
-```
-
-### Claude Code
-```bash
-/plugin marketplace add https://github.com/BoxLogoDev/sapstack
-/plugin install sap-fi@sapstack sap-session@sapstack
-```
-
-### NPM (MCP サーバー)
-```bash
-npm install -g @boxlogodev/sapstack-mcp
-sapstack-mcp --sessions-dir ~/.sapstack/sessions
-```
-
-### VS Code Extension
-VS Code Marketplace で "sapstack" を検索 → Install ·（または [GitHub Release](https://github.com/BoxLogoDev/sapstack/releases) の `.vsix` を直接インストール）
-
-### Amazon Kiro IDE
-```bash
-git submodule add https://github.com/BoxLogoDev/sapstack sapstack
-cp sapstack/.kiro/settings/mcp.json .kiro/settings/
-cp sapstack/.kiro/steering/*.md .kiro/steering/
-```
-
-### その他 (Codex / Copilot / Cursor / Continue.dev / Aider)
-リポジトリを clone → 自動認識。詳細：[docs/multi-ai-compatibility.md](docs/multi-ai-compatibility.md)
-
----
-
-## Universal Rules
-
-1. **ハードコード厳禁** — 会社コード・GL 勘定・組織単位の固定値禁止
-2. **環境インテーク優先** — SAP リリース・展開モデル・会社コードを先に確認
-3. **ECC と S/4HANA を明示区別** — バージョン別の動作差を明確に
-4. **Transport 必須** — 本番変更は常に Transport 経由
-5. **シミュレーション先行** — AFAB、F.13、FAGL_FC_VAL、MR11、F110 など
-6. **SE16N 編集禁止** — 本番データの直接編集を推奨しない
-7. **T-code + SPRO パス** — すべての操作に両方を提供
-8. **韓国語は現場用語優先** — 二重表記 "코스트 센터 (원가센터, KOSTL)"
-
-> これらのルールの*なぜ*は [**ETHOS.md**](ETHOS.md)、全運用ルールは [CLAUDE.md](CLAUDE.md) を参照。
-
----
-
-## 学習パス
-
-| レベル | パス |
-|------|------|
-| 🆕 **入門** | [チュートリアル (15分)](docs/tutorial.md) → [FAQ](docs/faq.md) |
-| 📘 **実践** | [シナリオ 5本](docs/scenarios/) → [用語集](docs/glossary.md) |
-| 🧭 **ワークフロー** | [Golden Path](docs/workflow.md) → [ギャップ分析](docs/gstack-gap-analysis.md) |
-| 🏗 **深掘り** | [アーキテクチャ](docs/architecture.md) → [Multi-AI ガイド](docs/multi-ai-compatibility.md) |
-| 🔒 **セキュリティ** | [SECURITY.md](SECURITY.md) → [コンプライアンス](docs/compliance/) |
-| 🤝 **貢献** | [CONTRIBUTING](CONTRIBUTING.md) → [ロードマップ](docs/roadmap.md) |
-
----
-
-## データ資産
-
-| 資産 | 数量 | ファイル |
-|------|------|------|
-| 確定 T-code | 361 | [`data/tcodes.yaml`](data/tcodes.yaml) |
-| 自然言語 症状インデックス | 90（6言語） | [`data/symptom-index.yaml`](data/symptom-index.yaml) |
-| 確定 SAP Note/KBA | 112 | [`data/sap-notes.yaml`](data/sap-notes.yaml) |
-| 多言語 Synonyms | 80+ terms × 6 langs | [`data/synonyms.yaml`](data/synonyms.yaml) |
-| 期末シーケンス | 24 ステップ | [`data/period-end-sequence.yaml`](data/period-end-sequence.yaml) |
-| 業種マトリクス | 7 industries | [`data/industry-matrix.yaml`](data/industry-matrix.yaml) |
-
----
-
-## プラグイン カタログ
+## モジュール
 
 | 領域 | プラグイン |
-|------|----------|
-| 💰 **財務** | [sap-fi](plugins/sap-fi/) · [sap-co](plugins/sap-co/) · [sap-tr](plugins/sap-tr/) |
-| 📦 **ロジスティクス** | [sap-mm](plugins/sap-mm/) · [sap-sd](plugins/sap-sd/) · [sap-pp](plugins/sap-pp/) · [sap-pm](plugins/sap-pm/) · [sap-qm](plugins/sap-qm/) · [sap-wm](plugins/sap-wm/) · [sap-ewm](plugins/sap-ewm/) |
-| 👥 **人事** | [sap-hcm](plugins/sap-hcm/) · [sap-sfsf](plugins/sap-sfsf/) |
-| 💻 **技術** | [sap-abap](plugins/sap-abap/) · [sap-s4-migration](plugins/sap-s4-migration/) · [sap-btp](plugins/sap-btp/) · [sap-basis](plugins/sap-basis/) · [sap-cloud](plugins/sap-cloud/) |
-| ☁️ **クラウド/統合** | [sap-ibp](plugins/sap-ibp/) · [sap-sac](plugins/sap-sac/) · [sap-ariba](plugins/sap-ariba/) · [sap-integration-cloud](plugins/sap-integration-cloud/) |
-| 🇰🇷 **韓国/グローバル** | [sap-bc](plugins/sap-bc/) · [sap-gts](plugins/sap-gts/) |
-| 🔁 **メタ** | [sap-session](plugins/sap-session/) (Evidence Loop) |
+|---|---|
+| 財務 | [sap-fi](plugins/sap-fi/) · [sap-co](plugins/sap-co/) · [sap-tr](plugins/sap-tr/) |
+| ロジスティクス | [sap-mm](plugins/sap-mm/) · [sap-sd](plugins/sap-sd/) · [sap-pp](plugins/sap-pp/) · [sap-pm](plugins/sap-pm/) · [sap-qm](plugins/sap-qm/) · [sap-wm](plugins/sap-wm/) · [sap-ewm](plugins/sap-ewm/) |
+| 人事 | [sap-hcm](plugins/sap-hcm/) · [sap-sfsf](plugins/sap-sfsf/) |
+| 技術 | [sap-abap](plugins/sap-abap/) · [sap-s4-migration](plugins/sap-s4-migration/) · [sap-btp](plugins/sap-btp/) · [sap-basis](plugins/sap-basis/) · [sap-bc](plugins/sap-bc/) · [sap-cloud](plugins/sap-cloud/) |
+| クラウド、連携、貿易 | [sap-ibp](plugins/sap-ibp/) · [sap-sac](plugins/sap-sac/) · [sap-ariba](plugins/sap-ariba/) · [sap-integration-cloud](plugins/sap-integration-cloud/) · [sap-gts](plugins/sap-gts/) |
+| 診断 | [sap-session](plugins/sap-session/) |
 
----
+各モジュールに、英語のスキルと、韓国語、英語、中国語、日本語、ドイツ語、ベトナム語のクイックガイドがあります。IMG ガイドは 16 モジュール分、76 件です。`sap-bc` は、ネットワーク分離、電子税金計算書、K-SOX など韓国の Basis の話題を扱います。
 
-## 多言語レビュー — 貢献歓迎
+共有データは [`data/`](data/) にあります。T-code レジストリ、症状 90 件(韓国語と英語、一部は日本語、中国語、ドイツ語、ベトナム語)、SAP Note と KBA 112 件、同義語、24 段階の決算手順、3 業種。[`country/`](country/) には 6 か国分の資料があります。
 
-5言語（en/zh/ja/de/vi）の quick-guide は **Claude 作成のドラフト**です。各言語のネイティブ + SAP ドメイン専門家のレビューを歓迎します。
+## その他のツール
 
-- 手順 · 評価基準 · PR 形式：**[docs/TRANSLATION-REVIEW.md](docs/TRANSLATION-REVIEW.md)**
-- フィードバック：[Translation Feedback issue](https://github.com/BoxLogoDev/sapstack/issues/new?template=translation-feedback.md)
-- T-code/Note 番号は翻訳対象外（原形維持）
+| ツール | 方法 |
+|---|---|
+| Codex CLI、Copilot、Cursor、Continue.dev、Aider、Kiro、Cody、Windsurf、JetBrains AI | リポジトリをクローンすると、各ツール用の指示ファイルが入っています。[ツール別ガイド](docs/multi-ai-compatibility.md)(韓国語) |
+| Claude Desktop などの MCP クライアント | `npm install -g @boxlogodev/sapstack-mcp`。20 ツール、10 プロンプト、セッション保存 |
+| VS Code | Evidence Loop のセッションを管理する拡張機能。Marketplace にはまだありません。ソースは [`extension/`](extension/) にあります |
 
----
+npm パッケージは別にリリースしています。開発スタックは npm パッケージにも VS Code 拡張機能にもまだ含まれていません。
 
-## ライセンス & 貢献
+## 限界
 
-**MIT License** — 商用・非商用ともに自由。著作権表示を保持。
+- SAP への接続機能は含まれていません。DEV に接続した ADT や MCP ツールがすでにある場合も、使うのは DEV だけです。
+- 開発スタックを実際の SAP システムで最初から最後まで動かした記録は、まだありません。ABAP の例は abaplint による構文検査だけを行いました。
+- 診断精度と削減時間は測定していません。[評価ツール](docs/eval/methodology.md)はありますが、実測の記録はありません。
+- 英語、中国語、日本語、ドイツ語、ベトナム語のクイックガイドは AI が書いた草稿で、[レビュー待ち](docs/TRANSLATION-REVIEW.md)です。
+- 間違えることがあります。本番の前にテストし、判断は担当者が行ってください。貼り付ける前に顧客名と個人情報を消してください。
 
-- 🐛 [バグ報告](https://github.com/BoxLogoDev/sapstack/issues/new?template=bug_report.md)
-- ✨ [機能リクエスト](https://github.com/BoxLogoDev/sapstack/issues/new?template=feature_request.md)
-- 💬 [ディスカッション](https://github.com/BoxLogoDev/sapstack/discussions)
-- 📖 [貢献ガイド](CONTRIBUTING.md)
+## 関連資料
 
----
+- 原則: [ETHOS](ETHOS.md) · 全ルール: [CLAUDE.md](CLAUDE.md)
+- 学ぶ: [チュートリアル](docs/tutorial.md) · [5 つのシナリオ](docs/scenarios/) · [用語集](docs/glossary.md) · [FAQ](docs/faq.md)
+- 監査とセキュリティの参考資料: [コンプライアンス](docs/compliance/) · [SECURITY](SECURITY.md)
+- 今後: [ロードマップ](docs/roadmap.md) · [変更履歴](CHANGELOG.md)
+- 参加: [貢献ガイド](CONTRIBUTING.md) · [Issue](https://github.com/BoxLogoDev/sapstack/issues)
 
-<div align="center">
+## ライセンス
 
-**Made with 🇰🇷 by [@BoxLogoDev](https://github.com/BoxLogoDev)**
-Built for Korean SAP consultants · Shared with the global community
-
-</div>
+[MIT](LICENSE)。sapstack は SAP SE とは関係のない非公式のコミュニティプロジェクトです。SAP および関連製品名は SAP SE の商標です。

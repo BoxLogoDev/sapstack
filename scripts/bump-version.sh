@@ -7,7 +7,8 @@
 #
 # 업데이트 대상 (single source of truth):
 #   - package.json (root)
-#   - .claude-plugin/marketplace.json
+#   - .claude-plugin/marketplace.json (최상위 + 모든 플러그인 엔트리)
+#   - .claude-plugin/plugin.json, plugins/*/.claude-plugin/plugin.json
 #   - mcp/package.json
 #   - mcp/sapstack-server.json
 #   - extension/package.json
@@ -24,16 +25,30 @@ cd "$REPO_ROOT"
 TARGETS=(
   "package.json"
   ".claude-plugin/marketplace.json"
+  ".claude-plugin/plugin.json"
   "mcp/package.json"
   "mcp/sapstack-server.json"
   "extension/package.json"
 )
+for manifest in plugins/*/.claude-plugin/plugin.json; do
+  [[ -f "$manifest" ]] && TARGETS+=("$manifest")
+done
 
-# version 필드를 추출 (jq 없이 sed로, 첫 매치만)
+# 설치 버전은 저장소 버전과 같다. version이 그대로면 사용자는 업데이트를 받지 못하므로
+# marketplace.json은 엔트리의 version까지 모두 함께 올린다.
+is_all_versions_file() {
+  [[ "$1" == ".claude-plugin/marketplace.json" ]]
+}
+
+# version 값을 추출. marketplace.json은 서로 다른 값을 모두, 나머지는 첫 매치만.
 extract_version() {
-  local file="$1"
-  [[ -f "$file" ]] || { echo ""; return; }
-  sed -nE 's/.*"version"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$file" | head -1
+  local file="$1" all
+  all=$(sed -nE 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$file")
+  if is_all_versions_file "$file"; then
+    sort -u <<< "$all" | paste -sd ' ' -
+  else
+    sed -n 1p <<< "$all"
+  fi
 }
 
 # --check 모드: 모든 파일의 version이 동일한지 검증
@@ -41,34 +56,29 @@ if [[ "${1:-}" == "--check" ]]; then
   echo "🔍 sapstack 버전 sync 검증"
   echo ""
 
-  declare -A versions
-  mismatch=0
+  # 기준 버전 = root package.json
+  ref_version=$(extract_version package.json)
+  if [[ -z "$ref_version" ]]; then
+    echo "❌ 기준 파일(package.json)에서 version을 찾을 수 없음"
+    exit 1
+  fi
+
+  mismatches=""
   for f in "${TARGETS[@]}"; do
     if [[ ! -f "$f" ]]; then
       echo "  ⚠️  $f — 파일 없음 (skip)"
       continue
     fi
     v=$(extract_version "$f")
-    versions["$f"]="$v"
     echo "  📄 $f → $v"
+    if [[ "$v" != "$ref_version" ]]; then
+      mismatches="$mismatches❌ Mismatch: $f = $v (기준: $ref_version)"$'\n'
+    fi
   done
   echo ""
 
-  # 기준 버전 = root package.json
-  ref_version="${versions[package.json]:-}"
-  if [[ -z "$ref_version" ]]; then
-    echo "❌ 기준 파일(package.json)에서 version을 찾을 수 없음"
-    exit 1
-  fi
-
-  for f in "${!versions[@]}"; do
-    if [[ "${versions[$f]}" != "$ref_version" ]]; then
-      echo "❌ Mismatch: $f = ${versions[$f]} (기준: $ref_version)"
-      mismatch=1
-    fi
-  done
-
-  if [[ $mismatch -eq 1 ]]; then
+  if [[ -n "$mismatches" ]]; then
+    printf '%s' "$mismatches"
     echo ""
     echo "❌ 버전 sync 실패. ./scripts/bump-version.sh <version> 으로 일괄 갱신 필요."
     exit 1
@@ -109,17 +119,24 @@ fi
 echo "📦 sapstack 버전 업데이트: $NEW_VERSION"
 echo ""
 
-# 각 파일에서 version 필드 치환 (첫 번째 매치만 안전하게)
+# version 치환: 첫 매치만, marketplace.json은 전부. awk라서 BSD/GNU 동작이 같다.
 update_version() {
-  local file="$1"
+  local file="$1" all=0 tmp
   if [[ ! -f "$file" ]]; then
     echo "  ⚠️  $file — 파일 없음 (skip)"
     return
   fi
-  # macOS/BSD/GNU sed 호환을 위해 -i.bak 사용
-  sed -i.bak -E "0,/\"version\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/s//\"version\": \"$NEW_VERSION\"/" "$file" 2>/dev/null || \
-    sed -i.bak -E "s/\"version\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"version\": \"$NEW_VERSION\"/" "$file"
-  rm -f "$file.bak"
+  if is_all_versions_file "$file"; then all=1; fi
+  tmp=$(mktemp)
+  awk -v v="$NEW_VERSION" -v all="$all" '
+    (all || !done) && /^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"[^"]*"/ {
+      sub(/"version"[[:space:]]*:[[:space:]]*"[^"]*"/, "\"version\": \"" v "\"")
+      done = 1
+    }
+    { print }
+  ' "$file" > "$tmp"
+  cat "$tmp" > "$file"   # 파일 권한 유지
+  rm -f "$tmp"
   echo "  ✅ $file"
 }
 

@@ -5,6 +5,8 @@ argument-hint: [벤더번호 또는 Run ID]
 
 # F110 Payment Run 디버그
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 입력: `$ARGUMENTS`
 
 ## 🎯 목표
@@ -53,7 +55,7 @@ F110 지급실행 실패 시 파라미터부터 DME 생성까지 단계별 원�
 - **FI12** (ECC) / **NWBC → Bank Account Management** (S/4):
   - House bank ID
   - Account ID
-  - Bank key (한국 은행 코드 — 국민/신한/우리/하나 등)
+  - Bank key (한국 은행 코드)
 - 체크:
   - Bank account balance 적정한가 (FF.5 — Bank Statement)
   - Outgoing payments 계정 매핑
@@ -61,9 +63,8 @@ F110 지급실행 실패 시 파라미터부터 DME 생성까지 단계별 원�
 ### Step 6. Payment Medium (DME)
 - **DMEE**: DME Engine Tree
 - 한국 특화:
-  - **KEB 국민은행 전용 포맷** 커스텀 사례 다수
   - 은행별 XML/Flat file 구조 다름
-  - 환경은행 ACH (자동이체) 연동 시 별도 Tree
+  - 은행 ACH (자동이체) 연동 시 별도 Tree
 - 체크:
   - Payment method에 DMEE format 할당됐는지
   - OBPM1/OBPM4 — Payment Medium Format 설정

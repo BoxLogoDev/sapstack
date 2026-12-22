@@ -1,0 +1,45 @@
+{
+  "global": {
+    "files": "/src/**/*.*",
+    "skipGeneratedGatewayClasses": true,
+    "skipGeneratedPersistentClasses": true,
+    "skipGeneratedFunctionGroups": true
+  },
+  "dependencies": [],
+  "syntax": {
+    "version": "v740sp08",
+    "errorNamespace": "^(Z|Y|LCL_|LTC_|LTH_|LIF_|TY_)"
+  },
+  "rules": {
+    "parser_error": true,
+    "check_syntax": true,
+    "unknown_types": true,
+    "uncaught_exception": true,
+    "unsecure_fae": true,
+    "select_performance": true,
+    "db_operation_in_loop": true,
+    "check_subrc": true,
+    "modify_only_own_db_tables": {
+      "reportDynamic": true,
+      "ownTables": "^[yz]"
+    },
+    "call_transaction_authority_check": true,
+    "dangerous_statement": true,
+    "try_cast_empty_catch": true,
+    "sy_modification": true,
+    "unit_test_assertions": true,
+    "unused_variables": {
+      "severity": "Warning"
+    },
+    "obsolete_statement": {
+      "severity": "Warning"
+    },
+    "method_length": {
+      "severity": "Warning",
+      "statements": 100
+    },
+    "sql_escape_host_variables": {
+      "severity": "Warning"
+    }
+  }
+}

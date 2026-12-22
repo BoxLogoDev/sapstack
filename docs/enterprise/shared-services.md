@@ -34,12 +34,12 @@ Global Company (Head Office)
 
 ### 가치
 
-| 가치 | 정량화 | 한국 사례 |
-|------|--------|---------|
-| **원가 절감** | 30-40% FTE 감소 | 삼성: AP 처리 비용 33% ↓ |
-| **프로세스 표준화** | 프로세스 편차 ↓ 80% | LG: 결산 기간 15일→8일 |
-| **확장성** | 신사업 인수 시 IT 투자 최소화 | 현대차그룹: 인수 시간 70% ↓ |
-| **감시 능력** | 감사 효율성 ↑ 50% | 한국은행: 콤플라이언스 위반 0 |
+| 가치 | 효과 |
+|------|--------|
+| **원가 절감** | FTE 감소 |
+| **프로세스 표준화** | 프로세스 편차 ↓ |
+| **확장성** | 신사업 인수 시 IT 투자 최소화 |
+| **감시 능력** | 감사 효율성 ↑ |
 
 ---
 
@@ -258,7 +258,7 @@ CC 1100: GL 190100 = 0
 Evidence Loop:
 1. FBL3N (CC 1000) → "Due-to 잔액 50만원 (예상: 0)"
 2. FBL3N (CC 1100) → "Due-from 잔액 45만원 (예상: 0)"
-3. FB09 → "CC 간 미소거 잔액 5만원 차이"
+3. FS10N → "CC 간 미소거 잔액 5만원 차이"
 4. FB05 (Document Log) → "Cross-Company Posting AB 12/15 기록"
 
 진단:
@@ -267,7 +267,7 @@ Evidence Loop:
 
 추천:
 - OB94 (Exchange Rate Adjustment) 실행
-- FB09로 재검증
+- FS10N로 재검증
 - 미소거 건은 FBU1 (Cross-Company Clearing)으로 정산
 ```
 
@@ -433,7 +433,7 @@ Evidence Loop:
 "Procure-to-Pay 프로세스 병목: GR 입력.
 원인: 창고 인원 부족 (1명 → 3명 필요).
 영향: Invoice 처리 SLA 23% 미충족.
-추천: RPA (UiPath) 도입 → GR 입력 자동화 (예상 80% 시간 절감)"
+추천: RPA 도입 → GR 입력 자동화"
 ```
 
 ---
@@ -600,7 +600,7 @@ sapstack Role:
 | 매일 | Invoice 입력 | AP Team | F-43 (Type AB) |
 | 매일 | Goods Receipt | Warehouse | MIGO |
 | 매주 (금) | Payment Run | AP Manager | F110 |
-| 매주 (월) | GL Reconciliation | GL Specialist | FB09, FBL1N |
+| 매주 (월) | GL Reconciliation | GL Specialist | FS10N, FBL1N |
 | 월초 (1-5일) | Period Close | SSC Manager | FCMONITOR |
 | 월 2회 | IC Clearing | FI Specialist | FBU1 |
 | 월 1회 | Vendor Reconciliation | Vendor Admin | FK03, FBL3N |
@@ -626,15 +626,13 @@ sapstack Role:
 
 ---
 
-## 10. SSC 도입 실패 사례 & sapstack의 역할
+## 10. SSC 위험 시나리오 & sapstack의 역할
 
-### Case 1: "권한 충돌로 인한 부정 거래"
+### 시나리오 1: "권한 충돌로 인한 부정 거래"
 
 ```
 상황:
-- 모 대기업 SSC 도입 2년차
-- CFO: "연간 부정 행위 적발 0건"
-- 실제: 내부 감사에서 Vendor Fraud 발견 (40억 원)
+- 권한 충돌을 이용한 Vendor Fraud가 내부 감사에서 발견됨
 
 근본원인:
 - SoD 정책: Vendor Master 생성 + Invoice 승인 분리
@@ -661,7 +659,7 @@ Immediate Action:
 3. Exception Monitoring (SK020) 강화"
 ```
 
-### Case 2: "Period Close 지연"
+### 시나리오 2: "Period Close 지연"
 
 ```
 증상:
@@ -672,7 +670,7 @@ Immediate Action:
 1. FCMONITOR → "월별 Open Period가 3주로 연장됨"
    (이유: CC 1100, 1200에서 IC Clearing 미완료)
 2. FBL3N → "CC 1100의 Due-from 미소거 150억 원"
-3. FB09 → "GL 190000 (IC Due-to) 분석:"
+3. FS10N → "GL 190000 (IC Due-to) 분석:"
    - CC 1000: -50억 (정상)
    - CC 1100: +40억 (불일치!)
    - CC 1200: +20억 (불일치!)
@@ -706,7 +704,7 @@ SSC는 **프로세스 표준화**, **비용 절감**, **규정 준수**의 삼�
 **sapstack의 역할**:
 
 1. **SoD Violation 조기 탐지** → SUIM + PFCG 자동 분석
-2. **IC Reconciliation 모니터링** → FBL3N + FB09 지속 검증
+2. **IC Reconciliation 모니터링** → FBL3N + FS10N 지속 검증
 3. **Period Close 병목 식별** → FCMONITOR Timeline 분석
 4. **SLA 준수율 추적** → Service Desk 통합
 5. **감사 증거 수집** → Document Trail + Exception Log

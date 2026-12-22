@@ -159,10 +159,6 @@ Message: Number range not maintained for document type XX
 - 130253: Number range maintenance for documents
 - 155499: Negative numbers in number ranges
 
-**한국 제조기업 사례**:
-- 현대제철 사례: 평로 강관 사업부 회계 분리 시 번호범위 동기화 미흡 → 전표 입력 불가
-- 포스코 사례: 년초 신사업부 개설 시 사전 준비 미흡 → 1월 결산 지연
-
 **관련 T-codes**:
 - FBN1: 전표 번호범위 정의
 - FBN2: 외부 번호 지정 활성화

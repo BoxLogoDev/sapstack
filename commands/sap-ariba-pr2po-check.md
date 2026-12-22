@@ -6,6 +6,8 @@ allowed-tools: Read, Grep, Glob
 
 # /sap-ariba-pr2po-check — Ariba PR-to-PO 흐름 진단
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 ## 사용 시점
 - PR 승인이 stuck (며칠 대기)
 - PR → PO 자동 변환 실패

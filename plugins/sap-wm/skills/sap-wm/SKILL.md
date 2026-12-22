@@ -313,7 +313,7 @@ Simple warehouse management without bins/sections. Each plant manages own goods 
 - **반납창고** (return WH) ← defects
 
 **필수 기능**:
-- **바코드/RF 터미널**: CJ, Coupang, Samsung parts (standard)
+- **바코드/RF 터미널**
 - **팔레트 관리**: 식료품, 전자부품 (high-volume)
 - **냉장/냉동**: Separate ST with capacity limits
 - **선입선출 (FIFO) 강제**: 식품/의약품 — picking strategy 01 MUST be used

@@ -8,13 +8,13 @@
 ### 1.1 명명 규칙 (Naming Convention)
 - 클래스: `ZCL_<DOMAIN>_<PURPOSE>` (예: `ZCL_FI_DOCUMENT_VALIDATOR`)
 - 인터페이스: `ZIF_*`
-- 함수 그룹: `Z<DOMAIN>` (≤ 26자)
+- 함수 그룹: `Z<DOMAIN>`
 - 트랜잭션: `Z*` / `Y*` (Z 우선)
 - DB 테이블: `Z*`, 인덱스는 별도 객체
 
 ### 1.2 코딩 표준
 - ABAP Objects 우선 (Procedural 회피)
-- `TYPE TABLE OF` + LOOP 사용, `SELECT *` 금지
+- 필요한 필드만 SELECT, LOOP 안의 SELECT 금지
 - FOR ALL ENTRIES → JOIN 또는 CDS view 선호
 - 메시지: T100 + 한국어 + 영문 보조
 - 주석: 한국어 OK (회사 정책 따라)
@@ -39,15 +39,15 @@
 ## 3. 보안 거버넌스
 
 ### 3.1 ABAP Security
-- SQL Injection: 동적 SQL 모든 입력 sanitize
-- Open SQL: `WHERE ... = lv_input` 형태로 binding
+- SQL Injection: 동적 SQL 입력은 `CL_ABAP_DYN_PRG` 또는 허용 목록으로 검증
+- Open SQL: `WHERE ... = @lv_input` 호스트 변수로 전달
 - Open File: AUTHORITY-CHECK 우선
 - RFC: 인증·암호화 (SNC 또는 TLS)
 
 ### 3.2 데이터 보호
 - PII 필드 (주민번호·계좌) 노출 자제
 - 마스킹 함수 라이브러리 사용
-- AUTHORITY-CHECK OBJECT `S_TCODE`, `S_DEVELOP` 강제
+- 업무 데이터에 맞는 권한 오브젝트로 `AUTHORITY-CHECK` + `sy-subrc` 확인 (`S_TCODE`만으로는 데이터가 보호되지 않음)
 
 ## 4. 한국 특화
 
@@ -58,7 +58,6 @@
 
 ### 4.2 한국어 처리
 - 유니코드 시스템 (Unicode-enabled) 필수
-- 자모 분리·결합 함수 활용 (BAPI_KO_*)
 - 한국어 OCR/PDF 인코딩 명시 (UTF-8 또는 CP949)
 
 ## 5. 거버넌스 지표

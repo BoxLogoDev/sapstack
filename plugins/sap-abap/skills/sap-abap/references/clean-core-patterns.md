@@ -1,169 +1,163 @@
 # Clean Core Patterns — ABAP Extensibility Guide
 
-## Extensibility Tier Decision Flowchart
+## Clean core levels
+
+SAP replaced the three-tier model with four levels in August 2025. An extension gets the level of its weakest object.
+
+| Level | What it uses | Examples | Upgrade risk |
+|---|---|---|---|
+| A | Released APIs and extension points | Key-user extensions, ABAP Cloud on the stack, side-by-side on SAP BTP | Lowest: release contract |
+| B | Classic APIs that SAP has nominated | Documented BAPIs, BAdIs, user exits, `CL_GUI_ALV_GRID`, SAP GUI | Low: documented, no formal contract |
+| C | SAP objects that are neither released nor classic API | Internal function modules and classes, read access to SAP tables | Medium: SAP may change them, check every upgrade |
+| D | Objects and techniques SAP advises against | Modifications, write access to SAP tables, implicit enhancements, `noAPI` objects | High: plan the removal |
+
+Where to look up an object: the Cloudification Repository viewer (sap.github.io/abap-atc-cr-cv-s4hc) or ADT → Properties → API State.
+
+ATC support:
+
+- S/4HANA 2025 FPS01 or later: variant `ABAP_CLEAN_CORE_DEVELOPMENT`. Level B gives priority 3, C priority 2, D priority 1.
+- S/4HANA 2023 and 2025 before FPS01: copy `ABAP_CLOUD_DEVELOPMENT_DEFAULT` and add the checks "Usage of APIs", "Allowed SAP enhancement technologies", "Critical statements" and "Search for customer modifications".
+
+## Decision
 
 ```
-Is the change needed in S/4HANA Cloud Public Edition?
-  YES → Tier 1 (Key User) only — no ABAP coding
+Does configuration or a standard app cover it?
+  YES → configure. Stop.
   NO  ↓
-
-Is on-premise or RISE (Private Cloud)?
-  YES → Tier 2 (BTP side-by-side) OR Tier 3 (on-stack ABAP CBO)
-        ↓
-        Is tight integration / low latency required?
-          YES → Tier 3: on-stack RAP or ABAP enhancement
-          NO  → Tier 2: BTP CAP side-by-side (preferred for Clean Core)
-
-Is it a UI extension only?
-  YES → Tier 1 Adaptation (key user UI adaptation) or Tier 2 (Fiori extension)
+Is it a field, a simple rule or a UI change on a supported object?
+  YES → key-user extensibility (level A)
+  NO  ↓
+Does it need the same transaction (LUW) or data next to S/4HANA?
+  YES → on the stack
+        Released BAdI / API exists → ABAP Cloud (level A)
+        Only a classic API exists  → wrap it in one Standard ABAP class (level B)
+        Nothing exists             → request the API from SAP; document level C or D and an exit plan
+  NO  → side-by-side on SAP BTP (level A)
 ```
 
-## Extensibility Tiers Summary
-
-| Tier | Name | Who | Tools | Available Where |
-|------|------|-----|-------|----------------|
-| 1 | Key User | Functional users | Custom fields, BRF+, Custom Business Objects | All deployments |
-| 2 | Side-by-side | Developers | CAP, BTP ABAP, Fiori, Integration Suite | All deployments |
-| 3 | On-stack | ABAP developers | ABAP CBO, RAP, BAdI, Enhancement Spots | On-premise + RISE only |
+| Route | ECC | S/4HANA on-premise / RISE | Cloud PE |
+|---|---|---|---|
+| Key-user extensibility | ✗ | ✓ | ✓ |
+| On-stack ABAP Cloud (developer extensibility) | ✗ | ✓ from 2022 | ✓ with the three-system landscape |
+| Side-by-side on BTP | ✓ through APIs | ✓ | ✓ |
+| Standard ABAP on the stack | ✓ | ✓ | ✗ |
 
 ---
 
-## Tier 1 — Key User Extensions (No Code)
+## Key-user extensions
 
-### Custom Fields
-- Path: Adapt UI → Custom Fields and Logic → Custom Fields
-- Adds fields to existing SAP Fiori screens
-- Data stored in extension table (e.g., YY1_* fields)
-- Available in: all deployments
-
-### Custom Logic (BRF+)
-- Path: Custom Fields and Logic → Custom Logic
-- Event-based business rules (IF condition THEN action)
-- No ABAP knowledge required
-- Executes as part of standard SAP processing
-
-### Custom Business Objects (CBO)
-- Path: Custom Fields and Logic → Custom Business Objects
-- Create new standalone business objects with Fiori UI
-- OData service generated automatically
-- Available in: all deployments
+- **Custom fields**: app Custom Fields. The field gets the prefix `YY1_`. Publish it to the screens, reports and APIs that need it.
+- **Custom logic**: app Custom Logic. It implements a released cloud BAdI in restricted ABAP. It is code: review and test it like code.
+- **Custom business object**: own small object with UI and OData service. App Custom Business Objects. Here "CBO" is this app, while in Korean projects "CBO" means any custom development. Ask which one is meant.
+- Moves through the landscape with a software collection or a transport, never by typing it again in production.
 
 ---
 
-## Tier 2 — BTP Side-by-Side Extensions
+## Side-by-side extensions on SAP BTP
 
-### When to Use CAP (Cloud Application Programming Model)
+Use it when the extension has its own lifecycle, own users or its own data. Runtimes: CAP (Node.js, Java) or the ABAP environment with RAP.
 
-✅ Use CAP when:
-- New standalone application (not tight integration with core)
-- Decoupled lifecycle from S/4HANA upgrades
-- Cloud-native, scalable, multi-tenant requirements
-- Team has Node.js or Java skills
-
-❌ Don't use CAP when:
-- Low-latency synchronous integration required
-- Complex transactional processing across many tables
-- Heavy use of SAP-specific processing (e.g., payroll schemas, MRP logic)
-
-### Event-Driven Extension Pattern
+Do not use it when a synchronous check has to stop the S/4HANA document, or when every step needs large volumes of S/4HANA data.
 
 ```
-S/4HANA Business Event (e.g., SalesOrderCreated.v1)
-  → SAP Event Mesh (publish)
-    → BTP CAP subscriber (consume)
-      → Custom logic + HANA Cloud persistence
-        → Fiori Elements UI or API
+S/4HANA business event (for example sales order created)
+  → event broker on BTP
+    → subscriber in CAP or ABAP
+      → calls back a released API when it needs more data
 ```
 
-Supported S/4HANA events: check SAP API Business Hub → Events tab per API
+- Look up the event name and payload on the SAP Business Accelerator Hub. Do not guess them.
+- Events may arrive twice or late. The subscriber must be repeatable.
+- Every S/4HANA call needs an error path: who sees the failure, who repeats it.
 
 ---
 
-## Tier 3 — On-Stack ABAP (On-Premise + RISE Only)
+## On-stack ABAP
 
-### RAP (RESTful ABAP Programming Model) — Preferred for New Development
+| Aspect | Classic ABAP | ABAP Cloud with RAP |
+|---|---|---|
+| Data access | SELECT and DML on tables | CDS entities, EML, released APIs |
+| UI | SAP GUI, Web Dynpro | Fiori elements through a service binding |
+| Transaction | `COMMIT WORK` in the program | RAP save sequence. No `COMMIT WORK` in handlers |
+| Syntax check | Standard | Forbidden statements and unreleased APIs are errors |
+| Cloud PE | Not available | Available |
 
-Use RAP when building new S/4HANA business objects that:
-- Need transactional processing (create / update / delete)
-- Require Fiori Elements OData V4 UI
-- Must follow Clean Core patterns (even on-premise)
-- Are custom objects (Z-namespace)
+RAP objects need explicit parts: CDS entity, behavior definition, behavior pool, service definition, service binding. Nothing is published by the behavior definition alone.
 
-### RAP vs Classic ABAP
-
-| Aspect | Classic ABAP | RAP |
-|--------|-------------|-----|
-| Data access | Direct SELECT + DML | CDS Entity + behavior definition |
-| UI | Module pool / Web Dynpro | Fiori Elements (OData V4 auto-generated) |
-| Testing | Manual / ABAP Unit | ABAP Unit (mandatory) |
-| Transport | Workbench request | Workbench request (same) |
-| Performance | Manual optimization | Framework-optimized |
-| Cloud PE | Not supported | Supported (if no deprecated APIs used) |
-
-### Enhancement Spots vs BAdI
-
-| Approach | When | How |
-|----------|------|-----|
-| BAdI (New) | SAP-defined extensibility point exists | SE19 → Create enhancement implementation |
-| Enhancement Spot | No BAdI exists, need code injection | SE18 (define) → SE19 (implement) |
-| Classic User Exit | ECC only, EXIT_* function modules exist | SMOD → CMOD — avoid in S/4HANA |
+| Enhancement | What it is | Tool |
+|---|---|---|
+| New BAdI | Defined extension point with interface and filter | SE18 definition, SE19 implementation |
+| Classic BAdI | Older type, called through `CL_EXITHANDLER` | SE18 / SE19 |
+| Customer exit | `EXIT_*` function module in a project | SMOD shows it, CMOD activates it |
+| User exit | Form routine in an SAP include for customers (for example in sales) | SE38 / ADT with the object key where required |
+| Explicit enhancement point or section | Place in the code that SAP prepared | Enhancement mode of the editor |
+| Implicit enhancement | Start or end of a routine, not prepared by SAP | Enhancement mode of the editor. Level D |
 
 ---
 
 ## Key CDS Annotations by Use Case
 
-### Access Control
-```abap
-@AccessControl.authorizationCheck: #CHECK          " DCL required
-@AccessControl.authorizationCheck: #NOT_REQUIRED   " Open access (use carefully)
-@AccessControl.authorizationCheck: #PRIVILEGED_ONLY " Only called by privileged context
+### Access control
+```cds
+// In the CDS entity. One value only.
+//   #CHECK          default: warning when no access control exists
+//   #MANDATORY      an access control must exist
+//   #NOT_REQUIRED   no warning; an existing access control still applies
+//   #NOT_ALLOWED    access control is switched off
+@AccessControl.authorizationCheck: #CHECK
 ```
 
-### OData Exposure
-```abap
-@OData.entityType.name: 'MyEntityType'
-@OData.publish: true   " Publish as OData service (classic)
-" For RAP: use behavior definition — OData published automatically
-```
+The restriction itself is a separate object, the DCL role:
 
-### Search and Filter
-```abap
-@Search.searchable: true
-@Search.defaultSearchElement: true   " Field included in fuzzy search
-@ObjectModel.filter.transformedRequiredInResultSet: true
-```
-
-### Aggregation
-```abap
-@DefaultAggregation: #SUM            " For amount fields
-@DefaultAggregation: #MAX            " For date fields
-@Semantics.amount.currencyCode: 'Currency'   " Link amount to currency field
-@Semantics.currencyCode: true        " Mark as currency code field
-```
-
-### Authorization
-```abap
-@ObjectModel.representativeKey: 'CompanyCode'
-" Used in DCL:
-define role ZI_MyEntity_DCL {
+```cds
+@EndUserText.label: 'Access control for ZI_MyEntity'
+@MappingRole: true
+define role ZI_MyEntity {
   grant select on ZI_MyEntity
-    where (CompanyCode) = aspect pfcg_auth(F_BKPF_BUK, BUKRS, ACTVT='03');
+    where ( CompanyCode ) = aspect pfcg_auth( F_BKPF_BUK, BUKRS, ACTVT = '03' );
 }
 ```
 
+ABAP SQL returns fewer rows without an error when the user lacks authorization. Test with a restricted user.
+
+### Amounts and quantities
+```cds
+@Semantics.amount.currencyCode: 'Currency'
+```
+```cds
+@Semantics.quantity.unitOfMeasure: 'BaseUnit'
+```
+
+### Search
+```cds
+@Search.searchable: true
+```
+```cds
+@Search.defaultSearchElement: true
+```
+
+### Aggregation
+```cds
+@Aggregation.default: #SUM
+```
+
+Older views use `@DefaultAggregation: #SUM`. Follow the style of the surrounding model.
+
+### OData
+New services: service definition plus service binding. `@OData.publish: true` belongs to older CDS views with an SQL view name.
+
 ---
 
-## Clean Core Compliance Checklist
+## Clean Core Checklist
 
 ```
-□ No SELECT on deprecated tables (BSEG, MKPF/MSEG, BSID/BSAD/BSIK/BSAK)
-□ No CALL TRANSACTION in background-capable programs
-□ No SAP standard object modifications (use enhancement spots / BAdIs)
-□ No direct WRITE to SAP standard database tables (use BAPIs / RAP)
-□ CDS views used as data access layer (not direct table SELECTs)
-□ ABAP Unit tests included for all custom logic
-□ ATC check clean — no Priority 1 or 2 findings
-□ Uses only released SAP APIs (check API release status in SE80)
+□ Level (A, B, C, D) recorded for every extension, with the reason for C and D
+□ No modification, no write access to SAP tables
+□ Released successor used where one exists
+□ Classic APIs wrapped in one place, not spread through the code
+□ Access control created for every CDS entity with business data
+□ ABAP Unit tests for custom logic
+□ ATC clean — no Priority 1 or 2 findings
 □ No hardcoded organizational values
-□ Transport request in Z/Y package (not $TMP)
+□ Object in a transportable package, not $TMP
 ```

@@ -46,7 +46,7 @@ SPRO → Quality Management → Quality Notification
 Customer Complaint (고객 불만)
 └─→ T-code: IW21 (Create Notification Q1)
     ├── Customer: ABC Co. (고객사)
-    ├── Product: BEARING-NSK-25 (제품)
+    ├── Product: BEARING-25 (제품)
     ├── Issue: "베어링에서 소음 발생"
     ├── Defect Code: NOISE_ABNORMAL (소음)
     ├── Required End Date: 7일 (긴급)
@@ -113,15 +113,15 @@ QA 검사 중 불합격 발견 (Usage Decision = REJECTED)
 ```
 입고 검사 불합격 (Usage Decision = REJECTED)
 └─→ Q3 Notification 자동 생성 (QA34 UD 결정 후)
-    ├── Supplier: NSK (공급업체)
-    ├── Lot: NSK-20240101-500 (입고 로트)
+    ├── Supplier: 공급사 A (공급업체)
+    ├── Lot: LOT-20240101-500 (입고 로트)
     ├── Qty: 500 pcs
     ├── Defect: Bearing outer diameter OD = 24.88mm (Spec: 25.00±0.05)
     ├── Qty Defective: 50 pcs (10%)
     └─→ Q3-000001 자동 생성
 └─→ Approval: Purchasing Manager 검토 + 승인
 └─→ Partner Determination: Supplier Quality Manager에게 이메일
-    ├── Subject: "Quality Issue — Lot NSK-20240101-500"
+    ├── Subject: "Quality Issue — Lot LOT-20240101-500"
     ├── Attachment: Inspection Report + Measurement Data
     └─→ Request SCAR (Supplier Corrective Action Request) — 5일 내 제출
 └─→ Follow-up Actions:
@@ -216,7 +216,7 @@ Condition: Defect Code = DIM-ERROR or EQUIPMENT-ISSUE
 
 Rule 3: Q3 (공급업체불량) 파트너 배정
 
-Condition: Notification Type = Q3 + Supplier = NSK
+Condition: Notification Type = Q3 + Supplier = 공급사 A
 ├── Primary: Supplier Contact Person (Database에서 자동 조회)
 │   └─→ From: Purchasing Manager
 │   └─→ Subject: "Quality Issue Notification — Corrective Action Required"
@@ -224,14 +224,14 @@ Condition: Notification Type = Q3 + Supplier = NSK
 └─→ Attach: Inspection Report + Measurement Data
 
 Example Flow:
-Q3-000001 Created (Supplier NSK, Batch 500 pcs)
+Q3-000001 Created (Supplier 공급사 A, Batch 500 pcs)
 └─→ Status = NEW
 └─→ Purchasing Manager 검토 & 승인
 └─→ Status = APPROVED
 └─→ System 자동 발송:
-    ├── Email To: NSK Quality Manager (contacts.nskorea@nsk.jp)
+    ├── Email To: 공급사 A Quality Manager
     ├── CC: Our Purchasing Manager, Quality Manager
-    ├── Subject: "NSK Notification Q3-000001: Quality Issue on Lot 500pcs"
+    ├── Subject: "공급사 A Notification Q3-000001: Quality Issue on Lot 500pcs"
     └─→ Request: "Please provide SCAR within 5 business days"
 ```
 
@@ -251,7 +251,7 @@ Q3-000001 Created (Supplier NSK, Batch 500 pcs)
 
 테스트 2: Q3 공급업체불량 + 자동 SCAR 요청
 ├── Create Notification Q3
-├── Supplier: NSK
+├── Supplier: 공급사 A
 ├── Purchasing Manager 승인 필수 ✅
 ├── 승인 후 Email 자동 발송 ✅
 ├── Q3 Notification과 자동 Credit Memo 연결 ✅

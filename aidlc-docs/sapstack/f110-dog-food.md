@@ -358,7 +358,7 @@ Evidence Loop가 **기존 단발형 커맨드와 비교해 진짜로 나은 결�
 ##### 🌐 Localization Sign-off
 - 🇰🇷 KR: sap-fi-consultant — **signed off**
   - 한국 국내 벤더의 이체 Payment Method 'T' 사용 적절
-  - KEB 국민은행 등 한국 은행 코드 체계와 정합
+  - 한국 은행 코드 체계와 정합
   - 전자세금계산서 원천세 처리에 영향 없음
 
 ### 📜 세션 요약

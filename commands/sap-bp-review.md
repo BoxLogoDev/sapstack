@@ -5,6 +5,8 @@ argument-hint: <모듈> [operational|period-end|governance|all]
 
 # SAP Best Practice 준수 리뷰
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 입력: `$ARGUMENTS`
 
 ## 목표
@@ -23,7 +25,7 @@ argument-hint: <모듈> [operational|period-end|governance|all]
 
 ### Step 2 — Best Practice 로드
 1. 공통 BP: `docs/best-practices/` 문서 참조
-2. 모듈별 BP: `plugins/sap-{모듈}/references/best-practices/` 문서 참조
+2. 모듈별 BP: `plugins/sap-{모듈}/skills/sap-{모듈}/references/best-practices/` 문서 참조
 3. 업종별 가이드: `docs/industry/` 참조 (해당 시)
 
 ### Step 3 — 체크리스트 리뷰

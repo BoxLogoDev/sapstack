@@ -27,7 +27,7 @@ sapstack은 원래 Claude Code의 plugin marketplace 포맷(`plugins/*/skills/*/
 | **Continue.dev** | `.continuerc.json` (아직 없음) | ⏳ v1.3 예정 |
 | **Aider** | `CONVENTIONS.md` (선택) | ⏳ v1.3 예정 |
 
-각 파일은 같은 **Universal Rules**, **Response Format**, **13개 모듈 목록**, **데이터 자산 위치**를 담고 있습니다. 어떤 AI를 쓰든 답변 품질이 일관되도록 하는 것이 목적입니다.
+각 파일은 같은 **Universal Rules**, **Response Format**, **모듈 목록**, **데이터 자산 위치**를 담고 있습니다. 어떤 AI를 쓰든 답변 품질이 일관되도록 하는 것이 목적입니다.
 
 ---
 
@@ -36,19 +36,19 @@ sapstack은 원래 Claude Code의 plugin marketplace 포맷(`plugins/*/skills/*/
 ### 1. Claude Code (네이티브)
 
 ```bash
-/plugin marketplace add https://github.com/BoxLogoDev/sapstack
-/plugin install sap-fi@sapstack
-/plugin install sap-abap@sapstack
-/plugin install sap-bc@sapstack    # 한국 BC 컨설턴트 특화
+/plugin marketplace add BoxLogoDev/sapstack
+/plugin install sapstack@sapstack
 ```
+
+한 모듈만 필요하면 둘째 줄 대신 `/plugin install sap-fi@sapstack`처럼 설치합니다. 둘을 함께 설치하지 마세요. 에이전트, 커맨드, `data/`는 `sapstack`에만 들어 있습니다.
 
 그 다음 자연어로 질문하면 키워드(MIRO, FB01, ABAP 등)에 따라 관련 SKILL.md가 자동 활성화됩니다.
 
 서브에이전트 위임:
 ```
-/sap-fi-closing 월결산 KR01
-/sap-abap-review Z_CUSTOM_REPORT.abap
-/sap-s4-readiness --auto
+/sapstack:sap-fi-closing 월결산 KR01
+/sapstack:sap-abap-review Z_CUSTOM_REPORT.abap
+/sapstack:sap-s4-readiness --auto
 ```
 
 ### 2. OpenAI Codex CLI

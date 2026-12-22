@@ -6,6 +6,8 @@ allowed-tools: Read, Grep, Glob
 
 # /sap-sac-story-review — SAC Story 종합 리뷰
 
+> **파일 경로**: 이 문서의 `plugins/`, `data/`, `docs/`, `schemas/`, `agents/`, `commands/` 경로는 sapstack 설치 루트 `${CLAUDE_PLUGIN_ROOT}` 기준입니다 (변수가 치환되지 않고 그대로 보이면 sapstack 저장소 루트로 읽으세요). `.sapstack/`은 현재 프로젝트 기준입니다.
+
 ## 사용 시점
 - 신규 Story 출시 전 마지막 검토
 - 임원 대시보드 품질 검증

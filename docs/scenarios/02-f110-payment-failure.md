@@ -1,12 +1,12 @@
 # 시나리오 2 — F110 지급실행 DME 생성 실패
 
 ## 🎬 상황
-월말 F110 지급실행 중 Proposal은 성공했는데 **Payment 단계에서 DME 파일이 생성되지 않음**. 한국 국민은행 연동 사용 중.
+월말 F110 지급실행 중 Proposal은 성공했는데 **Payment 단계에서 DME 파일이 생성되지 않음**. 한국 은행 연동 사용 중.
 
 ## 💬 사용자 질문
 ```
 F110에서 Proposal은 됐는데 Payment 단계에서 DME가 안 나와요.
-KB(국민은행) 포맷 사용 중이고 어제까지는 정상이었어요.
+거래 은행 전용 포맷 사용 중이고 어제까지는 정상이었어요.
 ```
 
 ## 🤖 답변 흐름
@@ -23,20 +23,20 @@ KB(국민은행) 포맷 사용 중이고 어제까지는 정상이었어요.
 
 ```markdown
 ## 🔍 Issue
-F110 Payment 단계에서 DME 파일 미생성 — 국민은행 포맷
+F110 Payment 단계에서 DME 파일 미생성 — 은행 전용 포맷
 
 ## 🧠 Root Cause (확률 순)
 1. **DMEE Tree 설정 누락** — Payment Method에 포맷 미할당
 2. **하우스뱅크 Account ID 변경** — 기존 할당 끊김
 3. **SM59 외부 출력 경로 권한** — OS 레벨 write 실패
-4. **국민은행 포맷 버전 변경** — 은행에서 스펙 업데이트
+4. **은행 포맷 버전 변경** — 은행에서 스펙 업데이트
 
 ## ✅ Check
 1. **FBZP** → Payment Method → DMEE Format Tree
-2. **DMEE** → KB 트리 활성화 상태
+2. **DMEE** → 은행 포맷 트리 활성화 상태
 3. **SM37** → Payment Run 관련 Job 로그
 4. **SMICM** → 은행 연동 HTTP 서비스 (전송 경우)
-5. 파일 경로: /usr/sap/<SID>/DATA/KB_<runid>.txt
+5. 파일 경로: /usr/sap/<SID>/DATA/<은행>_<runid>.txt
 
 ## 🛠 Fix
 ### Case A: Format Tree 재할당
@@ -44,13 +44,13 @@ F110 Payment 단계에서 DME 파일 미생성 — 국민은행 포맷
 2. Payment Method → Format Tree 필드 확인
 3. DMEE 트리명 입력 → Save → Transport
 
-### Case B: 국민은행 포맷 업데이트
-1. SAP OSS / 국민은행 IT에서 최신 DMEE tree 구조 확인
+### Case B: 은행 포맷 업데이트
+1. SAP OSS / 거래 은행 IT에서 최신 DMEE tree 구조 확인
 2. DMEE → Import → 테스트 (test run)
 3. 실제 운영 반영 (Transport 경유)
 
 ## 🛡 Prevention
-- **은행 포맷 변경 구독** (국민은행 IT 공지)
+- **은행 포맷 변경 구독** (거래 은행 공지)
 - **Monthly DME test run** (월말 전 사전 검증)
 - F110 모니터링 대시보드 — 실패 시 즉시 알림
 

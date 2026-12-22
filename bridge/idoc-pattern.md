@@ -91,7 +91,7 @@ IDoc은 SAP의 **레거시이지만 여전히 핵심**인 비동기 메시지 �
 
 ## 한국 현장
 
-- 대기업 EDI: 삼성 SCN, LG SC, 현대 H-Connect 등 자체 표준
+- 대기업 EDI: 거래처별 자체 표준 (거래처 사양서 확인)
 - IDoc 변환: SAP CPI 또는 third-party EAI (Webmethods, Tibco)
 - 망분리 환경: IDoc Port를 별도 격리된 서버로 분리
 

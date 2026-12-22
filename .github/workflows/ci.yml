@@ -15,6 +15,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Install jq
         run: sudo apt-get update && sudo apt-get install -y jq
 
@@ -26,6 +31,30 @@ jobs:
 
       - name: Check marketplace.json integrity
         run: ./scripts/check-marketplace.sh
+
+      # 공식 검증기와 실제 설치. 로그인이나 API 키가 필요 없다.
+      - name: Validate and install with the Claude Code CLI
+        env:
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude-config
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.354
+          claude plugin validate .
+          # 루트 검증은 스킬의 깨진 YAML을 잡지 못한다. 플러그인마다 따로 검증한다.
+          for p in plugins/*/; do claude plugin validate "$p"; done
+          claude plugin marketplace add "$PWD"
+          claude plugin install sapstack@sapstack
+          claude plugin install sap-fi@sapstack
+          claude plugin details sapstack | tee "$RUNNER_TEMP/details.txt"
+          skills=$(ls plugins/*/skills/*/SKILL.md commands/*.md | wc -l)
+          agents=$(ls agents/*.md plugins/*/agents/*.md | wc -l)
+          grep -F "Skills ($skills)" "$RUNNER_TEMP/details.txt"
+          grep -F "Agents ($agents)" "$RUNNER_TEMP/details.txt"
+
+      - name: Check ABAP / CDS snippets parse
+        run: |
+          npm ci --prefix scripts/abaplint --ignore-scripts
+          node scripts/check-abap-snippets.mjs --self-test
+          node scripts/check-abap-snippets.mjs
 
       - name: Check hardcoding (strict)
         run: ./scripts/check-hardcoding.sh --strict
@@ -70,3 +99,19 @@ jobs:
 
       - name: Check eval gold-set integrity (strict, API-free)
         run: ./scripts/check-eval-goldset.sh --strict
+
+  macos-scripts:
+    name: Scripts on macOS bash 3.2
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run checks with /bin/bash
+        run: |
+          /bin/bash scripts/lint-frontmatter.sh
+          /bin/bash scripts/check-marketplace.sh
+          /bin/bash scripts/check-tcodes.sh --strict
+          /bin/bash scripts/bump-version.sh --check
+          /bin/bash scripts/build-multi-ai.sh --check

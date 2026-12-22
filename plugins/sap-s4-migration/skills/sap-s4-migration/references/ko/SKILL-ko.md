@@ -1,241 +1,147 @@
 # SAP S/4HANA Migration 한국어 전문 가이드
 
-> `plugins/sap-s4-migration/skills/sap-s4-migration/SKILL.md`의 한국어 병렬 버전.
+> `plugins/sap-s4-migration/skills/sap-s4-migration/SKILL.md`의 한국어 안내입니다. SAP Note 목록은 [`../simplification-items.md`](../simplification-items.md)에 모아 두었습니다.
 
 ## 1. 환경 인테이크
-- 현재 ECC 버전 (EhP 레벨) + DB (HANA/Oracle/DB2)
-- Kernel 레벨 + Unicode 여부
-- 목표 S/4HANA 릴리스 (2022 / 2023 / 2024)
-- 배포 모델 (On-Prem / RISE / Public Cloud)
-- 커스텀 코드 규모 (객체 수)
-- Add-on 및 Industry Solution
-- 한국 Localization 의존도
-- 예산·일정·허용 다운타임
+- 현재 ECC 릴리스·EhP, DB, Unicode 여부
+- 목표 S/4HANA 릴리스 (2022 / 2023 / 2025)
+- 배포 모델 (On-Premise / RISE / Cloud PE)
+- 커스텀 코드 규모와 실제 사용 이력 유무
+- Add-on, Industry Solution, 한국 Localization 의존도
+- 클라이언트·회사코드 수, 허용 다운타임
 
 ---
 
-## 2. 3가지 경로 결정 트리
+## 2. 경로 결정
 
-### Q1. 현재 데이터 품질이 양호한가?
-- **YES** → Q2로
-- **NO** → **Greenfield** 강력 권장 (데이터 클렌징 기회)
+| 질문 | 답 | 경로 |
+|---|---|---|
+| 기존 설정과 이력 데이터를 유지하는가? | 전부 유지 | Brownfield (System Conversion) |
+| | 새로 시작 | Greenfield (New Implementation) |
+| | 일부만 | Selective Data Transition (Bluefield) |
+| 목표가 Cloud PE인가? | 예 | Greenfield만 가능 |
+| ECC가 non-Unicode인가? | 예 | 2단계: Unicode 변환을 포함한 업그레이드 → S/4HANA 전환 |
 
-### Q2. 비즈니스 프로세스 대대적 재설계 의지?
-- **YES** → Greenfield 또는 Selective
-- **NO** → Brownfield (System Conversion)
+| 경로 | 도구 | 주요 리스크 |
+|---|---|---|
+| Brownfield | SUM (DB도 바꾸면 DMO), 이후 클라이언트별 재무 데이터 마이그레이션 | 다운타임, 커스텀 코드, BP |
+| Greenfield | SAP Activate, "Migrate Your Data" 앱 (2020 이전은 LTMC) | 프로세스 결정 지연, 데이터 품질 |
+| Selective | SAP 또는 파트너 도구 | 선택 데이터의 정합성, 도구 비용 |
 
-### Q3. 허용 다운타임?
-- **48h 이상** → 표준 SUM
-- **24h 이내** → DMO + zero-downtime 옵션
-- **4h 이내** → Near-Zero Downtime (대형 고객 전용)
-
-### Q4. 커스텀 코드 양?
-- ~5,000 objects → Brownfield 현실적
-- 5,000~20,000 → ATC + 대대적 정리 필요
-- 20,000+ → Greenfield 또는 Selective 검토
+기간과 다운타임은 이 문서에서 추정하지 않습니다. 운영 복사본으로 돌린 샌드박스 전환의 실측값을 씁니다.
 
 ---
 
-## 3. 경로별 상세
+## 3. 점검 도구 두 가지를 구분
 
-### Brownfield (System Conversion)
-- **도구**: SUM (Software Update Manager) + DMO
-- **장점**: 데이터·커스텀·설정 유지, 짧은 기간
-- **단점**: 프로세스 재설계 불가, 기술 부채 승계
-- **한국 현장**: 삼성·LG·SK 대기업 주력 선택
-- **기간**: 6~12개월
-- **주요 리스크**:
-  - 커스텀 코드 S/4 호환성 (ATC)
-  - Simplification Items 영향
-  - BP 마이그레이션
+| | SAP Readiness Check | Simplification Item-Check (SI-Check) |
+|---|---|---|
+| 용도 | 초기 계획용 전체 현황 | 다운타임 전까지 정합성 정리 |
+| 실행 | `RC_COLLECT_ANALYSIS_DATA`로 수집 후 업로드 (SAP Note 2913617) | SA38에서 `/SDF/RC_START_CHECK` (SAP Note 2399707, 2502552) |
+| 필수 | 아니오 | 예. SUM이 호출 |
 
-### Greenfield (New Implementation)
-- **도구**: SAP Activate (Agile), SAP Best Practices
-- **장점**: 깨끗한 재시작, 표준 프로세스 활용
-- **단점**: 긴 기간, 데이터 이관 복잡
-- **한국 현장**: 중견·스타트업·신규 법인
-- **기간**: 12~24개월
-- **주요 리스크**:
-  - 데이터 이관 범위·전략
-  - Master data 정제
-  - 프로세스 변경 저항
+- 리턴코드 8·12: 불일치. SUM은 시작 시 12에서, 다운타임 전에는 8 이상에서 멈춥니다.
+- 리턴코드 7: 예외 처리 가능. 내용을 읽고 처리합니다. 기록이 남습니다.
+- 리턴코드 4: 경고. 커스텀 append 데이터가 옮겨지지 않는 경우도 여기에 나옵니다.
+- DEV가 아니라 운영 복사본에서 돌립니다.
 
-### Selective Data Transition (Bluefield)
-- **도구**: SNP CrystalBridge, Datavard, SAP 공식 도구
-- **장점**: Brownfield + Greenfield 장점 결합
-- **단점**: 복잡도 최대, SI 의존도 높음
-- **한국 현장**: 해외법인 단계 전환, 복잡 ERP
-- **기간**: 9~18개월
-- **주요 리스크**:
-  - 범위 정의 어려움
-  - 중간 데이터 일치 검증
-  - 툴 라이선스 비용
+한국 추가 확인: 한국 Localization 기능과 전자세금계산서 솔루션의 목표 릴리스 지원 여부. 벤더에게 서면으로 받습니다.
 
 ---
 
-## 4. Readiness Check 분석
+## 4. Custom Code Migration (ATC)
 
-### 실행
-- **`/SDF/RC_START_CHECK`** (on-prem ECC)
-- ECC에 설치 → 결과를 S/4로 업로드
-- **SAP Cloud ALM / Focused Build** 연동 가능
+1. 운영에서 `SCMON` 수집, `SUSG` 집계. 연말결산 프로그램이 포함되도록 1년 이상.
+2. 안 쓰는 코드는 범위에서 제외합니다. 삭제가 먼저입니다.
+3. 중앙 점검 시스템에 최신 simplification database를 올립니다 (SAP Note 2241080).
+4. ATC variant `S4HANA_READINESS_<릴리스>`로 ECC를 원격 점검합니다.
+5. 전환 후 SPDD, SPAU, SPAU_ENH, 이어서 로컬 `S4HANA_READINESS`.
 
-### 주요 출력
-1. **Simplification Items** — 영향받는 항목 리스트
-2. **Custom Code Findings** (ATC 연계)
-3. **Add-on Compatibility**
-4. **SAP Notes to Apply**
-5. **Sizing Recommendations**
+| 패턴 | 방향 |
+|---|---|
+| 대체된 테이블에 INSERT·UPDATE·MODIFY·DELETE | BSID·FI 합계 테이블은 뷰. MKPF·MSEG·재고 수량 필드는 오류 없이 돌지만 효과가 없음. API·BAPI로 교체 |
+| MSEG/MKPF SELECT | `I_MaterialDocumentItem_2` / `I_MaterialDocumentHeader_2` |
+| BSEG를 G/L 리포트에 사용 | `I_JournalEntryItem` 또는 `I_GLAccountLineItem` |
+| BSEG를 전표 입력 뷰로 사용 | Standard ABAP에서는 유효. 릴리스된 API가 필요하면 `I_OperationalAcctgDocItem` |
+| XD01/XK01 배치 인풋 | BP API |
+| MATNR 18자리 고정 | DDIC 타입으로 교체, 파일·인터페이스 길이 확인 |
 
-### 한국 특화 체크
-- **CVI KR** — 한국 부가세 계정 구조
-- **K-IFRS** — 회계 표준 호환성
-- **한국 Localization Add-ons** — 추가 라이선스 검토
+G/L 라인 조회를 ACDOCA 기준으로 바꾼 예:
 
----
-
-## 5. Custom Code Migration (ATC)
-
-### 검사 단계
-1. **Remote ATC**: S/4HANA dev 시스템에서 ECC 객체 검사
-2. **S4HANA_READINESS** variant 사용
-3. Priority 1 (Error) — 반드시 수정
-4. Priority 2 (Warning) — 권장 수정
-
-### 주요 위반 패턴
-- **BSEG direct SELECT** → ACDOCA / I_JournalEntryItem
-- **MSEG/MKPF direct SELECT** → MATDOC / I_MaterialDocumentItem
-- **KNA1/LFA1 direct access** → Business Partner
-- **Deprecated BAPI**
-- **Pooled/Cluster 테이블 참조**
-
-### 대응 패턴
 ```abap
-" 나쁜 예 (ECC)
-SELECT * FROM bseg WHERE bukrs = 'KR01' ...
-
-" 좋은 예 (S/4)
-SELECT * FROM i_journalentryitem WHERE companycode = @lv_bukrs ...
+SELECT FROM i_journalentryitem
+  FIELDS companycode, fiscalyear, accountingdocument, ledgergllineitem, glaccount
+  WHERE sourceledger = @lv_ledger
+    AND ledger       = @lv_ledger
+    AND companycode  = @lv_bukrs
+    AND fiscalyear   = @lv_gjahr
+  INTO TABLE @DATA(lt_items).
 ```
 
-### Custom Code 정리 원칙
-- **Deletion first** — 쓰지 않는 코드 과감히 삭제
-- **Refactoring second** — Clean Core 원칙
-- **Replacement last** — 표준 기능 대체
+- 원장(ledger) 조건이 없으면 병렬 원장 금액이 합산됩니다.
+- 필드명은 ADT에서 목표 릴리스 기준으로 확인합니다.
 
 ---
 
-## 6. Business Partner Migration (CVI)
+## 5. Business Partner 전환 (CVI)
 
-### 필수성
-- S/4HANA에서 **KNA1/LFA1 → BP 통합 필수**
-- 기존 고객·벤더가 BP 레코드로 통합
+ECC에서, SUM 전에 끝냅니다.
 
-### 단계
-1. **Customizing**: CVI mapping table 설정
-2. **Data Cleansing**: 중복 제거, 필드 일관성
-3. **Initial Load**: 기존 마스터 → BP
-4. **Synchronization**: 실시간 동기화 활성화
-5. **Go-live**: BP가 마스터
+1. **분석**: Readiness Check의 CVI 분석, CVI Cockpit (`CVI_COCKPIT`, 릴리스에 따라 다름)
+2. **정제**: 중복, 잘못된 사업자등록번호·우편번호·이메일. 현업이 ECC에서 수정
+3. **커스터마이징**: BP 번호 범위·그룹핑, BP role 매핑, tax category, 필드 속성
+4. **동기화**: `MDS_LOAD_COCKPIT`으로 고객 → BP, 벤더 → BP. 테스트 클라이언트 먼저
+5. **완료 증명**: `CVI_CUST_LINK`, `CVI_VEND_LINK`에 없는 고객·벤더가 0건
 
-### 한국 특화 주의
-- **KNA1.STCD1** (사업자등록번호) → **BUT000.TAXNUM1**
-- **KNA1.STCD2** (주민번호) → 마스킹 + 별도 필드
-- **KNB1.FDGRV** (공정거래 그룹) → 매핑 규칙
+`FLBPD1`은 고객 → BP, `FLBPC1`은 벤더 → BP를 한 건씩 만듭니다. 대량 처리용이 아닙니다.
 
-### Roles
-- **BUP001** — 일반
-- **BUP002** — Organization
-- **FLCU00** — 고객
-- **FLVN00** — 벤더
-- **FLCU01** — 재무 고객
-- **FLVN01** — 재무 벤더
+| Role | 용도 |
+|---|---|
+| FLCU00 | 고객 회사코드 데이터 (FI) |
+| FLCU01 | 고객 영업 데이터 (SD) |
+| FLVN00 | 벤더 회사코드 데이터 (FI) |
+| FLVN01 | 벤더 구매 데이터 (MM) |
+
+한국 주의점:
+- 사업자등록번호는 BP에서 tax category별 번호로 관리됩니다. `STCD1`·`STCD2`에 무엇을 넣어 왔는지 먼저 조사합니다.
+- 개인사업자·개인 고객의 주민등록번호가 들어 있으면 법적 근거와 마스킹 방안을 정한 뒤 옮깁니다.
+- 고객이면서 벤더인 거래처를 BP 하나로 합칠지 먼저 결정합니다. 나중에 바꾸기 어렵습니다.
 
 ---
 
-## 7. Simplification Items
+## 6. Simplification Items — 한국 현장에서 자주 걸리는 것
 
-### 주요 범주
-| 범주 | 예 |
-|------|-----|
-| Removed | Classic Asset Accounting, Classic Credit Management |
-| Replaced | BSEG → ACDOCA, FD32 → UKM_BP |
-| Changed | Material Number Length 18→40, Material Ledger mandatory |
-| Added | Universal Journal, Embedded Analytics |
-
-### 도구
-- **Simplification Item Catalog** (SAP Note 2269324)
-- **Readiness Check** 결과에서 영향 분석
-
-### 한국 현장 주요 Items
-- **Credit Management → FSCM**: FD32/VKM1 사용 커스텀 재작성
-- **Business Partner**: 한국 사업자등록번호·주민번호 매핑
-- **Asset Accounting**: New AA 전환, 병렬 원장
-- **Output Management**: NAST → BRF+
+| 주제 | 확인할 것 |
+|---|---|
+| Credit Management | FD32·VKM1 관련 커스텀 → SAP Credit Management (SAP Note 2270544) |
+| Asset Accounting | New Asset Accounting 필수, 상각영역과 병렬 원장 구성 |
+| Material Ledger | 재고 평가에 필수. Actual costing은 선택 |
+| New G/L | 선행 조건이 아님. Classic G/L에서 바로 전환 가능하지만 document splitting은 자동으로 켜지지 않음 |
+| Compatibility scope | 사용권 기한이 있음 (SAP Note 2269324). 계약과 대조 |
+| HCM | H4S4 범위와 라이선스를 별도로 확인 (SAP Note 3091160) |
 
 ---
 
-## 8. Cutover 계획
+## 7. Cutover
 
-### Dry Run
-- **최소 2회** 권장 (대기업은 3~4회)
-- 실제 운영 데이터 복사본에서 실행
-- 시간 측정 (다운타임 확정)
-- 오류·이슈 catalog
-
-### Cutover Day
-- **Freeze**: 모든 포스팅 중단
-- **Backup**: DB + application 백업
-- **Execute**: SUM 실행 또는 Greenfield cutover
-- **Validate**: 핵심 데이터 샘플 검증
-- **Go-live**: 사용자에게 오픈
-
-### 한국 특화
-- **연말연시 금지** — 월결산·분기결산 충돌
-- **추석·설** 회피
-- **8월 중순 or 11월 초** 선호
-- **K-SOX** 내부통제 — 감사 통보 필수
+- 리허설 최소 2회. 최종 런북 그대로, 시간을 측정합니다.
+- go / no-go 시점과 복원 절차를 문서로 정합니다. 사용자가 S/4HANA에서 전기한 뒤의 복원은 데이터 손실을 뜻합니다.
+- 일정: 월·분기·연말결산, 부가세 신고 기간, 설·추석 물류 피크를 피합니다.
+- 전자세금계산서: 전환 중 발행 중단 시간과 재개 순서를 거래처·솔루션 벤더와 합의합니다.
+- K-SOX: 전환 절차, 검증 증적, 승인 기록을 감사 대응용으로 보관합니다.
 
 ---
 
-## 9. Post-Migration 안정화
+## 8. 전환 후 검증
 
-### 주요 활동
-1. **Hypercare 1~3개월**: 24/7 모니터링, 빠른 대응
-2. **성능 튜닝**: ATC로 slow queries 식별
-3. **사용자 교육**: Fiori UX 전환
-4. **Data reconciliation**: ECC → S/4 balance 검증
+1. 전환 전후 같은 리포트를 비교합니다: 시산표, 미결 항목, 자산, 재고 수량·금액. SAP Data Transition Validation (SAP Note 3117879)을 쓸 수 있습니다.
+2. ST22, SM21, SM13, SMQ1/SMQ2, WE02를 리허설 결과와 비교합니다.
+3. 느린 SQL은 SQLM과 ST05로 찾습니다. ATC는 정적 점검이라 실행 시간을 재지 않습니다.
+4. 첫 월결산이 끝날 때까지 hypercare를 유지합니다.
 
-### 모니터링 도구
-- **SM50/SM66**: Work Process
-- **ST22**: 덤프 추이
-- **ST05**: SQL Trace
-- **Fiori App**: S/4HANA Monitoring tiles
-
----
-
-## 10. 한국 특화 리스크 Top 5
-
-1. **전자세금계산서 연동** — Provider 재통합 필요 (SAP DRC 전환 검토)
-2. **CVI KR Simplification** — 한국 부가세 계정 구조
-3. **한국 Localization Note** — Country Version Korea 전용 Note 대량
-4. **SI 벤더 의존성** — 삼성SDS/LG CNS/SK C&C 가속기
-5. **Unicode 변환** — 레거시 non-Unicode ECC 잔존 시 SUMCT 선행
-
-## 11. 자주 참조하는 SAP Note
-- **2269324** — Simplification List
-- **2313884** — ATC Custom Code Migration Tool
-- **2214213** — FI/CO Conversion
-- **2265093** — BP Migration
-- **2185390** — CVI Migration
-- **2270580** — Central Finance
-- **2344026** — Universal Journal Field Mapping
-- **2500371** — Material Number Length Extension
-- **3092819** — Country Version Korea Roadmap
-
-## 12. 관련
+## 9. 관련
 - `quick-guide.md` — 퀵가이드
-- `../simplification-items.md` — Simplification 상세
+- `../simplification-items.md` — Simplification 상세와 SAP Note
 - `/agents/sap-s4-migration-advisor.md` — 경로 추천 에이전트
 - `/commands/sap-s4-readiness.md` — Readiness 평가 커맨드
 - `/plugins/sap-abap/skills/sap-abap/references/ko/SKILL-ko.md` — Custom Code 대응

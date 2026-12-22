@@ -27,7 +27,7 @@
 - **Push-down** — Logik via CDS-View, AMDP an HANA delegieren
 
 ### CDS Views
-- **@ObjectModel.text.element** — sprachunabhängiger Text
+- **@ObjectModel.text.element** — verknüpft ein Schlüsselfeld mit seinem Bezeichnungsfeld
 - **@Semantics.amount.currencyCode** — Währungsfeld-Annotation
 - **@EndUserText.label** — i18n-Unterstützung
 
@@ -47,7 +47,7 @@
 - **GoBD-Konformität** — unveränderbare Belege, 10 Jahre Aufbewahrung
 - **DATEV-Schnittstelle** — Buchungsstapel-Export
 - **DSGVO** — Personenbezogene Daten nicht in ST22-Dumps oder SLG1-Logs
-- **Deutsche Nachrichtenklasse** Übersetzungslücken führen zu MESSAGE_TYPE_X
+- **MESSAGE_TYPE_X** — das Programm hat bewusst abgebrochen; Nachrichtenklasse und Nummer im Dump lesen
 
 ## ⚠️ Verbotene Praktiken
 

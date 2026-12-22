@@ -170,7 +170,7 @@ audit_trail:
 - 3년 보관 후 폐기
 
 **방산업체 (Defense Contractor)**
-- 군 보안 지침 준수 (TS-2023-1)
+- 군 보안 지침 준수
 - MCP server runs in DMZ isolation
 - Evidence bundles never leave secured terminal
 - "Need to know" basis for audit access
@@ -247,8 +247,8 @@ sha256sum sapstack-vendor-1.7.0.tar.gz > vendor.sha256
 2. Click "Report a vulnerability"
 3. Fill form with details below
 
-**Fallback: Email**
-- Contact: security@boxlogodev.io (or repository maintainer)
+**Fallback**
+- Contact: repository maintainer ([@BoxLogoDev](https://github.com/BoxLogoDev))
 - GPG Key: [future release v1.8.0]
 
 ### Required Information

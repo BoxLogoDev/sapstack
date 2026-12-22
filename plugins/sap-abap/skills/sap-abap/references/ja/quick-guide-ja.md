@@ -27,7 +27,7 @@
 - **Push-down** — CDS View, AMDP で HANA に処理委譲
 
 ### CDS Views
-- **@ObjectModel.text.element** — 言語独立テキスト
+- **@ObjectModel.text.element** — コード項目と名称項目を関連付ける
 - **@Semantics.amount.currencyCode** — 通貨フィールド注釈
 - **@EndUserText.label** — i18n サポート
 
@@ -47,7 +47,7 @@
 - **電子帳簿保存法** 対応 — 7年保存・改ざん検知要件
 - **インボイス制度 (適格請求書)** — 登録番号管理 (2023年10月開始)
 - **Shift-JIS / UTF-8** 混在環境のエンコード変換注意
-- **日本語メッセージクラス** 翻訳漏れで MESSAGE_TYPE_X 多発
+- **MESSAGE_TYPE_X** — プログラムが意図的に停止したダンプ. メッセージクラスと番号を確認
 
 ## ⚠️ 禁止事項
 

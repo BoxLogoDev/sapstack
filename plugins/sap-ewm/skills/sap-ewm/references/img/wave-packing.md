@@ -41,7 +41,7 @@ Wave 생성 규칙:
 └─ Grouping Criteria:
    ├─ Time (시간별): 08:00~10:00, 10:00~12:00, 14:00~16:00
    ├─ Route (경로/배송지): 서울, 경기, 인천
-   ├─ Carrier (배송사): CJ, 한진, 우체국
+   ├─ Carrier (배송사): 택배사 A, B, C
    ├─ Priority (우선순위): 당일배송 > 일반배송
    └─ Destination (지역): 수도권, 부산, 대구
 ```
@@ -73,9 +73,9 @@ Description: Standard Daily Wave (Korea)
    │  └─ Others (기타): 배송 3~5일
    │
    └─ Tertiary: Carrier
-      ├─ CJ (당일 가능): Priority 높음
-      ├─ Hanjin (일반): Priority 중간
-      └─ Korea Post (경제): Priority 낮음
+      ├─ 택배사 A (당일 가능): Priority 높음
+      ├─ 택배사 B (일반): Priority 중간
+      └─ 택배사 C (경제): Priority 낮음
 
 3. Wave Release 규칙
    ├─ Automatic Release: Yes (자동 릴리즈)
@@ -114,26 +114,26 @@ Description: Standard Daily Wave (Korea)
 예: 오전 Wave Release (08:00 ~ 10:00)
 
 1. 주문 수집 (08:00 ~ 09:59)
-   Order 1: [SKU_001 × 2, SKU_002 × 1] → Seoul, CJ
-   Order 2: [SKU_001 × 3, SKU_003 × 2] → Seoul, CJ
-   Order 3: [SKU_002 × 1, SKU_004 × 5] → Gyeonggi, Hanjin
-   Order 4: [SKU_001 × 1, SKU_005 × 3] → Seoul, CJ
-   Order 5: [SKU_003 × 2, SKU_005 × 1] → Incheon, CJ
+   Order 1: [SKU_001 × 2, SKU_002 × 1] → Seoul, 택배사 A
+   Order 2: [SKU_001 × 3, SKU_003 × 2] → Seoul, 택배사 A
+   Order 3: [SKU_002 × 1, SKU_004 × 5] → Gyeonggi, 택배사 B
+   Order 4: [SKU_001 × 1, SKU_005 × 3] → Seoul, 택배사 A
+   Order 5: [SKU_003 × 2, SKU_005 × 1] → Incheon, 택배사 A
 
 2. Wave Grouping (10:00 자동 실행)
-   Wave_2024_001_AM: Seoul + CJ Carrier
+   Wave_2024_001_AM: Seoul + 택배사 A
    ├─ Order 1, Order 2, Order 4 (총 3건)
    ├─ Total Items: 7 units (SKU_001 × 6, SKU_002 × 1)
    ├─ Estimated Pick Time: 15분
-   └─ Expected Shipment: 10:30 (CJ 배송사 집하)
+   └─ Expected Shipment: 10:30 (택배사 A 집하)
 
-   Wave_2024_002_AM: Gyeonggi + Hanjin
+   Wave_2024_002_AM: Gyeonggi + 택배사 B
    ├─ Order 3 (총 1건)
    ├─ Total Items: 6 units
    ├─ Estimated Pick Time: 10분
    └─ Expected Shipment: 11:00
 
-   Wave_2024_003_AM: Incheon + CJ
+   Wave_2024_003_AM: Incheon + 택배사 A
    ├─ Order 5 (총 1건)
    ├─ Total Items: 3 units
    ├─ Estimated Pick Time: 8분
@@ -154,7 +154,7 @@ Description: Standard Daily Wave (Korea)
    총 처리 시간: 15분 (예상 대비 정확)
 
 5. 배송 (10:30 예정)
-   ├─ CJ 택배사 수령: Wave_2024_001_AM (3 packages)
+   ├─ 택배사 A 수령: Wave_2024_001_AM (3 packages)
    ├─ 당일 배송 출발
    └─ Tracking: 시스템에서 자동 기록
 ```
@@ -225,7 +225,7 @@ T-code: /SCWM/PACK — Packing Specification Configuration
       ├─ Size: 100 × 150 mm
       ├─ Print: 수취인, 송장번호, QR Code
       ├─ Unit Cost: 150 KRW
-      └─ Carrier Integration: CJ, Hanjin API
+      └─ Carrier Integration: 택배사 API
    │
    └─ Content Label (내용물 라벨)
       ├─ Size: 50 × 50 mm
@@ -259,7 +259,7 @@ HU 추적 (Tracking):
 4. Packing: 배송용 새 HU 생성
    └─ HU_00000002 (Shipment): [Order_0001, Order_0002]
 5. Shipping: 최종 HU 배송
-   └─ Tracking Number: CJ_20240115_12345
+   └─ Tracking Number: 20240115_12345
 ```
 
 #### Packing Process Specification
@@ -323,43 +323,19 @@ Step 6: Staging & Loading
 
 ### 3단계: 택배사 연동 (Carrier Integration)
 
-```
-T-code: /SCWM/SHPD 또는 /SCWM/CARR (Carrier Customizing)
-```
-
 #### 한국 택배사 연동
 
 ```
-주요 택배사 (Korea):
+연동 방식:
+├─ API (REST): 송장 등록, 배송 추적 자동 업데이트
+├─ EDI
+└─ Batch Upload (일일 1회)
 
-1. CJ Logistics (CJ 택배)
-   ├─ Integration: API (REST)
-   ├─ Interface: CJ_API_001
-   ├─ Services:
-   │  ├─ Same-day Delivery (당일배송)
-   │  ├─ Next-day Delivery
-   │  └─ Economy Delivery (경제 배송)
-   ├─ Rate Card: Dynamic (날짜/무게 기반)
-   │  └─ 기본료: 3,000 KRW (서울 내)
-   │  └─ 추가료: 무게별 (1kg당 500 KRW)
-   └─ Integration:
-      ├─ T-code: /SCWM/CARR_CJ
-      ├─ Fields:
-      │  ├─ API Endpoint: https://api.cj.com/v2/shipment
-      │  ├─ API Key: ******* (보안)
-      │  ├─ Cutoff Time: 15:00 (15시 마감)
-      │  └─ Service Mode: REALTIME
-      └─ Tracking: Auto-update in EWM
-
-2. Hanjin Logistics (한진택배)
-   ├─ Integration: API + EDI
-   ├─ Service: Standard (2~3일)
-   └─ Rate Card: Fixed (지역별)
-
-3. Korea Post (우체국)
-   ├─ Integration: Batch Upload (일일 1회)
-   ├─ Service: Economy (3~5일)
-   └─ Rate Card: Weight-based
+택배사별 확인 항목:
+├─ Services (당일배송, 익일배송, 경제 배송)
+├─ Rate Card (지역/무게 기준)
+├─ Cutoff Time (접수 마감 시간)
+└─ API Endpoint / 인증 정보 (택배사 제공)
 ```
 
 ## 구성 검증
@@ -403,9 +379,9 @@ Pilot Test:
    - 해결: 주문량 예측 기반 자재 조달 계획
 
 3. **Carrier API 미통합**
-   - 예: 수동으로 CJ 시스템에 주문 입력
+   - 예: 수동으로 택배사 시스템에 주문 입력
    - 결과: 오류 증가, 처리 시간 배로 증가
-   - 해결: Carrier API 자동화 (T-code: /SCWM/CARR)
+   - 해결: Carrier API 자동화
 
 4. **HU 추적 오류**
    - 예: HU 바코드 중복/누락 기록

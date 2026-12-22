@@ -27,7 +27,7 @@
 - **Push-down** — chuyển logic xuống HANA qua CDS View, AMDP
 
 ### CDS Views
-- **@ObjectModel.text.element** — văn bản độc lập ngôn ngữ
+- **@ObjectModel.text.element** — liên kết trường mã với trường mô tả
 - **@Semantics.amount.currencyCode** — chú thích trường tiền tệ
 - **@EndUserText.label** — hỗ trợ i18n
 
@@ -47,7 +47,7 @@
 - **Hóa đơn điện tử (Nghị định 123/2020)** — Tích hợp với cơ quan thuế qua API
 - **Mã số thuế** validation 10/13 ký tự
 - **UTF-8 tiếng Việt** — xử lý dấu tổ hợp (Unicode normalization)
-- **Lớp thông báo tiếng Việt** thiếu bản dịch gây MESSAGE_TYPE_X
+- **MESSAGE_TYPE_X** — chương trình chủ động dừng; xem lớp và số thông báo trong dump
 
 ## ⚠️ Cấm tuyệt đối
 

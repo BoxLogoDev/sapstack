@@ -27,7 +27,7 @@
 - **Push-down** — 通过 CDS View, AMDP 将逻辑下推到 HANA
 
 ### CDS Views
-- **@ObjectModel.text.element** — 语言独立文本
+- **@ObjectModel.text.element** — 将代码字段与其描述字段关联
 - **@Semantics.amount.currencyCode** — 货币字段标注
 - **@EndUserText.label** — i18n 支持
 
@@ -44,10 +44,10 @@
 
 ## 🇨🇳 中国本地化
 
-- **金税系统集成** — 增值税专用发票接口 (SNOTE 2400284)
+- **金税系统集成** — 增值税专用发票接口
 - **GB18030 编码** — 中文字符处理 (Unicode 转换)
 - **国密 SM3/SM4** — 部分金融行业要求
-- **本地化消息类** 翻译缺失导致 MESSAGE_TYPE_X
+- **MESSAGE_TYPE_X** — 程序主动终止; 先查看转储中的消息类和消息编号
 
 ## ⚠️ 禁止事项
 

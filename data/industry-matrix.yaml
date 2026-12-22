@@ -9,7 +9,7 @@
 manufacturing:
   name: 제조업
   description: 자동차, 전자, 화학, 철강, 식품 등 제조 기반 산업
-  korean_examples: 삼성전자, LG전자, 현대자동차, SK하이닉스, 포스코
+  korean_examples: 전자, 자동차, 반도체, 화학, 철강, 식품 제조사
   modules:
     PP: { importance: critical, agent: sap-pp-consultant, note: "MRP/BOM/Routing — 생산 핵심" }
     MM: { importance: critical, agent: sap-mm-consultant, note: "원자재 조달, 재고 관리" }
@@ -30,7 +30,7 @@ manufacturing:
 retail:
   name: 유통업
   description: 백화점, 대형마트, 편의점, 이커머스, 물류 기업
-  korean_examples: 쿠팡, SSG닷컴, 롯데쇼핑, CJ대한통운, GS리테일
+  korean_examples: 이커머스, 백화점, 대형마트, 편의점, 물류 기업
   modules:
     SD: { importance: critical, agent: sap-sd-consultant, note: "대량 주문 처리, 프로모션" }
     MM: { importance: critical, agent: sap-mm-consultant, note: "상품 조달, 재고 관리" }
@@ -51,7 +51,7 @@ retail:
 financial_services:
   name: 금융업
   description: 은행, 보험, 증권, 카드, 자산운용
-  korean_examples: 국민은행, 삼성생명, 한국투자증권, 신한카드
+  korean_examples: 은행, 보험사, 증권사, 카드사
   modules:
     FI: { importance: critical, agent: sap-fi-consultant, note: "재무회계 핵심, 연결결산" }
     CO: { importance: critical, agent: sap-co-consultant, note: "부서별 손익, 비용 배부" }

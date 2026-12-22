@@ -19,7 +19,7 @@ Repository: https://github.com/BoxLogoDev/sapstack
 
 <!-- BEGIN sapstack-auto: stats -->
 - **sapstack 버전**: v2.4.0
-- **플러그인**: 24개
+- **플러그인**: 25개
 - **서브에이전트**: 20개
 - **슬래시 커맨드**: 22개
 <!-- END sapstack-auto: stats -->

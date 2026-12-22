@@ -8,14 +8,14 @@
 ### 사전 (D-3)
 - [ ] ATC 위반 0 확인
 - [ ] 단위 테스트 100% pass
-- [ ] 코드 커버리지 보고서 (SCMP)
+- [ ] 코드 커버리지 보고서 (ABAP Unit → Coverage, ADT 또는 SE80)
 - [ ] 트포 의존성 그래프 점검 (CTS+ 또는 ChaRM)
 
 ### 릴리스 (D-Day)
 - [ ] DEV → QAS import (운영자 협업)
 - [ ] QAS regression 테스트
 - [ ] PRD import 사전 검토 (2명 승인)
-- [ ] 트포 import 후 SE38 buffer 재로드 (운영자)
+- [ ] 트포 import 로그 리턴코드 확인 (STMS, 0·4 통과 / 8 이상 중단)
 
 ### 사후 (D+1 ~ D+3)
 - [ ] ST22 — 릴리스 후 신규 덤프 0 보장
@@ -25,7 +25,7 @@
 ## 분기 마감
 
 - [ ] 기술 부채 backlog 리뷰
-- [ ] Custom Code Usage (SCM) 분석 — Dead Code 식별
+- [ ] 커스텀 코드 사용 이력 분석 (SCMON 수집, SUSG 집계, 1년 이상) — 미사용 코드 식별
 - [ ] S/4 마이그레이션 readiness 점진 점검 (ATC 신규 카테고리)
 
 ## 연말
