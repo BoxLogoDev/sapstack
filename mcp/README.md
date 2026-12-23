@@ -243,6 +243,7 @@ npm run test
 # ✓ next_turn transitions states correctly
 # ✓ Atomic write (rename) prevents corruption
 # ✔ check_tcode verifies a registered T-code
+# ✔ check_tcode accepts a lower-case T-code
 # ✔ check_tcode does not verify an unregistered T-code
 # ✔ list_tcodes_by_module returns only T-codes of that module
 # ✔ a T-code shared by two modules is listed under both

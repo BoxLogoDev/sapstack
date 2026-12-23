@@ -44,6 +44,11 @@ test("check_tcode verifies a registered T-code", async () => {
   assert.ok(result.details.modules.includes("FI"));
 });
 
+test("check_tcode accepts a lower-case T-code", async () => {
+  const result = await call("check_tcode", { tcode: "f110" });
+  assert.equal(result.verified, true);
+});
+
 test("check_tcode does not verify an unregistered T-code", async () => {
   const result = await call("check_tcode", { tcode: "ZZZ999" });
   assert.equal(result.verified, false);
