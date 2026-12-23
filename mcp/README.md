@@ -45,7 +45,7 @@ cd mcp
 npm install
 npm run build      # tsc → dist/server.js + dist/cli.js
 npm start          # node dist/server.js (stdio transport)
-npm test           # npm run test (validate write-path)
+npm test           # write-path and T-code lookup tests
 ```
 
 ## Usage
@@ -229,7 +229,8 @@ mcp/
 ├── package.json        # Dependencies & scripts
 ├── sapstack-server.json # MCP manifest
 ├── tests/
-│   └── write-path.test.ts # Test suite
+│   ├── write-path.test.ts # Write-path tests
+│   └── tcode-lookup.test.ts # T-code lookup tests (starts the server)
 └── README.md           # This file
 ```
 
@@ -241,6 +242,11 @@ npm run test
 # ✓ add_evidence writes and validates bundle
 # ✓ next_turn transitions states correctly
 # ✓ Atomic write (rename) prevents corruption
+# ✔ check_tcode verifies a registered T-code
+# ✔ check_tcode does not verify an unregistered T-code
+# ✔ list_tcodes_by_module returns only T-codes of that module
+# ✔ a T-code shared by two modules is listed under both
+# ✔ list_tcodes_by_module finds a module whose name is not all upper case
 ```
 
 ### Continuous Development

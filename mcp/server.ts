@@ -430,13 +430,13 @@ async function resolveSapNote(args: { keyword: string }) {
 }
 
 async function checkTcode(args: { tcode: string }) {
-  const tcodes = await loadYaml<{ tcodes: unknown[] }>(path.join(DATA_DIR, "tcodes.yaml"));
+  const tcodes = await loadYaml<any>(path.join(DATA_DIR, "tcodes.yaml"));
   const target = args.tcode.toUpperCase();
-  const found = (tcodes.tcodes || []).find((t: any) => (t.code || t.tcode || "").toUpperCase() === target);
+  const found = tcodes[target];
   return {
     tcode: args.tcode,
     verified: !!found,
-    details: found || null,
+    details: found ? { code: target, ...found } : null,
   };
 }
 
@@ -468,7 +468,7 @@ async function listTcodesByModule(args: { module: string }) {
   const matching = Object.entries(tcodes).filter(([key, val]: any) => {
     if (key === "schema_version" || key === "generated" || key === "source" || key === "license") return false;
     const modules = val.modules || [];
-    return Array.isArray(modules) && modules.includes(module);
+    return Array.isArray(modules) && modules.some((m: string) => m.toUpperCase() === module);
   });
 
   return {

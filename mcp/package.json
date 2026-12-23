@@ -12,7 +12,7 @@
     "start": "node dist/server.js",
     "cli": "node dist/cli.js",
     "dev": "tsx server.ts",
-    "test": "tsx tests/write-path.test.ts",
+    "test": "tsx tests/write-path.test.ts && tsx tests/tcode-lookup.test.ts",
     "clean": "rimraf dist"
   },
   "keywords": [

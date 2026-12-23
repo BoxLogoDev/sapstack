@@ -656,14 +656,6 @@ CA02:
   name: Change Routing
   modules: [PP]
   release: both
-CR01:
-  name: Create Work Center
-  modules: [PP]
-  release: both
-CR02:
-  name: Change Work Center
-  modules: [PP]
-  release: both
 CO01:
   name: Create Production Order
   modules: [PP]
@@ -938,10 +930,6 @@ MSC3N:
   name: Display Batch
   modules: [MM]
   release: both
-MRBR:
-  name: Release Blocked Invoices (Invoice Verification)
-  modules: [MM]
-  release: both
 MIR4:
   name: Display Invoice Document
   modules: [MM, FI]
@@ -1028,14 +1016,6 @@ CA11:
   release: both
 CR11:
   name: "Add Capacity"
-  modules: [PP]
-  release: both
-COR1:
-  name: Create Process Order
-  modules: [PP]
-  release: both
-COR2:
-  name: Change Process Order
   modules: [PP]
   release: both
 COR6N:
@@ -1620,10 +1600,6 @@ KOH2:
 # FI 보강 — 누락된 빈출 T-code
 F-43:
   name: Vendor Invoice (Direct Entry)
-  modules: [FI]
-  release: both
-F-44:
-  name: Vendor Open Item Clearing
   modules: [FI]
   release: both
 

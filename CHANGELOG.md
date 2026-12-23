@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `exceptions/`: 지어낸 FI/MM/SD 예외 클래스 대신 실제 메시지 번호와 원문(예: F5 201)으로 다시 썼다.
   - QM 검사 유형, 계정 키, 이동 유형, 감가상각과 GR/IR 처리, 이체 파일, 국가별 세율 설명을 바로잡았다.
   - 출처 없는 비율과 기준 수치는 지우거나 예시로 표시했다.
+- **T-code 조회(MCP)**: `check_tcode`와 `list_tcodes_by_module`이 항상 오류를 내던 문제. `data/tcodes.yaml`에 두 번 적힌 `F-44`, `MRBR`, `CR01`, `CR02`, `COR1`, `COR2`를 하나로 합쳤다. `check_tcode`가 파일 구조를 잘못 읽던 것도 고쳤다(겹친 항목만 지우면 등록된 T-code도 없다고 답한다). 모듈별 목록에서 `Ariba`가 항상 0건이던 것도 고쳤다. CI가 서버를 띄워 두 도구를 확인한다.
 - **`get_master_data_rules`(MCP)**: 다른 테이블에 있는 필드를 `other_tables`로 알려 준다 (예: `BUKRS`는 `KNA1`이 아니라 `KNB1`).
 - **`check-ecc-s4-split.sh`**: 큰 파일에서 가끔 잘못 실패하던 문제.
 - **SAP Note 전수 대조**: 112건 중 공개 자료로 확인한 57건만 남기고, 18건은 확인된 번호로 바꾸고, 37건은 지웠다. 새로 확인한 26건을 더해 101건이며 모두 `source` 링크가 있다. 문서의 미확인 번호도 지우거나 바꿨다. 지운 번호는 "없는 Note"가 아니라 "공개 자료로 확인하지 못한 번호"다.
